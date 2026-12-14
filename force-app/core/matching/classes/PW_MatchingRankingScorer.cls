@@ -34,6 +34,9 @@ public inherited sharing class PW_MatchingRankingScorer {
     /** The skills the role wants, and how much each counts. */
     public final Map<Id, Integer> skillWeights = new Map<Id, Integer>();
 
+    private final Id shiftId;
+    private final Datetime startsAt;
+    private final Datetime endsAt;
     private final Date localDate;
     private final Time startTime;
     private final Time endTime;
@@ -47,7 +50,9 @@ public inherited sharing class PW_MatchingRankingScorer {
     public PW_MatchingRankingScorer(PW_Shift__c shift, List<PW_Role_Skill__c> roleSkills) {
         PW_Location__c site = shift.PW_Location__r == null ? shift.PW_Role__r?.PW_Location__r : shift.PW_Location__r;
         String zone = site?.PW_Time_Zone__c == null ? UserInfo.getTimeZone().getID() : site.PW_Time_Zone__c;
-        Datetime endsAt = shift.PW_End__c == null ? shift.PW_Start__c : shift.PW_End__c;
+        shiftId = shift.Id;
+        startsAt = shift.PW_Start__c;
+        endsAt = shift.PW_End__c == null ? shift.PW_Start__c : shift.PW_End__c;
         localDate = Date.valueOf(shift.PW_Start__c.format('yyyy-MM-dd', zone));
         startTime = PW_MatchingRankingPoints.clock(shift.PW_Start__c, zone);
         endTime = localDate == Date.valueOf(endsAt.format('yyyy-MM-dd', zone))
@@ -93,12 +98,34 @@ public inherited sharing class PW_MatchingRankingScorer {
         return candidate;
     }
 
+    /**
+     * The people whose time is taken during this shift: booked on it, or on another shift that
+     * overlaps it. Matches PW_MatchingRankingSelector.selectBusy, worked out in memory so many shifts
+     * share one read of bookings.
+     * @param bookings bookings that hold time, from PW_MatchingRankingSelector.selectBookings
+     * @return the busy people's Ids
+     */
+    public Set<Id> busyAmong(List<PW_Assignment__c> bookings) {
+        Set<Id> busy = new Set<Id>();
+        for (PW_Assignment__c booking : bookings) {
+            Datetime bookedEnd = booking.PW_Shift__r?.PW_End__c;
+            Boolean overlaps = bookedEnd != null && booking.PW_Shift__r.PW_Start__c < endsAt && bookedEnd > startsAt;
+            if (booking.PW_Shift__c == shiftId || overlaps) {
+                busy.add(booking.PW_Contact__c);
+            }
+        }
+        return busy;
+    }
+
     private Integer skillScore(List<PW_Volunteer_Skill__c> held) {
         if (skillWeights.isEmpty()) {
             return 40;
         }
         Decimal earned = 0;
         for (PW_Volunteer_Skill__c skill : held) {
+            if (!skillWeights.containsKey(skill.PW_Skill__c)) {
+                continue;
+            }
             Decimal level = LEVELS.get(skill.PW_Level__c);
             earned += skillWeights.get(skill.PW_Skill__c) * (level == null ? LEVELS.get('Beginner') : level);
         }
@@ -112,12 +139,22 @@ public inherited sharing class PW_MatchingRankingScorer {
     private Integer availabilityScore(List<PW_Availability__c> windows) {
         Integer best = 0;
         for (PW_Availability__c window : windows) {
-            if (inEffect(window) && window.PW_Start_Time__c < endTime && window.PW_End_Time__c > startTime) {
+            if (
+                onThisDay(window) &&
+                inEffect(window) &&
+                window.PW_Start_Time__c < endTime &&
+                window.PW_End_Time__c > startTime
+            ) {
                 Boolean whole = window.PW_Start_Time__c <= startTime && window.PW_End_Time__c >= endTime;
                 best = Math.max(best, whole ? 20 : 10);
             }
         }
         return best;
+    }
+
+    // One read of availability serves many shifts, so a window counts only on its own day.
+    private Boolean onThisDay(PW_Availability__c window) {
+        return window.PW_Day_Of_Week__c == null || window.PW_Day_Of_Week__c == day;
     }
 
     private Boolean inEffect(PW_Availability__c window) {

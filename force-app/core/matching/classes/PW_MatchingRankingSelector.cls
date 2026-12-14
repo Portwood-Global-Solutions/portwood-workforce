@@ -15,14 +15,22 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
         'PW_Location__r.PW_Geolocation__Latitude__s, PW_Location__r.PW_Geolocation__Longitude__s, ' +
         'PW_Location__r.PW_Time_Zone__c, PW_Role__r.PW_Location__r.PW_Geolocation__Latitude__s, ' +
         'PW_Role__r.PW_Location__r.PW_Geolocation__Longitude__s, PW_Role__r.PW_Location__r.PW_Time_Zone__c ' +
-        'FROM PW_Shift__c WHERE Id = :shiftId LIMIT 1';
+        'FROM PW_Shift__c WHERE ';
+    private static final String ROLE_SKILLS_BULK_SOQL =
+        'SELECT PW_Role__c, PW_Skill__c, PW_Importance__c FROM PW_Role_Skill__c ' +
+        'WHERE PW_Role__c IN :roleIds ORDER BY Id LIMIT 2000';
+    private static final String BOOKINGS_SOQL =
+        'SELECT PW_Contact__c, PW_Shift__c, PW_Shift__r.PW_Start__c, PW_Shift__r.PW_End__c FROM PW_Assignment__c ' +
+        'WHERE PW_Status__c IN :holding AND PW_Contact__c IN :contactIds ' +
+        'AND (PW_Shift__c IN :shiftIds OR (PW_Shift__r.PW_Start__c < :lastEnd AND PW_Shift__r.PW_End__c > :firstStart)) ' +
+        'ORDER BY Id LIMIT 10000';
     private static final String ROLE_SKILLS_SOQL = 'SELECT PW_Skill__c, PW_Importance__c FROM PW_Role_Skill__c WHERE PW_Role__c = :roleId ORDER BY Id LIMIT 200';
     private static final String PEOPLE_SOQL =
         'SELECT Id, Name, PW_Volunteer_Status__c, PW_Reliability_Score__c, PW_Last_Shift_Date__c, ' +
         'MailingLatitude, MailingLongitude, ' +
         '(SELECT PW_Skill__c, PW_Level__c FROM PW_Skills__r WHERE PW_Skill__c IN :skillIds), ' +
-        '(SELECT PW_Start_Time__c, PW_End_Time__c, PW_Effective_From__c, PW_Effective_To__c ' +
-        'FROM PW_Availability__r WHERE PW_Day_Of_Week__c = :day) ' +
+        '(SELECT PW_Day_Of_Week__c, PW_Start_Time__c, PW_End_Time__c, PW_Effective_From__c, PW_Effective_To__c ' +
+        'FROM PW_Availability__r WHERE PW_Day_Of_Week__c IN :days) ' +
         'FROM Contact WHERE ';
     private static final String BUSY_SOQL =
         'SELECT PW_Contact__c FROM PW_Assignment__c WHERE PW_Status__c IN :holding AND PW_Contact__c != NULL ' +
@@ -44,7 +52,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      */
     public virtual PW_Shift__c selectShift(Id shiftId) {
         List<PW_Shift__c> rows = Database.queryWithBinds(
-            SHIFT_SOQL,
+            SHIFT_SOQL + 'Id = :shiftId LIMIT 1',
             new Map<String, Object>{ 'shiftId' => shiftId },
             mode()
         );
@@ -61,19 +69,66 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
     }
 
     /**
-     * People by Id, with the wanted skills and the day's availability.
+     * Shifts by Id, with their times, roles, and where they happen (A31, for scoreForShifts).
+     * @param shiftIds the shifts, at most 50
+     * @return the shifts that exist and can be seen
+     */
+    public virtual List<PW_Shift__c> selectShifts(Set<Id> shiftIds) {
+        return Database.queryWithBinds(
+            SHIFT_SOQL + 'Id IN :shiftIds ORDER BY Id LIMIT 200',
+            new Map<String, Object>{ 'shiftIds' => shiftIds },
+            mode()
+        );
+    }
+
+    /**
+     * The skills several roles would like, with how much each counts.
+     * @param roleIds the roles
+     * @return their role skills
+     */
+    public virtual List<PW_Role_Skill__c> selectRoleSkills(Set<Id> roleIds) {
+        return Database.queryWithBinds(ROLE_SKILLS_BULK_SOQL, new Map<String, Object>{ 'roleIds' => roleIds }, mode());
+    }
+
+    /**
+     * People by Id, with the wanted skills and their availability on the given days.
      * @param contactIds the people
-     * @param skillIds the skills the role wants
-     * @param day the shift's day of the week, such as Saturday
+     * @param skillIds the skills the roles want
+     * @param days the shifts' days of the week, such as Saturday
      * @return the people that can be seen, by name
      */
-    public virtual List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, String day) {
+    public virtual List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, Set<String> days) {
         Map<String, Object> binds = new Map<String, Object>{
             'contactIds' => contactIds,
             'skillIds' => skillIds,
-            'day' => day
+            'days' => days
         };
         return Database.queryWithBinds(PEOPLE_SOQL + 'Id IN :contactIds ORDER BY Name, Id', binds, mode());
+    }
+
+    /**
+     * The people's bookings that hold their time on any of the shifts, or between the first
+     * shift's start and the last one's end. The caller works out which shift each one overlaps.
+     * @param contactIds the people
+     * @param shifts the shifts
+     * @return the bookings, with their shift's times
+     */
+    public virtual List<PW_Assignment__c> selectBookings(Set<Id> contactIds, List<PW_Shift__c> shifts) {
+        Datetime firstStart;
+        Datetime lastEnd;
+        for (PW_Shift__c shift : shifts) {
+            Datetime endsAt = shift.PW_End__c == null ? shift.PW_Start__c : shift.PW_End__c;
+            firstStart = firstStart == null || shift.PW_Start__c < firstStart ? shift.PW_Start__c : firstStart;
+            lastEnd = lastEnd == null || endsAt > lastEnd ? endsAt : lastEnd;
+        }
+        Map<String, Object> binds = new Map<String, Object>{
+            'holding' => HOLDING,
+            'contactIds' => contactIds,
+            'shiftIds' => new Map<Id, PW_Shift__c>(shifts).keySet(),
+            'firstStart' => firstStart,
+            'lastEnd' => lastEnd
+        };
+        return Database.queryWithBinds(BOOKINGS_SOQL, binds, mode());
     }
 
     /**
@@ -85,7 +140,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
     public List<Contact> selectActiveVolunteers(Set<Id> skillIds, String day) {
         Map<String, Object> binds = new Map<String, Object>{
             'skillIds' => skillIds,
-            'day' => day,
+            'days' => new Set<String>{ day },
             'active' => 'Active'
         };
         String soql = PEOPLE_SOQL + 'PW_Volunteer_Status__c = :active ORDER BY Name, Id LIMIT ' + MAX_POOL;

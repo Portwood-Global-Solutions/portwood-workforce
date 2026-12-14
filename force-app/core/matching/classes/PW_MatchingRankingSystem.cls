@@ -1,7 +1,7 @@
 /**
- * The Ranking reads in system mode, for scoreForShift only.
+ * The Ranking reads in system mode, for scoreForShift and scoreForShifts only.
  *
- * Why system mode and without sharing: scoreForShift has system callers only (contract callers:
+ * Why system mode and without sharing: scoreForShift and scoreForShifts have system callers only (contract callers:
  * [system], exposure internal). Coverage waves and the nightly auto-fill run as whoever scheduled
  * them, and a shift lead's cover request runs as the portal guest user, which holds no object
  * permissions and no sharing by design (guest-safe endpoint standards). Each caller has already
@@ -39,14 +39,42 @@ public without sharing class PW_MatchingRankingSystem extends PW_MatchingRanking
     }
 
     /**
-     * People with their wanted skills and the day's availability, in system mode and without sharing.
+     * Shifts, in system mode and without sharing (scoreForShifts).
+     * @param shiftIds the shifts
+     * @return the shifts that exist
+     */
+    public override List<PW_Shift__c> selectShifts(Set<Id> shiftIds) {
+        return super.selectShifts(shiftIds);
+    }
+
+    /**
+     * Several roles' wanted skills, in system mode and without sharing.
+     * @param roleIds the roles
+     * @return their role skills
+     */
+    public override List<PW_Role_Skill__c> selectRoleSkills(Set<Id> roleIds) {
+        return super.selectRoleSkills(roleIds);
+    }
+
+    /**
+     * People with their wanted skills and availability, in system mode and without sharing.
      * @param contactIds the people
-     * @param skillIds the skills the role wants
-     * @param day the shift's day of the week
+     * @param skillIds the skills the roles want
+     * @param days the shifts' days of the week
      * @return the people, by name
      */
-    public override List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, String day) {
-        return super.selectPeople(contactIds, skillIds, day);
+    public override List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, Set<String> days) {
+        return super.selectPeople(contactIds, skillIds, days);
+    }
+
+    /**
+     * The people's bookings around the shifts, in system mode and without sharing.
+     * @param contactIds the people
+     * @param shifts the shifts
+     * @return the bookings, with their shift's times
+     */
+    public override List<PW_Assignment__c> selectBookings(Set<Id> contactIds, List<PW_Shift__c> shifts) {
+        return super.selectBookings(contactIds, shifts);
     }
 
     /**

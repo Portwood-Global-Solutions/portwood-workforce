@@ -150,4 +150,75 @@ private class PW_MatchingRankingScorerTest {
             Assert.areEqual(0, blocked.distanceScore, 'And no distance points');
         }
     }
+
+    // hours: the booked shift's start hour, then its end hour (null when it has no end).
+    private static PW_Assignment__c booking(Id contactId, Id shiftId, List<Integer> hours) {
+        Integer fromHour = hours[0];
+        Integer toHour = hours[1];
+        Map<String, Object> shift = new Map<String, Object>{
+            'PW_Start__c' => Datetime.newInstanceGmt(DAY, Time.newInstance(fromHour, 0, 0, 0)),
+            'PW_End__c' => toHour == null ? null : Datetime.newInstanceGmt(DAY, Time.newInstance(toHour, 0, 0, 0))
+        };
+        Map<String, Object> row = new Map<String, Object>{
+            'PW_Contact__c' => contactId,
+            'PW_Shift__c' => shiftId,
+            'PW_Shift__r' => shift
+        };
+        return (PW_Assignment__c) JSON.deserialize(JSON.serialize(row), PW_Assignment__c.class);
+    }
+
+    @IsTest
+    static void findsBusyPeopleInMemory() {
+        System.runAs(admin()) {
+            String contactPrefix = Contact.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();
+            String shiftPrefix = PW_Shift__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();
+            Id onIt = Id.valueOf(contactPrefix + '000000000001');
+            Id overlapping = Id.valueOf(contactPrefix + '000000000002');
+            Id later = Id.valueOf(contactPrefix + '000000000003');
+            Id openEnded = Id.valueOf(contactPrefix + '000000000004');
+            Id thisShift = Id.valueOf(shiftPrefix + '000000000001');
+            Id otherShift = Id.valueOf(shiftPrefix + '000000000002');
+            PW_Shift__c shift = shift(false);
+            shift.Id = thisShift;
+            PW_MatchingRankingScorer scorer = new PW_MatchingRankingScorer(shift, new List<PW_Role_Skill__c>());
+            Set<Id> busy = scorer.busyAmong(
+                new List<PW_Assignment__c>{
+                    booking(onIt, thisShift, new List<Integer>{ 9, 12 }),
+                    booking(overlapping, otherShift, new List<Integer>{ 11, 14 }),
+                    booking(later, otherShift, new List<Integer>{ 12, 15 }),
+                    booking(openEnded, otherShift, new List<Integer>{ 10, null })
+                }
+            );
+            Assert.areEqual(new Set<Id>{ onIt, overlapping }, busy, 'Booked on it, or on a shift that overlaps it');
+        }
+    }
+
+    @IsTest
+    static void countsWindowsOnlyOnTheirOwnDayAndOnlyWantedSkills() {
+        System.runAs(admin()) {
+            Map<String, Object> monday = window(8, 13);
+            monday.put('PW_Day_Of_Week__c', 'Monday');
+            Map<String, Object> saturday = window(9, 11);
+            saturday.put('PW_Day_Of_Week__c', 'Saturday');
+            String skillPrefix = PW_Skill__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();
+            List<Map<String, Object>> skills = new List<Map<String, Object>>{
+                new Map<String, Object>{ 'PW_Skill__c' => SKILL_A, 'PW_Level__c' => 'Expert' },
+                new Map<String, Object>{
+                    'PW_Skill__c' => Id.valueOf(skillPrefix + '000000000009'),
+                    'PW_Level__c' => 'Expert'
+                }
+            };
+            Contact pat = person(new Map<String, Object>(), skills, new List<Map<String, Object>>{ monday });
+            PW_MatchCandidateDto mondayOnly = scorer(true).score(pat, new Set<Id>());
+            Assert.areEqual(0, mondayOnly.availabilityScore, 'A Monday window does not count on Saturday');
+            // Important Expert counts 2 of 3; the skill the role does not want is ignored.
+            Assert.areEqual(27, mondayOnly.skillScore, 'Only wanted skills count');
+            Contact sam = person(new Map<String, Object>(), skills, new List<Map<String, Object>>{ monday, saturday });
+            Assert.areEqual(
+                10,
+                scorer(true).score(sam, new Set<Id>()).availabilityScore,
+                'The Saturday window overlaps'
+            );
+        }
+    }
 }
