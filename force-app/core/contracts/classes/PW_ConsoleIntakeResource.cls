@@ -35,19 +35,22 @@ global with sharing class PW_ConsoleIntakeResource {
     /**
      * The JSON body of Intake.submitPaperApplication: staff type in a paper application; same
      * matching rules (A44: email only links; name and phone only flag), but staff see the
-     * duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and
-     * 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a
-     * Contact already in the org. A36: the match runs in system mode, as the public form's does, so
-     * a paper application never makes a second Contact for someone the staff member cannot open;
-     * what comes back is read in user mode: such a Contact answers contactHidden true with a blank
-     * contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it
-     * publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so
-     * a publish was refused; instead it saves one Outgoing Provider Request per application with
-     * Kind Application Submitted (Record ID the application; details the Person ID and Form ID)
-     * through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated
-     * Process user.
+     * duplicates. A45: the DML budget is 8, as submitApplication's: it saves the same rows (a new
+     * Contact counts 3 with the household step, then the application, answers, files, and outbox
+     * row) through the same save, which takes INT-012's savepoint. The old 6 was short by the files
+     * row before the savepoint; this is counted, not measured. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an
+     * Existing Person when the email matched a Contact already in the org. A36: the match runs in
+     * system mode, as the public form's does, so a paper application never makes a second Contact
+     * for someone the staff member cannot open; what comes back is read in user mode: such a
+     * Contact answers contactHidden true with a blank contactName, and duplicates list only
+     * Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff
+     * have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one
+     * Outgoing Provider Request per application with Kind Application Submitted (Record ID the
+     * application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and
+     * publishOutboxEvents publishes the event as the Automated Process user.
      *
-     * Callers: staff. Budget: 13 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
+     * Callers: staff. Budget: 13 SOQL, 8 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */
     public class SubmitPaperApplicationCall implements PW_ContractSupport.Call {
