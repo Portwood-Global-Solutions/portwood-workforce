@@ -73,17 +73,44 @@ describe('staff sharing in the model', () => {
         assert.deepEqual([...(staff.access.get('chapterCoordinator') ?? [])], ['R']);
     });
 
-    it('declares the All Staff sharing reason on the five chapter-shared objects', () => {
+    // A23 (CHP-010 to CHP-012) shares these with All Staff; PLT-002 added its five.
+    it('declares the All Staff sharing reason on the A23 and PLT-002 objects', () => {
         const shared = model.objects
             .filter((object) => object.sharingReasons.some((reason) => reason.name === 'PW_All_Staff__c'))
             .map((object) => object.apiName)
             .sort();
         assert.deepEqual(shared, [
             'PW_Application__c',
+            'PW_Availability__c',
+            'PW_Background_Check__c',
+            'PW_Chapter__c',
+            'PW_Course_Enrollment__c',
+            'PW_Course__c',
+            'PW_Expense_Claim__c',
+            'PW_Impact_Metric__c',
+            'PW_Import_Batch__c',
+            'PW_Intake_Form__c',
+            'PW_Milestone__c',
+            'PW_Payout_Batch__c',
             'PW_Placement__c',
             'PW_Program__c',
+            'PW_Qualification__c',
+            'PW_Reference__c',
+            'PW_Requirement__c',
+            'PW_Screening_Plan__c',
+            'PW_Service_Requirement__c',
+            'PW_Shift_Swap__c',
+            'PW_Staff_Note__c',
+            'PW_Survey_Response__c',
+            'PW_Tag__c',
             'PW_Team_Day_Request__c',
-            'PW_Time_Entry__c'
+            'PW_Time_Entry__c',
+            'PW_Volunteer_Badge__c',
+            'PW_Volunteer_Group__c',
+            'PW_Volunteer_Milestone__c',
+            'PW_Volunteer_Screening__c',
+            'PW_Volunteer_Skill__c',
+            'PW_Waiver_Template__c'
         ]);
     });
 
