@@ -198,7 +198,7 @@ export function createPayoutWizard(
     ],
     review: {
       helpSlug: STIPENDS_HELP,
-      helpStep: 3,
+      helpStep: 4,
       sentences: (a, i18n) => [
         {
           key: 'stipendsScreen.payout.review.range',

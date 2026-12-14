@@ -1,19 +1,32 @@
-.pw-stipends__bar {
+/* The toolbar above the claims: fields bottom-aligned on one row. */
+.pw-stipends__toolbar,
+.pw-stipends__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-4);
+}
+
+/* The bar that shows when claims are picked: the count, the note, and the decisions. */
+.pw-stipends__picked .pw-field {
+  flex: 1 1 16rem;
+}
+
+.pw-stipends__count {
+  align-self: center;
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-stipends__pager,
+.pw-stipends__download {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--pw-space-3);
-  margin-block: var(--pw-space-4);
 }
 
-.pw-stipends__inline {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--pw-space-2);
-}
-
-.pw-stipends__note {
-  display: grid;
-  gap: var(--pw-space-1);
-  min-inline-size: 16rem;
+@media (max-width: 40rem) {
+  .pw-stipends__picked > .pw-button {
+    flex: 1 1 auto;
+  }
 }

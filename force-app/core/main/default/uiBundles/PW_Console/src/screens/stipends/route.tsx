@@ -2,7 +2,7 @@ import { useConsoleClient } from '@/api/ApiProvider';
 import type { ConsoleScreenRoute } from '@/console/navigation';
 import { PayoutBatchScreen } from './PayoutBatchScreen';
 import { PayoutWizardScreen } from './PayoutWizardScreen';
-import { PAYOUT_WIZARD_ID } from './stipends';
+import { PAYOUT_WIZARD_ID, STIPENDS_HELP } from './stipends';
 import { StipendsScreen } from './StipendsScreen';
 
 function Claims() {
@@ -21,6 +21,7 @@ function Batch() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'stipends',
+    help: STIPENDS_HELP,
     element: <Claims />,
     menu: {
       section: 'setup',
@@ -31,8 +32,9 @@ export const routes: ConsoleScreenRoute[] = [
   },
   {
     path: 'stipends/payout',
+    help: STIPENDS_HELP,
     element: <Payout />,
     wizardIds: [PAYOUT_WIZARD_ID],
   },
-  { path: 'stipends/batch/:batchId', element: <Batch /> },
+  { path: 'stipends/batch/:batchId', help: STIPENDS_HELP, element: <Batch /> },
 ];

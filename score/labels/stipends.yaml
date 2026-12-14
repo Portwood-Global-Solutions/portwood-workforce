@@ -2,8 +2,8 @@
 # Format: score/labels/README.md.
 
 stipendsScreen.menu:
-  en: 'Stipends'
-  es: 'Estipendios'
+  en: 'Stipends and expenses'
+  es: 'Estipendios y gastos'
   es_review: true
   description: 'Menu item that opens Stipends and expenses.'
 
@@ -20,16 +20,16 @@ stipendsScreen.list.intro:
   description: 'Line under the heading.'
 
 stipendsScreen.list.caption:
-  en: 'Expense claims to check'
-  es: 'Reclamos de gastos por revisar'
+  en: 'Claims to check ({count})'
+  es: 'Reclamos por revisar ({count})'
   es_review: true
-  description: 'Caption of the claims table.'
+  description: 'Caption of the claims table, with how many there are.'
 
 stipendsScreen.list.empty:
-  en: 'No claims are waiting. New claims show up here.'
-  es: 'No hay reclamos esperando. Los nuevos aparecen aquí.'
+  en: 'No claims are waiting. You can still build a payout for shift stipends.'
+  es: 'No hay reclamos en espera. Igual puedes armar un pago de estipendios por turnos.'
   es_review: true
-  description: 'Shown when no claim waits.'
+  description: 'Shown when no claims are waiting.'
 
 stipendsScreen.list.pick:
   en: 'Pick'
@@ -98,10 +98,10 @@ stipendsScreen.list.sortAmount:
   description: 'Sort choice: by amount.'
 
 stipendsScreen.list.note:
-  en: 'Note (needed when a claim puts someone over the yearly limit)'
-  es: 'Nota (hace falta si un reclamo pasa el límite del año)'
+  en: 'Note for the person'
+  es: 'Nota para la persona'
   es_review: true
-  description: 'Label of the decision note.'
+  description: 'Label of the note sent with the decision.'
 
 stipendsScreen.list.approve:
   en: 'Approve'
@@ -320,9 +320,9 @@ stipendsScreen.list.picked:
 stipendsScreen.list.pickAll:
   plural:
     one: { en: 'Pick the claim', es: 'Elegir el reclamo' }
-    other: { en: 'Pick all {count} claims', es: 'Elegir los {count} reclamos' }
+    other: { en: 'Pick all {count}', es: 'Elegir los {count}' }
   es_review: true
-  description: 'Check box that picks every claim.'
+  description: 'Link in the picked bar that picks every claim on every page.'
 
 stipendsScreen.payout.done:
   plural:
@@ -353,3 +353,65 @@ stipendsScreen.payout.overLimit:
       }
   es_review: true
   description: 'Warning about payouts over the yearly limit.'
+
+stipendsScreen.list.emptyAction:
+  en: 'Build a payout'
+  es: 'Armar un pago'
+  es_review: true
+  description: 'Button in the empty list that opens Build a payout.'
+
+stipendsScreen.list.pickPage:
+  en: 'Pick all on this page'
+  es: 'Elegir todos en esta página'
+  es_review: true
+  description: 'Check box that picks every claim on the page.'
+
+stipendsScreen.list.noteHint:
+  en: 'Needed when a claim puts someone over the yearly limit.'
+  es: 'Se necesita cuando un reclamo pasa a alguien del límite anual.'
+  es_review: true
+  description: 'Hint under the decision note.'
+
+stipendsScreen.list.approveCount:
+  plural:
+    one: { en: 'Approve 1', es: 'Aprobar 1' }
+    other: { en: 'Approve {count}', es: 'Aprobar {count}' }
+  es_review: true
+  description: 'Button that approves the picked claims, with how many.'
+
+stipendsScreen.list.rejectCount:
+  plural:
+    one: { en: 'Reject 1', es: 'Rechazar 1' }
+    other: { en: 'Reject {count}', es: 'Rechazar {count}' }
+  es_review: true
+  description: 'Button that rejects the picked claims, with how many.'
+
+stipendsScreen.how.title:
+  en: 'How Stipends and expenses work'
+  es: 'Cómo funcionan los estipendios y gastos'
+  es_review: true
+  description: 'Title of the How it works band.'
+
+stipendsScreen.how.pick:
+  en: 'Tick claims and click Approve or Reject.'
+  es: 'Marca reclamos y haz clic en Aprobar o Rechazar.'
+  es_review: true
+  description: 'How it works, step 1.'
+
+stipendsScreen.how.build:
+  en: 'Click Build a payout and pick the dates.'
+  es: 'Haz clic en Armar un pago y elige las fechas.'
+  es_review: true
+  description: 'How it works, step 2.'
+
+stipendsScreen.how.download:
+  en: 'Open the batch and click Download CSV.'
+  es: 'Abre el lote y haz clic en Descargar CSV.'
+  es_review: true
+  description: 'How it works, step 3.'
+
+stipendsScreen.payout.intro:
+  en: 'Pick the dates to pay. Approved claims and shift stipends go into one batch.'
+  es: 'Elige las fechas a pagar. Los reclamos aprobados y los estipendios por turnos van en un solo lote.'
+  es_review: true
+  description: 'Line under the Build a payout heading.'

@@ -8,9 +8,14 @@ import { useI18n } from '@/i18n';
 import {
   Button,
   ButtonLink,
+  CheckboxField,
+  HowItWorks,
+  LinkButton,
   Notice,
   Page,
+  SelectField,
   Table,
+  TextField,
   usePageHelp,
   type StatusTone,
   type TableColumn,
@@ -183,11 +188,24 @@ export function StipendsScreen({ client }: { client: ConsoleClient }) {
     },
   ];
 
-  const allPicked = rows.length > 0 && picked.size === rows.length;
+  const shown = pageOf(sorted, page);
+  const allPicked =
+    shown.length > 0 && shown.every(row => picked.has(row.claimId));
+  const pickPage = (on: boolean) =>
+    setPicked(now => {
+      const next = new Set(now);
+      for (const row of shown) {
+        if (on) next.add(row.claimId);
+        else next.delete(row.claimId);
+      }
+      return next;
+    });
 
   return (
     <Page
       title={t('stipendsScreen.list.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="check"
       intro={t('stipendsScreen.list.intro')}
       actions={
         <ButtonLink
@@ -197,6 +215,14 @@ export function StipendsScreen({ client }: { client: ConsoleClient }) {
         />
       }
     >
+      <HowItWorks
+        title={t('stipendsScreen.how.title')}
+        steps={[
+          t('stipendsScreen.how.pick'),
+          t('stipendsScreen.how.build'),
+          t('stipendsScreen.how.download'),
+        ]}
+      />
       {message && (
         <Notice
           tone={message.tone}
@@ -206,85 +232,93 @@ export function StipendsScreen({ client }: { client: ConsoleClient }) {
         </Notice>
       )}
       {rows.length > 0 && (
-        <div className="pw-stipends__bar">
-          <label className="pw-stipends__inline">
-            <input
-              type="checkbox"
-              className="pw-checkbox__input"
-              checked={allPicked}
-              onChange={event =>
-                setPicked(
-                  event.target.checked
-                    ? new Set(rows.map(row => row.claimId))
-                    : new Set()
-                )
+        <div className="pw-stipends__toolbar">
+          <CheckboxField
+            name="pickPage"
+            label={t('stipendsScreen.list.pickPage')}
+            checked={allPicked}
+            onChange={pickPage}
+          />
+          <SelectField
+            name="sortBy"
+            required
+            label={t('stipendsScreen.list.sort')}
+            value={sortBy}
+            options={Object.entries(SORT_KEYS).map(([value, key]) => ({
+              value,
+              label: t(key),
+            }))}
+            onChange={value => {
+              if (isSortChoice(value)) {
+                setSortBy(value);
+                setPage(0);
               }
-            />
-            {i18n.plural('stipendsScreen.list.pickAll', rows.length)}
-          </label>
-          <span role="status">
+            }}
+          />
+        </div>
+      )}
+      {picked.size > 0 && (
+        <div
+          className="pw-stipends__picked"
+          role="group"
+          aria-label={i18n.plural('stipendsScreen.list.picked', picked.size)}
+        >
+          <span className="pw-stipends__count">
             {i18n.plural('stipendsScreen.list.picked', picked.size)}
           </span>
-          <label className="pw-stipends__inline">
-            {t('stipendsScreen.list.sort')}
-            <select
-              className="pw-input"
-              value={sortBy}
-              onChange={event => {
-                if (isSortChoice(event.target.value)) {
-                  setSortBy(event.target.value);
-                  setPage(0);
-                }
-              }}
-            >
-              {Object.entries(SORT_KEYS).map(([value, key]) => (
-                <option key={value} value={value}>
-                  {t(key)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="pw-stipends__note">
-            {t('stipendsScreen.list.note')}
-            <input
-              className="pw-input"
-              type="text"
-              maxLength={NOTE_MAX}
-              value={note}
-              onChange={event => setNote(event.target.value)}
+          {allPicked && picked.size < rows.length && (
+            <LinkButton
+              icon="check"
+              label={i18n.plural('stipendsScreen.list.pickAll', rows.length)}
+              onClick={() => setPicked(new Set(rows.map(row => row.claimId)))}
             />
-          </label>
+          )}
+          <TextField
+            name="note"
+            label={t('stipendsScreen.list.note')}
+            hint={t('stipendsScreen.list.noteHint')}
+            maxLength={NOTE_MAX}
+            value={note}
+            onChange={setNote}
+          />
           <Button
             variant="go"
             icon="check"
-            label={t('stipendsScreen.list.approve')}
+            label={i18n.plural('stipendsScreen.list.approveCount', picked.size)}
             busy={busy === 'Approved'}
             busyLabel={t('stipendsScreen.list.approving')}
-            disabled={picked.size === 0 || busy !== null}
+            disabled={busy !== null}
             onClick={() => void decide('Approved')}
           />
           <Button
             icon="close"
-            label={t('stipendsScreen.list.reject')}
+            label={i18n.plural('stipendsScreen.list.rejectCount', picked.size)}
             busy={busy === 'Declined'}
             busyLabel={t('stipendsScreen.list.rejecting')}
-            disabled={picked.size === 0 || busy !== null}
+            disabled={busy !== null}
             onClick={() => void decide('Declined')}
           />
         </div>
       )}
       <Table
-        caption={t('stipendsScreen.list.caption')}
+        caption={t('stipendsScreen.list.caption', { count: rows.length })}
         columns={columns}
-        rows={pageOf(sorted, page)}
+        rows={shown}
         rowKey={c => c.claimId}
         state={state}
         emptyMessage={t('stipendsScreen.list.empty')}
+        emptyAction={
+          <ButtonLink
+            to={PAYOUT_ROUTE}
+            icon="add"
+            label={t('stipendsScreen.list.emptyAction')}
+          />
+        }
         onRetry={retry}
       />
       {pages > 1 && (
         <nav
-          className="pw-stipends__bar"
+          className="pw-stipends__pager"
           aria-label={t('stipendsScreen.list.pager')}
         >
           <Button

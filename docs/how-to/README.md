@@ -90,6 +90,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Find your way around the Console](find-your-way-around-the-console.md) | coordinator | console | 3 |
 | [Manage shifts on the Calendar](manage-shifts-on-the-calendar.md) | coordinator | scheduling | 5 |
 | [Make a shift schedule (practice run)](new-shift-schedule.md) | coordinator | console | 10 |
+| [Pay stipends and expenses](pay-stipends-and-expenses.md) | admin | provider-slots | 5 |
 | [Plan a recurring schedule](plan-a-recurring-schedule.md) | coordinator | scheduling | 4 |
 | [See a person's schedule in the Console](see-a-person-schedule-in-the-console.md) | coordinator | assignment | 2 |
 | [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |

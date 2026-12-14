@@ -21,7 +21,7 @@ export function PayoutBatchScreen({ client }: { client: ConsoleClient }) {
   const [file, setFile] = useState<FileLink | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  usePageHelp(STIPENDS_HELP, 3);
+  usePageHelp(STIPENDS_HELP, 5);
 
   const download = async () => {
     setBusy(true);
@@ -40,6 +40,8 @@ export function PayoutBatchScreen({ client }: { client: ConsoleClient }) {
   return (
     <Page
       title={t('stipendsScreen.batch.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="check"
       intro={t('stipendsScreen.batch.intro')}
       width="measure"
     >
@@ -53,7 +55,7 @@ export function PayoutBatchScreen({ client }: { client: ConsoleClient }) {
           {problem}
         </Notice>
       )}
-      <div className="pw-stipends__bar">
+      <div className="pw-stipends__download">
         <Button
           variant="go"
           icon="upload"

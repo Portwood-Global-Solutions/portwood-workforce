@@ -60,7 +60,13 @@ export function PayoutWizardScreen({ client }: { client: ConsoleClient }) {
   }
 
   return (
-    <Page title={t('stipendsScreen.payout.title')} width="measure">
+    <Page
+      title={t('stipendsScreen.payout.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="check"
+      intro={t('stipendsScreen.payout.intro')}
+      width="measure"
+    >
       {body}
     </Page>
   );

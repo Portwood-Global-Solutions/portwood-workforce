@@ -138,7 +138,7 @@ describe('Stipends and expenses (PRV-007)', () => {
   it('lists Submitted claims by date with the person, kind, and amount', async () => {
     const { transport } = showList();
     const table = await screen.findByRole('table', {
-      name: en['stipendsScreen.list.caption'],
+      name: 'Claims to check (3)',
     });
     expect(
       within(table)
@@ -178,7 +178,7 @@ describe('Stipends and expenses (PRV-007)', () => {
       screen.getByRole('checkbox', { name: /Pick the claim from Cy Lee/ })
     );
     await user.type(
-      screen.getByLabelText(en['stipendsScreen.list.note']),
+      screen.getByLabelText(new RegExp(`^${en['stipendsScreen.list.note']}`)),
       'Board said yes'
     );
     await user.click(screen.getByRole('button', { name: /^Approve/ }));
@@ -231,7 +231,7 @@ describe('Stipends and expenses (PRV-007)', () => {
       },
     });
     await user.click(
-      await screen.findByRole('checkbox', { name: 'Pick all 3 claims' })
+      await screen.findByRole('checkbox', { name: 'Pick all on this page' })
     );
     await user.click(screen.getByRole('button', { name: /^Approve/ }));
     expect(
@@ -277,8 +277,10 @@ describe('Stipends and expenses (PRV-007)', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByText('Page 2 of 8')).toBeInTheDocument();
     await user.click(
-      screen.getByRole('checkbox', { name: 'Pick all 200 claims' })
+      screen.getByRole('checkbox', { name: 'Pick all on this page' })
     );
+    expect(screen.getByText('25 picked')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Pick all 200' }));
     expect(screen.getByText('200 picked')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Approve/ }));
     expect(await screen.findByText('200 claims approved.')).toBeInTheDocument();
