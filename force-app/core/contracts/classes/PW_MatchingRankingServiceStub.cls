@@ -18,13 +18,34 @@ public inherited sharing class PW_MatchingRankingServiceStub implements PW_IMatc
     }
 
     /**
-     * Not built yet: score given volunteers for a shift, for coverage waves and auto-fill.
+     * Not built yet: score given volunteers for a shift, for coverage waves and auto-fill. Weights
+     * (A31, from MAT-001): skills 40 (an Important skill counts twice); availability 20 when a
+     * weekly window covers the shift, 10 when it overlaps; distance 15 within 5 km, 10 within 15
+     * km, 5 within 40 km, else 0; reliability scaled to 15 (8 when the person has no history);
+     * recency 10 within 30 days, 7 within 90, 4 within 180, 2 when older. Eligible means Active and
+     * free at the shift's time (Eligibility.checkEligibility is too costly per pair); the service
+     * that sends the offer still checks eligibility when the person books.
      * @param shiftId Shift id.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_MatchCandidateDto> scoreForShift(Id shiftId, List<Id> contactIds) {
         throw PW_ContractSupport.notImplemented('Matching.scoreForShift');
+    }
+
+    /**
+     * Not built yet: a31: score the same volunteers for many shifts in one call, for coverage waves
+     * and auto-fill, with a fixed number of queries whatever the number of shifts: one read of the
+     * shifts with their roles' skills and locations, one of the people with their skills and
+     * availability, one of their bookings across the shifts' times, and one of their past service.
+     * Same scores and weights as scoreForShift. Answers one ShiftScores per shift, in the order
+     * given; an unknown shift gets an empty list.
+     * @param shiftIds Shift ids. At most 50 items.
+     * @param contactIds Contact ids. At most 400 items.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_ShiftScoresDto> scoreForShifts(List<Id> shiftIds, List<Id> contactIds) {
+        throw PW_ContractSupport.notImplemented('Matching.scoreForShifts');
     }
 
     /**

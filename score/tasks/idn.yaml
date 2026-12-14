@@ -16,10 +16,13 @@ cards:
       PW_PortalIdentitySignInSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_PortalIdentitySignInSystem (without sharing, with a header comment), filtered
       to the resolved identity's Contact or what it may act for; the generated PW_GuestPortalIdentityResource
-      already resolves the session. requestSignIn does the same work for known and unknown emails (one
-      rate-limit write, one Login Challenge insert, one Queueable; an unknown email's challenge has no Contact
-      and its Queueable sends nothing) and sends PW_Login_Link (score/templates/portal-identity.yaml)
-      through Messaging.sendTemplated."
+      already resolves the session. requestSignIn is the core's PW_MagicLinkService.requestLink and does the
+      same database work for known and unknown emails (the rate-limit counts and one Login Challenge insert;
+      an unknown email's challenge has no Contact). The sign-in email goes through the core's
+      PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not
+      through Messaging.sendTemplated. The rate limits are the core's: 5 requests per 15 minutes and 10 a day
+      for one address, 30 per 15 minutes for one network, and 30 link trades per 15 minutes for one network.
+      Budget 6 DML for requestSignIn, the core's own work (A21)."
     score_slices:
       - score/contracts/portal-identity.yaml#SignIn
       - score/model/people.yaml#Contact
@@ -38,8 +41,7 @@ cards:
       - PortalIdentity.issueWelcomeLinks
       - PortalIdentity.revokeMySession
       - PortalIdentity.revokeSessions
-    consumes:
-      - Messaging.sendTemplated
+    consumes: []
     files:
       - force-app/core/identity/classes/PW_PortalIdentitySignInService.cls
       - force-app/core/identity/classes/PW_PortalIdentitySignInSelector.cls
@@ -85,7 +87,7 @@ cards:
     test_plan:
       unit:
         - 'requestSignIn: Email a one-time link and 8-digit code; identical answer and timing for every email;
-          rate-limited by email and IP; budget 4 SOQL, 3 DML, 800 ms CPU'
+          rate-limited by email and IP; budget 4 SOQL, 6 DML, 800 ms CPU'
         - 'issueWelcomeLinks: one Login Challenge per Active person with an email, valid welcomeLinkDays; the
           plain link key appears only in the answer; budget 2 SOQL, 1 DML, 2000 ms CPU'
         - 'exchangeLink: Trade the emailed link for a 30-day session on this device; budget 4 SOQL, 3 DML, 800
@@ -135,7 +137,7 @@ cards:
           scope answers 401 before any query'
         - 'revokeMySession: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "revokeMySession: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "revokeMySession: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/idn/IDN-001.spec.ts
@@ -635,7 +637,14 @@ cards:
       (4) The IDN-005 page shows the messageKey and pendingEmail; a new guest page, confirm-email, reads the key
       from #link=, removes it from the address bar, posts it in the body, and shows the answer. Its links are
       built like PW_MagicLinkService.signInUrl, on the confirm-email path. (5) Red team scripts for session
-      theft and enumeration. Model, contract, templates, and labels are already in the score (A13)."
+      theft and enumeration. Model, contract, templates, and labels are already in the score (A13). (6) RT-18: the address-change templates are urgent and their links are secret
+      (score/templates/portal-identity.yaml), so pass them only in mergeValues and never log them; send
+      PW_Address_Change_Verify to the new address as an emailAddress send with TemplatedSend.language set to the
+      person's Preferred Language. (7) In score/screens/my-profile.yaml (IDN-005's, on its branch), a save no
+      longer clears the session: the session line becomes 'Signed-in calls carry the session in the POST body
+      only. A 401 clears it and the route guard shows Sign in. Saving a new email keeps the session: the change
+      waits for both addresses, and when it is verified every session of the Contact ends (RT-02), so the next
+      call answers 401.' (8) A29: sendTemplated now refuses urgent templates, so send PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed through PW_MessagingSendsService.sendUrgent (MSG-013), the one path for urgent mail; a Code Analyzer rule lets only force-app/core/identity call it."
     score_slices:
       - score/contracts/portal-identity.yaml#saveMyProfile
       - score/contracts/portal-identity.yaml#EmailChange
@@ -659,6 +668,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/confirm-email/
       - score/labels/my-profile.yaml
       - score/labels/confirm-email.yaml
+      - score/screens/my-profile.yaml
     test_files:
       - force-app/core/identity/classes/PW_PortalIdentityProfileServiceTest.cls
       - force-app/core/identity/classes/PW_PortalIdentityEmailChangeServiceTest.cls
@@ -687,10 +697,12 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
       - tests/security/api/identity.security.test.ts
       - score/acceptance/idn.feature
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
     depends_on:
       - IDN-002
       - IDN-005
       - MSG-001
+      - MSG-013
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -714,6 +726,8 @@ cards:
         - the raw key is never stored in a record, Message, Error Log, or debug line
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - the address-change mail goes through sendUrgent, and sendTemplated is never called with an urgent
+          template (A29)
       bulk:
         - confirming for a Contact with 200 portal sessions ends all of them in one DML and stays within budget
       negative:
@@ -829,8 +843,8 @@ cards:
     user_facing: true
     screens:
       - portal-access
-    goal: 'A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
-      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users.'
+    goal: "A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
+      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users. A23: update score/screens/portal-access.yaml (IDN-003's) so it describes the people picker (People.listPeople) instead of the Contact Id box."
     score_slices:
       - score/contracts/people.yaml#listPeople
       - score/contracts/portal-identity.yaml#revokeSessions
@@ -847,6 +861,7 @@ cards:
       - score/labels/portal-access.yaml
       - docs/how-to/find-people-for-portal-sign-ins.md
       - docs/how-to/images/find-people-for-portal-sign-ins/
+      - score/screens/portal-access.yaml
     test_files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/PeoplePicker.test.tsx
       - tests/regression/api/idn/IDN-010.spec.ts
@@ -901,6 +916,200 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 250
+  - id: IDN-011
+    title: One set of words for the sign-in email
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A22: since A21 the core's PW_MagicLinkEmailJob sends the sign-in email with PW_Email_Magic_Link_Subject
+      and PW_Email_Magic_Link_Body (score/labels/platform.yaml). The template PW_Login_Link and its labels
+      PW_Email_Login_Link_Subject and PW_Email_Login_Link_Body say the same thing and nothing sends them, so
+      translators would keep two copies in step. Search the Apex classes, both UI bundles, and the flows for
+      any reader of PW_Login_Link or PW_Email_Login_Link_*; if none, remove the template from
+      score/templates/portal-identity.yaml and the email.loginLink keys from
+      score/labels/email-portal-identity.yaml, and regenerate. Carry over any wording from them that reads
+      better into the platform labels, keeping the {0}, {1}, and {2} placeholders. If a reader exists, point
+      it at the PW_Email_Magic_Link_* labels first. A follow-up of IDN-001 and IDN-009."
+    score_slices:
+      - score/templates/portal-identity.yaml
+      - score/labels/email-portal-identity.yaml
+      - score/labels/platform.yaml
+    implements: []
+    consumes: []
+    follows:
+      - IDN-009
+    files:
+      - score/templates/portal-identity.yaml
+      - score/labels/email-portal-identity.yaml
+    test_files:
+      - tests/regression/api/idn/IDN-011.spec.ts
+    read_only:
+      - score/labels/platform.yaml
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+      - IDN-009
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - The sign-in email has one set of words
+    test_plan:
+      unit:
+        - no Apex class, UI bundle, or flow reads PW_Login_Link or PW_Email_Login_Link_*, and the generated
+          CustomLabels and Spanish translation no longer hold them
+      bulk: []
+      negative:
+        - requestSignIn still sends one email with the code and link after the template is gone
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+  - id: IDN-012
+    title: 'Portal identity: welcome links work as the Automated Process user'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A39, from the INT-009 builder: issueWelcomeLinks is system-only, but it reads Contacts in user mode (PW_PortalIdentitySignInSelector through PW_Selector.queryWhere), so as the Automated Process user, which Intake's auto-approve runs as, it throws or finds no one and the welcome email goes without a link. Read those Contacts in system mode through PW_PortalIdentitySignInSystem (without sharing, with a header comment saying why), still only Active people with an email. Nothing else changes: the portal address comes from Portwood Settings or the portal site's own domain, which already works with no site context. A follow-up of IDN-001."
+    score_slices:
+      - score/contracts/portal-identity.yaml#issueWelcomeLinks
+      - score/model/people.yaml#Contact
+    implements: []
+    consumes: []
+    follows:
+      - IDN-001
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentitySignInService.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSystem.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityWelcomeLinksTest.cls
+      - tests/regression/api/idn/IDN-012.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Selector.cls
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Welcome links work when the system approves an application'
+    test_plan:
+      unit:
+        - 'issueWelcomeLinks run as a user with no Portwood permission set answers one link per Active person with an email; budget 2 SOQL, 1 DML, 2000 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 people in one call stay within the budget'
+      negative:
+        - 'people with no email, or not Active, still get no link'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: IDN-013
+    title: 'Probe the network address portal calls see behind the Experience site'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team: not proven either way. Every per-network limit (sign-in, intake, claims) keys on PW_SourceNetwork.subject, which reads RestContext.request.remoteAddress. Portal calls reach Apex through the site's /sf/api proxy, so that may be the proxy's or Salesforce's own address for every visitor, which would put all visitors on one allowance (one flood locks everyone out) or none. (1) Probe in a scratch org with the portal site: call a small scratch-only Apex REST probe through the site's proxy from two networks (the maintainer's machine and a phone hotspot, or a CI runner) and record remoteAddress, X-Forwarded-For, X-Salesforce-SIP, and True-Client-IP for each; never log them in packaged code. (2) If remoteAddress is the visitor's own, write that down in PW_SourceNetwork's header and in docs/security/m0-red-team.md. If it is not, change PW_SourceNetwork to read the header Salesforce sets for the visitor (only the one Salesforce sets, never one a caller can add), keep the IPv6 /64 rule, and fall back to remoteAddress. Tell the conductor before changing it, since every limit's key changes. The probe class stays in force-app/scratch-only. Follows IDN-006 and IDN-008."
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/intake.yaml#submitApplication
+    implements: []
+    consumes: []
+    follows:
+      - IDN-006
+      - IDN-008
+    files:
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - force-app/scratch-only/main/default/classes/PW_NetworkProbeResource.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_SourceNetworkTest.cls
+      - tests/regression/api/idn/IDN-013.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - docs/security/m0-red-team.md
+      - sfdx-project.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-006
+      - IDN-008
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Two visitors on different networks get different network keys'
+    test_plan:
+      unit:
+        - "PW_SourceNetwork reads the visitor's address from the source the probe found, keeps the IPv6 /64 rule, and falls back to remoteAddress"
+        - 'a header a caller adds themselves (X-Forwarded-For from the client) never changes the key'
+      bulk: []
+      negative:
+        - 'with no address at all, the key is unknown, and every limit still counts it'
+      guest:
+        - 'the probe answers only in a scratch org and is never packaged'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: IDN-014
+    title: 'Sign-in picks the Contact that had the email first'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A46, from the GRP-010 red team (RT-39): when two Contacts share an email, PW_IdentitySystem.contactIdsByEmail answers the most recently changed one (ORDER BY LastModifiedDate DESC), so whoever made or last edited the second Contact decides whose records a magic link opens. GRP-017 stops the group path making such a Contact, but Contacts can still share an email through staff, imports, or old data. Make the choice fixed and safe: the Contact made first (CreatedDate ASC, then Id ASC), the same order intake uses to link an application to an email (RT-33, INT-012). Editing either Contact then changes nothing. requestSignIn keeps the same answer and the same database work for every email. Only PW_MagicLinkService calls it; leave that file alone.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/portal-identity.yaml#exchangeLink
+    implements: []
+    consumes: []
+    follows:
+      - PLT-001
+    files:
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_IdentitySystemTest.cls
+      - tests/regression/api/idn/IDN-014.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/idn.feature
+    depends_on:
+      - PLT-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Two Contacts with one email: the link signs in to the one made first'
+    test_plan:
+      unit:
+        - 'two Contacts with one email in different case: contactIdsByEmail answers the one made first, before and after the newer one is edited'
+        - 'several emails, one shared by three Contacts: one query, each email maps to its first Contact'
+      bulk:
+        - '200 emails, 20 of them shared: one query within MAX_ROWS'
+      negative:
+        - 'an email no Contact has is absent from the answer'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 60
+
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -922,11 +1131,16 @@ cards:
       - IDN-008
       - IDN-009
       - IDN-010
+      - IDN-011
+      - IDN-012
+      - IDN-013
+      - IDN-014
     files: []
     test_files: []
     read_only:
       - score/acceptance/idn.feature
     depends_on:
+      - PLT-012
       - IDN-001
       - IDN-002
       - IDN-003
@@ -936,6 +1150,10 @@ cards:
       - IDN-008
       - IDN-009
       - IDN-010
+      - IDN-011
+      - IDN-012
+      - IDN-013
+      - IDN-014
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -950,6 +1168,10 @@ cards:
         - 'IDN-008: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityEmailChangeServiceTest.cls, PW_PortalIdentityEmailChangeSelectorTest.cls, PW_PortalIdentityEmailChangeSystemTest.cls); regression scripts tests/regression/api/idn/IDN-008.spec.ts and tests/regression/ui/idn/IDN-008.spec.ts pass every scenario, with no fixme; a red team pass over confirmEmailChange and the email change in saveMyProfile, with tests/security/api/email-change.security.test.ts passing'
         - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_MagicLinkServiceAbuseTest.cls, PW_SharedLimitTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
         - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
+        - 'IDN-011: regression scripts tests/regression/api/idn/IDN-011.spec.ts pass every scenario, with no fixme'
+        - 'IDN-012: tests written apart from the code (PW_PortalIdentityWelcomeLinksTest.cls); regression scripts tests/regression/api/idn/IDN-012.spec.ts pass every scenario, with no fixme'
+        - 'IDN-013: tests written apart from the code (PW_SourceNetworkTest.cls); regression scripts tests/regression/api/idn/IDN-013.spec.ts pass every scenario, with no fixme'
+        - 'IDN-014: tests written apart from the code (PW_IdentitySystemTest.cls); regression scripts tests/regression/api/idn/IDN-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -958,4 +1180,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 5200

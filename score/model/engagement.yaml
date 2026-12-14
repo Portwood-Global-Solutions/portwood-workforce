@@ -208,6 +208,13 @@ objects:
         history: true
         help: Scheduled sends wait for Send At. Stopped means staff pressed Stop sending.
         sample: { kind: pick, weights: [10, 10, 5, 70, 5] }
+      PW_Kind__c:
+        type: Picklist
+        label: Kind
+        values: [Operational, News]
+        default: Operational
+        help: Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email.
+        sample: { kind: pick, weights: [75, 25] }
       PW_Send_At__c:
         type: DateTime
         label: Send At
@@ -240,6 +247,7 @@ objects:
     description: A rating and comment after a shift or event. Feeds satisfaction by program and by lead.
     name: { type: AutoNumber, label: Response Number, format: 'SRV-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -325,6 +333,7 @@ objects:
     description: A private note staff keep about a person. Never shown in the portal.
     name: { type: AutoNumber, label: Note Number, format: 'NOTE-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -359,6 +368,7 @@ objects:
     description: A staff label such as Spanish speaker or board member. Tags filter lists, pick who gets a message, and group reports.
     name: { type: Text, label: Tag Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CRED
       chapterCoordinator: CRE

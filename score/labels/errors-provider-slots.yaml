@@ -50,3 +50,31 @@ providerSlots.error.needsNote:
   es: Esto supera el límite anual de pagos para esta persona. Agrega una nota para aprobarlo.
   es_review: true
   description: Staff approved a claim over the yearly stipend limit without a note.
+
+providerSlots.error.portwoodOnly:
+  customLabel: PW_Error_Prv_Portwood_Only
+  en: Only Portwood can change this. Use the Portwood screens instead.
+  es: Solo Portwood puede cambiar esto. Usa las pantallas de Portwood.
+  es_review: true
+  description: A claim or check field was changed outside Portwood code (A32).
+
+providerSlots.error.noMileageRule:
+  customLabel: PW_Error_Prv_No_Mileage_Rule
+  en: Mileage isn't set up for that date. Ask your coordinator.
+  es: El kilometraje no está configurado para esa fecha. Pregunta a tu coordinador.
+  es_review: true
+  description: A mileage claim has no Per Mile Stipend Rule in effect on its date (A32).
+
+providerSlots.error.wrongAmount:
+  customLabel: PW_Error_Prv_Wrong_Amount
+  en: That amount doesn't match what Portwood asked for.
+  es: Esa cantidad no coincide con lo que Portwood pidió.
+  es_review: true
+  description: A payment result's amount is wrong or refunds more than was paid (A32).
+
+providerSlots.error.periodTaken:
+  customLabel: PW_Error_Prv_Period_Taken
+  en: Another payout batch already covers that period.
+  es: Otro lote de pagos ya cubre ese periodo.
+  es_review: true
+  description: A payout batch for the same period was already built (A32).

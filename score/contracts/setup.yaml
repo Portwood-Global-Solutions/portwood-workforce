@@ -28,6 +28,7 @@ objects:
   Network: Network
   OrgWideEmailAddress: OrgWideEmailAddress
   Settings: PW_Settings__mdt
+  ErrorLog: PW_Error_Log__c
   WizardDraft: PW_Wizard_Draft__c
   ContentVersion: ContentVersion
   Program: PW_Program__c
@@ -41,14 +42,30 @@ objects:
   IntakeForm: PW_Intake_Form__c
   WaiverTemplate: PW_Waiver_Template__c
   ProviderAdapter: PW_Provider_Adapter__mdt
+  ProviderOutbox: PW_Provider_Outbox__c
 
 enums:
   IdentityMode: [Small, Large, Both]
   SetupStepKey:
-    [Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal, Permissions, SampleData, Documents]
+    [
+      Organization,
+      SignIn,
+      Features,
+      Sender,
+      FirstProgram,
+      FirstWaiver,
+      Portal,
+      Permissions,
+      SampleData,
+      Documents,
+      ProviderRequests
+    ]
   HoursApprovalMode: [Automatic, Coordinator, Shift Lead]
   SampleSize: [Small, Medium, Large]
-  EmbedKind: [Frame, Script]
+  # A21: a frame only. A script snippet would need a file the portal site serves and CORS for the admin's
+  # site, and would run the org's code on that site.
+  EmbedKind: [Frame]
+  SettingsSaveState: [Saving, Saved, Failed]
   PortwoodGroup: [PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator, PW_Safety_Officer]
 
 picklists:
@@ -110,7 +127,7 @@ types:
       defaultTimeZone: String
       organizationName: String?
       features: List<FeatureToggle>
-      values: { type: List<SettingValue>, description: Every setting by setting key, for the Settings screen }
+      values: { type: List<SettingValue>, description: 'Every setting by setting key, for the Settings screen' }
   SettingValue:
     description: One Portwood Setting as text, named by its setting key.
     fields:
@@ -126,12 +143,25 @@ types:
     fields:
       deploymentId: String
       pending: Boolean
+  SettingsSaveStatus:
+    description: How a settings save (one background deployment) is going.
+    fields:
+      state: SettingsSaveState
+      messageKey:
+        { type: String, optional: true, description: 'When Failed, the label key that says why in plain words' }
   SetupCheckResult:
     description: Whether a Salesforce click the admin made worked.
     fields:
       stepKey: SetupStepKey
       passed: Boolean
       messageKey: String
+  StaffUserView:
+    description: One active staff user the admin can give Portwood groups to, with the groups they have.
+    fields:
+      userId: Id
+      name: String
+      email: String
+      groups: List<PortwoodGroup>
   PermissionAssignment:
     description: Give a user a Portwood permission set group.
     fields:
@@ -159,7 +189,12 @@ types:
     description: The portal's logo, colors, and name.
     fields:
       organizationName: { type: String, description: Organization Name (PW_Org_Display_Name__c) }
-      logoUrl: { type: String, optional: true, description: A link to the file in Logo File (PW_Logo_File__c) }
+      logoUrl:
+        type: String
+        optional: true
+        description: >-
+          A link a guest can open to the file in Logo File (PW_Logo_File__c); saveOrgProfile shares the file with
+          the portal site
       primaryColor: { type: String, description: Brand Color (PW_Brand_Color__c) }
       accentColor: { type: String, description: A darker shade of Brand Color with at least 4.5 to 1 contrast on white }
       giveEnabled:
@@ -169,21 +204,24 @@ errors:
   PW_Error_Set_Unknown_Setting: We don't know that setting.
   PW_Error_Set_Bad_Value: That value doesn't fit this setting.
   PW_Error_Set_Not_Admin: Only a Portwood admin can change setup.
+  PW_Error_Set_Save_Failed: Your settings were not saved. Ask your Salesforce admin to check the Apex settings, then try again.
   PW_Error_Set_Draft_Gone: Someone finished or deleted this draft.
   PW_Error_Set_Site_Missing: The portal site isn't there yet. Follow the steps to turn on Digital Experiences.
 
 operations:
   getSetupStatus:
     part: Wizard
-    summary: Where Set up Portwood stands.
+    summary: >-
+      Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most.
     callers: [staff]
     exposure: [aura]
     inputs: {}
     output: SetupStatus
     errors: [PW_Error_Set_Not_Admin]
-    reads: [Settings, Network, Program, IntakeForm, WaiverTemplate, PermissionSetAssignment]
+    reads:
+      [Settings, Network, Program, IntakeForm, WaiverTemplate, PermissionSetAssignment, ProviderAdapter, ProviderOutbox]
     writes: []
-    budget: { soql: 7, dml: 0, cpuMs: 1000 }
+    budget: { soql: 8, dml: 0, cpuMs: 1000 }
   saveOrgProfile:
     part: Wizard
     summary: Save the organization, logo, sign-in mode, sender, and time zone.
@@ -210,16 +248,37 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 300 }
   saveSettings:
     part: Settings
-    summary: Change settings (deployed in the background, since they are custom metadata).
+    summary: >-
+      Change settings (deployed in the background, since they are custom metadata). In a subscriber org,
+      deploying from Apex needs Customize Application or the org setting Deploy Metadata from Non-Certified
+      Package Versions via Apex; when the org refuses the deployment, the answer is PW_Error_Set_Save_Failed.
+      getSettingsSaveStatus says when it is done.
     callers: [staff]
     exposure: [aura]
     inputs:
       changes: { type: List<SettingChange>, maxItems: 50 }
     output: SettingsSaveResult
-    errors: [PW_Error_Set_Not_Admin, PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value]
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value, PW_Error_Set_Save_Failed]
     reads: [Settings]
     writes: []
     budget: { soql: 1, dml: 0, cpuMs: 1500 }
+  getSettingsSaveStatus:
+    part: Settings
+    summary: >-
+      Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings answered.
+      The deployment's callback writes one Portwood Error Log entry whose Context ID is the deployment Id:
+      INFO when it saved, ERROR with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No
+      entry yet means Saving; the screen stops asking after two minutes and says the save is taking longer
+      than usual.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      jobId: { type: String, maxLength: 18, description: The deploymentId saveSettings answered }
+    output: SettingsSaveStatus
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Validation]
+    reads: [ErrorLog]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
   setFeatures:
     part: Settings
     summary: Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins.
@@ -234,16 +293,30 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 1000 }
   verifySetupStep:
     part: Wizard
-    summary: Check that a Salesforce click (for example turning on Digital Experiences) worked.
+    summary: >-
+      Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use.
     callers: [staff]
     exposure: [aura]
     inputs:
       stepKey: SetupStepKey
     output: SetupCheckResult
     errors: [PW_Error_Validation]
-    reads: [Network, OrgWideEmailAddress, PermissionSetAssignment]
+    reads: [Network, OrgWideEmailAddress, PermissionSetAssignment, ProviderAdapter, ProviderOutbox]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 500 }
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
+  listStaffUsers:
+    part: Wizard
+    summary: >-
+      The active Standard users (internal staff, never portal, guest, or integration users), at most 200,
+      sorted by name, each with the Portwood permission set groups they have, for the Your team step.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<StaffUserView>
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [User, PermissionSetAssignment]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   assignPermissions:
     part: Wizard
     summary: >-
@@ -310,7 +383,10 @@ operations:
     budget: { soql: 4, dml: 2, cpuMs: 1000 }
   buildEmbedSnippet:
     part: Settings
-    summary: Write the website sign-up snippet the admin pastes into their own site.
+    summary: >-
+      Write the website sign-up snippet the admin pastes into their own site: one frame of the portal
+      site's open-shifts page. No script, so nothing needs serving and no code from the org runs on the
+      admin's site.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -319,7 +395,7 @@ operations:
     errors: [PW_Error_Set_Site_Missing]
     reads: [Network]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 300 }
+    budget: { soql: 3, dml: 0, cpuMs: 300 }
   getPortalBranding:
     part: Settings
     summary: The portal's logo, colors, and name.

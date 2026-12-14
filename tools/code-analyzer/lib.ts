@@ -11,17 +11,29 @@ export const CONFIG_FILE = join(REPO_ROOT, 'code-analyzer.yml');
 
 /**
  * Rule selectors for the main pass: every engine, at default severities, held to the AppExchange
- * security review bar (CLAUDE.md standing rule 9). The selectors are OR-ed. `pmd`, `cpd`, `sfge`,
- * `flow`, `retire-js`, and `uibundle` select every rule of those engines. ESLint and regex are
+ * security review bar (CLAUDE.md standing rule 9). The selectors are OR-ed.
+ *
+ * JavaScript is checked by ESLint with the LWC rules, not by PMD's whole JavaScript set (approved
+ * by the maintainer, 2026-12-14): PMD's JavaScript parser reads LWC class fields and `this.x =`
+ * as globals (GlobalVariable). PMD's JavaScript rules that carry the Recommended, Security or
+ * AppExchange tags, such as AvoidLwcBubblesComposedTrue, still run through those selectors, and
+ * every other PMD language keeps its full rule set.
+ *
+ * `cpd`, `sfge`, `flow`, `retire-js`, and `uibundle` select every rule of those engines, and the
+ * four `pmd:<language>` selectors every PMD rule for Apex, Visualforce, XML, and HTML. ESLint and regex are
  * selected through their Recommended, Security, and AppExchange tags, because ESLint's full rule
  * list contains rules that contradict each other, and the full regex list includes the
- * connections rule, which runs in its own pass with Email Connectors left out.
+ * connections and urgent-mail rules, which run in their own passes with their allowed folders
+ * left out.
  */
 export const MAIN_SELECTORS = [
     'Recommended',
     'Security',
     'AppExchange',
-    'pmd',
+    'pmd:Apex',
+    'pmd:Visualforce',
+    'pmd:XML',
+    'pmd:HTML',
     'cpd',
     'sfge',
     'flow',
@@ -32,7 +44,7 @@ export const MAIN_SELECTORS = [
 /** Engines the main pass must actually run; a scan where one of them did not run fails. */
 export const REQUIRED_ENGINES = ['pmd', 'cpd', 'sfge', 'flow', 'eslint', 'retire-js', 'regex', 'uibundle'];
 
-/** Where scan.ts writes its reports by default (git ignores reports/). */
+/** Where scan.ts writes its reports by default (git ignores /reports/code-analyzer/). */
 export const REPORTS_DIR = 'reports/code-analyzer';
 
 /** The rule that keeps network access inside the Email Connectors package. */
@@ -40,6 +52,20 @@ export const CONNECTIONS_RULE = 'PW_NoCalloutsOutsideEmailConnectors';
 
 /** The only folder where the connections rule does not run. */
 export const CONNECTORS_DIR = 'force-app/email-connectors';
+
+/** The rule that keeps urgent mail (sendUrgent) inside PortalIdentity. */
+export const URGENT_RULE = 'PW_UrgentMailOnlyFromIdentity';
+
+/**
+ * Where the urgent-mail rule does not run: PortalIdentity, and Messaging's sends service with the
+ * tests that call sendUrgent to prove it.
+ */
+export const URGENT_SENDERS = [
+    'force-app/core/identity',
+    'force-app/core/messaging/classes/PW_MessagingSendsService.cls',
+    'force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls',
+    'force-app/core/messaging/classes/PW_MessagingSendsHiddenLinksTest.cls'
+];
 
 /** Root entries never scanned (local state and dependencies). */
 const SKIPPED_ROOT_ENTRIES = new Set([

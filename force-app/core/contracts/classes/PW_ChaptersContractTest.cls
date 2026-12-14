@@ -14,8 +14,9 @@ private class PW_ChaptersContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ChaptersCoreService', new PW_ChaptersCoreServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new PW_ChaptersSharingServiceStub());
+        for (String part : new List<String>{ 'Core', 'Sharing' }) {
+            PW_ServiceRegistry.setOverride('PW_Chapters' + part + 'Service', Type.forName('PW_Chapters' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -87,6 +88,19 @@ private class PW_ChaptersContractTest {
                 Assert.fail('shareChapterRecords should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Chapters.shareChapterRecords', PW_ContractSupport.lastNotImplemented, 'The Sharing part should answer shareChapterRecords');
+            }
+        }
+    }
+
+    @IsTest
+    static void queueSharingReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ChaptersServices.sharing().queueSharing(null);
+                Assert.fail('queueSharing should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Chapters.queueSharing', PW_ContractSupport.lastNotImplemented, 'The Sharing part should answer queueSharing');
             }
         }
     }

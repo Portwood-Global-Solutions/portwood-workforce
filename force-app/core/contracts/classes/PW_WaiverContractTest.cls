@@ -14,8 +14,9 @@ private class PW_WaiverContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_WaiverTemplatesService', new PW_WaiverTemplatesServiceStub());
-        PW_ServiceRegistry.setOverride('PW_WaiverSigningService', new PW_WaiverSigningServiceStub());
+        for (String part : new List<String>{ 'Templates', 'Signing' }) {
+            PW_ServiceRegistry.setOverride('PW_Waiver' + part + 'Service', Type.forName('PW_Waiver' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

@@ -21,10 +21,6 @@
         <enabled>true</enabled>
         <name>PW_Provider_Adapter__mdt</name>
     </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>PW_Scheduled_Job__mdt</name>
-    </customMetadataTypeAccesses>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>PW_Trigger_Setting__c</name>
@@ -33,6 +29,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.PW_Seed_Ref__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contact.AccountId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contact.MobilePhone</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -342,11 +348,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>PW_Payment__c.PW_Refunded_Amount__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payment__c.PW_Registration__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -356,12 +357,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout_Batch__c.PW_Seed_Ref__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout__c.PW_Seed_Ref__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -401,6 +400,46 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PW_Program__c.PW_Seed_Ref__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Action__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Adapter_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Attempts__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Correlation_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Kind__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Payload_Json__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Record_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Seed_Ref__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Sent_On__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Slot__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -671,22 +710,12 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Application_Submitted__e</object>
-    </objectPermissions>
-    <objectPermissions>
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Application__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Assignment_Changed__e</object>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>
@@ -977,22 +1006,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
-        <object>PW_Payout_Batch__c</object>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
-        <object>PW_Payout__c</object>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Placement__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
@@ -1010,9 +1023,9 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
         <allowRead>true</allowRead>
-        <object>PW_Provider_Request__e</object>
+        <object>PW_Provider_Outbox__c</object>
+        <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>
@@ -1251,11 +1264,6 @@
         <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Waiver_Acceptance__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Waiver_Accepted__e</object>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>

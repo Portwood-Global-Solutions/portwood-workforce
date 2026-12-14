@@ -9,6 +9,8 @@
 public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiverTemplatesService {
     /**
      * Not built yet: save the waiver wizard's draft (a new waiver, or a new version of a live one).
+     * The picked programIds and roleIds are saved as JSON in Picked Programs and Roles
+     * (PW_Scope_Json__c, A21).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,7 +21,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
     /**
      * Not built yet: publish a waiver version; the old version retires and its acceptances keep
      * pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or
-     * moves them from the old version.
+     * moves them from the old version. The picks come from the draft's Picked Programs and Roles
+     * (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21).
      * @param templateId Template id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -28,7 +31,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
     }
 
     /**
-     * Not built yet: list waivers and their versions for the Waiver Editor.
+     * Not built yet: list waivers and their versions for the Waiver Editor, with the roles each one
+     * is required for.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_WaiverTemplateViewDto> listTemplates() {
@@ -37,7 +41,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
 
     /**
      * Not built yet: email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver
-     * Request quick action and the Signed tab).
+     * Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4
+     * SOQL), the template read, and the portal address (read once a transaction).
      * @param contactIds Contact ids. At most 200 items.
      * @param templateId Template id.
      * @return never returns; throws PW_Error_Not_Implemented

@@ -49,5 +49,6 @@ logs
 # Worktrees used by build agents
 /.worktrees/
 
-# Code Analyzer reports (attached to releases, not committed)
-reports/
+# Code Analyzer reports (attached to releases, not committed). Only this path: force-app report
+# folders are also named reports/ and must stay tracked.
+/reports/code-analyzer/

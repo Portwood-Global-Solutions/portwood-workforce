@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the Eligibility service: POST
  * /services/apexrest/portwood/v1/eligibility/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
- * operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -32,7 +33,9 @@ global without sharing class PW_GuestEligibilityResource {
 
     /**
      * The JSON body of Eligibility.checkMyEligibility: tell the signed-in person which of these
-     * shifts they can take, and what to do about the rest.
+     * shifts they can take, and what to do about the rest. A23: it learns screening clearance from
+     * Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening
+     * Progress; staff paths call Screening.getClearance.
      *
      * Callers: guestToken. Budget: 10 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Elg_Unknown_Shift.

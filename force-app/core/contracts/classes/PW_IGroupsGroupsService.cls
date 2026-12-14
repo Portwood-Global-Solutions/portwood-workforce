@@ -10,19 +10,28 @@
  */
 public interface PW_IGroupsGroupsService {
     /**
-     * Save a group or household.
+     * Save a group or household. A22, A35: the leader is optional. With a leader, the leader is
+     * added as a Leader member; with none, the group is saved with no members and a blank leader
+     * name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one
+     * that does not exist (A21). A leader who is already a member gets Member Type Leader, and the
+     * member who led before becomes a Member, in the same save.
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Not_Found.
      * @param draft Draft.
      * @return a group at a glance.
      */
     PW_GroupViewDto saveGroup(PW_GroupDraftDto draft);
 
     /**
-     * Staff add people to a group (the Add to Group quick action).
+     * Staff add people to a group (the Add to Group quick action). With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert
+     * from PW_ContactTrigger and the Contact update that moves them into it), counted here as in
+     * addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers
+     * PW_Error_Not_Found, the same as one that does not exist (A21).
      *
-     * Callers: staff, lwc. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Grp_Minor_Needs_Guardian.
+     * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Not_Found.
      * @param groupId Group id.
      * @param members Members. At most 100 items.
      * @return one entry per item: one member, with whether their waiver is current.
@@ -30,20 +39,41 @@ public interface PW_IGroupsGroupsService {
     List<PW_GroupMemberViewDto> addMembers(Id groupId, List<PW_MemberInputDto> members);
 
     /**
-     * The group or household the signed-in volunteer leads, with members.
+     * The group or household the signed-in volunteer leads, with members. A46: the answer holds at
+     * most 200 members, the leader first, then by name, and details.memberCount counts them all;
+     * the group is never read whole.
      *
      * Callers: guestToken. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return the group or household the signed-in volunteer leads.
+     * @return the group or household the signed-in volunteer leads. A46: at most 200 members, the
+     *     leader first, then by name; details.memberCount counts them all.
      */
     PW_MyGroupDto getMyGroup(PW_Identity identity);
 
     /**
-     * A group leader or household manager adds members.
+     * A group leader or household manager adds members. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A46 (red team RT-39
+     * to RT-44): a Contact Id outside the leader's group and household answers PW_Error_Not_Found,
+     * never PW_Error_Not_Authorized, so the leader stays signed in and learns nothing about the Id.
+     * A new person whose email any Contact already uses (the leader's own, or another new person's
+     * in the same call) answers PW_Error_Idn_Email_Taken before anything is saved; those answers
+     * count through PW_RateLimiter per leader, 5 a day, and past that every call that names a new
+     * person's email answers PW_Error_Rate_Limited for the rest of the day. New minors get the
+     * leader as Guardian only when the leader is an adult (no Birthdate under Age Needing a
+     * Guardian and no Guardian of their own); otherwise the call answers
+     * PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate
+     * (PW_Error_Grp_Birthdate_Needed); an existing person with no Birthdate whose Guardian is set
+     * counts as a minor. The role is Member or Minor; Leader answers PW_Error_Validation. Calls
+     * that make new Contacts count through PW_RateLimiter per leader, 10 a day, then
+     * PW_Error_Rate_Limited. Existing members are read only for the Contacts the call names. Budget
+     * counted, not measured: the email check adds 1 SOQL, the new-people count 1 SOQL and 1 DML,
+     * and 1 more of each when two calls make the same bucket at once (RT-09).
      *
-     * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation.
+     * Callers: guestToken. Budget: 12 SOQL, 7 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found,
+     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Grp_Birthdate_Needed, PW_Error_Idn_Email_Taken,
+     * PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return one entry per item: one member, with whether their waiver is current.
@@ -51,13 +81,16 @@ public interface PW_IGroupsGroupsService {
     List<PW_GroupMemberViewDto> addMyGroupMembers(PW_Identity identity, List<PW_MemberInputDto> members);
 
     /**
-     * A group leader takes someone out of their group (their Contact stays).
+     * A group leader takes someone out of their group (their Contact stays). A46: a Group Member of
+     * another group answers PW_Error_Not_Found, the same as one that is gone, with no query to tell
+     * them apart, and the leader stays signed in.
      *
      * Callers: guestToken. Budget: 4 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param memberId Member id.
-     * @return the group or household the signed-in volunteer leads.
+     * @return the group or household the signed-in volunteer leads. A46: at most 200 members, the
+     *     leader first, then by name; details.memberCount counts them all.
      */
     PW_MyGroupDto removeMyGroupMember(PW_Identity identity, Id memberId);
 }

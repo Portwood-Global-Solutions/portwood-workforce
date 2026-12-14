@@ -126,6 +126,16 @@ private class PW_ConsoleMatchingResourceTest {
         }
 
         /**
+         * Records Matching.scoreForShifts and answers with a sample.
+         * @param shiftIds Shift ids. At most 50 items.
+         * @param contactIds Contact ids. At most 400 items.
+         * @return one entry per item: the volunteers scored for one shift, best first (A31).
+         */
+        public List<PW_ShiftScoresDto> scoreForShifts(List<Id> shiftIds, List<Id> contactIds) {
+            return (List<PW_ShiftScoresDto>) RECORDER.answer('scoreForShifts', new List<Object>{ shiftIds, contactIds }, new List<PW_ShiftScoresDto>{ new PW_ShiftScoresDto() });
+        }
+
+        /**
          * Records Matching.inviteCandidates and answers with a sample.
          * @param invite Invite.
          * @return how many invites went out.

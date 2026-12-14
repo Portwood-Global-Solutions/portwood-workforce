@@ -366,6 +366,40 @@ export function metadataFiles(model: Model): Map<string, string> {
             );
         }
     }
+    const permissionsSource = generatedHeader('score/model/permission-sets.yaml');
+    for (const permission of model.customPermissions) {
+        files.set(
+            `${METADATA_ROOT}/customPermissions/${permission.name}.customPermission-meta.xml`,
+            xmlDocument(
+                'CustomPermission',
+                [
+                    ['description', permission.description],
+                    ['isLicensed', false],
+                    ['label', permission.label]
+                ],
+                permissionsSource
+            )
+        );
+    }
+    for (const rule of model.restrictionRules) {
+        files.set(
+            `${METADATA_ROOT}/restrictionRules/${rule.name}.rule-meta.xml`,
+            xmlDocument(
+                'RestrictionRule',
+                [
+                    ['active', true],
+                    ['description', rule.description],
+                    ['enforcementType', 'Restrict'],
+                    ['masterLabel', rule.label],
+                    ['recordFilter', rule.recordFilter],
+                    ['targetEntity', rule.object],
+                    ['userCriteria', `$Permission.${rule.customPermission} = true`],
+                    ['version', 1]
+                ],
+                permissionsSource
+            )
+        );
+    }
     for (const valueSet of model.valueSets) {
         files.set(
             `${METADATA_ROOT}/globalValueSets/${valueSet.name}.globalValueSet-meta.xml`,

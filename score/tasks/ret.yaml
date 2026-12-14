@@ -369,6 +369,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Retention_Dashboards/
       - docs/how-to/report-on-who-is-coming-back.md
       - docs/how-to/images/report-on-who-is-coming-back/
+      - score/reports/retention.yaml
     test_files:
       - tests/regression/ui/ret/RET-005.spec.ts
       - tests/regression/api/ret/RET-005.spec.ts
@@ -438,11 +439,13 @@ cards:
     read_only:
       - score/acceptance/ret.feature
     depends_on:
+      - PLT-012
       - RET-001
       - RET-002
       - RET-003
       - RET-004
       - RET-005
+      - PLT-021
     acceptance:
       feature: score/acceptance/ret.feature
       scenarios: []
@@ -453,6 +456,7 @@ cards:
         - 'RET-003: tests written apart from the code (AtRiskScreen.test.tsx); regression scripts tests/regression/ui/ret/RET-003.spec.ts and tests/regression/api/ret/RET-003.spec.ts pass every scenario, with no fixme; the article keep-volunteers-coming-back with a screenshot of every step'
         - 'RET-004: tests written apart from the code (pwStaffNotes.test.js); regression scripts tests/regression/ui/ret/RET-004.spec.ts and tests/regression/api/ret/RET-004.spec.ts pass every scenario, with no fixme; the article keep-private-notes-and-tags with a screenshot of every step'
         - 'RET-005: tests written apart from the code; regression scripts tests/regression/ui/ret/RET-005.spec.ts and tests/regression/api/ret/RET-005.spec.ts pass every scenario, with no fixme; the article report-on-who-is-coming-back with a screenshot of every step'
+        - 'A50: move PW_DonorFlagJob, PW_LifecycleJob and PW_RetentionScoringJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): each implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

@@ -1,8 +1,13 @@
-# Settings: org-wide Portwood settings, the eligibility check catalog, and the scheduled job catalog.
+# Settings: org-wide Portwood settings and the eligibility check catalog. Scheduled jobs need no list here
+# (A21): PW_JobCatalog finds every PW_*Job class that implements the job interface, and each job says its
+# own schedule, so PW_HouseholdJob and PW_IdentityCleanupJob join by implementing it. A50: that interface
+# is PW_ScheduledJob, and no PW_*Job is Schedulable. The catalog schedules PW_ScheduledWork, the one
+# Schedulable class, which starts the job by name and names no other Portwood code, so a scheduled job
+# never blocks a deploy or a package upgrade (docs/build/job-catalog.md).
 # All custom metadata, so settings deploy with the package and move between orgs.
 area: settings
 label: Settings
-description: Portwood Settings (one Default record), the eligibility checks run before a booking, and the nightly and hourly job catalog.
+description: Portwood Settings (one Default record) and the eligibility checks run before a booking.
 
 objects:
   PW_Settings__mdt:
@@ -221,7 +226,7 @@ objects:
         type: Number(2,0)
         label: Most Hours in a Day
         default: 12
-        help: Hours for one person on one day above this are refused as a likely mistake.
+        help: Hours for one person on one day above this are refused as a likely mistake. A check-out keeps what fits and leaves it for approval.
       PW_Check_Ins_Per_Hour__c:
         type: Number(4,0)
         label: Self Check-In Tries per Hour
@@ -353,7 +358,7 @@ objects:
       PW_Document_Provider__c:
         type: Text(80)
         label: Document Provider
-        help: The Apex class that makes documents, such as group agreements. Blank means documents are off.
+        help: The Apex class that makes PDFs (it implements PW_DocumentProvider). Portwood's own is PW_PdfDocumentProvider. Blank means documents are off.
       PW_Shift_Limit__c:
         type: Number(4,0)
         label: Most Shifts per Pattern Run
@@ -373,6 +378,11 @@ objects:
         label: Days to Wait After Notice
         default: 5
         help: Days between a pre-adverse notice and a final background check decision. Check your local rules.
+      PW_Check_Form_Series__c:
+        type: Text(80)
+        label: Background Check Form
+        default: background-check-authorization
+        help: The Series Code of the waiver people sign to allow a background check. Each check asks for its own signature.
       PW_Auto_Fill_Enabled__c:
         type: Checkbox
         label: Nightly Auto-Fill On
@@ -400,6 +410,7 @@ objects:
           PW_First_Reminder_Hours__c: 48
           PW_Second_Reminder_Hours__c: 3
           PW_Quiet_Hours_Start__c: 21
+          PW_Document_Provider__c: PW_PdfDocumentProvider
           PW_Quiet_Hours_End__c: 8
           PW_Bulk_Send_Delay_Minutes__c: 5
           PW_Session_Days__c: 30
@@ -452,6 +463,7 @@ objects:
           PW_Shift_Limit__c: 500
           PW_Welcome_Link_Days__c: 7
           PW_Adverse_Wait_Days__c: 5
+          PW_Check_Form_Series__c: background-check-authorization
           PW_Auto_Fill_Enabled__c: false
           PW_Auto_Fill_Hours__c: 72
 
@@ -557,108 +569,5 @@ objects:
             PW_Order__c: 5,
             PW_Applies_To__c: Volunteer,
             PW_Blocking__c: true,
-            PW_Active__c: true
-          }
-
-  PW_Scheduled_Job__mdt:
-    kind: metadata
-    label: Scheduled Job
-    plural: Scheduled Jobs
-    description: The job catalog. The Setup Assistant schedules every active job here; each class is a PW_*Job.
-    visibility: Public
-    fields:
-      PW_Job_Class__c:
-        type: Text(80)
-        label: Job Class
-        required: true
-        help: The PW_*Job Apex class to schedule.
-      PW_Cron__c:
-        type: Text(120)
-        label: Schedule
-        required: true
-        help: When it runs, as a Salesforce cron expression such as 0 0 2 * * ?.
-      PW_Batch_Size__c:
-        type: Number(4,0)
-        label: Batch Size
-        default: 200
-        help: Records per batch, for batch jobs.
-      PW_Description__c:
-        type: Text(255)
-        label: Description
-        help: What the job does, in plain words.
-      PW_Active__c:
-        type: Checkbox
-        label: Active
-        default: true
-        help: Clear this to stop scheduling the job.
-    records:
-      PW_Shift_Generator:
-        label: Make Repeating Shifts
-        values:
-          {
-            PW_Job_Class__c: PW_ShiftGeneratorJob,
-            PW_Cron__c: '0 0 2 * * ?',
-            PW_Batch_Size__c: 50,
-            PW_Description__c: 'Makes shifts from active shift patterns a set number of weeks ahead.',
-            PW_Active__c: true
-          }
-      PW_Reminders:
-        label: Send Reminders
-        values:
-          {
-            PW_Job_Class__c: PW_ReminderJob,
-            PW_Cron__c: '0 0 * * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Sends shift and event reminders each hour.',
-            PW_Active__c: true
-          }
-      PW_Expirations:
-        label: Expire Waivers and Credentials
-        values:
-          {
-            PW_Job_Class__c: PW_ExpirationJob,
-            PW_Cron__c: '0 30 2 * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Marks waivers and credentials Expired and sends renewal notices.',
-            PW_Active__c: true
-          }
-      PW_Engagement_Scores:
-        label: Update Engagement Scores
-        values:
-          {
-            PW_Job_Class__c: PW_EngagementJob,
-            PW_Cron__c: '0 0 3 * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Updates hours totals, reliability, and lapse risk on each person.',
-            PW_Active__c: true
-          }
-      PW_Metric_Snapshots:
-        label: Save Metric Snapshots
-        values:
-          {
-            PW_Job_Class__c: PW_MetricSnapshotJob,
-            PW_Cron__c: '0 30 3 * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Saves nightly numbers for trend charts.',
-            PW_Active__c: true
-          }
-      PW_Retention:
-        label: Clean Up Old Records
-        values:
-          {
-            PW_Job_Class__c: PW_RetentionJob,
-            PW_Cron__c: '0 0 4 * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Removes old messages, error logs, sessions, and sign-in challenges.',
-            PW_Active__c: true
-          }
-      PW_No_Shows:
-        label: Mark No-Shows
-        values:
-          {
-            PW_Job_Class__c: PW_NoShowJob,
-            PW_Cron__c: '0 15 * * * ?',
-            PW_Batch_Size__c: 200,
-            PW_Description__c: 'Marks people No Show when they never checked in.',
             PW_Active__c: true
           }

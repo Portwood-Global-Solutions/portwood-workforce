@@ -304,7 +304,8 @@ Every name that differs from the names used in planning, with the label it keeps
   user or a group; with Contact sharing Controlled by Parent, ContactShare and
   `AccountShare.ContactAccessLevel` cannot be written, and Contact access follows `AccountAccessLevel`.
   So every volunteer gets an Account (`People.assignHouseholds`: one household Account per person, never
-  one shared Account, unless the org has Person Accounts or NPSP households), and
+  one shared Account; Person Account orgs get business household Accounts too, and NPSP household orgs
+  are skipped), and
   `Chapters.shareChapterRecords` shares each volunteer with `PW_All_Staff` and with their chapter's
   group: a Manual ContactShare (Read/Edit), or under Controlled by Parent a Manual AccountShare on their
   household Account. Portwood never grants View All on Contact in its own sets: it would open every
@@ -317,3 +318,7 @@ Every name that differs from the names used in planning, with the label it keeps
   and Is Lead.
 - **Platform events, eligibility checks, and the job catalog** are first drafts for the tracks that
   build them; they change through this score.
+- **Scheduled jobs** (A50): a job is a `PW_*Job` that implements `PW_ScheduledJob` and is never
+  Schedulable itself. The catalog schedules `PW_ScheduledWork`, which starts the job by name, so a
+  scheduled job holds no other Portwood code and never blocks a deploy or an upgrade. The rule and the
+  move of the existing jobs are in `docs/build/job-catalog.md`.

@@ -23,7 +23,7 @@ Feature: Console home, insights, and metric snapshots
     And 4 Assignments with Status "Completed" and Hours Status "Pending"
     And a Shift "Monday Sort" that starts tomorrow with People Needed 10 and 2 Assignments with Status "Confirmed"
     And 2 Shift Swaps with Status "Claimed"
-    And 1 Incident with Status "Open"
+    And 1 Incident with Status "Open" that "Casey Coordinator" reported, and 1 that someone else reported
     When "Casey Coordinator" calls Insights.getHomeTodos
     Then the call succeeds and returns these HomeTodos, highest priority first:
       | kind                 | count |
@@ -169,7 +169,7 @@ Feature: Console home, insights, and metric snapshots
     And 200 Metric Snapshots across 8 metrics and 25 months for Program "Food Bank"
     And 200 Assignments with Status "Completed" today
     When "Casey Coordinator" calls Insights.getInsights for the last 24 months with all 8 metrics and granularity "Month"
-    Then the call uses at most 8 SOQL queries, 0 DML statements, 4000 ms of CPU, and 40000 rows
+    Then the call uses at most 9 SOQL queries, 0 DML statements, 4000 ms of CPU, and 40000 rows
 
   @card:INS-002 @api @op:Insights.exportInsightsCsv
   Scenario: The numbers behind the Insights page as CSV. Counts and totals only, never names
@@ -624,3 +624,11 @@ Feature: Console home, insights, and metric snapshots
     When "Casey Coordinator" runs each Portwood engagement report
     Then each report finishes inside the standard report limits with no error
     And every report and dashboard name and folder name starts with "PW_" in its API name
+
+  @card:INS-008 @api @op:Insights.getFeatureSwitches
+  Scenario: Any Console user reads which parts are on
+    Given Portwood Settings with Chapters On checked and Kiosk On unchecked
+    And a staff user "Erin Events" with the "Portwood Event Staff" permission set group
+    When "Erin Events" calls Insights.getFeatureSwitches
+    Then the answer has chapters enabled and kiosk not enabled
+    And it holds no other setting

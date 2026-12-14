@@ -74,21 +74,29 @@ cards:
     section: service
     effort: xhigh
     user_facing: false
-    goal: 'A15: a Contact with no Account is private, so no share can show it to staff (checked in a scratch org:
+    goal: "A15: a Contact with no Account is private, so no share can show it to staff (checked in a scratch org:
       with Contact sharing Private a Manual ContactShare on it is saved but gives no access; with Controlled by
       Parent it cannot be written). Build PW_PeopleHouseholdsService, implementing PW_IPeopleHouseholdsService
       from score/contracts/people.yaml: assignHouseholds gives each volunteer with no Account a household
       Account of their own, owned by the Household Owner setting (an active user with a role). The work runs in
       PW_PeopleHouseholdsSystem (without sharing, with a header comment), because portal sign-ups create
-      Contacts as the site guest; queries go in PW_PeopleHouseholdsSelector with bind variables. Detect Person
-      Accounts (Schema describe of Account.IsPersonAccount) and the NPSP household model (a dynamic query of
-      its settings, guarded by describe; no type reference) and skip those orgs. Extend PW_ContactTrigger
+      Contacts as the site guest; queries go in PW_PeopleHouseholdsSelector with bind variables. Detect the
+      NPSP household model (a dynamic query of its settings, guarded by describe; no type reference) and skip
+      those orgs. Person Account orgs (Schema describe of Account.IsPersonAccount), which our scratch orgs and
+      pwv-preview are, still get household business Accounts for plain volunteer Contacts with no Account, with
+      the business record type set explicitly (found with a dynamic query of RecordType.IsPersonType, a field
+      only those orgs have); a Contact that is already a person account is left alone. Extend PW_ContactTrigger
       (after insert, after update) and PW_ContactTriggerHandler to call assignHouseholds for Contacts that
       have a Volunteer Status and no Account, keeping the sign-in rules already there. Build the nightly
       PW_HouseholdJob, which gives an Account to every volunteer still without one (the backfill for Contacts
       made before this card, by imports with triggers off, or by other apps). Add Make Households and Household
       Owner to the Settings article table only through the setup card that owns it; this card owns no
-      article.'
+      article. A22: name the Account with System.Label.PW_Household_Name (score/labels/platform.yaml, {0}
+      Household in English and Hogar {0} in Spanish) filled by String.format in the org's default language,
+      never a hard-coded suffix. A21: the trigger calls assignHouseholds inline, so every call that
+      inserts volunteer Contacts counts its 4 SOQL and 2 DML; those budgets were raised in A21 (sign-up,
+      walk-ins, kiosk walk-up, intake, import, group members). Empty households left by a delete or merge
+      are PPL-004's job."
     score_slices:
       - score/contracts/people.yaml#assignHouseholds
       - score/model/settings.yaml#PW_Settings__mdt
@@ -119,6 +127,7 @@ cards:
       - force-app/core/main/default/classes/PW_ErrorLog.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/ppl.feature
+      - score/labels/platform.yaml
     depends_on: []
     acceptance:
       feature: score/acceptance/ppl.feature
@@ -126,11 +135,14 @@ cards:
         - A new volunteer gets a household Account of their own
         - People who are not volunteers, or already have an Account, are left alone
         - The nightly job gives 200 volunteers without an Account a household
-        - Orgs with Person Accounts or NPSP households keep their own model
+        - In an org with Person Accounts, plain volunteers get a business household Account
+        - Orgs with NPSP households keep their own model, and Make Households off makes none
     test_plan:
       unit:
         - 'assignHouseholds: one Account per Contact, named from the last name, Household checked, owned by the
-          Household Owner; budget 3 SOQL, 2 DML, 2000 ms CPU'
+          Household Owner; budget 4 SOQL, 2 DML, 2000 ms CPU'
+        - in a Person Account org the household Account gets a business record type, set explicitly, and a person
+          account Contact is untouched; the code compiles and runs in orgs without Person Accounts too
         - the Contact trigger still ends sign-ins on delete, merge, and email change, and now also calls
           assignHouseholds after insert and when a Volunteer Status is set
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -141,7 +153,7 @@ cards:
       negative:
         - a Household Owner who is inactive or has no role, or a guest running user with the setting blank,
           makes no Account and logs PW_Error_Validation naming the setting
-        - Make Households off, Person Accounts on, or NPSP households on make no Account
+        - Make Households off, or NPSP households on, make no Account
       guest: []
       blue_button: []
       regression:
@@ -149,6 +161,124 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PPL-004
+    title: 'People service: remove household Accounts left empty'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A21: when a volunteer Contact is deleted or merged, the household Account PPL-003 gave them is
+      left with no one in it. Build PW_PeopleHouseholdCleanupService, implementing
+      PW_IPeopleHouseholdCleanupService from score/contracts/people.yaml: removeEmptyHouseholds deletes a
+      given Account only when Household is checked and no Contact, Opportunity, Case, or Volunteer Group
+      points to it (child subqueries in one query in PW_PeopleHouseholdCleanupSelector, with bind
+      variables). The delete runs in PW_PeopleHouseholdCleanupSystem (without sharing, with a header comment
+      saying why). Skip NPSP household orgs the same way PPL-003 does. Build the nightly
+      PW_HouseholdCleanupJob (a PW_*Job that implements PW_ScheduledJob, not Schedulable, so the catalog
+      finds it with no list to edit and runs it through PW_ScheduledWork; A50, docs/build/job-catalog.md), which finds household Accounts with no Contact and passes them in batches of
+      200. Never delete an Account that is not marked Household.'
+    score_slices:
+      - score/contracts/people.yaml#removeEmptyHouseholds
+      - score/model/people.yaml
+    implements:
+      - People.removeEmptyHouseholds
+    consumes: []
+    files:
+      - force-app/core/people/classes/PW_PeopleHouseholdCleanupService.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdCleanupSelector.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdCleanupSystem.cls
+      - force-app/core/people/classes/PW_HouseholdCleanupJob.cls
+    test_files:
+      - force-app/core/people/classes/PW_PeopleHouseholdCleanupServiceTest.cls
+      - force-app/core/people/classes/PW_HouseholdCleanupJobTest.cls
+      - tests/regression/api/ppl/PPL-004.spec.ts
+    read_only:
+      - score/contracts/people.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdsSystem.cls
+      - score/acceptance/ppl.feature
+    depends_on:
+      - PPL-003
+      - PLT-021
+    acceptance:
+      feature: score/acceptance/ppl.feature
+      scenarios:
+        - A household Account left empty by a merge is removed at night
+        - A household Account that still has a Contact, an Opportunity, or a Case is kept
+        - The nightly job removes 200 empty household Accounts
+    test_plan:
+      unit:
+        - 'removeEmptyHouseholds: deletes only Household Accounts with no Contact, Opportunity, Case, or
+          Volunteer Group; budget 3 SOQL, 1 DML, 2000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_HouseholdCleanupJob over 200 empty household Accounts in one batch deletes them within the budget of
+          removeEmptyHouseholds
+      negative:
+        - an Account without Household checked, or with a Contact, Opportunity, Case, or Volunteer Group, is kept
+        - with NPSP households on, the answer is 0 and nothing is deleted
+        - more than 200 Ids are refused with PW_Error_Too_Many
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ppl/PPL-004.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PPL-005
+    title: 'People service: find staff users for pickers'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A31: the Placements supervisor and New chapter lead pickers need staff users, and Setup.listStaffUsers is admin-only. Add findStaffUsers to PW_PeopleDirectoryService, with its query in PW_PeopleDirectorySelector (WITH USER_MODE, bind variables): active Standard users only, never portal, guest, or integration users, Id and name only. A follow-up of PPL-001.'
+    score_slices:
+      - score/contracts/people.yaml#findStaffUsers
+    implements:
+      - People.findStaffUsers
+    consumes: []
+    follows:
+      - PLT-017
+      - PPL-001
+    files:
+      - force-app/core/people/classes/PW_PeopleDirectoryService.cls
+      - force-app/core/people/classes/PW_PeopleDirectorySelector.cls
+    test_files:
+      - force-app/core/people/classes/PW_PeopleDirectoryServiceTest.cls
+      - tests/regression/api/ppl/PPL-005.spec.ts
+    read_only:
+      - score/contracts/people.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ppl.feature
+    depends_on:
+      - PLT-017
+      - PPL-001
+    acceptance:
+      feature: score/acceptance/ppl.feature
+      scenarios:
+        - 'A coordinator finds staff users by name for a picker'
+        - 'Portal, guest, and integration users never appear in the staff picker'
+    test_plan:
+      unit:
+        - 'findStaffUsers: at most 20, sorted by name, Id and name only; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'an org with 200 staff users answers 20 for a common search'
+      negative:
+        - 'a search under 2 characters is refused with PW_Error_Validation'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ppl/PPL-005.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: PPL-002
     title: 'Catch up the PPL cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -166,13 +296,19 @@ cards:
     covers:
       - PPL-001
       - PPL-003
+      - PPL-004
+      - PPL-005
     files: []
     test_files: []
     read_only:
       - score/acceptance/ppl.feature
     depends_on:
+      - PLT-012
       - PPL-001
       - PPL-003
+      - PPL-004
+      - PPL-005
+      - PLT-021
     acceptance:
       feature: score/acceptance/ppl.feature
       scenarios: []
@@ -182,6 +318,9 @@ cards:
           PW_PeopleDirectorySelectorTest.cls); regression scripts tests/regression/api/ppl/PPL-001.spec.ts
           pass every scenario, with no fixme'
         - 'PPL-003: tests written apart from the code (PW_PeopleHouseholdsServiceTest.cls, PW_PeopleHouseholdsSystemTest.cls, PW_HouseholdJobTest.cls, PW_ContactTriggerHandlerTest.cls); regression scripts tests/regression/api/ppl/PPL-003.spec.ts pass every scenario, with no fixme'
+        - 'PPL-004: tests written apart from the code (PW_PeopleHouseholdCleanupServiceTest.cls, PW_HouseholdCleanupJobTest.cls); regression scripts tests/regression/api/ppl/PPL-004.spec.ts pass every scenario, with no fixme'
+        - 'PPL-005: tests written apart from the code (PW_PeopleDirectoryServiceTest.cls); regression scripts tests/regression/api/ppl/PPL-005.spec.ts pass every scenario, with no fixme'
+        - 'A50: move PW_HouseholdJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -190,4 +329,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 800
+      changed_lines: 1600

@@ -1,0 +1,15 @@
+# Names for RET-005 (Report on who is coming back), as score/acceptance/ret.feature uses them. The
+# folders are shared with staff only by PLT-008 (A21, A22).
+card: RET-005
+folders:
+  reports: { name: PW_Retention_Reports, label: Portwood Retention Reports }
+  dashboards: { name: PW_Retention_Dashboards, label: Portwood Retention }
+reportTypes:
+  PW_Contacts_With_Retention: { label: Contacts with Retention, base: Contact }
+  PW_Contacts_With_Retention_Shifts: { label: Contacts with Retention and Shifts, base: Contact }
+reports:
+  PW_People_By_Lifecycle_Stage: { label: People by lifecycle stage, type: PW_Contacts_With_Retention }
+  PW_People_At_Risk: { label: People at risk, type: PW_Contacts_With_Retention }
+  PW_Reliability_By_Program: { label: Reliability by program, type: PW_Contacts_With_Retention_Shifts }
+dashboards:
+  PW_Retention_Dashboard: { label: Portwood Retention }

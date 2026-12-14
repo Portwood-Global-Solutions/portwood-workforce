@@ -26,8 +26,8 @@ public inherited sharing class PW_OfflineRosterActionDto {
     public Datetime at;
 
     /**
-     * Made by the device for each action. Saved in the Assignment's Offline Actions Applied. At
-     * most 64 characters.
+     * Made by the device for each action. Saved in the Assignment's Offline Actions Applied, so a
+     * replay is applied only once. At most 64 characters.
      */
     @AuraEnabled
     public String clientRef;

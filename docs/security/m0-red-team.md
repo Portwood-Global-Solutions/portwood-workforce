@@ -24,6 +24,35 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Fixed, verified (Apex): capped at 4,800 code checks a day for the org; trade-off in note R8 |
 | RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Fixed, verified (live + Apex) |
 | RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Open |
+| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them. A29: MSG-013 enforces in code that only PortalIdentity sends urgent mail |
+| RT-19 | **High** | Fraud | A portal login can approve and re-price its own expense claim, and clear its payout link to be paid again: portal had Create, Read, and Edit on claims, and Status, Person, Date, and Category are required fields that field permissions can't lock | `score/model/provider-slots.yaml` (`portal: CRE` on `PW_Expense_Claim__c`); no trigger or validation rule on the object | Review | Open: the score now gives the portal Read only and makes Amount, the receipt, Approved By, and Payout system-managed; owner PRV-016 (`PW_ExpenseClaimGuard`) |
+| RT-20 | **High** | Double payment | Shift stipends and claims can be paid twice: a Failed or deleted batch no longer counts as covering its period, one failed payout fails the whole batch, coordinators could edit and delete batches and payouts, and two builds at once both pay | `PW_ProviderSlotsStipendsSelector.cls` L132; `PW_ProviderSlotsStipendsService.cls` L469-475; `PW_ProviderSlotsStipendsSystem.cls` L334-339 (PRV-004 and PRV-012 branches) | Review | Open: the score makes Payout Batch and Payout read-only to people, adds the unique Covered Period and Stipend Paid In on Assignment; owner PRV-017 |
+| RT-21 | **High** (Medium today) | Forgery | Staff and portal users could create and read `PW_Provider_Request__e`, so they could forge a pay request an adapter acts on, and read every request in the org; events carried no signature | `score/model/provider-slots.yaml` (event access, PRV-002 branch); `PW_Grants_Admin_Coord_Event_Safety_Portal.permissionset-meta.xml` L7-11 (branch) | Review | Open: the score gives no person Create or Read on the event and adds Signature; owner PRV-013 (outbox, signed publish from its change-event trigger as the Automated Process user, A33; the admin turns on Change Data Capture for the outbox through Set up Portwood, SET-013 and SET-014, A34) |
+| RT-22 | Medium | Fraud | A Mileage claim takes the client's amount when no mileage rule is in effect on its date, needs no receipt, and has no earliest date | `PW_ProviderSlotsStipendsService.cls` L241, L246-248; `PW_ProviderSlotsStipendsSystem.cls` L55-56, L84-98 (PRV-004 branch) | Review | Open: owner PRV-016; the contract bounds dates, miles, and amounts |
+| RT-23 | Medium | Control bypass | The yearly-limit note can be dodged by approving claims one call at a time: approved, unpaid claims don't count, and the year is today's, not the claim's | `PW_ProviderSlotsStipendsService.cls` L345, L384-390; `PW_ProviderSlotsStipendsSelector.cls` L169-184 (PRV-004 branch) | Review | Open: owner PRV-016 |
+| RT-24 | Medium | Missing approval | Payout requests go out while the batch is still Draft, flagged payouts included; Approved, Approved By, and Approved On are never checked | `PW_ProviderSlotsStipendsService.cls` L409-436; `PW_ProviderSlotsStipendsSystem.cls` L161-183 (PRV-004 branch) | Review | Open: owners PRV-017 (`approvePayoutBatch`) and PRV-018 (the Approve button) |
+| RT-25 | Medium | Payment integrity | A Paid payment result of any amount, even 0.01 or negative, confirms the registration and overwrites Amount; refunds have no upper bound | `PW_ProviderSlotsPaymentsSystem.cls` L321-344 (PRV-003 branch) | Review | Open: the score adds Amount Received and makes Refunded Amount system-managed; owner PRV-014 |
+| RT-26 | Medium | Abuse | The portal expense-claim endpoint has no rate limit, checks a receipt by its file name only, and uses the uploaded name as the file title | `PW_ProviderSlotsStipendsService.cls` L31-32, L70-92; `PW_ProviderSlotsStipendsSystem.cls` L129-152 (PRV-004 branch) | Review | Open: owner PRV-016 |
+| RT-27 | Medium | Control bypass | Safety officers can set a check's Status without a provider result or the notice wait, and stamp consent; consent from any earlier check or package counts forever | `score/model/provider-slots.yaml` (`safetyOfficer: CREV` on `PW_Background_Check__c`); `PW_ProviderSlotsChecksService.cls` L287 (PRV-002 branch) | Review | Open: the score makes consent, package, provider, and dates system-managed; owner PRV-015 (`PW_BackgroundCheckGuard`) |
+| RT-28 | Medium | Insider fraud | Coordinators can edit a payout's amount, person, or status after the yearly-limit check, or create one by hand, and the CSV pays the edited values | `score/model/provider-slots.yaml` (`coordinator: CRED` on `PW_Payout__c`); `PW_ProviderSlotsStipendsService.cls` L157-197 (branch) | Review | Open: the score makes Payout read-only to people; owner PRV-017 checks it |
+| RT-29 | Low | Hardening | `requestCheckout` publishes directly (against A22) and doesn't scope Registration Ids to a person (A14); the payout CSV holds Correlation IDs; `sendTestRequest` has no admin check | `PW_ProviderSlotsPaymentsSystem.cls` L139; `PW_ProviderSlotsPaymentsService.cls` L34-39; `PW_ProviderSlotsSlotsService.cls` L96-110 (branches) | Review | Open: owners PRV-014 (checkout, test request) and PRV-017 (CSV); the EVT-003 caller must check the Registrations are the person's own |
+| RT-30 | **High** | Availability, enumeration | A public application from someone the org's duplicate rules see as a near match (the same name, a shared phone) fails with DUPLICATES_DETECTED: the application is lost, and the guest's 500 says a similar person is in the org | `PW_IntakeApplicationsSubmission.cls`, the new Contact insert, with no DMLOptions (INT-010 branch) | Live (INT-RT-07) | Open: owner INT-012 (allowSave, Possible Duplicate, a Block rule links to the matched person, any other failure answers the usual thank-you) |
+| RT-31 | Medium | Stored content | A File answer is saved whatever it is (an HTML page, an SVG with script, a program) as a file on the application that reviewers open, titled with the uploaded name | `PW_IntakeApplicationsSubmission.cls` (`saveFiles`) and `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-01) | Open: owner INT-013 (PDF, PNG, JPEG, GIF, and HEIC only, by their first bytes; Portwood sets the title) |
+| RT-32 | Medium | Validation bypass | A file sent on a question that is not a File question is saved, and counts as the answer to a required text question | `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-02) | Open: owner INT-013 |
+| RT-33 | Medium | Integrity | The applicant's Contacts are read with Email OR Phone OR Last Name, oldest first, LIMIT 1000, so 1,000 namesakes push the Contact with the applicant's own email out, and a second Contact is made | `PW_IntakeApplicationsSelector.cls` (`MAX_CANDIDATES` and the candidates query; INT-010 branch) | Test (INT-RT-04) | Open: owner INT-012 (the email match is its own query, first) |
+| RT-34 | Low-Medium | Enumeration (timing) | An unknown email inserts a Contact and runs the household step; a known one does neither, so the time to answer tells whether an email is in the org | `PW_IntakeApplicationsSubmission.cls`; `PW_ContactTriggerHandler.cls` (household step) | Test (INT-RT-03) | Open: owner INT-014 (the household step moves to the follow-up; a known applicant's application saves an As sent answer in its place) |
+| RT-35 | Medium | Integrity | A paper application matched Contacts in user mode, so a staff member who could not open the existing person made a second Contact for the same email | `PW_IntakeApplicationsService.cls` (`submitPaperApplication`) (INT-002) | Test (INT-RT-06) | Fixed by INT-008 (live); re-run `rtAPaperApplicationNeverMakesASecondContactForTheSameEmail` there |
+| RT-36 | Medium | Control bypass | Approving a person whose Volunteer Status is Do Not Place approved them and sent the welcome email, against contract A36 | `PW_IntakeApplicationsDecisions.cls` (INT-002) | Test (INT-RT-05) | Fixed by INT-008 (live); re-run `rtADoNotPlacePersonIsNotApproved` there |
+| RT-37 | Low | Abuse | The per-network and per-email limits are counted before the form is read, so a stranger can use up a person's applications for the day with a closed or made-up form; the per-email key ignores plus-addressing; a second application while one waits is saved as new | `PW_IntakeApplicationsService.cls` (`countTry`) (INT-010 branch) | Review | Open: owner INT-015 |
+| RT-38 | Low | Bot check bypass | Fastest Human Form is timed from `startedAt`, which the page sends, so a script sets it to two minutes ago; the honeypot path answers before any query, so its speed tells a bot it was caught | `PW_IntakeApplicationsService.cls` (`looksAutomated`) (INT-010 branch) | Review | Open: owner INT-016 (a server-made `formStamp` with a keyed check) |
+| RT-39 | High | Account takeover | A portal group leader's Add member made a Contact with any email, an existing volunteer's included; sign-in took the most recently changed Contact for an email, so the volunteer's own link then signed in to the leader-made Contact | `PW_GroupsGroupsService.cls` (`addMyGroupMembers`) (GRP-001); `PW_IdentitySystem.cls` (`contactIdsByEmail`) | Test (GRP-RT-01) | Open: owners GRP-017 (refuse a used email, 5 tries a day) and IDN-014 (the oldest Contact wins) |
+| RT-40 | High | Safeguarding | A group leader who is a minor became the Guardian of each child they added (`guardianForNewMinors` used the leader's Contact with no age check) | `PW_GroupsGroupsPlan.cls` (GRP-001) | Test (GRP-RT-02) | Open: owner GRP-017 (only an adult leader is made a guardian) |
+| RT-41 | Medium | Information leak | An Id outside the leader's group (or a requirement that is not the volunteer's) answered 401 Not_Authorized, which signed the person out and told them the Id exists; staff `saveGroup` and `addMembers` answered Validation for Ids sharing hides | `PW_GroupsGroupsService.cls`, `PW_GroupsGroupsSystem.cls` (`memberOf`), `PW_GroupsRequirementsService.cls` (GRP-001, GRP-003) | Test (GRP-RT-03) | Open: owners GRP-017 and GRP-019 (404 Not_Found, the same as a missing Id, A21) |
+| RT-42 | Medium | Abuse | A portal leader could make 20 Contacts a call with no daily limit, and `getMyGroup` read every member with no cap | `PW_GroupsGroupsService.cls`, `PW_GroupsGroupsSystem.cls` (GRP-001) | Review | Open: owner GRP-018 (10 calls a day that make people; 200 members answered, all counted) |
+| RT-43 | Medium | Safeguarding | A child added with no birthdate skipped the under-13 and guardian rules | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal needs a birthdate for each new person) |
+| RT-44 | Low | Privilege | A portal leader could add someone with role Leader | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal takes Member or Minor only) |
+| RT-45 | Medium | Information leak | A user-mode query answers a lookup's parent fields (such as `PW_Contact__r.Name`) for a parent the caller cannot open: sharing filters the rows of the object queried, not the records its lookups point at | 25 selectors in 19 areas (Details) | Test (PRV-021) | Open: owner PLT-019 (`PW_ReadableRecords`), then each area's catch-up |
+| RT-46 | Medium | Weak secret | The calendar feed key was HMAC(Contact Id, pepper): one fixed key per volunteer that could not be revoked or replaced, on a class the guest user calls | `PW_MessagingPreferencesService.cls` (`getMyCalendarFeed`, `renderCalendarFeed`) (MSG-003) | Review | Open: owner MSG-003 (A47: 32 random bytes, only the SHA-256 stored, new link and turn off, one 404); the planner's clean-up clears old digests |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
 
@@ -305,6 +334,266 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 
 **Remediation.** Make both paths take the same locks and writes. For example, put the org's daily email rule in every request and count it 0 for an address that belongs to no one (lock and save the row either way). Alternatively, read the org count without a lock in the request and leave the counting to the job's own cap. Then calibrate the wait against end-to-end time, not Apex time, and re-run the timing check in Re-test 2.
 
+### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
+
+**What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
+holds some sends to go out later from that record (quiet hours, the daily limit). The sign-in email
+carries the 8-digit code and the sign-in link, and the email-change emails carry the approve and verify
+links. Anyone who can read Messages, or the error log when a send fails, could use them to sign in as a
+volunteer or approve a change of their email. The address-change emails were also `transactional`, so
+quiet hours could hold the approve link past its 30 minutes, an Email Opt Out could skip it, and the
+"your address changed" notice could arrive too late to warn the person. Mail to the new address, which is
+on no Contact yet, always went in English.
+
+**Found by.** Review of the planned contract and the MSG-001 branch before it merged; no live attack.
+
+**Remediation (in the score).** Merge values can be marked `secret: true` in `score/templates`. A
+secret value goes only into the email handed to Salesforce; the Message, the error log, and debug output
+get the label `email.hiddenValue`. An email that carries one is never held: it is sent at once, or its
+row fails. The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`,
+`myDataLink`, `manageLink`, and `actionKey`. A new `urgent` class (sign-in and email-change mail, sent only
+by PortalIdentity) ignores opt-outs and quiet hours. `TemplatedSend.language` writes mail to a plain
+address in the person's language. `npm run contracts:validate` checks each template's secret names and
+who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
+scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
+secrets reach only the email").
+
+**Follow-up (A29).** The rule that only PortalIdentity sends urgent mail was checked only in the score
+(each template's `sentBy`), so any service could still pass an urgent template to `sendTemplated` and skip
+a person's opt-out and quiet hours. Now `sendTemplated` refuses an urgent template (its row fails with
+`PW_Error_Validation`), urgent mail goes only through the static `PW_MessagingSendsService.sendUrgent`,
+and the custom Code Analyzer rule `PW_UrgentMailOnlyFromIdentity` fails a scan that finds a call to it
+outside `force-app/core/identity` (and Messaging's sends service and its tests). MSG-013 builds it, IDN-008
+sends the address-change mail through it, and the scenario "Urgent mail goes only through sendUrgent"
+checks it.
+
+### RT-19 to RT-29 (Movement 1 review of the provider area, A32)
+
+**Scope.** A code review of PRV-001, PRV-002, PRV-003, PRV-004, PRV-011, and PRV-012, merged locally
+onto `m0/slice-plan`, with no live attack. Line numbers are in `force-app/core/providers/classes/` on
+those branches, before merge. The branches' own tests passed and cover none of the findings.
+
+**RT-19 (High): a portal login can approve and re-price its own claim.** The submit saves through the
+System class, so the volunteer owns the claim; with Edit on it, an update through the UI API set Status
+to Approved and Amount to any value, and the next batch paid it. Clearing Payout, setting Approved again,
+and moving the Date into the next period paid it twice. Required fields can't be locked with field
+permissions. *Fix:* the portal has Read only; Amount, the receipt, Approved By, and Payout are
+system-managed; the trigger `PW_ExpenseClaimGuard` (contract `guards:`) refuses a change to Status,
+Person, or Date that did not come through Portwood code (PRV-016).
+
+**RT-20 (High): paying twice by failing or deleting a batch.** The only guard against paying a shift
+twice was whether a non-Failed batch covered the period. One failed payout failed the batch, and a
+rebuild paid every stipend in the period again; a coordinator could set a batch to Failed, or delete it
+(which also unlinked its claims); and two builds at once both paid. *Fix:* Payout Batch and Payout are
+read-only to people (only `buildPayoutBatch` and `approvePayoutBatch`, behind the custom permission
+`PW_Manage_Payouts`, write them); each attended Assignment records the payout that paid it (Stipend Paid In),
+as claims already did; Covered Period is unique, so a second build of a period fails; rows are gathered
+`FOR UPDATE`. A failed payout frees its claims and Assignments for the next batch, and a batch is Failed
+only when nothing in it was paid (PRV-017).
+
+**RT-21 (High once an adapter acts on the event): forged provider requests.** Coordinators, event
+staff, safety officers, and portal users had Create and Read on `PW_Provider_Request__e`. Any of them
+could post a Stipend request for any amount; an adapter that pays from the event would pay it before the
+result was refused. Read let them see every request in the org. *Fix:* no permission set grants Create
+or Read on the event. Every part saves an Outgoing Provider Request (`PW_Provider_Outbox__c`). Change Data
+Capture is on for that object, and its change-event trigger, which runs as the Automated Process user,
+publishes the requests through `publishProviderRequests` (A33: a flow's scheduled path, the first design,
+runs as the person who saved the row, so it could not publish; a scratch-org probe showed the
+change-event trigger can, with no permission set, about 16 seconds after the save). The hourly
+`PW_ProviderRequestJob` only touches requests still unsent so their change event fires again; it never
+publishes. A34: the package does not select the outbox for Change Data Capture (an org with all 5 entities
+in use would fail the install); the admin adds it through Set up Portwood, and until then requests wait
+unsent, so the guarantee that no person publishes holds either way. Each event carries Signature, an HMAC-SHA256 keyed from
+the sign-in pepper, which Apex adapters check with `PW_ProviderRequestSigner.isValid`. The contract tells
+adapters to re-read the record and check its Request ID and amount before acting (PRV-013).
+
+**RT-22 (Medium): Mileage at any price.** With no Per Mile rule in effect on the claim's date, the
+client's amount was used, and a date in 2000 found no rule. *Fix:* the amount is always miles times the
+rule's rate; no rule refuses the claim (`PW_Error_Prv_No_Mileage_Rule`); dates run from January 1 of last
+year to today, miles from 0.1 to 500, other amounts from 0.01 to 1,000 (PRV-016).
+
+**RT-23 (Medium): dodging the yearly-limit note.** Approved claims not yet in a payout did not count,
+so two 400.00 claims approved in separate calls passed a 500.00 limit. *Fix:* the total, for the year of
+each claim's date, adds every Approved claim with no payout (PRV-016).
+
+**RT-24 (Medium): payouts before approval.** Building a batch published a request for every payout,
+flagged ones included, while it was Draft. *Fix:* building never sends; `approvePayoutBatch` sends
+Pending payouts and holds Over Yearly Limit ones unless a note says why (PRV-017, PRV-018).
+
+**RT-25 (Medium): payment results trusted for the amount.** *Fix:* a Paid amount must equal the
+Payment's Amount, negatives are refused, refunds stay within Amount Received (a new field), and Amount is
+never written by a result (PRV-014).
+
+**RT-26 (Medium): portal claim flooding.** *Fix:* at most 10 claims per person a day and 30 per network
+address an hour through `PW_RateLimiter`; receipts checked by their first bytes; the file title is
+"Receipt" and the claim number (PRV-016).
+
+**RT-27 (Medium): skipping the result, the wait, and consent.** *Fix:* consent, package, provider, and
+dates are system-managed; `PW_BackgroundCheckGuard` refuses a Status or Person change outside Portwood
+code; consent counts only for its own check and package, for 30 days (PRV-015).
+
+**RT-28 (Medium, insider): editing payouts after the checks.** Fixed by RT-20's read-only Payout;
+PRV-017's scenario "Staff cannot change or delete a payout or a batch" checks it.
+
+**RT-29 (Low).** `requestCheckout` saves an Outgoing Provider Request instead of publishing, and takes
+the amount from the Registration; `sendTestRequest` is admin-only (PRV-014). The payout CSV holds no
+Request IDs (PRV-017). `requestCheckout` is system-only and does not scope Registration Ids to a person,
+so the EVT-003 caller must pass only the person's own.
+
+**Functional findings, not security.** Rejecting a claim for someone over the yearly limit needed a
+note (PRV-016 fixes it); a second Pre-Adverse Notice restarted the wait and emailed again (PRV-015
+refuses it); claims on a Failed payout were never paid again (PRV-017 frees them).
+
+**Held.** The guest path resolves the session before any query and fails closed; a client
+`assignmentId` is checked against the claimant; error bodies carry only a label key. All four intake
+actions check `PW_Provider_Intake`; Correlation IDs are 128-bit random and never taken from the caller; a
+result applies once. `configureSlot` is admin-only; the CSV export guards against spreadsheet formulas;
+selectors bind their variables and run in user mode.
+
+### RT-30 to RT-38 (INT-010 catch-up red team of intake, A41)
+
+**Scope.** The INT-010 catch-up red team ran `Intake.submitApplication`, the public Apply path, and the
+decision rules on `INT-010-intake-catch-up` at `b34268b`. Its tests are in
+`tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls`. Each `rt` method asserts the safe
+behavior, so it fails until its finding is fixed, then moves into the owning package with the fix.
+INT-RT-07 shows only in a live org with an active duplicate rule; `tests/regression/api/int/INT-002.spec.ts`
+saves its own test people past duplicate rules, and INT-012's script covers the rule itself.
+
+**RT-30 (High): duplicate rules lose public applications.** The new Contact is inserted with no
+`Database.DMLOptions`, so an org's duplicate rule on Contact stops the insert, the transaction fails,
+and the guest gets a 500 whose body names the duplicate error. That loses the application and tells a
+stranger the org holds someone like the person they typed. *Fix (INT-012):* insert with
+`DuplicateRuleHeader.allowSave`, which passes Alert rules, and check Possible Duplicate when a rule
+matched. A Block rule still refuses, so link the application to the oldest Contact it matched, flagged,
+without changing that Contact; auto-approve leaves it for a coordinator. Any other save failure rolls
+back, logs once with no person data, and answers the usual thank-you.
+
+**RT-31 and RT-32 (Medium): files.** *Fix (INT-013):* a core `PW_FileTypes` check takes PDF, PNG, JPEG,
+GIF, and HEIC by their first bytes, never by name; Portwood sets the title and extension; a file is
+taken only on a File question, and a required text question needs text.
+
+**RT-33 (Medium): the email match can be cut off.** *Fix (INT-012):* read the email match first, in its
+own query (Email equals, oldest first, LIMIT 1); the phone and last-name candidates only flag possible
+duplicates. The paper path uses the same order.
+
+**RT-34 (Low-Medium): timing.** *Fix (INT-014):* the Contact trigger's household step (4 SOQL, 2 DML
+with Make Households on) moves to the Application Submitted follow-up for Contacts the public form
+inserts; a known applicant's application saves one As sent answer (the name and phone they typed) where
+the unknown path inserts the Contact. Both paths then make the same queries and DML.
+
+**RT-37 and RT-38 (Low).** *Fix:* count the per-network limit first and the per-email limit only for a
+submission that would be saved, keyed on the address without its plus part, and flag a second
+application while one waits (INT-015); time the form from a `formStamp` that `getPublicForm` makes with
+a keyed check, and let the honeypot path do the same reads as a real one before it answers (INT-016).
+
+**Functional findings, not security.** Coordinators cannot see most Contacts the public form makes (in
+the preview org, Casey Coordinator saw 1 of 34), so the review queue shows names they cannot open.
+INT-014 finds the cause first (owner, household Account, or a missing share), then gives each new
+Contact the owner Portwood Settings names and queues Chapters sharing for it.
+
+**Held.** `guardTheLargestSubmissionTheContractAllowsFitsTheHeap`, `guardAnApplicationNeverChangesAnExistingContact`,
+and `guardOversizedFieldsAreRefused` pass and must keep passing.
+
+### RT-39 to RT-46 (GRP-010 catch-up red team of groups, the lookup sweep, and the calendar feed, A46 and A47)
+
+**Scope.** The GRP-010 catch-up red team ran the portal and staff Groups paths on
+`GRP-010-groups-catch-up` at `42fc8e8b`. Its tests are in
+`tests/security/apex/main/default/classes/PW_RedTeamGroupsTest.cls`. Each `rt` method asserts the safe
+behavior, so it fails until its finding is fixed. RT-45 comes from PRV-021's tests and a sweep of every
+user-mode query on the live and branch code. RT-46 comes from the MSG-003 builder's review of the
+calendar feed before the maintainer approved its class on PW_Guest.
+
+**RT-39 (High): taking over a volunteer's sign-in.** *Fix:* `addMyGroupMembers` refuses an email any
+Contact already uses with `PW_Error_Idn_Email_Taken`, as `saveMyProfile` does, and counts those answers
+per leader (5 a day, then `PW_Error_Rate_Limited`) so Add member cannot be used to test which emails
+are on file (GRP-017). Sign-in picks the Contact made first when two share an email (CreatedDate, then
+Id), whoever changed one last (IDN-014). *Residual (Low, accepted):* a leader can still add a person
+with an email no Contact uses yet; if that person later asks for a sign-in link, they sign in to the
+Contact the leader made, in the leader's group. They are the email's owner, and they can leave the group.
+
+**RT-40 (High): a minor made a guardian.** *Fix (GRP-017):* only a leader who is an adult is made the
+Guardian of a child they add: not a minor, and not someone who has a Guardian of their own. A leader
+with no birthdate counts as an adult, because a parent may never have given one. Otherwise the call
+answers `PW_Error_Grp_Minor_Needs_Guardian` and makes no one.
+
+**RT-41 (Medium): 401 for another family's Ids.** *Fix:* every Id outside the leader's group, a deleted
+Group Member, and someone else's service requirement answer `PW_Error_Not_Found` (404) with the same
+message as a missing Id, and the session keeps working (GRP-017, GRP-019); staff `saveGroup` and
+`addMembers` answer Not Found for a group or person sharing hides (GRP-017). grp.feature already said
+404 since A21; only the unstarted GRP-001 and GRP-003 skeletons on `m0/slice-plan` still say
+Not_Authorized, and GRP-010's filled scripts replace them.
+
+**RT-42 to RT-44.** *Decisions (GRP-018):* a portal leader may make new people in 10 calls a day (adding
+existing household members is not counted); `getMyGroup` answers the first 200 members (the leader
+first, then by name) and counts them all; the portal needs a birthdate for each new person
+(`PW_Error_Grp_Birthdate_Needed`), while staff paths keep their rules; a portal leader adds Member or
+Minor only, and Leader answers `PW_Error_Validation`.
+
+**RT-45 (Medium): a lookup's parent fields in user mode.** PRV-021's tests proved it: in a user-mode
+query, a coordinator who cannot open an admin-made Contact still gets `PW_Contact__r.Name`. This is how
+Salesforce works, not a test artifact: sharing filters the records of the object queried and of its child
+subqueries, and a lookup field shows its parent's name to a user who cannot open the parent, as a
+record page does. It is proven for Name; other parent fields are not proven yet, and
+`docs/security/templates/rt-lookup-parent-fields.md` settles them. *Rule (SECURITY.md, User mode):* a
+parent's fields from a lookup are shown only for parents `PW_ReadableRecords` (PLT-019) says the caller
+can read; otherwise blank, and the row still comes back. Master-detail parents, objects whose
+org-wide default is Read, and Users need no check. *Sweep:* the selectors that answer a Private or
+ControlledByParent lookup parent's fields in user mode, and the catch-up that applies the rule:
+
+| Selector | Fields shown | Owner |
+| --- | --- | --- |
+| `PW_AssignmentStaffSelector` (live) | AssignmentView.contactName | ASG-010 |
+| `PW_GroupsRequirementsSelector` (live), `PW_GroupsDirectorySelector`, `PW_GroupsGroupsSelector` (branch) | ServiceRequirementView.contactName, GroupView.leaderName, GroupMemberView.name, PartnerReportRow.companyName | GRP-010 |
+| `PW_ProviderSlotsChecksSelector`, `PW_ProviderSlotsStipendsSelector` (live) | BackgroundCheckView.contactName, ExpenseClaimView.contactName | PRV-010 |
+| `PW_ProviderSlotsBatchesSelector` | already checks (PRV-021) | PRV-010 moves it onto the helper |
+| `PW_MessagingInboxSelector` (live) | ThreadView.contactName, MessageView.contactName | MSG-008 |
+| `PW_RecognitionViewsSelector` (live), `PW_RecognitionAwardsSelector` | ReachedMilestone.contactName, RecentAward.contactName | REC-005 |
+| `PW_TrainingCredentialsSelector`, `PW_TrainingCoursesSelector` (live) | CredentialView.contactName, the course roster's names | TRN-006 |
+| `PW_WaitlistCoreSelector` (live) | WaitlistEntry.contactName | WTL-004 |
+| `PW_DataRequestsRequestsSelector` | DataRequestView.contactName | DRQ-005 |
+| `PW_HoursApprovalSelector`, `PW_HoursEntrySelector` (live) | HoursApprovalItem.contactName, programName, shiftName; TimeEntryView.contactName, programName | HRS-013 |
+| `PW_ImpactReportSelector`, `PW_ImpactOutcomesSelector` (live) | ImpactRow.programName, ImpactMetricView.programName | IMP-006 |
+| `PW_IncidentsSafetySelector`, `PW_IncidentsSurveysSelector` | IncidentView.eventName, shiftName, reportedByName; SurveyComment.volunteerName | INC-007 |
+| `PW_ScreeningPipelineSelector` | ScreeningCard.contactName, ScreeningPlanView.programName, roleName | SCR-007 |
+| `PW_WaiverSigningSelector` | SignedWaiverView.forContactName, signedByName; WaiverRosterRow.contactName | WVR-007 |
+| `PW_EventRegistrationDoorSelector` (live) | ScanResult.partyName | EVT-008 |
+| `PW_SwapsSwapsSelector` (live) | SwapOffer.offeredByName, claimedByName, shiftName | SWP-005 |
+| `PW_KioskDevicesSelector` (live) | KioskDeviceView.eventName | KSK-007 |
+| Placements, Shift Generation, Intake contracts | PlacementView.contactName, roleName; ShiftView.leadName; ApplicationSummary.contactName | PLC-005, SHF-008, INT-007 |
+
+Out of scope: User lookups (reviewer, created by, owner, author, approver, coordinator names), which a
+user may see for any active user; master-detail parents; parents whose org-wide default is Read; reads
+used only for logic and never answered; and portal System classes, which filter to the identity's own
+records. Where a blank name would break a screen (the door, rosters), the persona needs a share for those
+people, as PLC-006 gives supervisors, not a hidden name.
+
+**RT-46 (Medium): the calendar feed key (A47).** The maintainer approved `PW_GuestCalendarFeedResource`
+on PW_Guest on three conditions: the key is unguessable, per volunteer, and revocable, with red-team
+tests. *Fix (MSG-003):* `newMyCalendarFeed` makes the key from 32 random bytes
+(`Crypto.generateAesKey(256)`, base64url, 43 characters), stores only its SHA-256 and the day it was
+made, and shows it once; `getMyCalendarFeed` only reads; `turnOffMyCalendarFeed` clears both fields. The
+feed checks the key's shape before any Contact query and answers one 404 for a bad shape, an unknown
+key, an old or turned-off key, and an Inactive or Do Not Place volunteer; every 404 counts toward 20 an
+hour from one network. The ICS holds only the volunteer's own upcoming Requested or Confirmed shifts,
+each with a UID, its times, the shift's name, and the location's name. `PW_RedTeamCalendarFeedTest`
+(tests/security/apex) proves each of these. *Migration:* once the new code is live, the conductor clears
+Calendar Feed Digest on every Contact whose Calendar Feed Made On is blank (made under the old scheme),
+first in pwv-preview (`scripts/migrations/a47-clear-old-calendar-feeds.apex`, MSG-003).
+
+**Functional findings, not security (GRP-010).** Picking an existing member as a group's leader left
+their member type Member (GRP-018). A finished requirement showed its saved status, not Met: the status
+is now worked out (Closed, Met, Overdue, Active; GRP-019). The team days menu is under Events, as the
+screen definition says; grp.feature and GRP-005's article now say Events too, and GRP-010's GRP-005 UI
+script must open Events. A Make shift step for a request deleted while the list was open shows the
+PW_Error_Not_Found message; a request missing when the step loads shows the screen's own gone text.
+`PW_Volunteer_Group_Record_Page` was never made, so no record page places the group members card, and
+companies had none either (GRP-020). Persona users landed on Change Your Password through frontdoor, and
+a full regression run passes exchangeLink's 30 sign-ins per 15 minutes (PLT-018: a reset of the
+rate-limit buckets in scratch orgs only, never a bypass in code).
+
+**Held.** `guardGetMyGroupNeverServesAnotherFamily` and the other `guard` methods in
+`PW_RedTeamGroupsTest` pass and must keep passing.
+
 ## Attacks that held
 
 Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` that passes today and must keep passing.
@@ -352,4 +641,4 @@ Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` th
 
 ## Not covered yet
 
-These attacks from the plan need code that does not exist yet. Re-run them when it lands: swapping record Ids between volunteers, field allow-lists on volunteer data (date of birth, background check results), kiosk and shift lead tokens, reports and dashboards, Insights exports, the provider result endpoint, and the `returnPath` of `requestSignIn` (must stay a portal path; test for open redirects such as `//host`, `/\host`, and encoded forms), and an email change through the portal (`saveMyProfile` must prove the new address before it becomes the sign-in address, or a stolen session becomes a permanent takeover).
+These attacks from the plan need code that does not exist yet. Re-run them when it lands: swapping record Ids between volunteers, field allow-lists on volunteer data (date of birth, background check results), kiosk and shift lead tokens, reports and dashboards, Insights exports, the provider result endpoint, and the `returnPath` of `requestSignIn` (must stay a portal path; test for open redirects such as `//host`, `/\host`, and encoded forms), and an email change through the portal (`saveMyProfile` must prove the new address before it becomes the sign-in address, or a stolen session becomes a permanent takeover). Not proven either way: whether `PW_SourceNetwork.subject`, which reads `RestContext.request.remoteAddress`, sees each visitor's own address or the Experience site's proxy for every portal call. If it is the proxy, every per-network limit (sign-in, intake, claims) is one allowance for all visitors. IDN-013 probes it in a scratch org and fixes `PW_SourceNetwork` if needed.

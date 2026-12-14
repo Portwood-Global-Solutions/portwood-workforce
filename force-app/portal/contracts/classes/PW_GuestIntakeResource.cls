@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Intake service: POST /services/apexrest/portwood/v1/intake/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -31,11 +31,16 @@ global without sharing class PW_GuestIntakeResource {
 
     /**
      * The JSON body of Intake.getPublicForm: read an active form by its web address, for the public
-     * Apply page.
+     * Apply page. A41: it also answers formStamp, the time it served the form with a keyed check
+     * only Portwood code can make, which the page sends back (INT-016). A49: the first call in an
+     * org makes the form stamp key and saves it in PW_Intake_Setting__c in system mode, as the
+     * sign-in pepper is made (1 DML, once per org). Every later call makes none, so the budget
+     * stays at 0 DML; a budget test calls once to make the key, then measures the next call.
      *
      * Callers: public. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Int_Form_Closed.
      */
     public class GetPublicFormCall implements PW_ContractSupport.Call {
+        public String session;
         public String slug;
 
         /**
@@ -49,14 +54,35 @@ global without sharing class PW_GuestIntakeResource {
 
     /**
      * The JSON body of Intake.submitApplication: take a public application; match or create the
-     * Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and
-     * unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting.
+     * Contact (a new one gets Volunteer Status Applicant; A44: it matches by email only, and a name
+     * and phone match only flags Possible Duplicate); the answer is the same for known and unknown
+     * emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make
+     * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here
+     * (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the
+     * org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on
+     * PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider
+     * Request per application with Kind Application Submitted (Record ID the application; details
+     * the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes
+     * the event as the Automated Process user. A41 (INT-010 red team): the new Contact is saved
+     * past the org's Alert duplicate rules (DuplicateRuleHeader.allowSave) and the application
+     * flagged Possible Duplicate; when a Block rule still refuses, the application goes to the
+     * oldest Contact the rule matched, flagged, and that Contact is never changed; any other save
+     * failure is logged and answered with the usual thank-you (INT-012). The email match is its own
+     * query (INT-012). Only document and picture files are taken, by their first bytes, and only on
+     * File questions (INT-013). Known and unknown emails do the same queries and the same DML
+     * (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing
+     * removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is
+     * timed from formStamp, never from startedAt (INT-016). A45: the DML budget is 8, as measured
+     * in pwv-preview: the new Contact's insert counts 3 (the insert and the household step's 2),
+     * the application, its answers, its files, and the outbox row 1 each, and INT-012's savepoint 1
+     * (Database.setSavepoint counts as a DML statement).
      *
-     * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU, 6000 KB heap. Errors:
+     * Callers: public. Budget: 13 SOQL, 8 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */
     public class SubmitApplicationCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_ApplicationSubmissionDto submission;
 
         /**

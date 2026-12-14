@@ -359,6 +359,7 @@ objects:
     description: Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. Retired (Active cleared), never deleted, so past entries stay; only an admin can delete one.
     name: { type: Text, label: Metric Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CRE
       chapterCoordinator: CRE
@@ -603,6 +604,7 @@ objects:
     description: One import from a spreadsheet or from Volunteers for Salesforce, with its field mapping, preview, and undo.
     name: { type: Text, label: Batch Name }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
     sample: { count: 2, fixtures: 1 }

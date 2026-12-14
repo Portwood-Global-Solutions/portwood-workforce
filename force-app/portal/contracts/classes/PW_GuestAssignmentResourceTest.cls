@@ -15,8 +15,9 @@ private class PW_GuestAssignmentResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_AssignmentStaffService', new PW_AssignmentStaffServiceStub());
-        PW_ServiceRegistry.setOverride('PW_AssignmentPortalService', new PW_AssignmentPortalServiceStub());
+        for (String part : new List<String>{ 'Staff', 'Portal' }) {
+            PW_ServiceRegistry.setOverride('PW_Assignment' + part + 'Service', Type.forName('PW_Assignment' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -69,6 +70,18 @@ private class PW_GuestAssignmentResourceTest {
                 RestResponse response = post('listMySchedule', new Map<String, Object>{ 'session' => sessionKey });
                 Assert.areEqual(401, response.statusCode, 'listMySchedule must refuse a request without a valid session');
                 Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused listMySchedule request must never reach the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void listMyLedShiftsFailsClosed() {
+        useStub();
+        System.runAs(runner()) {
+            for (String sessionKey : SESSION_KEYS) {
+                RestResponse response = post('listMyLedShifts', new Map<String, Object>{ 'session' => sessionKey });
+                Assert.areEqual(401, response.statusCode, 'listMyLedShifts must refuse a request without a valid session');
+                Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused listMyLedShifts request must never reach the service');
             }
         }
     }

@@ -15,7 +15,9 @@ private class PW_GuestPlacementsResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_PlacementsCoreService', new PW_PlacementsCoreServiceStub());
+        for (String part : new List<String>{ 'Core' }) {
+            PW_ServiceRegistry.setOverride('PW_Placements' + part + 'Service', Type.forName('PW_Placements' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

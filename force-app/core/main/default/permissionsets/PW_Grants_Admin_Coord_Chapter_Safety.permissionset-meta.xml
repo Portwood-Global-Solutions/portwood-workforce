@@ -170,6 +170,10 @@
         <field>PW_Volunteer_Screening__c.PW_Reviewer__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Waiver_Template__c.PW_Scope_Json__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Portwood Grants: Admin, Coordinator, Chapter Coordinator, Safety Officer</label>
     <objectPermissions>

@@ -35,19 +35,55 @@ public interface PW_IMessagingPreferencesService {
     PW_NotificationPreferencesDto saveMyPreferences(PW_Identity identity, PW_NotificationPreferencesDto preferences);
 
     /**
-     * The signed-in volunteer's private calendar link, made on first ask.
+     * Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47:
+     * it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the
+     * key is never stored and so cannot be shown again.
      *
-     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return the volunteer's private calendar link.
+     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
+     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
      */
     PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity);
 
     /**
+     * Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key
+     * is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43
+     * characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date
+     * (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link
+     * stops at once (renderCalendarFeed answers 404 for it).
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
+     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+     */
+    PW_CalendarFeedLinkDto newMyCalendarFeed(PW_Identity identity);
+
+    /**
+     * Turn off the signed-in volunteer's private calendar link. A47: it clears Calendar Feed Digest
+     * and Calendar Feed Made On, so the link answers 404, and answers feedOn false. Turning off a
+     * link that is already off changes nothing and saves nothing.
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
+     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+     */
+    PW_CalendarFeedLinkDto turnOffMyCalendarFeed(PW_Identity identity);
+
+    /**
      * Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only
      * as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On).
+     * Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as
+     * linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then
+     * does a one-click Cancel of a shift go through
+     * PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
+     * system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
+     * (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel
+     * path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
      *
-     * Callers: public. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
+     * Callers: public. Budget: 5 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
      * PW_Error_Rate_Limited.
      * @param actionKey Action key. At most 64 characters.
      * @return what a one-click email link did.
@@ -55,7 +91,14 @@ public interface PW_IMessagingPreferencesService {
     PW_OneClickResultDto applyOneClick(String actionKey);
 
     /**
-     * The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
+     * The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key. A47:
+     * after the .ics ending is removed, a key that is not exactly 43 base64url characters answers
+     * 404 without looking anyone up. A key whose SHA-256 matches no Contact, or matches an Inactive
+     * or Do Not Place volunteer, answers the same 404. Every 404 counts toward feed:miss:ip (20 an
+     * hour from one network, then PW_Error_Rate_Limited); a found key counts toward feed:key (60 an
+     * hour). The ICS holds only that volunteer's own Requested or Confirmed shifts that have not
+     * ended and are not cancelled, and for each only a UID, the start and end times in UTC, the
+     * shift's name, and its location's name: no notes, people, or Ids beyond the UID.
      *
      * Callers: public. Budget: 4 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Rate_Limited.
