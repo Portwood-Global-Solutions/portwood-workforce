@@ -286,8 +286,8 @@ signWaivers.sign.nameMissing:
   description: Error when Sign is pressed with no typed name.
 
 signWaivers.sign.draw:
-  en: Draw your signature (optional)
-  es: Dibuja tu firma (opcional)
+  en: Draw your signature
+  es: Dibuja tu firma
   es_review: true
   description: Label of the box to draw a signature with a finger or mouse.
 

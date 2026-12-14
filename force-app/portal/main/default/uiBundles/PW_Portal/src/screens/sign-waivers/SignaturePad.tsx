@@ -109,7 +109,7 @@ export const SignaturePad = forwardRef<SignaturePadHandle>(
         aria-describedby={`${id}-hint`}
       >
         <p className="pw-field__label" id={`${id}-label`}>
-          {t('signWaivers.sign.draw')}
+          {t('signWaivers.sign.draw')} {t('common.field.optional')}
         </p>
         <p className="pw-field__hint" id={`${id}-hint`}>
           {t('signWaivers.sign.drawHint')}
