@@ -59,14 +59,15 @@ describe('Console URLs', () => {
     expect(Object.keys(index.articles).length).toBeGreaterThan(0);
   });
 
-  it('runs the demo on mock services', async () => {
+  it('runs the wizards on the Setup drafts service, with no sample field', async () => {
     const adapters = createConsoleWizardAdapters();
     expect(
       await adapters.customFields.getRequiredFields({
         objectApiName: 'PW_Shift__c',
       })
-    ).toHaveLength(1);
-    expect(await adapters.drafts.listDrafts()).toEqual([]);
+    ).toEqual([]);
+    // Outside the org the app client answers from the fixtures: one sample draft.
+    expect(await adapters.drafts.listDrafts()).toHaveLength(1);
   });
 });
 
@@ -93,7 +94,7 @@ describe('Console', () => {
     await expectNoAxeViolations();
   });
 
-  it('shows a blue button for each task in the menu, by section', async () => {
+  it('lists each task in the menu as a plain link, by section, with one blue button on the page', async () => {
     const screens: ConsoleScreenRoute[] = [
       {
         path: 'programs/new',
@@ -123,15 +124,18 @@ describe('Console', () => {
         .getAllByRole('heading', { level: 3 })
         .map(h => h.textContent)
     ).toEqual(['Shifts', 'Events']);
-    const buttons = within(tasks).getAllByRole('link');
-    expect(buttons.map(b => b.getAttribute('href'))).toEqual([
+    const links = within(tasks).getAllByRole('link');
+    expect(links.map(b => b.getAttribute('href'))).toEqual([
       '/programs/new',
       '/events/new',
     ]);
-    for (const button of buttons) {
-      expect(button).toHaveAttribute('data-pw-action', 'go');
-      expect(button.querySelector('[data-pw-icon]')).not.toBeNull();
+    for (const link of links) {
+      expect(link).not.toHaveAttribute('data-pw-action', 'go');
+      expect(link.querySelector('[data-pw-icon]')).not.toBeNull();
     }
+    expect(
+      screen.getByRole('main').querySelectorAll('[data-pw-action="go"]').length
+    ).toBeLessThanOrEqual(1);
     await screen.findByText('You have nothing left to finish.');
     await expectNoAxeViolations();
   });

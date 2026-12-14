@@ -3107,6 +3107,15 @@
           }
         },
         {
+          "apiName": "PW_Scope_Json__c",
+          "type": "LongText",
+          "length": 32768,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Validity_Months__c",
           "type": "Number",
           "precision": 3,

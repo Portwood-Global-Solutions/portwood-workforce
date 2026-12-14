@@ -88,7 +88,7 @@ cards:
       guest:
         - 'logLedImpact: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "logLedImpact: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "logLedImpact: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'listActiveMetricsForLead: no session, a blank, expired, revoked, or forged session, or one without
           the lead scope answers 401 before any query'
       blue_button: []

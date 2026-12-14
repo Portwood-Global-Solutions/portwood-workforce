@@ -13,7 +13,7 @@ test.describe('CON-001 Find your way around the Console', () => {
         // And no shared route table or menu file names that screen
         // When a coordinator opens the Console
         // Then the menu lists the screen under "Shifts" with its label from the message catalog
-        // And opening "{{org}}/lightning/n/PW_Console#/sample" shows the screen
+        // And opening "{{org}}/app/c__PW_Console#/sample" shows the screen
         // And clicking the menu entry goes to "#/sample"
     });
 
@@ -29,7 +29,7 @@ test.describe('CON-001 Find your way around the Console', () => {
     test.fixme('An unknown route shows the not-found page @card:CON-001', { tag: '@ui' }, async () => {
         // Tags: @card:CON-001 @ui
         // Given a coordinator has the Console open
-        // When the coordinator opens "{{org}}/lightning/n/PW_Console#/no-such-screen"
+        // When the coordinator opens "{{org}}/app/c__PW_Console#/no-such-screen"
         // Then the not-found page says the page was not found, in plain words from the message catalog
         // And it offers a link back to Home
         // And the menu still works

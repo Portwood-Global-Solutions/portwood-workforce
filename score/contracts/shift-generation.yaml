@@ -339,7 +339,8 @@ operations:
     summary: >-
       Change time, place, capacity, role, or visibility for many shifts at once (also drag to
       reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising
-      People Needed calls Waitlist.promoteNext for that shift.
+      People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at
+      most 50 shifts a call.
     callers: [staff]
     exposure: [aura]
     inputs:

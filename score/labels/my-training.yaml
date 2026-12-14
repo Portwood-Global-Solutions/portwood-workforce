@@ -1,0 +1,374 @@
+# Strings of My training in the portal (card TRN-005, page my-training).
+# Format: score/labels/README.md.
+
+myTraining.menu:
+  en: 'Training'
+  es: 'Formación'
+  es_review: true
+  description: 'Portal menu item that opens My training.'
+
+myTraining.title:
+  en: 'My training'
+  es: 'Mi formación'
+  es_review: true
+  description: 'Heading of the My training page.'
+
+myTraining.intro:
+  en: 'Take your courses and send in cards like first aid.'
+  es: 'Toma tus cursos y envía tarjetas como la de primeros auxilios.'
+  es_review: true
+  description: 'Line under the My training heading.'
+
+myTraining.loading:
+  en: 'Getting your training'
+  es: 'Buscando tu formación'
+  es_review: true
+  description: 'Shown while the page loads.'
+
+myTraining.retry:
+  en: 'Try again'
+  es: 'Intentar de nuevo'
+  es_review: true
+  description: 'Button that loads the page again after a failure.'
+
+myTraining.courses.heading:
+  en: 'My courses'
+  es: 'Mis cursos'
+  es_review: true
+  description: 'Heading of the course list.'
+
+myTraining.courses.caption:
+  en: 'My courses, ones to take first'
+  es: 'Mis cursos, primero los que faltan'
+  es_review: true
+  description: 'Caption of the course table.'
+
+myTraining.courses.empty:
+  en: 'You have no courses yet. A coordinator adds you to one.'
+  es: 'Aún no tienes cursos. Un coordinador te inscribe en uno.'
+  es_review: true
+  description: 'Shown when the volunteer has no courses.'
+
+myTraining.courses.name:
+  en: 'Course'
+  es: 'Curso'
+  es_review: true
+  description: 'Column: the course name.'
+
+myTraining.courses.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: where the volunteer is in the course.'
+
+myTraining.courses.expires:
+  en: 'Good until'
+  es: 'Válido hasta'
+  es_review: true
+  description: 'Column: when a passed course runs out.'
+
+myTraining.courses.next:
+  en: 'Next step'
+  es: 'Siguiente paso'
+  es_review: true
+  description: 'Column with the buttons for a course.'
+
+myTraining.courses.watch:
+  en: 'Open {name}'
+  es: 'Abrir {name}'
+  es_review: true
+  description: 'Link that opens the course video or reading in a new tab.'
+
+myTraining.courses.takeQuiz:
+  en: 'Take the quiz for {name}'
+  es: 'Hacer la prueba de {name}'
+  es_review: true
+  description: 'Button that opens the quiz of one course.'
+
+myTraining.courses.done:
+  en: 'Done'
+  es: 'Listo'
+  es_review: true
+  description: 'Shown instead of a button when nothing is left to do.'
+
+myTraining.courses.none:
+  en: 'None'
+  es: 'Ninguna'
+  es_review: true
+  description: 'Shown in a date column when there is no date.'
+
+myTraining.status.enrolled:
+  en: 'To take'
+  es: 'Por tomar'
+  es_review: true
+  description: 'Course status: not started.'
+
+myTraining.status.inProgress:
+  en: 'Started'
+  es: 'Empezado'
+  es_review: true
+  description: 'Course status: started.'
+
+myTraining.status.passed:
+  en: 'Complete'
+  es: 'Completo'
+  es_review: true
+  description: 'Course status: passed.'
+
+myTraining.status.failed:
+  en: 'Not passed yet'
+  es: 'Aún no aprobado'
+  es_review: true
+  description: 'Course status: the last quiz did not pass.'
+
+myTraining.status.expired:
+  en: 'Expired'
+  es: 'Vencido'
+  es_review: true
+  description: 'Course status: it ran out.'
+
+myTraining.pager:
+  en: 'Pages of courses'
+  es: 'Páginas de cursos'
+  es_review: true
+  description: 'Name of the page buttons under the course table.'
+
+myTraining.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button: show the page before.'
+
+myTraining.nextPage:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button: show the page after.'
+
+myTraining.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of the course list is showing.'
+
+myTraining.quiz.title:
+  en: 'Quiz: {name}'
+  es: 'Prueba: {name}'
+  es_review: true
+  description: 'Heading of the quiz.'
+
+myTraining.quiz.hint:
+  en: 'Pick one answer for each question. Then tap Send.'
+  es: 'Elige una respuesta para cada pregunta. Luego toca Enviar.'
+  es_review: true
+  description: 'Line under the quiz heading.'
+
+myTraining.quiz.question:
+  en: 'Question {number}: {prompt}'
+  es: 'Pregunta {number}: {prompt}'
+  es_review: true
+  description: 'One quiz question.'
+
+myTraining.quiz.send:
+  en: 'Send'
+  es: 'Enviar'
+  es_review: true
+  description: 'Blue button that sends the quiz answers.'
+
+myTraining.quiz.sending:
+  en: 'Sending'
+  es: 'Enviando'
+  es_review: true
+  description: 'The Send button while it works.'
+
+myTraining.quiz.back:
+  en: 'Back to my training'
+  es: 'Volver a mi formación'
+  es_review: true
+  description: 'Link that leaves the quiz.'
+
+myTraining.quiz.passed:
+  en: 'You passed with {score}%. This course is complete.'
+  es: 'Aprobaste con {score}%. Este curso está completo.'
+  es_review: true
+  description: 'Shown after a passed quiz.'
+
+myTraining.quiz.passedUntil:
+  en: 'It is good until {date}.'
+  es: 'Es válido hasta el {date}.'
+  es_review: true
+  description: 'When the passed course runs out.'
+
+myTraining.quiz.failed:
+  en: 'You got {score}%. That is not enough to pass yet.'
+  es: 'Sacaste {score}%. Aún no alcanza para aprobar.'
+  es_review: true
+  description: 'Shown after a quiz that did not pass.'
+
+myTraining.quiz.tryAgain:
+  en: 'Try again'
+  es: 'Intentar de nuevo'
+  es_review: true
+  description: 'Button that opens the quiz again after a fail.'
+
+myTraining.credentials.heading:
+  en: 'My credentials'
+  es: 'Mis credenciales'
+  es_review: true
+  description: 'Heading of the list of cards and licenses.'
+
+myTraining.credentials.caption:
+  en: 'My credentials'
+  es: 'Mis credenciales'
+  es_review: true
+  description: 'Caption of the credential table.'
+
+myTraining.credentials.empty:
+  en: 'Nothing here yet. Upload a card or license to add one.'
+  es: 'Aún no hay nada. Sube una tarjeta o licencia para agregarla.'
+  es_review: true
+  description: 'Shown when the volunteer has no credentials.'
+
+myTraining.credentials.name:
+  en: 'Credential'
+  es: 'Credencial'
+  es_review: true
+  description: 'Column: the credential name.'
+
+myTraining.credentials.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: the credential status.'
+
+myTraining.credentials.expires:
+  en: 'Expires'
+  es: 'Vence'
+  es_review: true
+  description: 'Column: when the credential runs out.'
+
+myTraining.credentials.pending:
+  en: 'Waiting for a check'
+  es: 'Esperando revisión'
+  es_review: true
+  description: 'Credential status: staff has not checked it yet.'
+
+myTraining.credentials.valid:
+  en: 'Good'
+  es: 'Válida'
+  es_review: true
+  description: 'Credential status: approved.'
+
+myTraining.credentials.expired:
+  en: 'Expired'
+  es: 'Vencida'
+  es_review: true
+  description: 'Credential status: it ran out.'
+
+myTraining.credentials.failed:
+  en: 'Not approved'
+  es: 'No aprobada'
+  es_review: true
+  description: 'Credential status: staff rejected it.'
+
+myTraining.upload.open:
+  en: 'Upload'
+  es: 'Subir'
+  es_review: true
+  description: 'Button that opens the Upload box.'
+
+myTraining.upload.title:
+  en: 'Upload a card or license'
+  es: 'Subir una tarjeta o licencia'
+  es_review: true
+  description: 'Title of the Upload box.'
+
+myTraining.upload.hint:
+  en: 'A coordinator checks it. You get an email when it is done.'
+  es: 'Un coordinador la revisa. Recibes un correo cuando termine.'
+  es_review: true
+  description: 'Line under the Upload box title.'
+
+myTraining.upload.type:
+  en: 'What kind is it?'
+  es: '¿Qué tipo es?'
+  es_review: true
+  description: 'Question: the credential type.'
+
+myTraining.upload.certification:
+  en: 'Certification'
+  es: 'Certificación'
+  es_review: true
+  description: 'Upload type.'
+
+myTraining.upload.license:
+  en: 'License'
+  es: 'Licencia'
+  es_review: true
+  description: 'Upload type.'
+
+myTraining.upload.other:
+  en: 'Other'
+  es: 'Otro'
+  es_review: true
+  description: 'Upload type.'
+
+myTraining.upload.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Text box: the name of the card.'
+
+myTraining.upload.nameHint:
+  en: 'For example, First Aid Card.'
+  es: 'Por ejemplo, Tarjeta de primeros auxilios.'
+  es_review: true
+  description: 'Help under the Name box.'
+
+myTraining.upload.issuedOn:
+  en: 'Issued on'
+  es: 'Emitida el'
+  es_review: true
+  description: 'Date box: when the card was issued.'
+
+myTraining.upload.expiresOn:
+  en: 'Expires on'
+  es: 'Vence el'
+  es_review: true
+  description: 'Date box: when the card runs out.'
+
+myTraining.upload.expiresHint:
+  en: 'Leave it empty if it never runs out.'
+  es: 'Déjala vacía si nunca vence.'
+  es_review: true
+  description: 'Help under the Expires on box.'
+
+myTraining.upload.file:
+  en: 'Photo or file'
+  es: 'Foto o archivo'
+  es_review: true
+  description: 'File box: the picture of the card.'
+
+myTraining.upload.fileHint:
+  en: 'A photo or PDF, up to 3 MB.'
+  es: 'Una foto o PDF, de hasta 3 MB.'
+  es_review: true
+  description: 'Help under the file box.'
+
+myTraining.upload.send:
+  en: 'Send'
+  es: 'Enviar'
+  es_review: true
+  description: 'Blue button that sends the upload.'
+
+myTraining.upload.sending:
+  en: 'Sending'
+  es: 'Enviando'
+  es_review: true
+  description: 'The Send button while it works.'
+
+myTraining.upload.sent:
+  en: 'We got {name}. A coordinator will check it soon.'
+  es: 'Recibimos {name}. Un coordinador la revisará pronto.'
+  es_review: true
+  description: 'Shown after an upload.'

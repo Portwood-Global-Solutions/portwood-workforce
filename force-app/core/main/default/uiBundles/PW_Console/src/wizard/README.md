@@ -117,6 +117,52 @@ const newShift: WizardDefinition<ShiftAnswers> = {
 `src/demo/newShiftSchedule.tsx` is a complete example: skipped steps, choices from earlier
 answers, plural review sentences, a preview card, and resuming a draft.
 
+## Errors from Publish and Stop
+
+A failed Publish shows "We could not publish this" and a failed Stop shows "We could not save
+your work", unless an error mapper knows the error. A mapper takes the error and
+`{ phase: 'publish' | 'save', answers }` and returns a catalog key, a target, or nothing:
+
+```ts
+errorKey: error =>
+  error instanceof PwApiError && error.labelKey === 'PW_Error_Hrs_Hours_Too_High'
+    ? { key: 'hours.error.hoursTooHigh', stepId: 'hours', field: 'hours' }
+    : null,
+```
+
+A target can name the step to reopen (`stepId`) and the field the message belongs on (`field`);
+the engine opens that step, shows the message on the field, and moves focus there. Without a
+step, the message shows above the buttons. A target can also change answers before the next try
+(`answers`, such as forgetting the Id of a record someone deleted) and say the saved draft is gone
+(`forgetDraft`), so the next Stop saves a new one.
+
+Mappers are asked in turn: the definition's `errorKey` (errors this wizard knows), the page's
+`errorKey` prop on `<Wizard>` or option on `useWizard`, then the adapters' `errorKey` (errors every
+wizard can meet, such as a deleted draft). A mapper that returns nothing or throws passes the error
+on.
+
+With no mapping, every answer is kept and:
+
+- a failed Publish shows the catalog message for the service's label key (`labeledErrorKey`, for
+  example `PW_Error_Stale_Record`) on the review step, or the general "could not publish" message
+  when the error has no label the catalog knows. Raw error text never shows.
+- a failed Stop shows the wizard's own draft message, `draftErrorKey(wizardKey)`: the catalog key
+  `wizard.<wizardKey in camel case>.draftFailed` (`ownDraftKey`; for `shf-schedule-wizard`,
+  `wizard.shfScheduleWizard.draftFailed`) when the wizard's labels have one, else the general
+  `common.wizard.draftFailed`.
+
+A problem on a field moves focus to the field (its message is read with it); a problem with the
+whole step moves focus to the message.
+
+## A step with its own content
+
+A step can show content of its own above its fields, such as a preview of the shifts the answers
+make. A step with content may leave out `questionKey` and `hintKey` and ask nothing: its name is
+the heading, and the blue button goes on. `content` gets the answers, `setAnswer`, the step's problems, and the translator. A step may
+have content and no fields (`fields: []`); its `validate` still runs on the blue button. Build the
+content from `@/ui` parts so it works by keyboard and passes axe; buttons in it must not submit the
+step (the `Button` default, `type="button"`, does not).
+
 ## Pieces
 
 | Piece                                                         | What it does                                                                                                                                                                                   |
