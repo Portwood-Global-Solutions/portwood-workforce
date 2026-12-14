@@ -34,6 +34,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     /** True when one of the org's duplicate rules matched the new Contact (A41, RT-30). */
     public Boolean ruleMatched { get; private set; }
     private final Map<Id, PW_Form_Question__c> questionById = new Map<Id, PW_Form_Question__c>();
+    // How this application is saved: SYSTEM_MODE for the public form, USER_MODE for staff.
+    private AccessLevel mode = AccessLevel.USER_MODE;
 
     /**
      * Checks the fields the contract limits; the answers wait for the form.
@@ -83,7 +85,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             PW_Form_Question__c question = answer == null ? null : questionById.get(answer.questionId);
             refuseUnless(question != null && seen.add(question.Id), 'An answer is not for this form');
             refuseUnless(PW_IntakeApplicationsAnswers.fits(question, answer), 'An answer does not fit its question');
-            if (!PW_IntakeApplicationsAnswers.isBlank(answer)) {
+            if (PW_IntakeApplicationsAnswers.answers(question, answer)) {
                 answered.add(question.Id);
             }
         }
@@ -115,6 +117,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
      * @param mode USER_MODE to fill only Contact fields the running user may create
      */
     public void link(List<Contact> candidates, AccessLevel mode) {
+        this.mode = mode;
         Contact sent = person();
         Contact existing = PW_IntakeApplicationsMatches.existingByEmail(sent, candidates);
         ruleMatched = false;
@@ -177,22 +180,29 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         }
     }
 
+    // A41 (RT-31): Portwood names a saved file from the question and the application number, with
+    // the extension of the type found in its first bytes; the uploaded name is never used.
     private Map<Id, Id> saveFiles(Id applicationId, Writer writer) {
         Map<Id, ContentVersion> fileByQuestion = new Map<Id, ContentVersion>();
-        for (PW_AnswerInputDto answer : input.answers) {
-            if (answer.file != null) {
-                fileByQuestion.put(
-                    answer.questionId,
-                    new ContentVersion(
-                        Title = answer.file.fileName,
-                        PathOnClient = answer.file.fileName,
-                        VersionData = EncodingUtil.base64Decode(answer.file.fileBase64),
-                        FirstPublishLocationId = applicationId
-                    )
-                );
-            }
-        }
         Map<Id, Id> documentByQuestion = new Map<Id, Id>();
+        String applicationNumber;
+        for (PW_AnswerInputDto answer : input.answers) {
+            if (answer.file == null) {
+                continue;
+            }
+            applicationNumber = applicationNumber ?? numberOf(applicationId);
+            String title = (questionById.get(answer.questionId).PW_Question_Text__c + ' ' + applicationNumber)
+                .left(MAX_QUESTION_TEXT);
+            fileByQuestion.put(
+                answer.questionId,
+                new ContentVersion(
+                    Title = title,
+                    PathOnClient = title + '.' + PW_FileTypes.ofBase64(answer.file.fileBase64),
+                    VersionData = EncodingUtil.base64Decode(answer.file.fileBase64),
+                    FirstPublishLocationId = applicationId
+                )
+            );
+        }
         if (fileByQuestion.isEmpty()) {
             return documentByQuestion;
         }
@@ -204,6 +214,15 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             documentByQuestion.put(questionId, saved.get(fileByQuestion.get(questionId).Id).ContentDocumentId);
         }
         return documentByQuestion;
+    }
+
+    private String numberOf(Id applicationId) {
+        List<PW_Application__c> saved = Database.queryWithBinds(
+            'SELECT Name FROM PW_Application__c WHERE Id = :applicationId LIMIT 1',
+            new Map<String, Object>{ 'applicationId' => applicationId },
+            mode
+        );
+        return saved.isEmpty() ? '' : saved[0].Name;
     }
 
     private Contact newContact(Contact sent, PW_IntakeApplicationsAnswers rules) {
@@ -228,7 +247,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     }
 
     /**
-     * True when a file sent with an answer has a name and fits.
+     * True when a file sent with an answer has a name, fits, and is a PDF, PNG, JPEG, GIF, or HEIC
+     * by its first bytes, whatever its name says (A41, RT-31).
      * @param file the file
      * @return whether to accept it
      */
@@ -236,6 +256,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         return file == null ||
             (fits(file.fileName, MAX_FILE_NAME) &&
             fits(file.fileBase64, MAX_FILE_BASE64) &&
+            PW_FileTypes.ofBase64(file.fileBase64) != null &&
             decodes(file.fileBase64));
     }
 

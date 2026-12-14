@@ -4,13 +4,16 @@
  *
  * A Picklist answer is one of the question's choices; a Multi-Select answer is some of them joined
  * by ; with no spaces (A22). Dates are yyyy-mm-dd, Checkbox is true or false, Number is a number,
- * and Email is an email address. A File answer carries a file. A mapped answer fills a Contact
+ * and Email is an email address. Only a File answer carries a file, and only a PDF, PNG, JPEG, GIF,
+ * or HEIC judged by its first bytes (A41, RT-31 and RT-32); a File question is answered by its
+ * file, any other question by its text. A mapped answer fills a Contact
  * field only when the field is in PW_IntakeContactFields (checked right before every put, because
  * Maps To Contact Field is free text staff can edit) and the value suits the field. Any other
  * mapping is skipped and logged; the answer is still saved.
  */
 public inherited sharing class PW_IntakeApplicationsAnswers {
     private static final String MULTI_SELECT = 'Multi-Select';
+    private static final String FILE = 'File';
     private static final String LOG_SOURCE = 'PW_IntakeApplicationsAnswers';
 
     private final Boolean onlyWhatTheUserMayCreate;
@@ -34,12 +37,26 @@ public inherited sharing class PW_IntakeApplicationsAnswers {
     }
 
     /**
+     * True when an answer counts as answering its question: a file for a File question, text for
+     * any other.
+     * @param question the question
+     * @param answer the answer
+     * @return whether a required question is answered
+     */
+    public static Boolean answers(PW_Form_Question__c question, PW_AnswerInputDto answer) {
+        return question.PW_Answer_Type__c == FILE ? answer.file != null : String.isNotBlank(answer.value);
+    }
+
+    /**
      * True when an answer suits its question.
      * @param question the question
      * @param answer the answer
      * @return whether to accept it
      */
     public static Boolean fits(PW_Form_Question__c question, PW_AnswerInputDto answer) {
+        if (answer.file != null && question.PW_Answer_Type__c != FILE) {
+            return false;
+        }
         if (
             !PW_IntakeApplicationsSubmission.textFits(answer.value) ||
             !PW_IntakeApplicationsSubmission.fileFits(answer.file)
