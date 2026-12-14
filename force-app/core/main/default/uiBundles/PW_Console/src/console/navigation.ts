@@ -26,6 +26,17 @@ export const MENU_SECTION_LABELS: Record<MenuSection, MessageKey> = {
   setup: 'console.menu.section.setup',
 };
 
+/** Each section's icon on its menu tab. */
+export const MENU_SECTION_ICONS: Record<MenuSection, IconName> = {
+  shifts: 'calendar',
+  events: 'ticket',
+  people: 'people',
+  hours: 'clock',
+  messages: 'message',
+  reports: 'chart',
+  setup: 'settings',
+};
+
 /** A screen's place in the menu and on Home. */
 export interface ScreenMenuEntry {
   section: MenuSection;
@@ -50,6 +61,8 @@ export interface ConsoleScreenRoute {
   menu?: ScreenMenuEntry;
   /** Wizards whose drafts this screen opens, as `<path>?draft=<draftId>`. */
   wizardIds?: string[];
+  /** The slug of the how-to article in docs/how-to that the Help button opens. */
+  help?: string;
 }
 
 /** The exports the shell reads from a route.tsx. */

@@ -57,6 +57,11 @@ objects:
         help: How many people each shift needs.
         sample: { kind: number, min: 3, max: 15 }
         factory: '6'
+      PW_Open_Ended__c:
+        type: Checkbox
+        label: Open-Ended
+        help: Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes.
+        sample: { kind: bool, p: 0.03 }
       PW_Starts_On__c:
         type: Date
         label: Starts On
@@ -127,6 +132,8 @@ objects:
     description: One dated slot on a role. Filled and Waitlist roll up from Assignments; Open Spots is a formula.
     name: { type: Text, label: Shift Name }
     sharing: ControlledByParent
+    # A21: updateShifts (SHF-003) may move a shift to another role.
+    reparentable: true
     access:
       coordinator: CRED
       chapterCoordinator: CRED
@@ -257,7 +264,7 @@ objects:
         unique: true
         staffOnly: true
         help: The code in the shift's QR poster. People scan it on site to check in.
-        sample: { kind: code, length: 8 }
+        sample: { kind: code, length: 12 }
         factory: "'CHK{u}'"
       PW_Notes__c:
         type: LongText(4000)
@@ -563,6 +570,7 @@ objects:
     description: A person offers their booking; someone eligible claims it; staff approve, or it approves itself by setting.
     name: { type: AutoNumber, label: Swap Number, format: 'SWP-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -786,6 +794,7 @@ objects:
     description: Court-ordered, school, or scholarship hours tracked against a target and a due date, with a verification letter.
     name: { type: AutoNumber, label: Requirement Number, format: 'SVC-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

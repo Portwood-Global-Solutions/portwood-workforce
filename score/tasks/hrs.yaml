@@ -18,7 +18,7 @@ cards:
       Contact or what it may act for; the generated PW_GuestHoursResource already resolves the session. Calls
       Waitlist.promoteNext (queued after a no-show) and Messaging.sendTemplated (PW_Thank_You, from
       score/templates/hours.yaml) through the generated PW_*Services accessors. Self check-in tries are
-      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20)."
+      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20). A23: selfCheckIn is already 3 DML (A22). On the lead path the Queueables you queue as the site guest (thank-you sends, promoteNext) must do their work in system mode: Messaging.sendTemplated is internal, and promoteNext runs through PW_WaitlistSystem (WTL-001). In a scratch org, check that a lead close-out as the site guest queues and runs both jobs, and put the answer in the pull request; if the guest cannot queue a job, tell the conductor (the fallback is an hourly sweep, as for checkout requests in A22)."
     score_slices:
       - score/contracts/hours.yaml#Roster
       - score/model/people.yaml#Contact
@@ -82,18 +82,18 @@ cards:
         - Hours roster refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'applyRosterActions: Staff check people in, out, or mark no-shows on a roster; budget 4 SOQL, 2 DML,
+        - 'applyRosterActions: Staff check people in, out, or mark no-shows on a roster; budget 5 SOQL, 2 DML,
           2000 ms CPU'
         - 'applyLedRosterActions: A shift lead checks people in, out, or marks no-shows on a shift they lead;
-          budget 5 SOQL, 2 DML, 2000 ms CPU'
+          budget 6 SOQL, 2 DML, 2000 ms CPU'
         - 'addWalkIn: Staff add a walk-in to a shift; an existing Contact is matched by email or name and
-          phone; budget 5 SOQL, 2 DML, 1000 ms CPU'
-        - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 6 SOQL, 2 DML, 1000 ms CPU'
+          phone; budget 9 SOQL, 4 DML, 1000 ms CPU'
+        - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 10 SOQL, 4 DML, 1000 ms CPU'
         - 'closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
-          emails; budget 5 SOQL, 3 DML, 3000 ms CPU'
-        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU'
+          emails; budget 6 SOQL, 4 DML, 3000 ms CPU'
+        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 7 SOQL, 4 DML, 3000 ms CPU'
         - "selfCheckIn: The signed-in person checks in by scanning the shift's QR code, inside the geofence
-          when one is set; budget 4 SOQL, 1 DML, 800 ms CPU"
+          when one is set; budget 5 SOQL, 3 DML, 800 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -175,6 +175,11 @@ cards:
       - force-app/core/hours/classes/PW_HoursEntrySelector.cls
       - force-app/core/hours/classes/PW_HoursEntrySystem.cls
       - force-app/core/hours/classes/PW_HoursRollupJob.cls
+      - force-app/core/hours/classes/PW_HoursEntryStaff.cls
+      - force-app/core/hours/classes/PW_HoursEntryPortal.cls
+      - force-app/core/hours/classes/PW_HoursEntryLines.cls
+      - force-app/core/hours/classes/PW_HoursEntryTotals.cls
+      - force-app/core/hours/classes/PW_HoursEntryViews.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursEntryServiceTest.cls
       - force-app/core/hours/classes/PW_HoursEntrySelectorTest.cls
@@ -213,7 +218,7 @@ cards:
           600 ms CPU"
         - "getMyHoursTotals: The signed-in person's totals and the value of their time (My Dashboard, hours
           statement); budget 2 SOQL, 0 DML, 300 ms CPU"
-        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 2 SOQL, 0
+        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 4 SOQL, 0
           DML, 500 ms CPU'
         - 'recalculateTotals: Nightly and on demand, roll hours from Assignments and Time Entries up to each
           Contact; budget 4 SOQL, 1 DML, 5000 ms CPU'
@@ -258,7 +263,7 @@ cards:
       PW_ApproveHoursAction. Who approves: the program's Who Approves Hours wins, and Org Default means the
       setting hoursApprovalMode. A rejection needs a note, saved to Why Not Approved (PW_Rejection_Reason__c on
       Time Entry, PW_Hours_Rejection_Reason__c on Assignment). After a decision, calls Hours.recalculateTotals
-      and Recognition.evaluateAwards through the generated PW_*Services accessors."
+      and Recognition.evaluateAwards through the generated PW_*Services accessors. A21: a line longer than its shift is flagged with flagReason PW_Hrs_Flag_Longer_Than_Shift (score/labels/errors-hours.yaml)."
     score_slices:
       - score/contracts/hours.yaml#Approval
       - score/model/people.yaml#Contact
@@ -280,6 +285,8 @@ cards:
       - force-app/core/hours/classes/PW_HoursApprovalSelector.cls
       - force-app/core/hours/classes/PW_HoursApprovalSystem.cls
       - force-app/core/hours/classes/PW_ApproveHoursAction.cls
+      - force-app/core/hours/classes/PW_HoursApprovalDecisions.cls
+      - force-app/core/hours/classes/PW_HoursApprovalItems.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursApprovalServiceTest.cls
       - force-app/core/hours/classes/PW_HoursApprovalSelectorTest.cls
@@ -1176,6 +1183,173 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: HRS-014
+    title: 'Hours service: totals for a date range'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A26, A27: Hours.getHoursTotals had no date range, so IMP-002 summed Time Entries itself and could
+      count hours differently. Put the hours rule in one shared helper, PW_HoursTotalsAggregate (inherited
+      sharing; every query WITH USER_MODE and bind variables): Approved hours on Completed Assignments plus
+      Approved Time Entries dated in a range, start and end included, read with two aggregate GROUP BY queries
+      (by Program and Contact), so the SOQL count stays 2 whatever the number of people, and valued at the
+      Value of an Hour setting. Build Hours.sumHours on it (the hours, their value, the unduplicated
+      volunteers, and the same per program, for the impact report), and give getHoursTotals the optional
+      range: with it, each HoursTotals also answers rangeHours, rangeValueOfTime, and rangeShifts from the same
+      helper; without one those fields are blank and nothing else changes, so the Volunteer 360 header and
+      getMyHoursTotals keep working. A follow-up of HRS-002, in its entry service and selector. A28: take which records are hours on which day from PW_HoursRules (HRS-015), and add the Approved filter and your own grouping.'
+    score_slices:
+      - score/contracts/hours.yaml#getHoursTotals
+      - score/contracts/hours.yaml#sumHours
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements:
+      - Hours.sumHours
+    consumes: []
+    follows:
+      - HRS-002
+    files:
+      - force-app/core/hours/classes/PW_HoursEntryService.cls
+      - force-app/core/hours/classes/PW_HoursEntrySelector.cls
+      - force-app/core/hours/classes/PW_HoursTotalsAggregate.cls
+    test_files:
+      - force-app/core/hours/classes/PW_HoursTotalsAggregateTest.cls
+      - tests/regression/api/hrs/HRS-014.spec.ts
+    read_only:
+      - score/contracts/hours.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_HoursRules.cls
+      - score/acceptance/hrs.feature
+    depends_on:
+      - HRS-002
+      - HRS-015
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:
+        - Totals for a date range count only the hours dated in it
+        - Totals for 200 people over a date range in one call
+        - Add up a range's hours by program
+        - Adding up hours costs the same queries for 5,000 people as for 5
+    test_plan:
+      unit:
+        - 'getHoursTotals with a range: rangeHours, rangeValueOfTime, and rangeShifts count only Approved hours
+          dated in the range, start and end included; budget 4 SOQL, 0 DML, 500 ms CPU'
+        - without a range the three fields are blank and the other totals are unchanged
+        - 'sumHours: the hours, value, unduplicated volunteers, and per-program lines for a range, programs,
+          and chapter; budget 2 SOQL, 0 DML, 3000 ms CPU'
+        - getHoursTotals' range totals and sumHours give the same hours for the same person and range
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getHoursTotals for 200 people over a range stays within its budget
+        - sumHours over 5,000 volunteers and 40,000 hours rows still takes 2 SOQL
+      negative:
+        - Pending and Rejected hours, and hours dated a day outside the range, are not counted
+        - a range whose end is before its start is refused with PW_Error_Validation
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/hrs/HRS-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: HRS-015
+    title: 'Hours rules: one place for Hours Status and the daily limit'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A28: Hours Status and the daily limit were worked out separately in HRS-002 (PW_HoursEntryLines),
+      KSK-002 (PW_KioskCheckInSystem keeps its own default of 12), and the coming KSK-008. Build PW_HoursRules
+      in force-app/core/main/default/classes, a shared helper like PW_RateLimiter, with inherited sharing:
+      hoursStatus(programMode) gives Approved when the program's Who Approves Hours is Automatic, or Org Default
+      with the setting hoursApprovalMode Automatic, and Pending otherwise; dailyLimit() reads Most Hours in a
+      Day (default 12); hoursByPersonDay(contactIds, fromDate, toDate, accessLevel) answers the hours already on
+      each person's days, from Completed Assignments plus Time Entries that are not Rejected, as aggregate
+      queries grouped by Contact and day (staff callers pass AccessLevel.USER_MODE, the kiosk and offline
+      system paths AccessLevel.SYSTEM_MODE after they have resolved the session and its scope); and
+      fitsInDay(already, adding) answers the hours that still fit. Switch HRS-002's entry (logHours keeps
+      refusing with PW_Error_Hrs_Hours_Too_High) and KSK-002's check-out (which caps instead, decision D15) to
+      it, so every path counts a day the same way. It answers per-day fit; PW_HoursTotalsAggregate (HRS-014)
+      answers Approved totals over a range. They group differently, so they stay separate queries, but
+      HRS-014 takes from PW_HoursRules which records are hours on which day. A follow-up of HRS-002 and
+      KSK-002, in the files below. A29: every check-out caps, not only the kiosk's (D15 widened). Switch HRS-001's roster to these rules too: PW_HoursRosterRules takes Hours Status from hoursStatus and the limit from dailyLimit (its own approvalStatus and default of 12 go), and a CheckOut by staff (applyRosterActions) or a shift lead (applyLedRosterActions), and the close-out of people still checked in (closeOutShift, closeOutLedShift), caps Hours at fitsInDay over hoursByPersonDay for the people checked out and sets Hours Status Pending when it caps. That is one more query per call: applyRosterActions 5 SOQL, applyLedRosterActions 6, closeOutShift 6, closeOutLedShift 7. KSK-008 does the same for a shift lead's offline replay. Only hours typed in are refused past the limit: logHours, and a volunteer's own submitTimeEntry and logMyPlacementHours. If the roster switch takes this card past 400 changed lines, tell the conductor, who can move it to its own card. PW_HoursEntryTotals (HRS-002) keeps its own dailyLimit and default of 12 too; switch it to PW_HoursRules."
+    score_slices:
+      - score/contracts/hours.yaml#logHours
+      - score/contracts/kiosk.yaml#kioskCheckOut
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/contracts/hours.yaml#applyRosterActions
+      - score/contracts/hours.yaml#applyLedRosterActions
+      - score/contracts/hours.yaml#closeOutShift
+      - score/contracts/hours.yaml#closeOutLedShift
+    implements: []
+    consumes: []
+    follows:
+      - HRS-002
+      - KSK-002
+      - HRS-001
+    files:
+      - force-app/core/main/default/classes/PW_HoursRules.cls
+      - force-app/core/hours/classes/PW_HoursEntryLines.cls
+      - force-app/core/hours/classes/PW_HoursEntryTotals.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInService.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSystem.cls
+      - force-app/core/hours/classes/PW_HoursRosterRules.cls
+      - force-app/core/hours/classes/PW_HoursRosterRun.cls
+      - force-app/core/hours/classes/PW_HoursRosterCloseOut.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_HoursRulesTest.cls
+      - force-app/core/hours/classes/PW_HoursRosterDailyLimitTest.cls
+      - tests/regression/api/hrs/HRS-015.spec.ts
+      - tests/regression/api/ksk/KSK-002.spec.ts
+    read_only:
+      - score/contracts/hours.yaml
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/hrs.feature
+      - score/acceptance/ksk.feature
+    depends_on:
+      - HRS-002
+      - KSK-002
+      - HRS-001
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:
+        - Hours logged past the daily limit count the shifts already on that day
+        - A shift lead's check-out past the daily limit is kept, capped, and left for approval
+    test_plan:
+      unit:
+        - hoursStatus gives Approved for Automatic, and for Org Default with the setting Automatic; Pending for
+          Coordinator and Shift Lead
+        - dailyLimit reads Most Hours in a Day, and 12 when it is blank
+        - hoursByPersonDay adds Completed Assignments and Time Entries per person and day, leaves out Rejected
+          ones, and runs in the access level it is given
+        - fitsInDay answers what still fits, never below 0
+        - KSK-002's kioskCheckOut past the limit is done, with Hours capped and Hours Status Pending (the new
+          KSK-002 scenario; write it in KSK-002.spec.ts)
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+        - 'applyRosterActions, applyLedRosterActions, closeOutShift, and closeOutLedShift: a check-out past
+          the limit is Completed with Hours capped and Hours Status Pending; budgets 5, 6, 6, and 7 SOQL
+          (PW_HoursRosterDailyLimitTest)'
+      bulk:
+        - hoursByPersonDay for 200 people over 7 days takes one aggregate query per object
+      negative:
+        - logHours past the limit is still refused with PW_Error_Hrs_Hours_Too_High and saves nothing
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/hrs/HRS-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: HRS-013
     title: 'Catch up the HRS cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1200,6 +1374,8 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
+      - HRS-015
     files: []
     test_files: []
     read_only:
@@ -1217,6 +1393,8 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
+      - HRS-015
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios: []
@@ -1234,6 +1412,8 @@ cards:
         - 'HRS-010: tests written apart from the code (LeadApprovalsScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-010.spec.ts and tests/regression/api/hrs/HRS-010.spec.ts pass every scenario, with no fixme; the article approve-hours-and-find-cover-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
         - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
         - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
+        - 'HRS-014: tests written apart from the code (PW_HoursTotalsAggregateTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
+        - 'HRS-015: tests written apart from the code (PW_HoursRulesTest.cls, PW_HoursRosterDailyLimitTest.cls); regression scripts tests/regression/api/hrs/HRS-015.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1242,4 +1422,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5600

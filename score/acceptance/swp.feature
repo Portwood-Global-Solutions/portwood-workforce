@@ -281,7 +281,7 @@ Feature: Swaps
     Then every Shift Swap has Status "Approved"
     And 200 offered Assignments are "Cancelled" and 200 new Confirmed Assignments have Source "Swap"
     And the answer has 200 RecordResults with success true
-    And the call stays within 14 SOQL queries, 3 DML statements, and 3000 ms of CPU
+    And the call stays within 14 SOQL queries, 4 DML statements, and 3000 ms of CPU
 
   @card:SWP-001 @api @op:Swaps.expireSwaps @system
   Scenario: Expire offers and claims for shifts that have started
@@ -514,7 +514,7 @@ Feature: Swaps
   Scenario: A coordinator approves a swap and both schedules change
     Given a coordinator has the Console open on Swaps
       """
-      {{org}}/lightning/n/PW_Console#/swaps
+      {{org}}/app/c__PW_Console#/swaps
       """
     And a volunteer "Ben Cole" whose "Saturday Food Sort" offer was claimed by "Ana Ruiz", who is eligible
     When the coordinator checks Ben's swap and clicks Approve

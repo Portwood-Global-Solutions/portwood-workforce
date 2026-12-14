@@ -14,7 +14,8 @@ public inherited sharing class PW_AnswerInputDto {
     public Id questionId;
 
     /**
-     * Value. At most 32768 characters. Optional.
+     * A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in
+     * the order shown, as Salesforce stores a multi-select. At most 32768 characters. Optional.
      */
     @AuraEnabled
     public String value;

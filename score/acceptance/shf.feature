@@ -477,7 +477,7 @@ Feature: Shift generation
       """
       PW_Assignment__c.PW_Status__c, PW_Cancelled_On__c, PW_Cancel_Reason__c
       """
-    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort"
+    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort": its findLink opens the portal's open shifts with ?shift=<the Id of "Sun Sort">
     And no email is queued for Cara
     And the answer is a CancelOutcome with shiftsCancelled 1, eventsCancelled 0, peopleNotified 2, and attendeesNotified 0
 
@@ -548,7 +548,7 @@ Feature: Shift generation
     And at "Main Warehouse" this Saturday: 10 shifts with 200 Confirmed Assignments between them
     When the coordinator closes "Main Warehouse" for this Saturday with reason "Ice storm"
     Then all 10 shifts and all 200 Assignments have Status "Cancelled"
-    And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
+    And 200 "Location closed" emails (PW_Location_Closed) are queued
     And the call stays within 8 SOQL queries, 4 DML statements, and 6000 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
@@ -559,7 +559,7 @@ Feature: Shift generation
   Scenario: A coordinator publishes a program with one role
     Given a coordinator has the Console open on New Program
       """
-      {{org}}/lightning/n/PW_Console#/programs/new
+      {{org}}/app/c__PW_Console#/programs/new
       """
     When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
     Then the review step read back the program name and the role "Sorter" before Publish
@@ -624,7 +624,7 @@ Feature: Shift generation
     Given an Active program "Food Rescue" with Role "Sorter" at "Main Warehouse"
     And a coordinator has the Console open on New Schedule
       """
-      {{org}}/lightning/n/PW_Console#/schedules/new
+      {{org}}/app/c__PW_Console#/schedules/new
       """
     When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
     Then the Role step offered only the roles of "Food Rescue", from the program list
@@ -713,7 +713,7 @@ Feature: Shift generation
     Given three "Sorter" shifts last week on Monday, Wednesday, and Saturday, each with People Needed 6
     And a coordinator has the Console open on the Calendar on last week
       """
-      {{org}}/lightning/n/PW_Console#/calendar
+      {{org}}/app/c__PW_Console#/calendar
       """
     When the coordinator picks the three shifts and copies them 14 days ahead
     Then three new Open shifts exist next week on Monday, Wednesday, and Saturday at the same times with People Needed 6
@@ -806,10 +806,12 @@ Feature: Shift generation
       | Past Sort  | yesterday    | Open      | 6             | 1         | Public          |
       | Team Sort  | next Tue 9am | Open      | 6             | 0         | Volunteers Only |
       | Quiet Sort | next Wed 9am | Open      | 6             | 0         | Invite Only     |
+    And "Sorter" has an Open-Ended (drop-in) Public shift "Drop Sort" next Thursday at 9am with no People Needed
     And a Draft program "Garden Days" with a Public Role "Weeder" and an Open shift next Saturday
     When a person with no session lists open shifts
-    Then the answer has 2 OpenShiftViews, "Sat Sort" then "Sun Sort", soonest first
+    Then the answer has 3 OpenShiftViews, "Sat Sort", "Sun Sort", then "Drop Sort", soonest first
     And "Sat Sort" has roleName "Sorter", programName "Food Rescue", locationName "Main Warehouse", and spotsLeft 4
+    And "Drop Sort" has spotsLeft null, because a drop-in shift has no limit
     And no answer names a person booked on a shift or a shift lead
 
   @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @security
@@ -883,7 +885,7 @@ Feature: Shift generation
   Scenario: A coordinator picks where a new program happens
     Given a coordinator has the Console open on New Program
       """
-      {{org}}/lightning/n/PW_Console#/programs/new
+      {{org}}/app/c__PW_Console#/programs/new
       """
     And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
     When the coordinator names the program "Food Rescue", picks "Main Warehouse" on the Where step, adds the role "Sorter", and presses only the blue button through to Publish

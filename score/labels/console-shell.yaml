@@ -40,7 +40,7 @@ console.home.tasks.title:
   en: Start a task
   es: Empieza una tarea
   es_review: true
-  note: Heading over the blue buttons that start each task on Home.
+  note: Heading over the links that start each task on Home, by menu section.
 console.home.tasks.empty:
   en: No tasks are ready yet.
   es: Todavía no hay tareas listas.
@@ -51,3 +51,28 @@ console.home.drafts.noScreen:
   es: Todavía no puedes abrir este aquí.
   es_review: true
   note: Shown beside a draft whose wizard is not in this Console.
+console.home.primary:
+  en: Check people in today
+  es: Registrar llegadas hoy
+  es_review: true
+  note: The one blue button on Home. It opens Today.
+console.home.how.title:
+  en: How Home works
+  es: Cómo funciona Inicio
+  es_review: true
+  note: Heading of the three short steps under the Home intro.
+console.home.how.todos:
+  en: Start with your to-do list. Each line opens the screen that does it.
+  es: Empieza con tu lista de pendientes. Cada línea abre la pantalla que lo hace.
+  es_review: true
+  note: Step 1 of How Home works.
+console.home.how.drafts:
+  en: Pick up anything you stopped under Finish what you started.
+  es: Retoma lo que dejaste en Termina lo que empezaste.
+  es_review: true
+  note: Step 2 of How Home works.
+console.home.how.menu:
+  en: Use the menu at the top, or Start a task, for everything else.
+  es: Usa el menú de arriba, o Empieza una tarea, para todo lo demás.
+  es_review: true
+  note: Step 3 of How Home works.

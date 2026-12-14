@@ -36,7 +36,7 @@ public interface PW_ISwapsSwapsService {
      * The signed-in volunteer claims an offered shift; it waits for approval unless the org
      * auto-approves. The person who offered it gets PW_Swap_Claimed, or both get PW_Swap_Approved.
      *
-     * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 14 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
      * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
@@ -70,7 +70,7 @@ public interface PW_ISwapsSwapsService {
      * one for the claimant with Source Swap, and both get PW_Swap_Approved; a decline leaves the
      * shift with the person who offered it and the claimant gets PW_Swap_Declined.
      *
-     * Callers: staff. Budget: 14 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 14 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Asg_Not_Eligible.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail

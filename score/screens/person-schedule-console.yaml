@@ -1,0 +1,20 @@
+# Screen: one person's schedule in the Console (card ASG-009).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/person-schedule-console/
+key: person-schedule-console
+card: ASG-009
+labels: score/labels/person-schedule-console.yaml
+article: see-a-person-schedule-in-the-console
+routes:
+  - path: /people/:contactId/schedule
+    title: personSchedule.title
+    kind: list
+    opens: from the Open in Console links on the Contact record (ASG-007, HRS-011)
+    calls: [Assignment.listPersonSchedule, Hours.getHoursTotals]
+    list:
+      rows: Upcoming (today and the next year, soonest first) or Past (the year before today, latest first)
+      page: 50
+      status: in words and color; attended, did not come, and hours in words
+    totals: hours this year, hours in all, shifts done, missed shifts (getHoursTotals)
+    errors:
+      PW_Error_Not_Found: the page, for an unknown person
+      PW_Error_Validation: the page

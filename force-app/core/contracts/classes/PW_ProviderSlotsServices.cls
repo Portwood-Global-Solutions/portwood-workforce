@@ -48,6 +48,15 @@ public inherited sharing class PW_ProviderSlotsServices {
     }
 
     /**
+     * The Checkout part: send saved checkout requests to the payment app, as the Automated Process
+     * user (A22).
+     * @return PW_ProviderSlotsCheckoutService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsCheckoutService checkout() {
+        return (PW_IProviderSlotsCheckoutService) PW_ServiceRegistry.resolve('PW_ProviderSlotsCheckoutService', PW_ProviderSlotsCheckoutServiceStub.class);
+    }
+
+    /**
      * The Stipends part: expense claims, payout batches, and payout results.
      * @return PW_ProviderSlotsStipendsService once it is built, else its generated stub
      */

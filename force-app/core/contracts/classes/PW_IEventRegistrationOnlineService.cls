@@ -32,8 +32,10 @@ public interface PW_IEventRegistrationOnlineService {
      * Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or
      * PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for
      * known and unknown emails. Limited per email and per internet address (setting formsPerHour).
+     * With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML,
+     * counted here (A21).
      *
-     * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
+     * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Sold_Out,
      * PW_Error_Validation.
      * @param request Request.
@@ -60,7 +62,10 @@ public interface PW_IEventRegistrationOnlineService {
 
     /**
      * The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's
-     * waitlist moves up, and each person promoted gets PW_Event_Ticket.
+     * waitlist moves up, and each person promoted gets PW_Event_Ticket. A25: it does not promote in
+     * its own transaction. It enqueues PW_EventWaitlistQueue, which runs promoteEventWaitlists for
+     * that event (a free ticket is booked, a paid one held); the hourly PW_EventHoldJob is the
+     * safety net.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found.
@@ -87,7 +92,8 @@ public interface PW_IEventRegistrationOnlineService {
      * link, and PW_Event_Seat_Held tells the person the deadline. Each run first releases held
      * seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status Expired,
      * PW_Event_Hold_Expired) and gives them to the next in line. The hourly PW_EventHoldJob runs it
-     * for events with an expired hold.
+     * for events with an expired hold and, as a safety net (A25), for events with a free spot and
+     * someone waiting; cancelMyRegistration runs it for its event through PW_EventWaitlistQueue.
      *
      * Callers: system. Budget: 9 SOQL, 5 DML, 4000 ms CPU. Errors: PW_Error_Too_Many.
      * @param eventIds Event ids. At most 200 items.

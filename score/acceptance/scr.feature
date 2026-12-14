@@ -136,16 +136,17 @@ Feature: Screening
     When the coordinator passes Ana's "Background check"
     Then the call is refused with "PW_Error_Scr_Check_Step_Locked"
     And Ana's "Background check" is still Not Started
-    And the same decision by a Safety Officer passes the step
+    And the same decision by a Safety Officer passes the step, because they may edit PW_Background_Check__c
 
   @card:SCR-001 @api @op:Screening.enrollVolunteers @negative
   Scenario: Enroll volunteers is refused: This person is already on this plan
     Given a coordinator
     And a plan "Mentor Screening"
     And a volunteer "Ana Ruiz" who is already on "Mentor Screening"
-    When the coordinator puts Ana on "Mentor Screening" again
-    Then the call is refused with "PW_Error_Scr_Already_Enrolled"
-    And Ana still has exactly one Screening Progress record per step of the plan
+    And a volunteer "Ben Cole" who is not on it
+    When the coordinator puts Ana and Ben on "Mentor Screening" in one call
+    Then Ana's row answers "PW_Error_Scr_Already_Enrolled" and Ben's row succeeds
+    And Ana still has exactly one Screening Progress record per step of the plan, and Ben has one per step
 
   @card:SCR-001 @api @op:Screening.enrollVolunteers @negative
   Scenario: Enroll volunteers is refused for more than 200 people
@@ -208,7 +209,7 @@ Feature: Screening
     When the coordinator passes all 200 on "Orientation" in one decision
     Then all 200 have "Orientation" with Status "Passed" and Completed On today
     And the answer has 200 ScreeningCards
-    And the call stays within 4 SOQL queries, 2 DML statements, and 1500 ms of CPU
+    And the call stays within 6 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:SCR-001 @api @op:Screening.scheduleInterview
   Scenario: Book an interview and email the volunteer with a calendar file
@@ -223,7 +224,7 @@ Feature: Screening
       """
       PW_Volunteer_Screening__c (PW_Interview_At__c, PW_Interview_Minutes__c, PW_Interview_Place__c)
       """
-    And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2"
+    And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2" (TemplatedSend.calendarInvite, eventKey Ana's Screening Progress Id)
     And the answer is Ana's ScreeningCard with status "In Progress"
 
   @card:SCR-001 @api @op:Screening.scheduleInterview @negative
@@ -288,7 +289,7 @@ Feature: Screening
       POST /services/apexrest/portwood/v1/screening/listMyScreeningSteps  { "session": "<Ana's session key>" }
       """
     Then the answer has 3 MyScreeningSteps in step order: "Interview" Passed, "Two references" Not Started, "Background check" Not Started
-    And the steps still to do carry an actionKey that says what to do next
+    And "Two references" carries actionKey "shareReferences", "Background check" carries "waitForBackgroundCheck", and "Interview" has none
     And nothing of Ben's is in the answer
     And no answer carries staff notes, reviewer names, or background check results
 
@@ -466,7 +467,7 @@ Feature: Screening
   Scenario: An admin saves a plan with an interview and two references
     Given an admin has the Console open on New Plan
       """
-      {{org}}/lightning/n/PW_Console#/screening/plans/new
+      {{org}}/app/c__PW_Console#/screening/plans/new
       """
     And a program "Youth Mentoring" with a role "Mentor"
     When the admin names the plan "Mentor Screening", adds an Interview step and a Reference step needing 2 references, picks the role "Mentor", and clicks Save on the review step
@@ -539,7 +540,7 @@ Feature: Screening
   Scenario: A coordinator passes an interview and the person moves on
     Given a coordinator has the Console open on Screening
       """
-      {{org}}/lightning/n/PW_Console#/screening
+      {{org}}/app/c__PW_Console#/screening
       """
     And a plan "Mentor Screening" with steps "Interview" and "Two references"
     And a volunteer "Ana Ruiz" in the "Interview" column

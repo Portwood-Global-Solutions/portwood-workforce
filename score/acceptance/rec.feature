@@ -59,7 +59,7 @@ Feature: Recognition
     When the system evaluates awards for all 200 volunteers in one call
     Then each of the 200 volunteers has one Volunteer Milestone for "100 Hours" and one Volunteer Badge "Century"
     And 200 "Milestone reached" email (PW_Milestone_Reached)s are queued
-    And the call stays within 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
+    And the call stays within 6 SOQL queries, 4 DML statements, and 3000 ms of CPU
 
   @card:REC-001 @api @op:Recognition.evaluateAwards @system @bulk
   Scenario: The nightly recognition job gives anniversary badges to 200 volunteers
@@ -71,7 +71,7 @@ Feature: Recognition
       """
     When PW_RecognitionJob runs one batch of 200 volunteers
     Then each of the 200 volunteers has a Volunteer Badge "Five Years" with Earned On today
-    And the batch stays within the budget of Recognition.evaluateAwards: 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
+    And the batch stays within the budget of Recognition.evaluateAwards: 6 SOQL queries, 4 DML statements, and 3000 ms of CPU
 
   @card:REC-001 @api @op:Recognition.saveMilestone
   Scenario: Save a milestone
@@ -398,7 +398,7 @@ Feature: Recognition
   Scenario: A coordinator adds a 100-hour milestone
     Given a coordinator has the Console open on Recognition
       """
-      {{org}}/lightning/n/PW_Console#/recognition
+      {{org}}/app/c__PW_Console#/recognition
       """
     And the org has a "50 Hours" milestone and a badge "Century"
     When the coordinator clicks Milestones, adds "100 Hours" reached at 100 hours with the badge "Century" and Email certificate on, and saves

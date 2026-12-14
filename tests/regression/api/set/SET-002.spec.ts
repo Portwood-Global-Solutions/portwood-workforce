@@ -193,16 +193,6 @@ test.describe('SET-002 Setup service: settings', () => {
         }
     );
 
-    test.fixme('A settings save says when it is saved or why it failed @card:SET-002', { tag: '@api' }, async () => {
-        // Tags: @card:SET-002 @api @op:Setup.getSettingsSaveStatus
-        // Given an admin who saved a setting change and got a deploymentId
-        // When the admin asks for the save's status
-        // Then the answer has state "Saving" while no Portwood Error Log entry has that deploymentId as its Context ID
-        // And it has state "Saved" once the deployment's callback writes an INFO entry for it
-        // And it has state "Failed" with messageKey "PW_Error_Set_Save_Failed" once the callback writes an ERROR entry for it
-        // And the call stays within 1 SOQL query and 0 DML statements
-    });
-
     test.fixme(
         'Save settings is refused when the org does not let Apex deploy @card:SET-002',
         { tag: '@api' },

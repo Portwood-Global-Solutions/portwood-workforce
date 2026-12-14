@@ -1,0 +1,314 @@
+# Strings of the Impact metrics screen (card IMP-003, screen impact-metrics).
+# Format: score/labels/README.md.
+
+impactMetrics.menu.list:
+  en: 'Impact metrics'
+  es: 'Métricas de impacto'
+  es_review: true
+  description: 'Menu item and heading of the Impact metrics list.'
+
+impactMetrics.list.intro:
+  en: 'The good your volunteers do, counted.'
+  es: 'El bien que hacen tus voluntarios, contado.'
+  es_review: true
+  description: 'Line under the Impact metrics heading.'
+
+impactMetrics.list.new:
+  en: 'New metric'
+  es: 'Nueva métrica'
+  es_review: true
+  description: 'Blue button that opens the new metric form.'
+
+impactMetrics.list.log:
+  en: 'Log impact'
+  es: 'Registrar impacto'
+  es_review: true
+  description: 'Button that opens the Log impact form.'
+
+impactMetrics.list.caption:
+  en: 'Your metrics ({count})'
+  es: 'Tus métricas ({count})'
+  es_review: true
+  description: 'Caption of the metrics table, with how many metrics there are.'
+
+impactMetrics.list.empty:
+  en: 'You count no impact yet. Add a metric to start.'
+  es: 'Aún no cuentas ningún impacto. Agrega una métrica para empezar.'
+  es_review: true
+  description: 'The metrics table has no rows.'
+
+impactMetrics.list.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: "Column: the metric's name."
+
+impactMetrics.list.unit:
+  en: 'Unit'
+  es: 'Unidad'
+  es_review: true
+  description: 'Column: what one of the metric counts, such as meals.'
+
+impactMetrics.list.program:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Column: the program the metric is for.'
+
+impactMetrics.list.everyProgram:
+  en: 'Every program'
+  es: 'Todos los programas'
+  es_review: true
+  description: 'The metric is counted for every program.'
+
+impactMetrics.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: Active or Retired.'
+
+impactMetrics.list.total:
+  en: 'This year'
+  es: 'Este año'
+  es_review: true
+  description: "Column: the metric's total this year."
+
+impactMetrics.list.entries:
+  en: 'Entries'
+  es: 'Registros'
+  es_review: true
+  description: 'Column: how many times impact was logged for the metric.'
+
+impactMetrics.list.actions:
+  en: 'Actions'
+  es: 'Acciones'
+  es_review: true
+  description: 'Column with the Retire and Use again buttons.'
+
+impactMetrics.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Where you are in the pages of metrics.'
+
+impactMetrics.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Button: the page of metrics before this one.'
+
+impactMetrics.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Button: the page of metrics after this one.'
+
+impactMetrics.list.pager:
+  en: 'Pages of metrics'
+  es: 'Páginas de métricas'
+  es_review: true
+  description: 'Name of the pager under the metrics table.'
+
+impactMetrics.status.active:
+  en: 'Active'
+  es: 'Activa'
+  es_review: true
+  description: 'The metric can be logged.'
+
+impactMetrics.status.retired:
+  en: 'Retired'
+  es: 'Retirada'
+  es_review: true
+  description: 'The metric is kept with its entries but can no longer be logged.'
+
+impactMetrics.retire.button:
+  en: 'Retire {name}'
+  es: 'Retirar {name}'
+  es_review: true
+  description: 'Screen reader name of the Retire button in a row; starts with its visible words.'
+
+impactMetrics.retire.done:
+  en: '{name} is retired. Its entries stay in your reports.'
+  es: '{name} está retirada. Sus registros siguen en tus informes.'
+  es_review: true
+  description: 'Toast after a metric is retired.'
+
+impactMetrics.restore.button:
+  en: 'Use again: {name}'
+  es: 'Usar de nuevo: {name}'
+  es_review: true
+  description: 'Screen reader name of the Use again button in a row; starts with its visible words.'
+
+impactMetrics.restore.done:
+  en: '{name} can be logged again.'
+  es: '{name} se puede registrar de nuevo.'
+  es_review: true
+  description: 'Toast after a retired metric is active again.'
+
+impactMetrics.form.title:
+  en: 'New metric'
+  es: 'Nueva métrica'
+  es_review: true
+  description: 'Title of the new metric form.'
+
+impactMetrics.form.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: "Field: the metric's name, such as Meals served."
+
+impactMetrics.form.nameHint:
+  en: 'What you count, such as Meals served.'
+  es: 'Lo que cuentas, como Comidas servidas.'
+  es_review: true
+  description: 'Hint under the metric name.'
+
+impactMetrics.form.unit:
+  en: 'Unit'
+  es: 'Unidad'
+  es_review: true
+  description: 'Field: what one of the metric is, such as meals.'
+
+impactMetrics.form.unitHint:
+  en: 'One word, such as meals, trees, or pounds.'
+  es: 'Una palabra, como comidas, árboles o libras.'
+  es_review: true
+  description: 'Hint under the unit.'
+
+impactMetrics.form.program:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Field: the program that uses the metric.'
+
+impactMetrics.form.programHint:
+  en: 'Leave it blank to count it for every program.'
+  es: 'Déjalo en blanco para contarla en todos los programas.'
+  es_review: true
+  description: 'Hint under the program picker.'
+
+impactMetrics.form.portal:
+  en: 'Show it on the portal'
+  es: 'Mostrarla en el portal'
+  es_review: true
+  description: "Checkbox: volunteers see the metric's total on the portal."
+
+impactMetrics.form.save:
+  en: 'Save metric'
+  es: 'Guardar métrica'
+  es_review: true
+  description: 'Blue button that saves the new metric.'
+
+impactMetrics.form.saving:
+  en: 'Saving'
+  es: 'Guardando'
+  es_review: true
+  description: 'The Save button while the metric saves.'
+
+impactMetrics.form.done:
+  en: '{name} is saved.'
+  es: '{name} está guardada.'
+  es_review: true
+  description: 'Toast after a metric is saved.'
+
+impactMetrics.log.title:
+  en: 'Log impact'
+  es: 'Registrar impacto'
+  es_review: true
+  description: 'Title of the Log impact form.'
+
+impactMetrics.log.metric:
+  en: 'Metric'
+  es: 'Métrica'
+  es_review: true
+  description: 'Field: the metric to log.'
+
+impactMetrics.log.shift:
+  en: 'Shift'
+  es: 'Turno'
+  es_review: true
+  description: 'Field: the shift the impact came from.'
+
+impactMetrics.log.shiftHint:
+  en: 'Shifts from the last 30 days. Leave it blank if none fits.'
+  es: 'Turnos de los últimos 30 días. Déjalo en blanco si ninguno sirve.'
+  es_review: true
+  description: 'Hint under the shift picker.'
+
+impactMetrics.log.shiftOption:
+  en: '{role}, {program}, {date}'
+  es: '{role}, {program}, {date}'
+  es_review: true
+  description: 'One shift in the picker: its role, program, and day.'
+
+impactMetrics.log.amount:
+  en: 'How many'
+  es: 'Cuántos'
+  es_review: true
+  description: 'Field: the amount of impact, such as 120.'
+
+impactMetrics.log.date:
+  en: 'Date'
+  es: 'Fecha'
+  es_review: true
+  description: 'Field: the day the impact happened.'
+
+impactMetrics.log.save:
+  en: 'Save'
+  es: 'Guardar'
+  es_review: true
+  description: 'Blue button that saves the impact entry.'
+
+impactMetrics.log.done:
+  en: 'Saved {amount} {unit} for {name}.'
+  es: 'Se guardaron {amount} {unit} para {name}.'
+  es_review: true
+  description: 'Toast after impact is logged.'
+
+impactMetrics.log.noMetrics:
+  en: 'Add a metric before you log impact.'
+  es: 'Agrega una métrica antes de registrar impacto.'
+  es_review: true
+  description: 'Shown in Log impact when there is no active metric.'
+
+impactMetrics.retire.short:
+  en: 'Retire'
+  es: 'Retirar'
+  es_review: true
+  description: 'Visible words of the row button that retires a metric; its entries stay.'
+
+impactMetrics.restore.short:
+  en: 'Use again'
+  es: 'Usar de nuevo'
+  es_review: true
+  description: 'Visible words of the row button that makes a retired metric active again.'
+
+impactMetrics.how.title:
+  en: 'How impact metrics work'
+  es: 'Cómo funcionan las métricas de impacto'
+  es_review: true
+  description: 'Heading of the short steps under the Impact metrics intro.'
+
+impactMetrics.how.new:
+  en: 'Click New metric and name a thing you count, like meals served.'
+  es: 'Haz clic en Nueva métrica y nombra algo que cuentas, como comidas servidas.'
+  es_review: true
+  description: 'Step 1 of How impact metrics work.'
+
+impactMetrics.how.program:
+  en: 'Pick the program that uses it, or leave it for every program.'
+  es: 'Elige el programa que la usa, o déjala para todos los programas.'
+  es_review: true
+  description: 'Step 2 of How impact metrics work.'
+
+impactMetrics.how.log:
+  en: 'Click Log impact to add what a shift did.'
+  es: 'Haz clic en Registrar impacto para agregar lo que logró un turno.'
+  es_review: true
+  description: 'Step 3 of How impact metrics work.'
+
+impactMetrics.list.emptyAction:
+  en: 'Add your first metric'
+  es: 'Agrega tu primera métrica'
+  es_review: true
+  description: 'Plain button in the empty metrics table; opens the new metric form.'

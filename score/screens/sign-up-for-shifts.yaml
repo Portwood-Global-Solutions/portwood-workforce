@@ -1,0 +1,36 @@
+# Portal page: Sign up for a shift. Card ASG-004.
+key: sign-up-for-shifts
+app: portal
+title: signUp.title
+route: '#/shifts'
+link: '{{site}}/#/shifts'
+audience: volunteer
+signed_in: true
+labels: score/labels/sign-up-for-shifts.yaml
+article: sign-up-for-a-shift
+code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/
+operations:
+  - ShiftGeneration.listOpenShifts
+  - Eligibility.checkMyEligibility
+  - Assignment.claimShift
+  - Assignment.claimShiftForMembers
+  - Waitlist.getMyWaitlistPlace
+views:
+  - id: list
+    what: Open shifts from listOpenShifts (blank range, so the next 60 days), 20 to a page, sorted by date
+      (soonest or latest first). Each row shows the role, the date and time, the place, and the spots left. The
+      role name is a button that opens the shift.
+  - id: shift
+    what: One shift's details. Opening it calls checkMyEligibility for that shift. Eligible shows the blue Sign
+      up button. Full (blocking CapacityFull only) shows Join the waitlist. Any other blocking reason shows the
+      reasons in plain words with a link to fix each (a portal route or a path on the site only) and no button.
+  - id: signed-up
+    what: claimShift answered Confirmed. Shows the time and place and says an email is on its way.
+  - id: waitlisted
+    what: claimShift answered Waitlisted. getMyWaitlistPlace gives the place and how many people are ahead.
+  - id: group
+    what: Shown on a shift when the portal hands the page the people a group leader or household manager may
+      sign up. claimShiftForMembers signs up the checked people and lists what happened for each.
+session:
+  no_session: Sends the person to Sign in and calls nothing.
+  not_authorized: Clears the stored session, shows the message, and offers Sign in.

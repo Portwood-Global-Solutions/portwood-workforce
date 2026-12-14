@@ -9,9 +9,10 @@
 public inherited sharing class PW_PeopleHouseholdsServiceStub implements PW_IPeopleHouseholdsService {
     /**
      * Not built yet: give each given Contact that has a Volunteer Status and no Account a household
-     * Account of its own: named "{LastName} Household", Household (PW_Is_Household__c) checked, and
-     * Manages Household checked on the Contact. Never one shared Account for everyone: over 10,000
-     * Contacts on one Account lock and slow every save. The owner is the user named by the
+     * Account of its own: named by the label PW_Household_Name ("{LastName} Household"; in Spanish
+     * "Hogar {LastName}", in the org's default language), Household (PW_Is_Household__c) checked,
+     * and Manages Household checked on the Contact. Never one shared Account for everyone: over
+     * 10,000 Contacts on one Account lock and slow every save. The owner is the user named by the
      * Household Owner setting, who must be active and have a role (portal users need an Account
      * owner with a role); blank means the running user, unless that is the site guest, which
      * answers 0 and logs PW_Error_Validation. Orgs with Person Accounts get the same household

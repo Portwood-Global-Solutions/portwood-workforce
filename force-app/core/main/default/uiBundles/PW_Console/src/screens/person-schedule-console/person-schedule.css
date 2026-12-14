@@ -1,0 +1,14 @@
+.pw-schedule__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-3) 0;
+}
+
+.pw-schedule__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-3) 0;
+}

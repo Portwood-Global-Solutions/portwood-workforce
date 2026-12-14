@@ -365,7 +365,7 @@ Feature: Setup
     When the admin asks for the "Frame" snippet
     Then the call is refused with "PW_Error_Set_Site_Missing"
 
-  @card:SET-002 @api @op:Setup.getSettingsSaveStatus
+  @card:SET-012 @api @op:Setup.getSettingsSaveStatus
   Scenario: A settings save says when it is saved or why it failed
     Given an admin who saved a setting change and got a deploymentId
     When the admin asks for the save's status
@@ -496,7 +496,7 @@ Feature: Setup
   Scenario: An admin finishes setup with only the required answers
     Given an admin has the Console open on Set up Portwood
       """
-      {{org}}/lightning/n/PW_Console#/setup
+      {{org}}/app/c__PW_Console#/setup
       """
     And staff users "Cara Diaz" and "Dev Shah"
     When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
@@ -587,7 +587,7 @@ Feature: Setup
     Given Portwood Settings has Events On false
     And an admin has the Console open on Settings
       """
-      {{org}}/lightning/n/PW_Console#/settings
+      {{org}}/app/c__PW_Console#/settings
       """
     And the Console menu has no Events item
     When the admin turns on Events on the Features step and saves on the review step
