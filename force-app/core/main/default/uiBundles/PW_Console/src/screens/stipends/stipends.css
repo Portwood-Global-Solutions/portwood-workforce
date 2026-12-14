@@ -25,6 +25,18 @@
   gap: var(--pw-space-3);
 }
 
+/* Approve and send (PRV-018): the held choice, the note, and the blue button, stacked. */
+.pw-stipends__approve {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--pw-space-3);
+}
+
+.pw-stipends__approve .pw-field {
+  align-self: stretch;
+}
+
 @media (max-width: 40rem) {
   .pw-stipends__picked > .pw-button {
     flex: 1 1 auto;

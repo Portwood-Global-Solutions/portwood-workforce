@@ -43,6 +43,49 @@
         }
       ]
     },
+    "approve-a-payout-batch": {
+      "title": "Approve a payout batch",
+      "audience": "coordinator",
+      "module": "provider-slots",
+      "cards": [
+        "PRV-018"
+      ],
+      "prerequisites": [
+        "pay-stipends-and-expenses"
+      ],
+      "next": "index",
+      "resource": "PW_Help_approve_a_payout_batch",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the batch",
+          "instruction": "Open Stipends and expenses, click Payout batches, and click the dates of the batch that is not sent yet.",
+          "image": "images/approve-a-payout-batch/step-01.png",
+          "alt": "Step 1: The batch with its payouts, the one over the yearly limit listed first.",
+          "link": "/app/c__PW_Console#/stipends/batches",
+          "linkLabel": "Payout batches"
+        },
+        {
+          "number": 2,
+          "title": "Check the held payouts",
+          "instruction": "To send the payouts marked over the limit too, tick Send the held ones too and say why in the note.",
+          "image": "images/approve-a-payout-batch/step-02.png",
+          "alt": "Step 2: Send the held ones too is ticked, and the note says why.",
+          "link": "/app/c__PW_Console#/stipends/batches",
+          "linkLabel": "Payout batches"
+        },
+        {
+          "number": 3,
+          "title": "Approve and send",
+          "instruction": "Click Approve and send, then click Yes, send them.",
+          "image": "images/approve-a-payout-batch/step-03.png",
+          "alt": "Step 3: The question asks once how many payouts to send, and for how much.",
+          "link": "/app/c__PW_Console#/stipends/batches",
+          "linkLabel": "Payout batches"
+        }
+      ]
+    },
     "approve-swaps-and-find-cover": {
       "title": "Approve swaps and find cover",
       "audience": "coordinator",
@@ -2461,6 +2504,20 @@
       {
         "slug": "pay-stipends-and-expenses",
         "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/stipends/batches": [
+      {
+        "slug": "approve-a-payout-batch",
+        "step": 1
+      },
+      {
+        "slug": "approve-a-payout-batch",
+        "step": 2
+      },
+      {
+        "slug": "approve-a-payout-batch",
+        "step": 3
       }
     ],
     "/app/c__PW_Console#/stipends/payout": [
