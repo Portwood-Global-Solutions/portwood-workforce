@@ -240,7 +240,7 @@
       "PW_Error_Not_Found",
       "PW_Error_Grp_Minor_Needs_Guardian",
       "PW_Error_Grp_Birthdate_Needed",
-      "PW_Error_Idn_Email_Taken",
+      "PW_Error_Grp_Email_Taken",
       "PW_Error_Rate_Limited"
     ]
   },

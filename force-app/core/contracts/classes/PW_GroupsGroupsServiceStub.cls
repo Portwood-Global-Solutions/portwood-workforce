@@ -37,7 +37,9 @@ public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsG
     /**
      * Not built yet: the group or household the signed-in volunteer leads, with members. A46: the
      * answer holds at most 200 members, the leader first, then by name, and details.memberCount
-     * counts them all; the group is never read whole.
+     * counts them all; the group is never read whole. A52: details.hoursThisYear is the group's
+     * Hours This Year field, as listGroups and getGroup answer it, never a sum of the members
+     * answered; it is read with the group, so the budget is unchanged.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -51,8 +53,8 @@ public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsG
      * team RT-39 to RT-44): a Contact Id outside the leader's group and household answers
      * PW_Error_Not_Found, never PW_Error_Not_Authorized, so the leader stays signed in and learns
      * nothing about the Id. A new person whose email any Contact already uses (the leader's own, or
-     * another new person's in the same call) answers PW_Error_Idn_Email_Taken before anything is
-     * saved; those answers count through PW_RateLimiter per leader, 5 a day, and past that every
+     * another new person's in the same call) answers PW_Error_Grp_Email_Taken (A52) before anything
+     * is saved; those answers count through PW_RateLimiter per leader, 5 a day, and past that every
      * call that names a new person's email answers PW_Error_Rate_Limited for the rest of the day.
      * New minors get the leader as Guardian only when the leader is an adult (no Birthdate under
      * Age Needing a Guardian and no Guardian of their own); otherwise the call answers
