@@ -20,6 +20,7 @@ private class PW_SharingTriggerSupportTest {
 
     @IsTest
     static void twoHundredScreeningsAreSharedInOneQueuedJob() {
+        PW_TriggerHandler.bypass('PW_Screening_Plan__c');
         PW_ChaptersSharingService.chaptersOnOverride = false;
         System.runAs(admin()) {
             Contact ana = PW_TestDataFactory.contact().insertMany(1)[0];
@@ -33,6 +34,7 @@ private class PW_SharingTriggerSupportTest {
 
     @IsTest
     static void fourHundredScreeningsGetOneJobPerTriggerChunk() {
+        PW_TriggerHandler.bypass('PW_Screening_Plan__c');
         PW_ChaptersSharingService.chaptersOnOverride = false;
         System.runAs(admin()) {
             Contact ana = PW_TestDataFactory.contact().insertMany(1)[0];
@@ -122,13 +124,29 @@ private class PW_SharingTriggerSupportTest {
         Assert.areEqual(0, sharingRuns(), 'Nothing is queued while the service is a stub');
     }
 
+    /**
+     * Inside a Queueable that used its one child job, Limits.getQueueableJobs() equals the limit. Tests
+     * cannot chain Queueables, so this uses up the transaction's Queueables instead, which takes the same
+     * path in queueSharing.
+     */
     @IsTest
-    static void insideAQueueableWithNoJobLeftTheSaveStillWorks() {
+    static void withNoQueueableLeftTheSaveStillWorks() {
+        PW_TriggerHandler.bypass('PW_Screening_Plan__c');
         Contact ana;
         System.runAs(admin()) {
             ana = PW_TestDataFactory.contact().insertMany(1)[0];
+            PW_TestDataFactoryScreening.ScreeningStepBuilder steps = PW_TestDataFactoryScreening.screeningStep();
+            Id stepId = steps.insertOne().Id;
             Test.startTest();
-            System.enqueueJob(new SavesAScreening(ana.Id));
+            Integer calls = 0;
+            while (Limits.getQueueableJobs() < Limits.getLimitQueueableJobs() && calls < 100) {
+                useOneQueueable();
+                calls++;
+            }
+            PW_TestDataFactoryScreening.volunteerScreening()
+                .withContact(ana.Id)
+                .put('PW_Screening_Step__c', stepId)
+                .insertOne();
             Test.stopTest();
         }
         Assert.areEqual(
@@ -139,30 +157,11 @@ private class PW_SharingTriggerSupportTest {
         Assert.areEqual(0, sharingRuns(), 'No sharing run is queued; the nightly run shares it');
     }
 
-    /** Uses its one child job, then saves a screening. */
-    private class SavesAScreening implements Queueable {
-        private final Id contactId;
-
-        /**
-         * Remembers whose screening to save.
-         * @param contactId the Person
-         */
-        SavesAScreening(Id contactId) {
-            this.contactId = contactId;
-        }
-
-        /**
-         * Queues its one child job, then saves a screening.
-         * @param context the queue
-         */
-        public void execute(QueueableContext context) {
-            System.attachFinalizer(new PW_ChapterMembersJob.FailureLog('PW_SharingTriggerSupportTest'));
-            System.enqueueJob(new DoesNothing());
-            PW_TestDataFactoryScreening.volunteerScreening().withContact(contactId).insertOne();
-        }
+    private static void useOneQueueable() {
+        System.enqueueJob(new DoesNothing());
     }
 
-    /** A child job that does nothing. */
+    /** A job that does nothing. */
     private class DoesNothing implements Queueable {
         /**
          * Does nothing.
