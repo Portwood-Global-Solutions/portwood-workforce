@@ -37,6 +37,7 @@ parts:
   Stipends: Expense claims, payout batches, and payout results.
   Consent: Record a signed background check form on its own check (A38).
   Outbox: Portwood events no person may publish, saved to the outbox and published from its change-event trigger as the Automated Process user (A39).
+  Batches: Find payout batches and read their payouts, for the Console (A45). A part of its own so the live Stipends service needs no new methods.
 
 objects:
   Contact: Contact
@@ -69,6 +70,7 @@ enums:
   PayoutStatus: [Pending, Sent, Paid, Failed]
   ClaimKind: [Mileage, Supplies, Meals, Other]
   ClaimStatus: [Submitted, Approved, Rejected, Paid]
+  PayoutFilter: [All, Over Limit]
 
 picklists:
   ProviderSlot: PW_Provider_Adapter__mdt.PW_Slot__c
@@ -82,6 +84,8 @@ picklists:
   PayoutStatus: PW_Payout__c.PW_Status__c
   ClaimKind: PW_Expense_Claim__c.PW_Category__c
   ClaimStatus: PW_Expense_Claim__c.PW_Status__c
+  # A45: which payouts getPayoutBatch answers, not a stored value.
+  PayoutFilter: none
 
 types:
   SlotStatus:
@@ -221,6 +225,27 @@ types:
       total: Decimal
       overYearLimit: { type: Integer, description: How many payouts put a person over the Yearly Stipend Limit }
       status: PayoutBatchStatus
+  PayoutLine:
+    description: One payout in a batch (A45).
+    fields:
+      payoutId: Id
+      contactName: { type: String, optional: true, description: Blank when the caller cannot read that person }
+      amount: Decimal
+      hours: { type: Decimal, optional: true, description: Blank for a payout of expense claims only }
+      status: PayoutStatus
+      overYearLimit: Boolean
+  PayoutBatchDetail:
+    description: A payout batch with one page of its payouts (A45).
+    fields:
+      batch: PayoutBatchView
+      approvalNote: { type: String, optional: true }
+      approvedByName: { type: String, optional: true }
+      approvedOn: { type: Datetime, optional: true }
+      canManage:
+        { type: Boolean, description: 'True when the caller holds PW_Manage_Payouts, so the screen shows Approve' }
+      payouts: List<PayoutLine>
+      nextPayoutId:
+        { type: Id, optional: true, description: Pass as afterPayoutId for the next page; blank on the last page }
   PayoutResult:
     description: A payout result from the org's payment tool.
     fields:
@@ -596,6 +621,45 @@ operations:
     reads: [PayoutBatch, Payout, ProviderAdapter]
     writes: [PayoutBatch, ProviderOutbox]
     budget: { soql: 3, dml: 2, cpuMs: 2000 }
+  listPayoutBatches:
+    part: Batches
+    summary: >-
+      A45: the payout batches in the given statuses (every status when the list is empty), newest first, at most
+      50, for the Console's batch list. The caller needs Read on Payout Batch (a describe check, else
+      PW_Error_Not_Authorized), not PW_Manage_Payouts: anyone who may read batches may see them, and only
+      build and approve need the permission. Reads run in user mode (WITH USER_MODE); admins and coordinators
+      have View All on batches. overYearLimit counts each batch's payouts with Over Yearly Limit checked.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: { type: List<PayoutBatchStatus>, maxItems: 5 }
+    output: List<PayoutBatchView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [PayoutBatch, Payout]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  getPayoutBatch:
+    part: Batches
+    summary: >-
+      A45: one payout batch with a page of its payouts, for the Approve step. The same gate and user mode as
+      listPayoutBatches; a batch the caller cannot read answers PW_Error_Not_Found, the same as one that does
+      not exist. Payouts come 200 a page in Id order: pass the answer's nextPayoutId as afterPayoutId for the
+      next page (blank on the last). Filter Over Limit answers only the payouts with Over Yearly Limit checked, so
+      the held ones show however large the batch is. canManage says whether the caller holds
+      PW_Manage_Payouts (FeatureManagement.checkPermission, no query).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      batchId: Id
+      afterPayoutId: { type: Id, optional: true }
+      filter: { type: PayoutFilter, optional: true, description: Blank is All }
+    output: PayoutBatchDetail
+    errors: [PW_Error_Not_Found, PW_Error_Not_Authorized]
+    reads: [PayoutBatch, Payout, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
   exportPayoutCsv:
     part: Stipends
     summary: >-
