@@ -1,9 +1,11 @@
 /**
- * Handles the change events of Outgoing Provider Requests (A33): sends the requests that were just
- * saved, and the ones the hourly job touched to be sent again, through
- * `ProviderSlots.publishProviderRequests`, 200 at a time. The change-event trigger runs as the
- * Automated Process user, who may publish PW_Provider_Request__e with no permission set; no person
- * needs Create on it.
+ * Handles the change events of Outgoing Provider Requests (A33): sends the rows that were just
+ * saved, and the ones the hourly job touched to be sent again, 200 at a time. Each group goes to
+ * `ProviderSlots.publishProviderRequests`, which sends the provider requests, and to
+ * `ProviderSlots.publishOutboxEvents`, which publishes the Portwood events (A39); each takes only
+ * its own Kind. The change-event trigger runs as the Automated Process user, who may publish
+ * PW_Provider_Request__e and PW_Application_Submitted__e with no permission set; no person needs
+ * Create on either.
  *
  * Created rows are sent; an updated row is sent only when its Send Attempts changed, so the update
  * that marks a request sent does not wake it again. A gap event names its rows without their
@@ -17,7 +19,7 @@ public inherited sharing class PW_ProviderOutboxChangeHandler extends PW_Trigger
     private static final Integer SWEEP_LIMIT = 2000;
     // Queries one send may use, so the handler stops before the governor limit and leaves the rest
     // for the hourly retry.
-    private static final Integer QUERIES_PER_SEND = 6;
+    private static final Integer QUERIES_PER_SEND = 7;
     private static final String ATTEMPTS_FIELD = 'PW_Attempts__c';
     private static final Set<String> NAMED_ROWS = new Set<String>{ 'CREATE', 'GAP_CREATE', 'GAP_UPDATE' };
     private static final String UPDATE_CHANGE = 'UPDATE';
@@ -102,6 +104,7 @@ public inherited sharing class PW_ProviderOutboxChangeHandler extends PW_Trigger
         }
         waiting = rest;
         sentCount += PW_ProviderSlotsServices.requests().publishProviderRequests(chunk);
+        sentCount += PW_ProviderSlotsServices.outbox().publishOutboxEvents(chunk);
         return true;
     }
 

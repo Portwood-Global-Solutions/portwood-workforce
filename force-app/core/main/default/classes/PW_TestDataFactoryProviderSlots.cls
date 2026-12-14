@@ -80,6 +80,7 @@ public class PW_TestDataFactoryProviderSlots {
      */
     public class BackgroundCheckBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Background_Check__c.SObjectType)
+            .byGuard(new ProviderSlotsGuardSwitch())
             .byParent('PW_Contact__c', 'PW_TestDataFactoryPeople.ContactBuilder')
             .byDefault('PW_Status__c', 'Consent Needed');
 
@@ -174,6 +175,7 @@ public class PW_TestDataFactoryProviderSlots {
      */
     public class ExpenseClaimBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Expense_Claim__c.SObjectType)
+            .byGuard(new ProviderSlotsGuardSwitch())
             .byParent('PW_Contact__c', 'PW_TestDataFactoryPeople.ContactBuilder')
             .byDefault('PW_Category__c', 'Mileage')
             .byDefault('PW_Spent_On__c', Date.today().addDays(-3))
@@ -712,6 +714,26 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public PW_TestDataFactoryEngine engine() {
             return factory;
+        }
+    }
+
+    /**
+     * @description Turns PW_ProviderSlotsGuard on around the factory's inserts (A40), so a test can
+     * start a record past its first status. Test-only: this class is @IsTest.
+     */
+    private class ProviderSlotsGuardSwitch implements PW_TestDataFactoryEngine.Guard {
+        /**
+         * @description Turns PW_ProviderSlotsGuard on.
+         */
+        public void turnOn() {
+            PW_ProviderSlotsGuard.turnOn();
+        }
+
+        /**
+         * @description Turns PW_ProviderSlotsGuard off.
+         */
+        public void turnOff() {
+            PW_ProviderSlotsGuard.turnOff();
         }
     }
 }
