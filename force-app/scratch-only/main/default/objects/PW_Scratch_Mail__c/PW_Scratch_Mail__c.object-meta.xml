@@ -12,7 +12,7 @@
     <enableReports>false</enableReports>
     <enableSearch>false</enableSearch>
     <enableSharing>true</enableSharing>
-    <enableStreamingApi>false</enableStreamingApi>
+    <enableStreamingApi>true</enableStreamingApi>
     <label>Scratch Mail</label>
     <nameField>
         <displayFormat>MAIL-{000000}</displayFormat>
