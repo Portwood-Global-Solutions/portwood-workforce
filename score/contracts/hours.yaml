@@ -221,7 +221,7 @@ operations:
     part: Roster
     summary: >-
       Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist
-      through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call.
+      through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -231,13 +231,13 @@ operations:
     reads: [Assignment, Shift]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+    budget: { soql: 5, dml: 2, cpuMs: 2000 }
   applyLedRosterActions:
     part: Roster
     summary: >-
       A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift
       the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only
-      a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21).
+      a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -248,7 +248,7 @@ operations:
     reads: [Assignment, Shift]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 2, cpuMs: 2000 }
+    budget: { soql: 6, dml: 2, cpuMs: 2000 }
   addWalkIn:
     part: Roster
     summary: >-
@@ -282,7 +282,7 @@ operations:
     summary: >-
       Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the
       people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is
-      refused with PW_Error_Hrs_Shift_Not_Today.
+      refused with PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -292,11 +292,11 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 4, cpuMs: 3000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000 }
   closeOutLedShift:
     part: Roster
     summary: >-
-      A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem).
+      A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -306,7 +306,7 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 6, dml: 4, cpuMs: 3000 }
+    budget: { soql: 7, dml: 4, cpuMs: 3000 }
   selfCheckIn:
     part: Roster
     summary: >-
@@ -337,7 +337,7 @@ operations:
     summary: >-
       Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and
       Approved On set), and the people's totals are brought up to date through recalculateTotals. A date
-      in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead.
+      in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15).
     callers: [staff]
     exposure: [aura]
     inputs:
