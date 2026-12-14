@@ -241,11 +241,17 @@ private class PW_GroupsRequirementsServiceTest {
         System.runAs(coordinator()) {
             List<Contact> volunteers = PW_TestDataFactory.createContacts(200);
             List<Map<SObjectField, Object>> requirementRows = new List<Map<SObjectField, Object>>();
-            for (Contact volunteer : volunteers) {
+            // Every fourth person in turn: met (target 10), overdue, closed, and active.
+            List<String> savedStatuses = new List<String>{ 'Active', 'Active', 'Closed', 'Active' };
+            List<Date> dueDates = new List<Date>{ null, Date.today().addDays(-1), null, null };
+            for (Integer i = 0; i < volunteers.size(); i++) {
+                Integer turn = Math.mod(i, 4);
                 requirementRows.add(
                     new Map<SObjectField, Object>{
-                        PW_Service_Requirement__c.PW_Contact__c => volunteer.Id,
-                        PW_Service_Requirement__c.PW_Target_Hours__c => 40
+                        PW_Service_Requirement__c.PW_Contact__c => volunteers[i].Id,
+                        PW_Service_Requirement__c.PW_Target_Hours__c => turn == 0 ? 10 : 40,
+                        PW_Service_Requirement__c.PW_Status__c => savedStatuses[turn],
+                        PW_Service_Requirement__c.PW_Due_Date__c => dueDates[turn]
                     }
                 );
             }
@@ -274,8 +280,13 @@ private class PW_GroupsRequirementsServiceTest {
             Test.stopTest();
 
             Assert.areEqual(200, views.size(), 'The answer should list 200 rows');
+            Map<String, Integer> byStatus = new Map<String, Integer>();
             for (PW_ServiceRequirementViewDto view : views) {
                 Assert.areEqual(10, view.hoursDone, 'Each row has 10 hours');
+                byStatus.put(view.status, (byStatus.containsKey(view.status) ? byStatus.get(view.status) : 0) + 1);
+            }
+            for (String status : new List<String>{ 'Met', 'Overdue', 'Closed', 'Active' }) {
+                Assert.areEqual(50, byStatus.get(status), 'Each status is worked out for 50 people: ' + status);
             }
         }
     }
@@ -367,9 +378,9 @@ private class PW_GroupsRequirementsServiceTest {
                 'Pending hours do not count'
             );
             Assert.areEqual(
-                NOT_AUTHORIZED,
+                'PW_Error_Not_Found',
                 refusal('letter', identity, samsMet.Id),
-                'Sam\'s requirement is not Jordan\'s'
+                'Sam\'s requirement looks the same as a missing one'
             );
             Assert.areEqual(
                 'PW_Error_Not_Found',
@@ -401,6 +412,38 @@ private class PW_GroupsRequirementsServiceTest {
             [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId IN :asked],
             'No file should be made'
         );
+    }
+
+    @IsTest
+    static void someoneElsesRequirementLooksTheSameAsAMissingOne() {
+        Contact jordan = person('Jordan', 'Lee');
+        PW_Service_Requirement__c samsMet = requirement(person('Sam', 'Patel').Id, 'Court Ordered', 20);
+        hours(samsMet, 20, 'Approved');
+        PW_Service_Requirement__c removed = requirement(jordan.Id, 'School', 10);
+        Id removedId = removed.Id;
+        delete removed;
+        PW_Identity identity = signedIn(jordan.Id);
+        List<PW_Exception> errors = new List<PW_Exception>();
+        List<Integer> queries = new List<Integer>();
+        System.runAs(userWith(new List<String>())) {
+            PW_GroupsRequirementsLetters.providerOverride = FAKE_PROVIDER;
+            for (Id asked : new List<Id>{ samsMet.Id, removedId }) {
+                Integer before = Limits.getQueries();
+                try {
+                    SERVICE.requestVerificationLetter(identity, asked);
+                } catch (PW_Exception error) {
+                    errors.add(error);
+                }
+                queries.add(Limits.getQueries() - before);
+            }
+        }
+        Assert.areEqual(2, errors.size(), 'Both are refused');
+        Assert.areEqual('PW_Error_Not_Found', errors[0].getLabelKey(), 'Someone else\'s requirement is Not Found');
+        Assert.areEqual(errors[1].getLabelKey(), errors[0].getLabelKey(), 'The same label and status');
+        Assert.areEqual(errors[1].getMessage(), errors[0].getMessage(), 'The same message');
+        Assert.areEqual(errors[1].getUserMessage(), errors[0].getUserMessage(), 'The same words for the volunteer');
+        Assert.areEqual(queries[1], queries[0], 'The same number of queries');
+        Assert.areEqual(0, [SELECT COUNT() FROM ContentVersion], 'No ContentVersion is made');
     }
 
     @IsTest

@@ -140,11 +140,10 @@ public with sharing class PW_GroupsRequirementsService implements PW_IGroupsRequ
             )
             ? PW_GroupsRequirementsSystem.requirementById(requirementId)
             : null;
-        if (record == null) {
-            throw new PW_Exception('The requirement does not exist').withLabelKey('PW_Error_Not_Found');
-        }
-        if (record.PW_Contact__c != identity.contactId) {
-            throw PW_Exception.notAuthorized('The requirement belongs to someone else');
+        // Someone else's requirement answers exactly as one that does not exist, after the same one
+        // query, so the volunteer stays signed in and learns nothing about the Id (red team RT-41).
+        if (record == null || record.PW_Contact__c != identity.contactId) {
+            throw new PW_Exception('The requirement is not the volunteer\'s').withLabelKey('PW_Error_Not_Found');
         }
         return record;
     }
