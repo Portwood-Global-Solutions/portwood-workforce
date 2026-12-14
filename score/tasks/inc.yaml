@@ -14,7 +14,7 @@ cards:
       in PW_IncidentsSafetySelector with bind variables and WITH USER_MODE. Portal and public operations read
       and write through PW_IncidentsSafetySystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestIncidentsResource already
-      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors. A23: updateIncident checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported. There is no Modify All grant and no sharing on Incidents, so reporters still see only their own. A23: reportIncident fills Location from the Shift, else the Event, else IncidentDraft.locationId (reportLedIncident: the shift's). Budgets now count notifySafetyContacts, which counts Messaging.sendTemplated: notifySafetyContacts 7 SOQL, 1 DML; reportIncident 10 SOQL, 2 DML; reportLedIncident 12 SOQL, 2 DML."
+      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors. A23: updateIncident checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported. There is no Modify All grant and no sharing on Incidents, so reporters still see only their own. A23: reportIncident fills Location from the Shift, else the Event, else IncidentDraft.locationId (reportLedIncident: the shift's). Budgets now count notifySafetyContacts, which counts Messaging.sendTemplated: notifySafetyContacts 7 SOQL, 1 DML; reportIncident 10 SOQL, 2 DML; reportLedIncident 12 SOQL, 2 DML. A52: PW_IncidentsSafetySelector.readable must not use UserRecordAccess: PLC-006 found HasReadAccess is true for a record a restriction rule hides (SECURITY.md, User mode). Check the named shift, event, and person with one user-mode Id query per object type, as PW_ReadableRecords does (PLT-019); INC-007 moves it to PW_ReadableRecords."
     score_slices:
       - score/contracts/incidents.yaml#Safety
       - score/model/people.yaml#Contact
@@ -80,6 +80,7 @@ cards:
           in-app notification; budget 7 SOQL, 1 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'readable answers only the Ids a user-mode query of each object type returns, with no UserRecordAccess query; a shift, event, or person the reporter cannot open is refused as before'
       bulk:
         - notifySafetyContacts with 200 items in one call stays within its budget
       negative:
@@ -564,6 +565,7 @@ cards:
         - "RT-45 (A46): IncidentView.eventName, shiftName, and reportedByName (Incidents.listIncidents, reportIncident, updateIncident; PW_IncidentsSafetySelector) and SurveyComment.volunteerName with the lead's and program's names in Incidents.getSatisfaction (PW_IncidentsSurveysSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
         - "Scan (A46): PMD's AvoidBooleanMethodParameters flags PW_IncidentUpdateDto.neededMedicalCare, because DTOs an LWC sends have { get; set; } properties (A36) and the setter takes a Boolean. In score/contracts/incidents.yaml change IncidentUpdate's neededMedicalCare: Boolean? to medicalCare: IncidentMedicalCare? with a new enum IncidentMedicalCare [Needed, Not_Needed] (IncidentView keeps its Boolean), regenerate, and switch PW_IncidentsSafetyService and the follow-up screen to it in the same change, so the contract and the code that reads it merge together"
         - 'A50: move PW_SurveyInviteJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
+        - 'A52: PW_IncidentsSafetySelector.readable calls PW_ReadableRecords.readable instead of its own user-mode queries, and the reporter checks still pass'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

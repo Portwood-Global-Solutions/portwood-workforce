@@ -422,7 +422,7 @@ cards:
     user_facing: true
     screens:
       - my-schedule
-    goal: 'My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
+    goal: "My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
       shift. A47: the calendar link is shown only once, so the page reads getMyCalendarFeed for whether it
       is on. Off: an Add to my calendar button (newMyCalendarFeed) that shows the link once to copy or open,
       with a note that it is shown only once. On: the day it was made, Get a new link (newMyCalendarFeed,
@@ -433,7 +433,7 @@ cards:
       (Get a new link), schedule.calendar.newLinkConfirm (Your old link will stop working, and calendars
       that use it will stop updating.), schedule.calendar.turnOff (Turn off), schedule.calendar.turnOffConfirm
       (Calendars that use your link will stop updating.), schedule.calendar.off (Your calendar link is
-      off.).'
+      off.). A52: the branch ASG-005-my-schedule was built before A47; rework it there to this flow, with its regression scripts' A47 scenarios."
     score_slices:
       - score/contracts/assignment.yaml#listMySchedule
       - score/contracts/assignment.yaml#cancelMyAssignment

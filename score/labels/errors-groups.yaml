@@ -30,6 +30,13 @@ groups.error.birthdateNeeded:
   es_review: true
   description: A group leader added a new person with no birthdate (A46).
 
+groups.error.emailTaken:
+  customLabel: PW_Error_Grp_Email_Taken
+  en: Someone already uses that email. Leave a child's email blank, or use a different email.
+  es: Alguien ya usa ese correo. Deja en blanco el correo de un niño, o usa otro correo.
+  es_review: true
+  description: A new group member's email is already in use (A52).
+
 groups.error.noLetterYet:
   customLabel: PW_Error_Grp_No_Letter_Yet
   en: The letter is ready only after the hours are met and approved.

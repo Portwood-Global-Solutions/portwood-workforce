@@ -703,7 +703,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A41, from the SET-015 builder: a fresh build of m1/integration stops at live service classes that lack an operation their regenerated contract interface declares (npm run contracts:gaps lists them). Four gaps have no card in flight: People.findStaffUsers (PPL-005), Hours.getHoursTotals with a range and Hours.sumHours (HRS-014; A26 and A27 changed the score after HRS-002 was built), and Import.getImportBatch and openStagedBatch (MIG-006). Add each missing method to the live class: getHoursTotals(contactIds, range) answers the one-input method's totals with the range fields blank, as the contract allows without a range, so the Volunteer 360 header keeps working; the others throw PW_ContractSupport.notImplemented('<Service>.<operation>') as the generated stubs do. The owning cards replace them. The other gaps close when SET-011, SET-012, TRN-007, and ASG-014 merge and when PRV-017 adds approvePayoutBatch. Done when npm run contracts:gaps on m1/integration, with those branches merged, prints nothing missing and a fresh scratch org deploy of force-app/core compiles. Planner note: a change to a live operation's inputs now comes with its stand-in card, or as a new operation."
+    goal: "A41, from the SET-015 builder: a fresh build of m1/integration stops at live service classes that lack an operation their regenerated contract interface declares (npm run contracts:gaps lists them). Four gaps have no card in flight: People.findStaffUsers (PPL-005), Hours.getHoursTotals with a range and Hours.sumHours (HRS-014; A26 and A27 changed the score after HRS-002 was built), and Import.getImportBatch and openStagedBatch (MIG-006). Add each missing method to the live class: getHoursTotals(contactIds, range) answers the one-input method's totals with the range fields blank, as the contract allows without a range, so the Volunteer 360 header keeps working; the others throw PW_ContractSupport.notImplemented('<Service>.<operation>') as the generated stubs do. The owning cards replace them. The other gaps close when SET-011, SET-012, TRN-007, and ASG-014 merge, when PRV-017 adds approvePayoutBatch, and (A51) when MSG-003 adds newMyCalendarFeed and turnOffMyCalendarFeed (A47). Done when npm run contracts:gaps on m1/integration, with those branches merged, prints nothing missing and a fresh scratch org deploy of force-app/core compiles. A51: the next fresh pwv-preview is built from integration after this card, which also brings PW_Form_Question__c.PW_Maps_To_Field__c to pwv-preview as the restricted picklist. Planner note: a change to a live operation's inputs now comes with its stand-in card, or as a new operation. A51: a new operation on a part whose live class is already merged still opens a gap until its card merges, so that card is named here."
     score_slices:
       - score/contracts/people.yaml#findStaffUsers
       - score/contracts/hours.yaml#getHoursTotals
@@ -939,11 +939,11 @@ cards:
       changed_lines: 320
 
   - id: PLT-022
-    title: 'Scan: no Schedulable class but the job runner'
+    title: 'Scan: no Schedulable class but the job runner, and no UserRecordAccess read check'
     section: platform
     effort: high
     user_facing: false
-    goal: "A50: npm run scan holds the rule in docs/build/job-catalog.md. Add a Portwood check to tools/code-analyzer, in Node and run by scan.ts after the engines, so code-analyzer.yml does not change. It fails when, in force-app outside @IsTest classes: (1) a class or inner class implements Schedulable, other than PW_ScheduledWork; (2) PW_ScheduledWork or PW_ScheduledJob names any PW_ identifier but PW_ScheduledJob, outside comments and string literals; (3) code other than PW_JobCatalog calls System.schedule or System.scheduleBatch. The jobs that were Schedulable at A50 pass (1) and (3) until CON-005, through a fixed list in tools/code-analyzer/lib.ts that nothing is ever added to: PW_AutoFillJob, PW_ChapterSharingJob, PW_CoverageWaveJob, PW_CredentialExpiryJob, PW_DonorFlagJob, PW_EventHoldJob, PW_GroupHoursRollupJob, PW_HeldSendJob, PW_HoursRollupJob, PW_HouseholdJob, PW_LifecycleJob, PW_MetricSnapshotJob, PW_PlacementReminderJob, PW_ProviderRequestJob, PW_RecognitionJob, PW_ReminderJob, PW_RetentionPurgeJob, PW_RetentionScoringJob, PW_ShiftGenerationJob, PW_SurveyInviteJob, PW_SwapExpiryJob, PW_WaiverExpiryJob. Each scan prints which of them still implement Schedulable. Each failure names the class and docs/build/job-catalog.md. Bad and good samples, proved by npm run scan:test-rules, and a row in the README's table of Portwood's own rules. A follow-up of MSG-013 and PLT-013, which own the scan files, and of PLT-021, which builds the runner."
+    goal: "A50: npm run scan holds the rule in docs/build/job-catalog.md. Add a Portwood check to tools/code-analyzer, in Node and run by scan.ts after the engines, so code-analyzer.yml does not change. It fails when, in force-app outside @IsTest classes: (1) a class or inner class implements Schedulable, other than PW_ScheduledWork; (2) PW_ScheduledWork or PW_ScheduledJob names any PW_ identifier but PW_ScheduledJob, outside comments and string literals; (3) code other than PW_JobCatalog calls System.schedule or System.scheduleBatch; (4) A52: a query FROM UserRecordAccess, or HasReadAccess, appears outside comments and strings. PLC-006 found HasReadAccess is true for a record a restriction rule hides, so readability comes only from PW_ReadableRecords or a user-mode query (SECURITY.md, User mode). UserRecordAccess.HasEditAccess on a row a user-mode query returned is allowed, since the row being returned proves the user can read it. The jobs that were Schedulable at A50 pass (1) and (3) until CON-005, through a fixed list in tools/code-analyzer/lib.ts that nothing is ever added to: PW_AutoFillJob, PW_ChapterSharingJob, PW_CoverageWaveJob, PW_CredentialExpiryJob, PW_DonorFlagJob, PW_EventHoldJob, PW_GroupHoursRollupJob, PW_HeldSendJob, PW_HoursRollupJob, PW_HouseholdJob, PW_LifecycleJob, PW_MetricSnapshotJob, PW_PlacementReminderJob, PW_ProviderRequestJob, PW_RecognitionJob, PW_ReminderJob, PW_RetentionPurgeJob, PW_RetentionScoringJob, PW_ShiftGenerationJob, PW_SurveyInviteJob, PW_SwapExpiryJob, PW_WaiverExpiryJob. Each scan prints which of them still implement Schedulable. Each failure names the class and the page that gives the rule (docs/build/job-catalog.md or SECURITY.md). Bad and good samples, proved by npm run scan:test-rules, and a row in the README's table of Portwood's own rules. A follow-up of MSG-013 and PLT-013, which own the scan files, and of PLT-021, which builds the runner."
     score_slices:
       - docs/build/job-catalog.md
     implements: []
@@ -960,6 +960,8 @@ cards:
       - tools/code-analyzer/fixtures/bad/scheduled/PW_ScheduledWork.cls
       - tools/code-analyzer/fixtures/good/PW_GoodNightlyJob.cls
       - tools/code-analyzer/fixtures/good/scheduled/PW_ScheduledWork.cls
+      - tools/code-analyzer/fixtures/bad/PW_BadReadCheck.cls
+      - tools/code-analyzer/fixtures/good/PW_GoodReadCheck.cls
     test_files:
       - tools/code-analyzer/test-custom-rules.ts
       - tests/regression/api/plt/PLT-022.spec.ts
@@ -967,6 +969,7 @@ cards:
       - docs/build/job-catalog.md
       - code-analyzer.yml
       - score/acceptance/plt.feature
+      - SECURITY.md
     depends_on:
       - MSG-013
       - PLT-013
@@ -975,12 +978,14 @@ cards:
       feature: score/acceptance/plt.feature
       scenarios:
         - 'A scheduled class that names other Portwood code fails the scan'
+        - 'A readability check through UserRecordAccess fails the scan'
     test_plan:
       unit:
         - 'the bad samples fail, each naming its class, the broken part of the rule, and docs/build/job-catalog.md; the good samples pass'
         - 'an @IsTest class that implements Schedulable, and System.schedule in a test, pass'
         - 'a class on the A50 list passes (1) and (3) whether or not it is converted; the scan prints the ones still Schedulable'
         - 'PW_ScheduledWork that names a PW_ identifier only inside a comment or a string passes'
+        - 'a UserRecordAccess query or HasReadAccess outside a test fails, naming the class and SECURITY.md; UserRecordAccess.HasEditAccess on a row read WITH USER_MODE, and either one in a test, pass'
       bulk:
         - 'the check reads every Apex class in force-app in under 5 seconds'
       negative:
@@ -991,7 +996,7 @@ cards:
         api: tests/regression/api/plt/PLT-022.spec.ts
     budget:
       ci_attempts: 3
-      changed_lines: 260
+      changed_lines: 320
 
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
@@ -1074,7 +1079,7 @@ cards:
         - 'PLT-015: tests written apart from the code (PW_StaffReachTest.cls); regression scripts tests/regression/api/plt/PLT-015.spec.ts pass every scenario, with no fixme'
         - 'PLT-017: tests written apart from the code (PW_ContractStandInsTest.cls); regression scripts tests/regression/api/plt/PLT-017.spec.ts pass every scenario, with no fixme'
         - 'PLT-018: regression scripts tests/regression/ui/plt/PLT-018.spec.ts and tests/regression/api/plt/PLT-018.spec.ts pass every scenario, with no fixme'
-        - 'PLT-019: tests written apart from the code (PW_ReadableRecordsTest.cls); regression scripts tests/regression/api/plt/PLT-019.spec.ts pass every scenario, with no fixme'
+        - 'PLT-019: tests written apart from the code (PW_ReadableRecordsTest.cls), including a Placement the PW_Placement_Supervised_Only restriction rule hides from a shift lead, which readable leaves out though UserRecordAccess says HasReadAccess is true (A52); regression scripts tests/regression/api/plt/PLT-019.spec.ts pass every scenario, with no fixme'
         - 'PLT-020: tests written apart from the code (PW_JobCatalogTest.cls), run in an org with Portwood jobs already scheduled; regression scripts tests/regression/api/plt/PLT-020.spec.ts pass every scenario, with no fixme'
         - 'PLT-021: tests written apart from the code (PW_ScheduledWorkTest.cls, PW_JobCatalogTest.cls, PW_IdentityCleanupJobTest.cls); regression scripts tests/regression/api/plt/PLT-021.spec.ts pass every scenario, with no fixme'
         - 'PLT-022: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-022.spec.ts pass every scenario, with no fixme'

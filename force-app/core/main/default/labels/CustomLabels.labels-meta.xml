@@ -1642,6 +1642,14 @@
         <value>Add a birthdate for each new person. Portwood needs it to follow the rules for children.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Grp_Email_Taken</fullName>
+        <categories>errors-groups</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A new group member's email is already in use (A52).</shortDescription>
+        <value>Someone already uses that email. Leave a child's email blank, or use a different email.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Grp_Minor_Needs_Guardian</fullName>
         <categories>errors-groups</categories>
         <language>en_US</language>

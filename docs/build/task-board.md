@@ -398,7 +398,7 @@
 | PLT-019 | A shared check before showing a lookup's parent fields | platform | 1 | - |
 | PLT-020 | The job catalog test leaves the org's own scheduled jobs alone | platform | 1 | - |
 | PLT-021 | One runner schedules every Portwood job, so a scheduled job holds no other code | platform | 2 | PLT-020 |
-| PLT-022 | Scan: no Schedulable class but the job runner | platform | 5 | MSG-013, PLT-013, PLT-021 |
+| PLT-022 | Scan: no Schedulable class but the job runner, and no UserRecordAccess read check | platform | 5 | MSG-013, PLT-013, PLT-021 |
 
 ### POR
 

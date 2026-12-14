@@ -51,9 +51,11 @@ public interface PW_IMessagingPreferencesService {
      * is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43
      * characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date
      * (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link
-     * stops at once (renderCalendarFeed answers 404 for it).
+     * stops at once (renderCalendarFeed answers 404 for it). A53: feedUrl starts with
+     * PW_PortalAddress.baseUrl (2 SOQL, read once a transaction), so the budget is 1 SOQL plus
+     * those 2, as Screening counts it.
      *
-     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
      *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
