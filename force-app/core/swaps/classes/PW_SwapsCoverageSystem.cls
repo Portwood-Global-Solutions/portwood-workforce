@@ -1,12 +1,15 @@
 /**
- * Coverage reads and saves in system mode, for a shift lead's cover request from the portal.
+ * Coverage reads and saves in system mode: every save, and the reads of a shift lead's cover
+ * request from the portal.
  *
  * Why system mode and without sharing: a lead's request runs as the portal guest user, which holds
  * no object permissions and no sharing by design (guest-safe endpoint standards). Only
  * PW_SwapsCoverageService uses this class, after PW_IdentityResolver has resolved a lead session,
  * and only for a shift whose Lead Volunteer (PW_Lead_Contact__c) is that identity's Contact: the
  * service refuses every other shift before it reads the pool or saves anything. Nothing here goes
- * back to a client: the service answers a CoverageView with no names in it.
+ * back to a client: the service answers a CoverageView with no names in it. Staff requests are
+ * saved here too, because Waves Sent and Last Wave At are system-managed fields, and only after
+ * the service has checked create access and read the shift in user mode.
  */
 public without sharing class PW_SwapsCoverageSystem extends PW_SwapsCoverageSelector {
     /**
@@ -31,18 +34,20 @@ public without sharing class PW_SwapsCoverageSystem extends PW_SwapsCoverageSele
 
     /**
      * Active volunteers not on the shift, in system mode and without sharing.
-     * @param shiftId the shift
+     * @param shift the shift, with its Lead Volunteer
      * @return at most MAX_POOL Contact Ids
      */
-    public override List<Id> selectPool(Id shiftId) {
-        return super.selectPool(shiftId);
+    public override List<Id> selectPool(PW_Shift__c shift) {
+        return super.selectPool(shift);
     }
 
     /**
-     * Saves a lead's coverage request in system mode.
-     * @param request the request, on a shift the lead leads
+     * Saves a coverage request in system mode. Waves Sent and Last Wave At are system-managed, so
+     * staff cannot write them: PW_SwapsCoverageService checks that staff may create Coverage
+     * Requests (a describe check) and reads the shift in user mode before it saves here.
+     * @param request the request
      */
-    public override void insertRequest(PW_Coverage_Request__c request) {
+    public void insertRequest(PW_Coverage_Request__c request) {
         Database.insert(request, true, AccessLevel.SYSTEM_MODE);
     }
 }

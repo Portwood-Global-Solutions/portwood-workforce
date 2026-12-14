@@ -1,6 +1,6 @@
 /**
- * Reads and saves for coverage requests, in user mode with bind variables. PW_SwapsCoverageSystem
- * runs the same work in system mode for a shift lead's request from the portal.
+ * Reads for coverage requests, in user mode with bind variables. PW_SwapsCoverageSystem runs the
+ * same reads in system mode for a shift lead's request from the portal, and saves every request.
  */
 public inherited sharing virtual class PW_SwapsCoverageSelector {
     /** The most people one wave looks at: Matching.scoreForShift takes 200 at a time. */
@@ -11,7 +11,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
     private static final String POOL_SOQL =
         'SELECT Id FROM Contact WHERE PW_Volunteer_Status__c = :active AND Id NOT IN ' +
         '(SELECT PW_Contact__c FROM PW_Assignment__c WHERE PW_Shift__c = :shiftId AND PW_Contact__c != NULL ' +
-        'AND PW_Status__c != :cancelled) ORDER BY PW_Last_Shift_Date__c DESC NULLS LAST, Id LIMIT ' +
+        'AND PW_Status__c != :cancelled) AND Id != :leadId ORDER BY PW_Last_Shift_Date__c DESC NULLS LAST, Id LIMIT ' +
         MAX_POOL;
     private static final String COVERAGE_SOQL =
         'SELECT Id, PW_Shift__c, PW_Shift__r.Name, PW_Shift__r.PW_Start__c, PW_Shift__r.PW_Open_Spots__c, ' +
@@ -40,15 +40,16 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
     }
 
     /**
-     * Active volunteers who are not on the shift, most recently active first.
-     * @param shiftId the shift
+     * Active volunteers who are not on the shift and do not lead it, most recently active first.
+     * @param shift the shift, with its Lead Volunteer
      * @return at most MAX_POOL Contact Ids
      */
-    public virtual List<Id> selectPool(Id shiftId) {
+    public virtual List<Id> selectPool(PW_Shift__c shift) {
         Map<String, Object> binds = new Map<String, Object>{
             'active' => 'Active',
-            'shiftId' => shiftId,
-            'cancelled' => 'Cancelled'
+            'shiftId' => shift.Id,
+            'cancelled' => 'Cancelled',
+            'leadId' => shift.PW_Lead_Contact__c
         };
         return new List<Id>(
             new Map<Id, Contact>((List<Contact>) Database.queryWithBinds(POOL_SOQL, binds, mode())).keySet()
@@ -75,13 +76,5 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
             binds.put('startsBefore', startsBefore);
         }
         return Database.queryWithBinds(soql + 'ORDER BY PW_Shift__r.PW_Start__c, Id LIMIT 200', binds, mode());
-    }
-
-    /**
-     * Saves a new coverage request.
-     * @param request the request
-     */
-    public virtual void insertRequest(PW_Coverage_Request__c request) {
-        Database.insert(request, true, AccessLevel.USER_MODE);
     }
 }

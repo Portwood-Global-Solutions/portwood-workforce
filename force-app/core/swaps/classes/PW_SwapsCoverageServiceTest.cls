@@ -262,7 +262,7 @@ private class PW_SwapsCoverageServiceTest {
             Test.stopTest();
             Assert.areEqual('Open', view.status, 'status Open');
             Assert.isTrue(fakes.recipients().contains(ben.Id), 'Ben gets the cover email');
-            Assert.isFalse(fakes.recipients().contains(lee.Id), 'Not the lead, who is not on the shift but asked');
+            Assert.isFalse(fakes.recipients().contains(lee.Id), 'Not Lee, who leads the shift');
         }
         PW_Coverage_Request__c saved = [
             SELECT PW_Requested_By__c, PW_Spots_Needed__c

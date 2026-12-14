@@ -101,8 +101,8 @@ public with sharing class PW_SwapsCoverageService implements PW_ISwapsCoverageSe
         PW_Shift__c shift,
         PW_Coverage_Request__c request
     ) {
-        List<Id> pool = store.selectPool(shift.Id);
-        store.insertRequest(request);
+        List<Id> pool = store.selectPool(shift);
+        new PW_SwapsCoverageSystem().insertRequest(request);
         PW_SwapsCoverageWaves.send(shift, request.Id, pool);
         return view(request, shift);
     }
