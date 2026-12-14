@@ -62,7 +62,7 @@ Click Change on a shift to fix its time or how many people it needs.
 
 Tick the shifts you want, then click Copy or Cancel shifts.
 
-![Step 5: A shift is ticked, so the Copy and Cancel shifts buttons show.](images/manage-shifts-on-the-calendar/step-05.png)
+![Step 5: Two shifts are ticked, so the Copy and Cancel shifts buttons show.](images/manage-shifts-on-the-calendar/step-05.png)
 
 **Open this screen:** [Calendar]({{org}}/app/c__PW_Console#/calendar)
 

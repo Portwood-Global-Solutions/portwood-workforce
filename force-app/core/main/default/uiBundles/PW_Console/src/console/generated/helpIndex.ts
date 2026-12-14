@@ -801,7 +801,7 @@ const index = {
           "title": "Copy or cancel shifts",
           "instruction": "Tick the shifts you want, then click Copy or Cancel shifts.",
           "image": "images/manage-shifts-on-the-calendar/step-05.png",
-          "alt": "Step 5: A shift is ticked, so the Copy and Cancel shifts buttons show.",
+          "alt": "Step 5: Two shifts are ticked, so the Copy and Cancel shifts buttons show.",
           "link": "/app/c__PW_Console#/calendar",
           "linkLabel": "Calendar"
         }
