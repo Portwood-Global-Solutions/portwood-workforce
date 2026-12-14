@@ -1,5 +1,5 @@
 // MSG-003 tests written apart from the code, from score/contracts/messaging.yaml and the @card:MSG-003
-// @public scenarios in score/acceptance/msg.feature as they stand on m0/slice-plan (A21, A22):
+// @public scenarios in score/acceptance/msg.feature as they stand on m0/slice-plan (A21, A22, A25):
 // applyOneClick through PW_GuestMessagingResource, and renderCalendarFeed through
 // PW_GuestCalendarFeedResource, both with no session.
 @IsTest(
@@ -86,14 +86,24 @@ private class PW_MessagingPreferencesPublicSpecTest {
     @IsTest
     static void cancelFromASingleUseLink() {
         Reminder ava = reminder('Confirmed');
+        String cancelKey = PW_MessagingPreferencesService.oneClickKey(ava.secret, 'Cancel');
         RestResponse response;
+        Integer queries;
+        Integer saves;
         System.runAs(visitor()) {
-            response = click(PW_MessagingPreferencesService.oneClickKey(ava.secret, 'Cancel'));
+            Test.startTest();
+            response = click(cancelKey);
+            queries = Limits.getQueries();
+            saves = Limits.getDmlStatements();
+            Test.stopTest();
         }
         Assert.areEqual(200, response.statusCode, 'Done: ' + response.responseBody.toString());
         PW_Assignment__c saved = reread(ava.assignment.Id);
         Assert.areEqual('Cancelled', saved.PW_Status__c, 'Ava is Cancelled');
         Assert.isNotNull(saved.PW_Cancelled_On__c, 'With a Cancelled On');
+        // A25: the rate bucket, Link Used On, the cancel through PW_AssignmentSystem, and its event.
+        Assert.isTrue(queries <= 5, 'A one-click Cancel should stay within 5 SOQL queries, used ' + queries);
+        Assert.isTrue(saves <= 4, 'A one-click Cancel should stay within 4 DML statements, used ' + saves);
     }
 
     @IsTest
