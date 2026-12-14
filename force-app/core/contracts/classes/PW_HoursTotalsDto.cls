@@ -54,4 +54,22 @@ public inherited sharing class PW_HoursTotalsDto {
      */
     @AuraEnabled
     public Date lastServedOn;
+
+    /**
+     * Approved hours dated in the asked range; blank with no range. Optional.
+     */
+    @AuraEnabled
+    public Decimal rangeHours;
+
+    /**
+     * rangeHours times the Value of an Hour setting; blank with no range. Optional.
+     */
+    @AuraEnabled
+    public Decimal rangeValueOfTime;
+
+    /**
+     * Completed shifts dated in the asked range; blank with no range. Optional.
+     */
+    @AuraEnabled
+    public Integer rangeShifts;
 }

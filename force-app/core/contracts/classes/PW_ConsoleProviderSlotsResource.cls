@@ -72,9 +72,10 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.sendTestRequest: send a test request through a slot and report
-     * whether a result came back.
+     * whether a result came back. A25: publishing the test PW_Provider_Request__e with
+     * EventBus.publish counts as 1 DML.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready.
+     * Callers: staff. Budget: 2 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready.
      */
     public class SendTestRequestCall implements PW_ContractSupport.Call {
         public String slot;

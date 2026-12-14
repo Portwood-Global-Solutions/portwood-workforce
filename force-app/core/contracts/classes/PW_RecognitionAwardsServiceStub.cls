@@ -9,7 +9,9 @@
 public inherited sharing class PW_RecognitionAwardsServiceStub implements PW_IRecognitionAwardsService {
     /**
      * Not built yet: give any milestones and badges volunteers have newly earned (after hours
-     * approval, and nightly for anniversaries).
+     * approval, and nightly for anniversaries). A22: milestones and badges are inserted in user
+     * mode; then PW_RecognitionAwardsSystem.markThanked(ids) sets Notified in system mode, because
+     * the volunteer cannot edit that field. 4 DML.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

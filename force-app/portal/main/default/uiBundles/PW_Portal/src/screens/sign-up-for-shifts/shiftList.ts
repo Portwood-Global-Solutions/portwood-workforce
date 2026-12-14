@@ -60,6 +60,20 @@ export function formatShiftTime(
   return `${day.format(start)}, ${time.formatRange(start, end)}`;
 }
 
+/**
+ * True when the shift has no spot left: the list said none are left, or the
+ * eligibility check says it is full (CapacityFull, which never blocks, because
+ * the person can still join the waitlist). An Open-Ended shift (spotsLeft
+ * blank) has no limit and is never full.
+ */
+export function isFull(
+  shift: OpenShiftView,
+  reasons: readonly EligibilityReason[]
+): boolean {
+  const none = shift.spotsLeft != null && shift.spotsLeft <= 0;
+  return none || reasons.some(reason => reason.code === 'CapacityFull');
+}
+
 /** The catalog key for an error any operation threw. */
 export function errorKey(error: unknown): MessageKey {
   if (error instanceof PwApiError) {

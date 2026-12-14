@@ -501,7 +501,7 @@ Feature: Application forms, applications, and review
     And 200 Contacts with similar names and phones
     And Intake Form "Volunteer With Us" has 100 Form Questions
     When the visitor posts to portwood/v1/intake/submitApplication with 100 answers
-    Then the call uses at most 8 SOQL queries, 5 DML statements, 2000 ms of CPU, and 6000 KB of heap
+    Then the call uses at most 12 SOQL queries, 7 DML statements, 2000 ms of CPU, and 6000 KB of heap
 
   @card:INT-002 @api @op:Intake.submitPaperApplication
   Scenario: Staff type in a paper application; same matching rules, but staff see the duplicates

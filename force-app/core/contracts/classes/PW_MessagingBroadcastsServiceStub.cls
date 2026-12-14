@@ -34,7 +34,10 @@ public inherited sharing class PW_MessagingBroadcastsServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: stop a held bulk send (the red Stop sending button on Home).
+     * Not built yet: stop a held bulk send (the red Stop sending button on Home). A23: the caller
+     * must be able to edit Bulk Sends (a describe check) and read this one in user mode
+     * (coordinators have View All; others only their own); its held Messages, which others may own,
+     * are then stopped in system mode.
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

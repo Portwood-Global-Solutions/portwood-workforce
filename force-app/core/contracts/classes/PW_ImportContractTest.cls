@@ -105,6 +105,32 @@ private class PW_ImportContractTest {
     }
 
     @IsTest
+    static void getImportBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ImportServices.sheets().getImportBatch(null);
+                Assert.fail('getImportBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Import.getImportBatch', PW_ContractSupport.lastNotImplemented, 'The Sheets part should answer getImportBatch');
+            }
+        }
+    }
+
+    @IsTest
+    static void openStagedBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ImportServices.sheets().openStagedBatch(null);
+                Assert.fail('openStagedBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Import.openStagedBatch', PW_ContractSupport.lastNotImplemented, 'The Sheets part should answer openStagedBatch');
+            }
+        }
+    }
+
+    @IsTest
     static void detectV4sReachesItsPart() {
         useStub();
         System.runAs(runner()) {
