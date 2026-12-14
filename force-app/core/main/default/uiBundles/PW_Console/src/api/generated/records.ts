@@ -512,7 +512,7 @@ export const BACKGROUND_CHECK_STATUS_VALUES = [
 /** One Status value on Background Check. */
 export type BackgroundCheckStatus = (typeof BACKGROUND_CHECK_STATUS_VALUES)[number];
 
-/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. */
+/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. A38: Authorization Form and Authorized On are set only by recordCheckConsent, when the person signs the Background Check Form for this check on the portal. */
 export interface BackgroundCheckRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -2977,6 +2977,8 @@ export interface SettingsMetadata {
   PW_Stipend_Year_Limit__c: number | null;
   /** Days to Wait After Notice. Days between a pre-adverse notice and a final background check decision. Check your local rules. */
   PW_Adverse_Wait_Days__c: number | null;
+  /** Background Check Form. The Series Code of the waiver people sign to allow a background check. Each check asks for its own signature. */
+  PW_Check_Form_Series__c: string | null;
   /** Nightly Auto-Fill On. Each night, emails the best-fit volunteers about open shifts that start soon. */
   PW_Auto_Fill_Enabled__c: boolean;
   /** Auto-Fill Window (Hours). The nightly auto-fill looks at open shifts that start within this many hours. */

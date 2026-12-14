@@ -1805,3 +1805,13 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And the row has Sent On set, and no Provider Request event (PW_Provider_Request__e) is published for it
     When the row changes again
     Then no second event is published
+
+  @card:PRV-020 @api @op:ProviderSlots.recordCheckConsent @system @security
+  Scenario: A signed background check form is recorded on its own check only
+    Given "Cy Lane" has Background Checks "BC-5" (package "Driving Record") and "BC-6" (package "Basic"), both with Status "Consent Needed"
+    And "Ben Ortiz" has a Background Check "BC-7" with Status "Consent Needed"
+    And "Cy Lane" signed the Background Check Form, saved as Waiver Signature "WS-1"
+    When the system calls ProviderSlots.recordCheckConsent for "BC-5" and for "BC-7", each with "Cy Lane" and "WS-1"
+    Then "BC-5" has Authorization Form "WS-1" and Authorized On now, and its Status is still "Consent Needed"
+    And the row for "BC-7" has errorKey "PW_Error_Not_Found", and "BC-7" is unchanged
+    And "BC-6" has no Authorization Form
