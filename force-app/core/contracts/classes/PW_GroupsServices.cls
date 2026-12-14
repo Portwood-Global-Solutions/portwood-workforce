@@ -44,6 +44,14 @@ public inherited sharing class PW_GroupsServices {
     }
 
     /**
+     * The Roster part: staff take members out of a group from its record (A36).
+     * @return PW_GroupsRosterService once it is built, else its generated stub
+     */
+    public static PW_IGroupsRosterService roster() {
+        return (PW_IGroupsRosterService) PW_ServiceRegistry.resolve('PW_GroupsRosterService', PW_GroupsRosterServiceStub.class);
+    }
+
+    /**
      * The TeamDays part: corporate team day requests and partner reports.
      * @return PW_GroupsTeamDaysService once it is built, else its generated stub
      */

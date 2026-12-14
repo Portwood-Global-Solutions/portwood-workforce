@@ -19,7 +19,10 @@ public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsG
     }
 
     /**
-     * Not built yet: staff add people to a group (the Add to Group quick action).
+     * Not built yet: staff add people to a group (the Add to Group quick action). With Make
+     * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household
+     * Account insert from PW_ContactTrigger and the Contact update that moves them into it),
+     * counted here as in addMyGroupMembers (A21, A36).
      * @param groupId Group id.
      * @param members Members. At most 100 items.
      * @return never returns; throws PW_Error_Not_Implemented

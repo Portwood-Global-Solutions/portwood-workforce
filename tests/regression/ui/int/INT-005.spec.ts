@@ -125,4 +125,13 @@ test.describe('INT-005 Apply to volunteer', () => {
         // Then every control is reachable with visible focus and nothing is cut off
         // And axe finds no WCAG 2.1 AA violations
     });
+
+    test.fixme('The thank-you shows words, never a label key @card:INT-005', { tag: '@ui' }, async () => {
+        // Tags: @card:INT-005 @ui @op:Intake.submitApplication
+        // Given a published form "Warehouse helpers" with no Confirmation Message
+        // And a published form "Event day helpers" whose Confirmation Message is "See you Saturday!"
+        // When a new person sends "Warehouse helpers"
+        // Then the page shows the words of the apply.received label, not the key
+        // And sending "Event day helpers" shows "See you Saturday!"
+    });
 });

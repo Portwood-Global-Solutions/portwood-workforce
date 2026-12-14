@@ -17,6 +17,7 @@ parts:
   Groups: Groups and households, and their members.
   Directory: Staff list groups and open one with its members (A22).
   Rollup: The nightly group hours roll-up (A35).
+  Roster: Staff take members out of a group from its record (A36).
   TeamDays: Corporate team day requests and partner reports.
   Requirements: Court, school, and scholarship hours and verification letters.
 
@@ -217,7 +218,10 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 500 }
   addMembers:
     part: Groups
-    summary: Staff add people to a group (the Add to Group quick action).
+    summary: >-
+      Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger
+      and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -226,8 +230,8 @@ operations:
     output: List<GroupMemberView>
     errors: [PW_Error_Validation, PW_Error_Grp_Minor_Needs_Guardian]
     reads: [VolunteerGroup, GroupMember, Contact]
-    writes: [Contact, GroupMember]
-    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+    writes: [Contact, GroupMember, Account]
+    budget: { soql: 8, dml: 4, cpuMs: 1500 }
   listGroups:
     part: Directory
     summary: >-
@@ -252,8 +256,9 @@ operations:
     summary: >-
       One group with its members and whether each one's waiver is current, for staff. A group that does
       not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the
-      group's Hours This Year field, as in listGroups, so the list and the group agree.
-    callers: [staff]
+      group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the
+      group members card (GRP-009) reads it to list everyone in the group, before and after a save.
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       groupId: Id
@@ -278,6 +283,23 @@ operations:
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: [VolunteerGroup]
     budget: { soql: 2, dml: 1, cpuMs: 2000, rows: 10000 }
+
+  removeMembers:
+    part: Roster
+    summary: >-
+      A36: staff take people out of a group from its record (the group members card). Their Contacts stay.
+      Taking out the group's Leader also clears the group's Leader. Taking out the last adult of a group
+      that still has a Minor is refused for that member with PW_Error_Grp_Minor_Needs_Guardian, and a
+      member that is gone or hidden answers PW_Error_Not_Found; the rest go on, one result per member.
+    callers: [staff, lwc]
+    exposure: [aura]
+    inputs:
+      memberIds: { type: List<Id>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Grp_Minor_Needs_Guardian]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [GroupMember, VolunteerGroup]
+    budget: { soql: 2, dml: 2, cpuMs: 1000 }
 
   getMyGroup:
     part: Groups

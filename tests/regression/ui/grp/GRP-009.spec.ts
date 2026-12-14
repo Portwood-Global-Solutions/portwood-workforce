@@ -57,4 +57,19 @@ test.describe('GRP-009 Add members from a group record', () => {
         // Then every control is reached with Tab and shows a visible focus ring
         // And the Jest accessibility check finds no violations
     });
+
+    test.fixme(
+        'The members card lists everyone in the group, before and after a save @card:GRP-009',
+        { tag: '@ui' },
+        async () => {
+            // Tags: @card:GRP-009 @ui @op:Groups.getGroup
+            // Given a coordinator
+            // And a Volunteer Group record "Rivera Family" with members "Maria Rivera" (Leader) and "Leo Rivera" (Minor)
+            // And a volunteer "Ana Ruiz"
+            // When the coordinator opens the group record
+            // Then the group members card lists Maria and Leo
+            // When the coordinator clicks Add, picks Ana, and saves
+            // Then the card lists Maria, Leo, and Ana
+        }
+    );
 });
