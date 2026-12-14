@@ -68,7 +68,10 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
     }
 
     /**
-     * Saves a paper application typed in by staff, with the same matching rules.
+     * Saves a paper application typed in by staff, with the same matching rules as the public form:
+     * the match runs in system mode, so a person the staff member cannot open is still found and no
+     * second Contact is made. What comes back is read as the user: such a person answers
+     * contactHidden with no name, and only Contacts the user can open are listed as duplicates.
      * @param submission the filled-in form
      * @return the saved application with its possible duplicates
      */
@@ -85,15 +88,9 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'No form at that address');
         }
         application.checkAnswers(form);
-        application.link(selector.candidatesFor(new List<Contact>{ application.person() }), AccessLevel.USER_MODE);
-        PW_ApplicationDetailDto detail = getApplicationDetail(
-            application.save(new PW_IntakeApplicationsSubmission.UserWriter(), 'Console')
-        );
-        // Staff see the duplicates found from what was typed in, such as a phone not saved on an
-        // existing Contact.
-        detail.duplicates = application.duplicates;
-        detail.summary.possibleDuplicates = application.duplicates.size();
-        return detail;
+        application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.USER_MODE);
+        Id applicationId = application.save(new PW_IntakeApplicationsSubmission.UserWriter(), 'Console');
+        return paperDetail(applicationId, application);
     }
 
     /**
@@ -136,6 +133,27 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
      */
     public List<PW_RecordResultDto> decideApplications(PW_ReviewDecisionDto decision) {
         return new PW_IntakeApplicationsDecisions(selector).decide(decision);
+    }
+
+    // Staff see the duplicates found from what was typed in, such as a phone not saved on an
+    // existing Contact, but only those they can open. One query tells which they can open.
+    private PW_ApplicationDetailDto paperDetail(Id applicationId, PW_IntakeApplicationsSubmission application) {
+        Set<Id> found = new Set<Id>{ application.applicant.Id };
+        for (PW_DuplicateCandidateDto duplicate : application.duplicates) {
+            found.add(duplicate.contactId);
+        }
+        Set<Id> visible = selector.visibleContactIds(found);
+        PW_ApplicationDetailDto detail = new PW_IntakeApplicationsViews(selector)
+            .detail(selector.withAnswers(applicationId), visible);
+        List<PW_DuplicateCandidateDto> shown = new List<PW_DuplicateCandidateDto>();
+        for (PW_DuplicateCandidateDto duplicate : application.duplicates) {
+            if (visible.contains(duplicate.contactId)) {
+                shown.add(duplicate);
+            }
+        }
+        detail.duplicates = shown;
+        detail.summary.possibleDuplicates = shown.size();
+        return detail;
     }
 
     private static void countTry(String email) {

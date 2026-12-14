@@ -1,10 +1,10 @@
 /**
  * Tests for public applications through PW_IntakeApplicationsService.submitApplication: matching
  * an existing Contact or making one, mapped answers, spam, rate limits, every refusal, and the
- * budget.
+ * budget. Also a paper application that finds a person the staff member cannot open (A36).
  */
 @IsTest(
-    testFor='ApexClass:PW_IntakeApplicationsService, ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsAnswers, ApexClass:PW_IntakeApplicationsMatches, ApexClass:PW_IntakeContactFields'
+    testFor='ApexClass:PW_IntakeApplicationsService, ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsAnswers, ApexClass:PW_IntakeApplicationsMatches, ApexClass:PW_IntakeContactFields, ApexClass:PW_IntakeApplicationsViews'
 )
 private class PW_IntakeApplicationsServiceTest {
     private static String refusal(PW_ApplicationSubmissionDto submission) {
@@ -328,5 +328,51 @@ private class PW_IntakeApplicationsServiceTest {
             [SELECT PW_Possible_Duplicate__c FROM PW_Application__c].PW_Possible_Duplicate__c,
             'Lookalikes flagged'
         );
+    }
+
+    @IsTest
+    static void aPaperApplicationFindsAHiddenPersonWithoutShowingThem() {
+        PW_IntakeApplicationsTestData.volunteerWithUs();
+        Contact jo = PW_IntakeApplicationsTestData.person('Jo Park', 'jo@example.org', null);
+        PW_IntakeApplicationsTestData.person('Jo Parks', null, '555-0142');
+        Integer contactsBefore = [SELECT COUNT() FROM Contact];
+        PW_ApplicationDetailDto detail;
+        PW_ApplicationDetailDto reread;
+        List<PW_ApplicationSummaryDto> queue;
+        Integer queries;
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            Test.startTest();
+            detail = new PW_IntakeApplicationsService()
+                .submitPaperApplication(
+                    withPhone(PW_IntakeApplicationsTestData.submission('Jo Park', 'jo@example.org'), '555-0142')
+                );
+            queries = Limits.getQueries();
+            Test.stopTest();
+            reread = new PW_IntakeApplicationsService().getApplicationDetail(detail.summary.applicationId);
+            queue = new PW_IntakeApplicationsService().listReviewQueue(null);
+        }
+        Assert.areEqual(contactsBefore, [SELECT COUNT() FROM Contact], 'No second Contact');
+        Assert.areEqual(jo.Id, detail.summary.contactId, 'Linked to the existing person');
+        Assert.isTrue(detail.summary.matchedExisting, 'The email matched');
+        Assert.isTrue(detail.summary.contactHidden, 'The staff member cannot open them');
+        Assert.isNull(detail.summary.contactName, 'No name comes back');
+        Assert.isTrue(detail.duplicates.isEmpty(), 'No hidden duplicate comes back');
+        Assert.areEqual(0, detail.summary.possibleDuplicates, 'No hidden duplicate is counted');
+        Assert.isTrue(reread.summary.contactHidden && reread.summary.contactName == null, 'Hidden in the detail');
+        Assert.isTrue(queue[0].contactHidden && queue[0].contactName == null, 'Hidden in the queue');
+        Assert.isTrue(queries <= 13, 'SOQL budget 13, used ' + queries);
+    }
+
+    @IsTest
+    static void aPersonTheStaffMemberCanOpenIsNotHidden() {
+        PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_ApplicationDetailDto detail;
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            PW_IntakeApplicationsTestData.person('Jo Park', 'jo@example.org', null);
+            detail = new PW_IntakeApplicationsService()
+                .submitPaperApplication(PW_IntakeApplicationsTestData.submission('Jo Park', 'jo@example.org'));
+        }
+        Assert.isFalse(detail.summary.contactHidden, 'Not hidden');
+        Assert.areEqual('Jo Park', detail.summary.contactName, 'The name comes back');
     }
 }

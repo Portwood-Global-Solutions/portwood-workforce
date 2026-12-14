@@ -3,26 +3,16 @@
  *
  * Submitted, In Review, and Waitlisted applications can be decided; an Approved or Declined one,
  * or a Waitlisted one waitlisted again, answers PW_Error_Int_Already_Decided while the rest go on.
- * Making approved people Active, enrolling them in screening, and the emails are in
- * PW_IntakeApplicationsFollowUp. mergeIntoContactId moves one
- * application to a Contact that already exists before it is decided.
+ * Approving someone whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place: that
+ * application stays as it was and sends nothing. Making approved people Active, enrolling them in
+ * screening, and the emails are in PW_IntakeApplicationsFollowUp. mergeIntoContactId moves exactly
+ * one application to a Contact that already exists before it is decided; with more, the call is
+ * refused with PW_Error_Validation before anything changes.
  */
 public inherited sharing class PW_IntakeApplicationsDecisions {
     /** The most applications one call decides. */
-    public static final Integer MAX_ITEMS = 200;
-    private static final Set<String> OUTCOMES = new Set<String>{
-        PW_IntakeApplicationsFollowUp.APPROVED,
-        PW_IntakeApplicationsFollowUp.WAITLISTED,
-        PW_IntakeApplicationsFollowUp.DECLINED
-    };
-    private static final Set<String> OPEN = new Set<String>{
-        'Submitted',
-        'In Review',
-        PW_IntakeApplicationsFollowUp.WAITLISTED
-    };
-    private static final String ALREADY_DECIDED = 'PW_Error_Int_Already_Decided';
+    public static final Integer MAX_ITEMS = PW_IntakeApplicationsDecisionChecks.MAX_ITEMS;
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
-    private static final Integer MAX_NOTE = 1000;
 
     private final PW_IntakeApplicationsSelector selector;
     private final Map<Id, PW_RecordResultDto> resultById = new Map<Id, PW_RecordResultDto>();
@@ -42,8 +32,7 @@ public inherited sharing class PW_IntakeApplicationsDecisions {
      * @return one result per application, in the order given
      */
     public List<PW_RecordResultDto> decide(PW_ReviewDecisionDto decision) {
-        checkShape(decision);
-        checkLimits(decision);
+        PW_IntakeApplicationsDecisionChecks.check(decision);
         if (!Schema.SObjectType.PW_Application__c.isUpdateable()) {
             throw PW_Exception.notAuthorized('The user cannot decide applications');
         }
@@ -51,28 +40,12 @@ public inherited sharing class PW_IntakeApplicationsDecisions {
         sortOut(selector.forDecision(new Set<Id>(decision.applicationIds)), decision.outcome, mergeInto);
         PW_IntakeApplicationsFollowUp followUp = new PW_IntakeApplicationsFollowUp(
             decision.outcome,
-            String.isBlank(decision.note) ? null : decision.note.trim()
+            String.isBlank(decision.note) ? null : decision.note.trim(),
+            new PW_IntakeApplicationsFollowUp.UserStore(selector)
         );
         save(followUp);
-        followUp.run(decided, selector);
+        followUp.run(decided);
         return inOrder(decision.applicationIds);
-    }
-
-    private static void checkShape(PW_ReviewDecisionDto decision) {
-        Boolean listed = decision?.applicationIds != null && !decision.applicationIds.isEmpty();
-        Boolean known = listed && OUTCOMES.contains(decision.outcome) && !decision.applicationIds.contains(null);
-        if (!known || (decision.note != null && decision.note.length() > MAX_NOTE)) {
-            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'The decision failed a check');
-        }
-    }
-
-    private static void checkLimits(PW_ReviewDecisionDto decision) {
-        if (decision.applicationIds.size() > MAX_ITEMS) {
-            throw PW_Exception.validation('PW_Error_Too_Many', 'At most 200 applications at once');
-        }
-        if (decision.outcome == PW_IntakeApplicationsFollowUp.DECLINED && String.isBlank(decision.note)) {
-            throw PW_Exception.validation('PW_Error_Int_Needs_Reason', 'A decline needs a note');
-        }
     }
 
     private Contact mergeTarget(PW_ReviewDecisionDto decision) {
@@ -80,7 +53,7 @@ public inherited sharing class PW_IntakeApplicationsDecisions {
         if (target == null) {
             throw PW_Exception.validation(
                 PW_Exception.LABEL_VALIDATION,
-                'Move one application to a Contact you can see'
+                'Move exactly one application, to a Contact you can see'
             );
         }
         return target;
@@ -88,14 +61,15 @@ public inherited sharing class PW_IntakeApplicationsDecisions {
 
     private void sortOut(List<PW_Application__c> applications, String outcome, Contact mergeInto) {
         for (PW_Application__c application : applications) {
-            if (!OPEN.contains(application.PW_Status__c) || application.PW_Status__c == outcome) {
-                resultById.put(application.Id, failed(application.Id, ALREADY_DECIDED));
-            } else {
-                if (mergeInto != null) {
-                    application.PW_Contact__c = mergeInto.Id;
-                    application.PW_Contact__r = mergeInto;
-                }
+            if (mergeInto != null) {
+                application.PW_Contact__c = mergeInto.Id;
+                application.PW_Contact__r = mergeInto;
+            }
+            String refusal = PW_IntakeApplicationsDecisionChecks.refusalFor(application, outcome);
+            if (refusal == null) {
                 decided.add(application);
+            } else {
+                resultById.put(application.Id, failed(application.Id, refusal));
             }
         }
     }

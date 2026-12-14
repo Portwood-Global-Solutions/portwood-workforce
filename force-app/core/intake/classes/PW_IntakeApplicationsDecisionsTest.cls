@@ -1,6 +1,7 @@
 /**
  * Tests for decideApplications: approval with screening and the welcome link, waitlisting and
- * declining, refusals, moving an application to the right person, and the 200-record budget.
+ * declining, refusals, moving an application to the right person, and the 200-record budget. A36:
+ * a Do Not Place person is refused while the rest are approved, and a move takes one application.
  * Screening, Messaging, and Portal Identity are doubles.
  */
 @IsTest(testFor='ApexClass:PW_IntakeApplicationsDecisions, ApexClass:PW_IntakeApplicationsFollowUp')
@@ -203,5 +204,95 @@ private class PW_IntakeApplicationsDecisionsTest {
         Assert.areEqual(200, [SELECT COUNT() FROM PW_Application__c WHERE PW_Status__c = 'Approved'], 'All approved');
         Assert.isTrue(queries <= 6, 'SOQL budget 6, used ' + queries);
         Assert.isTrue(dml <= 3, 'DML budget 3, used ' + dml);
+    }
+
+    @IsTest
+    static void doNotPlacePeopleAreRefusedWhileTheRestAreApproved() {
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_IntakeApplicationsTestData.Recorder recorder = PW_IntakeApplicationsTestData.installDoubles();
+        List<Map<Schema.SObjectField, Object>> rows = new List<Map<Schema.SObjectField, Object>>();
+        for (Integer i = 0; i < 200; i++) {
+            rows.add(
+                new Map<Schema.SObjectField, Object>{
+                    Contact.FirstName => 'Kim',
+                    Contact.LastName => 'Diaz ' + i,
+                    Contact.PW_Volunteer_Status__c => i < 20 ? 'Do Not Place' : 'Applicant'
+                }
+            );
+        }
+        List<PW_RecordResultDto> results;
+        Integer queries;
+        Integer dml;
+        Set<Id> doNotPlace = new Set<Id>();
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            List<Contact> people = PW_TestDataFactory.createContacts(rows);
+            for (Integer i = 0; i < 20; i++) {
+                doNotPlace.add(people[i].Id);
+            }
+            List<Id> appIds = new List<Id>(
+                new Map<Id, PW_Application__c>(
+                        PW_IntakeApplicationsTestData.applications(
+                            form.Id,
+                            new List<Id>(new Map<Id, Contact>(people).keySet()),
+                            'Submitted'
+                        )
+                    )
+                    .keySet()
+            );
+            Test.startTest();
+            results = new PW_IntakeApplicationsService().decideApplications(decision(appIds, 'Approved', null));
+            queries = Limits.getQueries();
+            dml = Limits.getDmlStatements();
+            Test.stopTest();
+        }
+        Integer refused = 0;
+        for (PW_RecordResultDto result : results) {
+            refused += result.errorKey == 'PW_Error_Int_Do_Not_Place' ? 1 : 0;
+        }
+        Assert.areEqual(20, refused, '20 refusals');
+        Assert.areEqual(
+            20,
+            [SELECT COUNT() FROM PW_Application__c WHERE PW_Status__c = 'Submitted' AND PW_Contact__c IN :doNotPlace],
+            'Their applications stay Submitted'
+        );
+        Assert.areEqual(
+            20,
+            [SELECT COUNT() FROM Contact WHERE PW_Volunteer_Status__c = 'Do Not Place'],
+            'They stay Do Not Place'
+        );
+        Assert.areEqual(180, [SELECT COUNT() FROM PW_Application__c WHERE PW_Status__c = 'Approved'], '180 approved');
+        Assert.areEqual(180, recorder.sent.size(), 'Only the approved get an email');
+        for (PW_TemplatedSendDto send : recorder.sent) {
+            Assert.isFalse(doNotPlace.contains(send.contactId), 'No email to a Do Not Place person');
+        }
+        Assert.isTrue(queries <= 6, 'SOQL budget 6, used ' + queries);
+        Assert.isTrue(dml <= 3, 'DML budget 3, used ' + dml);
+    }
+
+    @IsTest
+    static void movingTwoApplicationsAtOnceIsRefused() {
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_IntakeApplicationsTestData.installDoubles();
+        List<PW_Application__c> apps;
+        String refusal;
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            Contact maria = PW_IntakeApplicationsTestData.person('Maria Rivera', 'maria@example.org', null);
+            apps = PW_IntakeApplicationsTestData.applications(
+                form.Id,
+                PW_IntakeApplicationsTestData.people(2),
+                'Submitted'
+            );
+            PW_ReviewDecisionDto moving = decision(new List<Id>{ apps[0].Id, apps[1].Id }, 'Approved', null);
+            moving.mergeIntoContactId = maria.Id;
+            refusal = decisionRefusal(moving);
+        }
+        Assert.areEqual(PW_Exception.LABEL_VALIDATION, refusal, 'One application at a time');
+        for (PW_Application__c app : [SELECT PW_Contact__c, PW_Status__c FROM PW_Application__c]) {
+            Assert.areEqual('Submitted', app.PW_Status__c, 'Not decided');
+            Assert.isTrue(
+                app.PW_Contact__c == apps[0].PW_Contact__c || app.PW_Contact__c == apps[1].PW_Contact__c,
+                'Not moved'
+            );
+        }
     }
 }

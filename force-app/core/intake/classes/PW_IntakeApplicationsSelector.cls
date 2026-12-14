@@ -167,6 +167,44 @@ public inherited sharing class PW_IntakeApplicationsSelector {
         );
     }
 
+    /**
+     * The Contacts among these that the user can open.
+     * @param contactIds the Contacts to check; nulls are ignored
+     * @return the Ids the user can open
+     */
+    public Set<Id> visibleContactIds(Set<Id> contactIds) {
+        Set<Id> asked = new Set<Id>(contactIds);
+        asked.remove(null);
+        Set<Id> visible = new Set<Id>();
+        if (asked.isEmpty()) {
+            return visible;
+        }
+        List<Contact> people = Database.queryWithBinds(
+            'SELECT Id FROM Contact WHERE Id IN :asked',
+            new Map<String, Object>{ 'asked' => asked },
+            AccessLevel.USER_MODE
+        );
+        for (Contact person : people) {
+            visible.add(person.Id);
+        }
+        return visible;
+    }
+
+    /**
+     * The first plan for each program, from plans read oldest first.
+     * @param plans the plans, oldest first
+     * @return the plan Id by program Id
+     */
+    public static Map<Id, Id> firstPlanByProgram(List<PW_Screening_Plan__c> plans) {
+        Map<Id, Id> planByProgram = new Map<Id, Id>();
+        for (PW_Screening_Plan__c plan : plans) {
+            if (!planByProgram.containsKey(plan.PW_Program__c)) {
+                planByProgram.put(plan.PW_Program__c, plan.Id);
+            }
+        }
+        return planByProgram;
+    }
+
     private static void addIfSet(Set<String> values, String value) {
         if (String.isNotBlank(value)) {
             values.add(value.trim());

@@ -22,11 +22,19 @@ public inherited sharing class PW_IntakeApplicationsViews {
      */
     public List<PW_ApplicationSummaryDto> summaries(List<PW_Application__c> applications) {
         List<Contact> applicants = applicantsOf(applications);
-        List<Contact> candidates = applicants.isEmpty() ? new List<Contact>() : selector.candidatesFor(applicants);
         List<PW_ApplicationSummaryDto> rows = new List<PW_ApplicationSummaryDto>();
+        if (applicants.isEmpty()) {
+            return rows;
+        }
+        List<Contact> candidates = selector.candidatesFor(applicants);
+        Set<Id> applicantIds = new Set<Id>();
+        for (Contact applicant : applicants) {
+            applicantIds.add(applicant.Id);
+        }
+        Set<Id> visible = selector.visibleContactIds(applicantIds);
         for (Integer i = 0; i < applications.size(); i++) {
             Integer duplicates = PW_IntakeApplicationsMatches.duplicatesOf(applicants[i], candidates).size();
-            rows.add(summary(applications[i], duplicates));
+            rows.add(summary(applications[i], duplicates, visible));
         }
         return rows;
     }
@@ -37,13 +45,23 @@ public inherited sharing class PW_IntakeApplicationsViews {
      * @return the detail
      */
     public PW_ApplicationDetailDto detail(PW_Application__c application) {
+        return detail(application, selector.visibleContactIds(new Set<Id>{ application.PW_Contact__c }));
+    }
+
+    /**
+     * One application with its answers, when the Contacts the user can open are already known.
+     * @param application the application, with its answers
+     * @param visible the Contacts the user can open, the applicant among those checked
+     * @return the detail
+     */
+    public PW_ApplicationDetailDto detail(PW_Application__c application, Set<Id> visible) {
         Contact applicant = applicantsOf(new List<PW_Application__c>{ application })[0];
         PW_ApplicationDetailDto detail = new PW_ApplicationDetailDto();
         detail.duplicates = PW_IntakeApplicationsMatches.duplicatesOf(
             applicant,
             selector.candidatesFor(new List<Contact>{ applicant })
         );
-        detail.summary = summary(application, detail.duplicates.size());
+        detail.summary = summary(application, detail.duplicates.size(), visible);
         detail.answers = answers(application.PW_Answers__r);
         return detail;
     }
@@ -88,11 +106,16 @@ public inherited sharing class PW_IntakeApplicationsViews {
         return applicants;
     }
 
-    private static PW_ApplicationSummaryDto summary(PW_Application__c application, Integer duplicates) {
+    private static PW_ApplicationSummaryDto summary(
+        PW_Application__c application,
+        Integer duplicates,
+        Set<Id> visible
+    ) {
         PW_ApplicationSummaryDto row = new PW_ApplicationSummaryDto();
         row.applicationId = application.Id;
         row.contactId = application.PW_Contact__c;
-        row.contactName = application.PW_Contact__r?.Name;
+        row.contactHidden = application.PW_Contact__c != null && !visible.contains(application.PW_Contact__c);
+        row.contactName = row.contactHidden ? null : application.PW_Contact__r?.Name;
         row.formName = application.PW_Intake_Form__r?.Name;
         row.status = application.PW_Status__c;
         row.submittedOn = application.PW_Submitted_On__c;

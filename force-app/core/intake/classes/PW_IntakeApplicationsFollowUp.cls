@@ -5,7 +5,8 @@
  * sign-in link from PortalIdentity.issueWelcomeLinks (Intake writes no sign-in records itself);
  * waitlisted people get PW_Application_Waitlisted and declined people PW_Application_Declined with
  * the note as the reason. Merge values: program (the program's name, else the form's), link, and
- * reason.
+ * reason. Where the reads and Contact writes run is up to the caller's Store: a reviewer's decision
+ * runs as the user (UserStore), and an auto-approval runs through the system.
  */
 public inherited sharing class PW_IntakeApplicationsFollowUp {
     /** The Approved outcome. */
@@ -21,19 +22,25 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
     };
 
     private static final String ACTIVE = 'Active';
-    private static final String DO_NOT_PLACE = 'Do Not Place';
+    /** The Volunteer Status of someone who must not be approved or placed. */
+    public static final String DO_NOT_PLACE = 'Do Not Place';
+    // Approval does not change these: Active already, or never to be placed.
+    private static final Set<String> STAYS = new Set<String>{ ACTIVE, DO_NOT_PLACE };
 
     private final String outcome;
     private final String note;
+    private final Store store;
 
     /**
      * Builds the follow-up for one decision.
      * @param outcome Approved, Waitlisted, or Declined
      * @param note the Decision Note, or null
+     * @param store where the reads and Contact writes run
      */
-    public PW_IntakeApplicationsFollowUp(String outcome, String note) {
+    public PW_IntakeApplicationsFollowUp(String outcome, String note, Store store) {
         this.outcome = outcome;
         this.note = note;
+        this.store = store;
     }
 
     /**
@@ -54,7 +61,7 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
             Id = application.Id,
             PW_Contact__c = application.PW_Contact__c,
             PW_Status__c = outcome,
-            PW_Reviewer__c = UserInfo.getUserId(),
+            PW_Reviewer__c = store.reviewerId(),
             PW_Reviewed_On__c = Datetime.now(),
             PW_Decision_Note__c = note
         );
@@ -63,16 +70,15 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
     /**
      * Activates and enrolls approved people and sends everyone their email.
      * @param decided the applications whose decision was saved
-     * @param selector the reads
      */
-    public void run(List<PW_Application__c> decided, PW_IntakeApplicationsSelector selector) {
+    public void run(List<PW_Application__c> decided) {
         if (decided.isEmpty()) {
             return;
         }
         Map<Id, String> linkByContact = new Map<Id, String>();
         if (approves()) {
             activate(decided);
-            enroll(decided, selector);
+            enroll(decided);
             linkByContact = welcomeLinks(decided);
         }
         List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
@@ -82,21 +88,21 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
         PW_MessagingServices.sends().sendTemplated(sends);
     }
 
-    private static void activate(List<PW_Application__c> decided) {
+    private void activate(List<PW_Application__c> decided) {
         Map<Id, Contact> changes = new Map<Id, Contact>();
         for (PW_Application__c application : decided) {
             String status = application.PW_Contact__r?.PW_Volunteer_Status__c;
-            if (status != ACTIVE && status != DO_NOT_PLACE) {
+            if (!STAYS.contains(status)) {
                 changes.put(
                     application.PW_Contact__c,
                     new Contact(Id = application.PW_Contact__c, PW_Volunteer_Status__c = ACTIVE)
                 );
             }
         }
-        Database.update(changes.values(), false, AccessLevel.USER_MODE);
+        store.activate(changes.values());
     }
 
-    private static void enroll(List<PW_Application__c> decided, PW_IntakeApplicationsSelector selector) {
+    private void enroll(List<PW_Application__c> decided) {
         Map<Id, Set<Id>> peopleByProgram = new Map<Id, Set<Id>>();
         for (PW_Application__c application : decided) {
             if (application.PW_Program__c != null) {
@@ -109,12 +115,9 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
         if (peopleByProgram.isEmpty()) {
             return;
         }
-        Map<Id, Id> planByProgram = new Map<Id, Id>();
-        for (PW_Screening_Plan__c plan : selector.programPlans(peopleByProgram.keySet())) {
-            if (!planByProgram.containsKey(plan.PW_Program__c)) {
-                planByProgram.put(plan.PW_Program__c, plan.Id);
-            }
-        }
+        Map<Id, Id> planByProgram = PW_IntakeApplicationsSelector.firstPlanByProgram(
+            store.programPlans(peopleByProgram.keySet())
+        );
         for (Id programId : planByProgram.keySet()) {
             PW_ScreeningServices.pipeline()
                 .enrollVolunteers(planByProgram.get(programId), new List<Id>(peopleByProgram.get(programId)));
@@ -149,5 +152,69 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
             send.mergeValues.put('link', link);
         }
         return send;
+    }
+
+    /**
+     * Where the follow-up reads screening plans and saves Contacts, and who is the reviewer.
+     */
+    public interface Store {
+        /**
+         * The active screening plans with no role for these programs, oldest first.
+         * @param programIds the programs
+         * @return the plans
+         */
+        List<PW_Screening_Plan__c> programPlans(Set<Id> programIds);
+
+        /**
+         * Saves the people made Active; a row that fails is left as it was.
+         * @param people the Contacts with their new Volunteer Status
+         */
+        void activate(List<Contact> people);
+
+        /**
+         * The reviewer to record on each decided application, or null when no one reviewed it.
+         * @return the reviewer's user Id, or null
+         */
+        Id reviewerId();
+    }
+
+    /**
+     * A reviewer's decision: reads and writes run as the user, who is the reviewer.
+     */
+    public inherited sharing class UserStore implements Store {
+        private final PW_IntakeApplicationsSelector selector;
+
+        /**
+         * Builds the store on the user's reads.
+         * @param selector the reads
+         */
+        public UserStore(PW_IntakeApplicationsSelector selector) {
+            this.selector = selector;
+        }
+
+        /**
+         * The program plans, read as the user.
+         * @param programIds the programs
+         * @return the plans
+         */
+        public List<PW_Screening_Plan__c> programPlans(Set<Id> programIds) {
+            return selector.programPlans(programIds);
+        }
+
+        /**
+         * Saves the people as the user.
+         * @param people the Contacts with their new Volunteer Status
+         */
+        public void activate(List<Contact> people) {
+            Database.update(people, false, AccessLevel.USER_MODE);
+        }
+
+        /**
+         * The user deciding.
+         * @return the user's Id
+         */
+        public Id reviewerId() {
+            return UserInfo.getUserId();
+        }
     }
 }

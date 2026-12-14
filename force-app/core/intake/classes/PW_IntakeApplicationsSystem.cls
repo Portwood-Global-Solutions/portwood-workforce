@@ -5,10 +5,13 @@
  * holds no object permissions by design, yet must read the published form, look for the Contact the
  * applicant already is, and save the application. And Matched an Existing Person and Possible
  * Duplicate are set only by Portwood code: no permission set may edit them, so even a staff paper
- * application saves its application row here. Only PW_IntakeApplicationsService and
- * PW_IntakeApplicationsSubmission call this class. The public path reads only the active form at
- * one web address and Contacts with the applicant's own email, phone, or last name, and it answers
- * with the same SubmitResult whatever it found, so nothing read here reaches the caller.
+ * application saves its application row here. A paper application looks for the applicant here
+ * too, so a staff member who cannot open that person does not make a second Contact for them; the
+ * service then reads what it returns as the user and hides anyone the user cannot open. Only
+ * PW_IntakeApplicationsService and PW_IntakeApplicationsSubmission call this class. The public
+ * path reads only the active form at one web address and Contacts with the applicant's own email,
+ * phone, or last name, and it answers with the same SubmitResult whatever it found, so nothing read
+ * here reaches the caller.
  */
 public without sharing class PW_IntakeApplicationsSystem {
     /**
