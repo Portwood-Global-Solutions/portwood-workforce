@@ -24,7 +24,17 @@ public interface PW_IMessagingSendsService {
      * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
      * language (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped
      * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
-     * message.
+     * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
+     * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
+     * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
+     * shift invite) are secret too. A29: sendTemplated refuses an urgent template: that send's row
+     * fails with PW_Error_Validation before anything is saved for it. Urgent mail has one path, the
+     * static PW_MessagingSendsService.sendUrgent(List<TemplatedSend>), which sends by the urgent
+     * rules above and answers List<RecordResult> the same way; a template that is not urgent fails
+     * its row there with PW_Error_Validation. It is not an operation of this contract, so no
+     * PW_MessagingServices part hands it out, and the custom Code Analyzer rule
+     * PW_UrgentMailOnlyFromIdentity fails a scan that finds a call outside force-app/core/identity
+     * (and Messaging's sends service and its tests). MSG-013 builds it; RT-18.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Msg_Daily_Limit, PW_Error_Validation.

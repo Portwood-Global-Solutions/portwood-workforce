@@ -364,6 +364,19 @@ Feature: Check-in kiosks and offline check-in
     And an "Assignment Changed" event (PW_Assignment_Changed__e) is published with New Status "Completed"
 
   @card:KSK-002 @api @op:Kiosk.kioskCheckOut @kiosk
+  Scenario: A kiosk check-out past the daily limit is kept, capped, and left for approval
+    Given the default Portwood Settings with Kiosk On checked and Most Hours in a Day 12
+    And a Program "Food Bank" with Status "Active" and Who Approves Hours "Automatic"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Location "North Warehouse" with Time Zone "America/Chicago"
+    And "Ava Reed" already has a Completed Assignment with 10 hours today
+    And "Ava Reed" is checked in on another "Sorter" shift at "North Warehouse" today, with Check-In Time 4 hours ago
+    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
+    When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of that Assignment
+    Then the answer is HTTP 200 with a KioskCheckInResult whose status is "Completed"
+    And the Assignment has Hours 2.00 and Hours Status "Pending", for a coordinator to approve
+
+  @card:KSK-002 @api @op:Kiosk.kioskCheckOut @kiosk
   Scenario: Check-out reminds the person to return borrowed equipment
     Given the default Portwood Settings with Kiosk On checked
     And a Program "Food Bank" with Status "Active"
@@ -799,7 +812,7 @@ Feature: Check-in kiosks and offline check-in
     And "Leo Lead" leads a Shift "Big Sort" today with 200 Assignments with Status "Confirmed"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
     When "Leo Lead" posts to portwood/v1/kiosk/syncOfflineActions with a CheckIn for each of the 200 Assignments
-    Then the call uses at most 4 SOQL queries, 2 DML statements, and 3000 ms of CPU
+    Then the call uses at most 5 SOQL queries, 2 DML statements, and 3000 ms of CPU
     And all 200 Assignments have Status "Checked In"
 
   @card:KSK-003 @api @op:Kiosk.getOfflineRoster @op:Kiosk.syncOfflineActions @lead @kiosk @negative @security
@@ -1193,17 +1206,19 @@ Feature: Check-in kiosks and offline check-in
     And with Who Approves Hours "Automatic", the same replay gives Hours Status "Approved"
 
   @card:KSK-008 @api @op:Kiosk.syncOfflineActions @kiosk @negative
-  Scenario: An offline check-out past the daily limit fails only its own row
+  Scenario: An offline check-out past the daily limit is kept, capped, and left for approval
     Given Portwood Settings has Most Hours in a Day 12, the default
+    And the program "Food Rescue" has Who Approves Hours "Automatic"
     And Ben already has 10 hours today, and checked out offline after a 4-hour shift
     And Ana checked out offline after a 3-hour shift
     When the kiosk replays both offline check-outs
-    Then Ben's row fails with "PW_Error_Hrs_Hours_Too_High" and his Assignment keeps no new hours
-    And Ana's row is done, with Hours 3.00
+    Then both rows are done
+    And Ben's Assignment has Hours 2.00 and Hours Status "Pending", for a coordinator to approve
+    And Ana's Assignment has Hours 3.00 and Hours Status "Approved"
 
   @card:KSK-008 @api @op:Kiosk.syncOfflineActions @kiosk @bulk
   Scenario: Replay 200 offline check-outs in one call
     Given 200 people checked in and out offline on the kiosk at "Main Warehouse" today
     When the kiosk replays all 400 offline actions in two calls of 200
     Then all 200 Assignments have Hours and Hours Status set
-    And each call stays within 4 SOQL queries, 2 DML statements, and 3000 ms of CPU
+    And each call stays within 5 SOQL queries, 2 DML statements, and 3000 ms of CPU

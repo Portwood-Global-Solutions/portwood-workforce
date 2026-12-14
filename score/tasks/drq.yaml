@@ -18,7 +18,7 @@ cards:
       generated PW_*Services accessors, with the keys in score/templates/data-requests.yaml. downloadMyData
       builds the JSON in memory and returns it; it stores no file and the resource answers with
       Cache-Control no-store. Waiver hold uses the setting waiverRetentionYears; the download limit uses
-      formsPerHour through PW_RateLimiter."
+      formsPerHour through PW_RateLimiter. A23: a coordinator does not own the requests made in the portal and has no Modify All, and Data Requests are not shared. So decideDataRequests checks the caller may edit Data Requests (a describe check), reads them in user mode (View All), then saves the decision through PW_DataRequestsRequestsSystem (without sharing); a caller without edit gets PW_Error_Not_Authorized. A28: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_DataRequestsMyDataSystem, PW_DataRequestsDecisions, PW_DataRequestsDecisionEmails, and PW_DataRequestsAnonymizeSystem; all are this card's files, and the two System classes carry the header comment that says why they run without sharing."
     score_slices:
       - score/contracts/data-requests.yaml#Requests
       - score/model/people.yaml#Contact
@@ -45,10 +45,15 @@ cards:
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsService.cls
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsSelector.cls
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsSystem.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsMyDataSystem.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsDecisions.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsDecisionEmails.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsAnonymizeSystem.cls
     test_files:
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsServiceTest.cls
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsSelectorTest.cls
       - force-app/core/datarequests/classes/PW_DataRequestsRequestsSystemTest.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsAnonymizeSystemTest.cls
       - tests/regression/api/drq/DRQ-001.spec.ts
     read_only:
       - score/contracts/data-requests.yaml

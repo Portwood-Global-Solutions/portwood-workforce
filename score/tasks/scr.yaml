@@ -15,7 +15,7 @@ cards:
       read and write through PW_ScreeningPipelineSystem (without sharing, with a header comment), filtered to
       the resolved identity's Contact or what it may act for; the generated PW_GuestScreeningResource already
       resolves the session. Calls ProviderSlots.requestBackgroundChecks through the generated PW_*Services
-      accessors."
+      accessors. A23: (1) enrollVolunteers answers per person: Already_Enrolled fails only that row, a missing plan gives every row Not_Found and an inactive plan Validation; (2) a Background Check step is decided by whoever may edit PW_Background_Check__c (a describe check); (3) a current Passed Course Enrollment in a Training step's course counts the step as done; (4) a new Screening Progress links Application to the person's newest Approved application for the plan's program; (5) MyScreeningStep.actionKey is the ScreeningActionKey enum, blank when done; (6) build getClearanceAsSystem, the system-mode twin of getClearance, through PW_ScreeningPipelineSystem, for Eligibility's portal path; (7) scheduleInterview fills TemplatedSend.calendarInvite (eventKey the Screening Progress Id; MSG-012 attaches it); (8) staff change records others made through the CHP-010 shares, so in tests give the second user a share the way PW_StaffSharingTest does, or wait for CHP-010. A23: decideSteps sends PW_Screening_Cleared from a Queueable, PW_ScreeningClearedJob, because its findLink needs PW_PortalAddress.baseUrl (2 SOQL); decideSteps is now 6 SOQL, 2 DML."
     score_slices:
       - score/contracts/screening.yaml#Pipeline
       - score/model/people.yaml#Contact
@@ -36,6 +36,7 @@ cards:
       - Screening.scheduleInterview
       - Screening.getClearance
       - Screening.listMyScreeningSteps
+      - Screening.getClearanceAsSystem
     consumes:
       - Messaging.sendTemplated
     files:
@@ -46,6 +47,9 @@ cards:
       - force-app/core/screening/classes/PW_ScreeningPipelineBoard.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineDecisions.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineClearance.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineEnrollment.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineProgress.cls
+      - force-app/core/screening/classes/PW_ScreeningClearedJob.cls
     test_files:
       - force-app/core/screening/classes/PW_ScreeningPipelineServiceTest.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineSelectorTest.cls
@@ -90,11 +94,12 @@ cards:
           ms CPU'
         - 'enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
           DML, 1500 ms CPU'
-        - 'decideSteps: Pass, fail, or waive volunteers on a step; budget 4 SOQL, 2 DML, 1500 ms CPU'
+        - 'decideSteps: Pass, fail, or waive volunteers on a step; budget 6 SOQL, 2 DML, 1500 ms CPU'
         - 'scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 3 SOQL, 2
           DML, 800 ms CPU'
         - 'getClearance: Whether each volunteer has passed every required step for each role (Eligibility
           calls this); budget 5 SOQL, 0 DML, 1500 ms CPU'
+        - 'getClearanceAsSystem: getClearance in system mode for portal paths; budget 5 SOQL, 0 DML, 1500 ms CPU'
         - "listMyScreeningSteps: The signed-in volunteer's progress through screening; budget 2 SOQL, 0 DML,
           300 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -108,7 +113,8 @@ cards:
         - getBoard refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - enrollVolunteers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
-        - enrollVolunteers refuses with PW_Error_Scr_Already_Enrolled ("This person is already on this plan.")
+        - enrollVolunteers answers PW_Error_Scr_Already_Enrolled ("This person is already on this plan.") on that
+          person's row only, and enrolls the rest
         - decideSteps refuses with PW_Error_Scr_Check_Step_Locked ("Only a safety officer can decide a
           background check step.") for a coordinator on a Background Check step
         - decideSteps refuses a Failed status without a note with PW_Error_Validation
@@ -136,7 +142,7 @@ cards:
       PW_ScreeningReferencesSelector with bind variables and WITH USER_MODE. Portal and public operations read
       and write through PW_ScreeningReferencesSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestScreeningResource already
-      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors."
+      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors. A23 (from the builder): the reference link is {portal}/#/reference/<key>, and formLink is a secret merge value. PW_PortalAddress.baseUrl costs 2 SOQL, so the reference emails go from a Queueable after the References are saved. The form's rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour, shared by getReferenceForm and submitReference. The questions come from the newest active intake form whose Purpose is Reference Check. Would Recommend comes from the question whose Maps To Field is PW_Recommends__c, else from a Yes / With Reservations / No picklist question. A24: the Queueable is PW_ScreeningReferenceEmails; it and PW_ScreeningReferenceAnswers are in files."
     score_slices:
       - score/contracts/screening.yaml#References
       - score/model/people.yaml#Contact
@@ -154,6 +160,8 @@ cards:
       - force-app/core/screening/classes/PW_ScreeningReferencesService.cls
       - force-app/core/screening/classes/PW_ScreeningReferencesSelector.cls
       - force-app/core/screening/classes/PW_ScreeningReferencesSystem.cls
+      - force-app/core/screening/classes/PW_ScreeningReferenceEmails.cls
+      - force-app/core/screening/classes/PW_ScreeningReferenceAnswers.cls
     test_files:
       - force-app/core/screening/classes/PW_ScreeningReferencesServiceTest.cls
       - force-app/core/screening/classes/PW_ScreeningReferencesSelectorTest.cls
@@ -481,7 +489,7 @@ cards:
     user_facing: true
     screens:
       - reference-form
-    goal: The public reference form a referee opens from a single-use emailed link.
+    goal: 'The public reference form a referee opens from a single-use emailed link. A23: the referee opens {portal}/#/reference/<key>; once the form has the key, take it out of the address bar (history.replaceState) so it is not left in history or shared by copy. Add referenceForm.thanks, the thank-you after sending, to score/labels/reference-form.yaml.'
     score_slices:
       - score/contracts/screening.yaml#getReferenceForm
       - score/contracts/screening.yaml#submitReference

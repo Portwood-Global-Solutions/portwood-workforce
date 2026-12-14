@@ -68,7 +68,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
   Scenario: Sign-in and email-change mail goes at once, and its secrets reach only the email
     Given the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8, and it is 22:30 in the org's Default Time Zone
     And a volunteer "Ava Reed" with Email "ava@example.org", Email Opt Out checked, and Preferred Channel "Portal Only"
-    When the system calls Messaging.sendTemplated with:
+    When the system calls PW_MessagingSendsService.sendUrgent (A29; sendTemplated refuses urgent templates) with:
       """json
       {
         "sends": [
@@ -1136,3 +1136,42 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then both answers are HTTP 400 with label key "PW_Error_Msg_Link_Used"
     And Ana's Assignment is still "Confirmed", Ben is still on the waitlist, and no cancel notice is queued
     And PW_AssignmentSystem.cancelAsSystem was never called
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-012 A calendar file on a templated email (A23)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: An interview email carries a calendar file
+    Given "Ana Ruiz" has an email address
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite for next Tuesday 10:00 for 30 minutes at "Main Office, Room 2"
+      """
+      calendarInvite: { eventKey: "<Ana's Screening Progress Id>", title: "Interview", startsAt: "<next Tuesday 10:00>", durationMinutes: 30, place: "Main Office, Room 2" }
+      """
+    Then the email has invite.ics attached, one event from 10:00 to 10:30 with UID from the eventKey
+    And booking a new time with the same eventKey sends an event with the same UID
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: A send with a calendar file in quiet hours goes now
+    Given it is quiet hours for "Ana Ruiz"
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite
+    Then the email goes now with its calendar file and is not held
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @bulk
+  Scenario: Send 200 emails with calendar files in one call
+    Given 200 volunteers with email addresses
+    When one sendTemplated call sends each of them an email with a calendar invite
+    Then each email has its own invite.ics and the call stays within its budget
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-013 Urgent mail only through sendUrgent (A29, RT-18)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-013 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Urgent mail goes only through sendUrgent
+    Given a volunteer "Ava Reed" with Email "ava@example.org" and Email Opt Out checked
+    When the system calls Messaging.sendTemplated with a PW_Address_Changed send to Ava
+    Then that row fails with "PW_Error_Validation" and no Message is logged for it
+    And PW_MessagingSendsService.sendUrgent with the same send succeeds, and the email is handed to Salesforce now
+    And sendUrgent with a PW_Thank_You send fails that row with "PW_Error_Validation"
+    And npm run scan fails with PW_UrgentMailOnlyFromIdentity for a call to sendUrgent outside force-app/core/identity

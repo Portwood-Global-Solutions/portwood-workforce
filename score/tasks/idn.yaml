@@ -644,7 +644,7 @@ cards:
       longer clears the session: the session line becomes 'Signed-in calls carry the session in the POST body
       only. A 401 clears it and the route guard shows Sign in. Saving a new email keeps the session: the change
       waits for both addresses, and when it is verified every session of the Contact ends (RT-02), so the next
-      call answers 401.'"
+      call answers 401.' (8) A29: sendTemplated now refuses urgent templates, so send PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed through PW_MessagingSendsService.sendUrgent (MSG-013), the one path for urgent mail; a Code Analyzer rule lets only force-app/core/identity call it."
     score_slices:
       - score/contracts/portal-identity.yaml#saveMyProfile
       - score/contracts/portal-identity.yaml#EmailChange
@@ -697,10 +697,12 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
       - tests/security/api/identity.security.test.ts
       - score/acceptance/idn.feature
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
     depends_on:
       - IDN-002
       - IDN-005
       - MSG-001
+      - MSG-013
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -724,6 +726,8 @@ cards:
         - the raw key is never stored in a record, Message, Error Log, or debug line
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - the address-change mail goes through sendUrgent, and sendTemplated is never called with an urgent
+          template (A29)
       bulk:
         - confirming for a Contact with 200 portal sessions ends all of them in one DML and stays within budget
       negative:
@@ -839,8 +843,8 @@ cards:
     user_facing: true
     screens:
       - portal-access
-    goal: 'A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
-      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users.'
+    goal: "A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
+      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users. A23: update score/screens/portal-access.yaml (IDN-003's) so it describes the people picker (People.listPeople) instead of the Contact Id box."
     score_slices:
       - score/contracts/people.yaml#listPeople
       - score/contracts/portal-identity.yaml#revokeSessions
@@ -857,6 +861,7 @@ cards:
       - score/labels/portal-access.yaml
       - docs/how-to/find-people-for-portal-sign-ins.md
       - docs/how-to/images/find-people-for-portal-sign-ins/
+      - score/screens/portal-access.yaml
     test_files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/PeoplePicker.test.tsx
       - tests/regression/api/idn/IDN-010.spec.ts

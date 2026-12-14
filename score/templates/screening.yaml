@@ -13,7 +13,7 @@ templates:
     when: 'Staff ask a referee to give a reference for someone; it goes to the email address given, not a Contact.'
     sentBy: [Screening.requestReferences]
     optOut: transactional
-    merge: [refereeName, volunteerName, organizationName, formLink, expiresOn]
+    merge: [refereeName, volunteerName, organizationName, { name: formLink, secret: true }, expiresOn]
     subject: email.referenceRequest.subject
     body: email.referenceRequest.body
   PW_Screening_Cleared:

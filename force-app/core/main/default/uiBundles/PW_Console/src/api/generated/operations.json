@@ -335,7 +335,7 @@
     "path": "/portwood/v1/console/hours/getHoursTotals",
     "audience": "staff",
     "cacheable": true,
-    "inputs": ["contactIds"],
+    "inputs": ["contactIds", "range"],
     "errors": ["PW_Error_Too_Many"]
   },
   "Hours.listHoursForApproval": {
@@ -425,7 +425,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["upload"],
-    "errors": ["PW_Error_Mig_Bad_File", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Mig_Bad_File",
+      "PW_Error_Mig_Too_Many_Rows",
+      "PW_Error_Validation"
+    ]
   },
   "Import.saveMapping": {
     "service": "Import",
@@ -462,6 +466,24 @@
     "cacheable": false,
     "inputs": ["batchId"],
     "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Undo_Expired"]
+  },
+  "Import.getImportBatch": {
+    "service": "Import",
+    "operation": "getImportBatch",
+    "path": "/portwood/v1/console/import/getImportBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Import.openStagedBatch": {
+    "service": "Import",
+    "operation": "openStagedBatch",
+    "path": "/portwood/v1/console/import/openStagedBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Already_Run"]
   },
   "Import.detectV4s": {
     "service": "Import",
@@ -520,7 +542,7 @@
     "audience": "staff",
     "cacheable": true,
     "inputs": ["query"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Authorized"]
   },
   "Insights.getHomeTodos": {
     "service": "Insights",
@@ -1083,7 +1105,12 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["planId", "contactIds"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Scr_Already_Enrolled"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Scr_Already_Enrolled",
+      "PW_Error_Not_Found",
+      "PW_Error_Validation"
+    ]
   },
   "Screening.decideSteps": {
     "service": "Screening",
