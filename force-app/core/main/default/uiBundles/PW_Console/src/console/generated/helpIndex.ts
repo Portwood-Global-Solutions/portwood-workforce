@@ -1095,6 +1095,49 @@ const index = {
         }
       ]
     },
+    "see-who-signed-a-waiver": {
+      "title": "See who signed a waiver",
+      "audience": "coordinator",
+      "module": "waivers",
+      "cards": [
+        "WVR-004"
+      ],
+      "prerequisites": [
+        "create-a-waiver"
+      ],
+      "next": "index",
+      "resource": "PW_Help_see_who_signed_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Signed waivers",
+          "instruction": "Click People, then Signed waivers.",
+          "image": "images/see-who-signed-a-waiver/step-01.png",
+          "alt": "Step 1: The Signed waivers page lists each person, their waiver, and whether they signed.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
+        },
+        {
+          "number": 2,
+          "title": "Show who still needs to sign",
+          "instruction": "In Show, pick Only people who still need to sign.",
+          "image": "images/see-who-signed-a-waiver/step-02.png",
+          "alt": "Step 2: The list shows only the people who still need to sign.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
+        },
+        {
+          "number": 3,
+          "title": "Send a request",
+          "instruction": "Check the people to remind and click Send request.",
+          "image": "images/see-who-signed-a-waiver/step-03.png",
+          "alt": "Step 3: People are checked in the list, ready for the Send request button.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
+        }
+      ]
+    },
     "set-up-a-development-org": {
       "title": "Set up a Portwood Workforce development org",
       "audience": "contributor",
@@ -1838,6 +1881,20 @@ const index = {
       },
       {
         "slug": "move-from-volunteers-for-salesforce",
+        "step": 3
+      }
+    ],
+    "/app/c__PW_Console#/waivers/signed": [
+      {
+        "slug": "see-who-signed-a-waiver",
+        "step": 1
+      },
+      {
+        "slug": "see-who-signed-a-waiver",
+        "step": 2
+      },
+      {
+        "slug": "see-who-signed-a-waiver",
         "step": 3
       }
     ],

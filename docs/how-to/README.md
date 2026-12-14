@@ -98,6 +98,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Pay stipends and expenses](pay-stipends-and-expenses.md) | admin | provider-slots | 5 |
 | [Plan a recurring schedule](plan-a-recurring-schedule.md) | coordinator | scheduling | 4 |
 | [See a person's schedule in the Console](see-a-person-schedule-in-the-console.md) | coordinator | assignment | 2 |
+| [See who signed a waiver](see-who-signed-a-waiver.md) | coordinator | waivers | 3 |
 | [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |
 | [Set up chapters](set-up-chapters.md) | admin | chapters | 7 |
 | [Start a new program](start-a-new-program.md) | coordinator | scheduling | 4 |
