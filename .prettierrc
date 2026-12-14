@@ -22,6 +22,12 @@
             }
         },
         {
+            "files": ["**/lwc/**/*.html"],
+            "options": {
+                "parser": "lwc"
+            }
+        },
+        {
             "files": ["*.xml"],
             "options": {
                 "parser": "xml",
