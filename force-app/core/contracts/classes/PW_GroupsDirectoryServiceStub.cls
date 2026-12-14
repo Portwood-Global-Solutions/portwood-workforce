@@ -11,7 +11,9 @@ public inherited sharing class PW_GroupsDirectoryServiceStub implements PW_IGrou
      * Not built yet: staff list active groups and households with their member counts (the Member
      * Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in
      * one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after
-     * it. Only groups the user can see are listed (user mode).
+     * it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's
+     * Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group
+     * Member rows, so 2000 groups fit the 2001-row budget.
      * @param sortBy Sort by. One of: Name, Newest, Largest.
      * @param afterGroupId The last groupId of an earlier answer; the list continues after it.
      *     Optional.
@@ -24,6 +26,8 @@ public inherited sharing class PW_GroupsDirectoryServiceStub implements PW_IGrou
     /**
      * Not built yet: one group with its members and whether each one's waiver is current, for
      * staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found.
+     * A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the
+     * list and the group agree.
      * @param groupId Group id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

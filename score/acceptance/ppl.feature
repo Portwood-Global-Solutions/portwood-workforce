@@ -139,3 +139,16 @@ Feature: People
     Then all 200 are in the Recycle Bin
     And each batch stays within 3 SOQL queries, 1 DML statement, and 2000 ms of CPU
 
+  @card:PPL-005 @api @op:People.findStaffUsers
+  Scenario: A coordinator finds staff users by name for a picker
+    Given active staff users "Dana Lopez" and "Dan Ito", and an inactive staff user "Danielle Fox"
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls People.findStaffUsers with searchText "Dan"
+    Then the answer is "Dan Ito" and "Dana Lopez", sorted by name, each with only its Id and name
+
+  @card:PPL-005 @api @op:People.findStaffUsers @security
+  Scenario: Portal, guest, and integration users never appear in the staff picker
+    Given a portal user "Danny Volunteer", the site guest user, and an integration user "Dan Sync"
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls People.findStaffUsers with searchText "Dan"
+    Then none of them is in the answer

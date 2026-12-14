@@ -544,6 +544,15 @@
     "inputs": ["query"],
     "errors": ["PW_Error_Validation", "PW_Error_Not_Authorized"]
   },
+  "Insights.getFeatureSwitches": {
+    "service": "Insights",
+    "operation": "getFeatureSwitches",
+    "path": "/portwood/v1/console/insights/getFeatureSwitches",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
   "Insights.getHomeTodos": {
     "service": "Insights",
     "operation": "getHomeTodos",
@@ -788,6 +797,15 @@
     "cacheable": false,
     "inputs": ["reply"],
     "errors": ["PW_Error_Validation", "PW_Error_Msg_Daily_Limit"]
+  },
+  "People.findStaffUsers": {
+    "service": "People",
+    "operation": "findStaffUsers",
+    "path": "/portwood/v1/console/people/findStaffUsers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["searchText"],
+    "errors": ["PW_Error_Validation"]
   },
   "People.listPeople": {
     "service": "People",

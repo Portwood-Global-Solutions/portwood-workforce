@@ -13,7 +13,9 @@ public interface PW_IGroupsDirectoryService {
      * Staff list active groups and households with their member counts (the Member Count roll-up),
      * sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer;
      * afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only
-     * groups the user can see are listed (user mode).
+     * groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This
+     * Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member
+     * rows, so 2000 groups fit the 2001-row budget.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 2001 rows. Errors: PW_Error_Validation.
      * @param sortBy Sort by. One of: Name, Newest, Largest.
@@ -25,7 +27,9 @@ public interface PW_IGroupsDirectoryService {
 
     /**
      * One group with its members and whether each one's waiver is current, for staff. A group that
-     * does not exist or that the user cannot see answers PW_Error_Not_Found.
+     * does not exist or that the user cannot see answers PW_Error_Not_Found. A35:
+     * details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and
+     * the group agree.
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param groupId Group id.

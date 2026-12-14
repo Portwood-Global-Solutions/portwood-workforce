@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_GroupsController, ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsDirectoryServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
+@IsTest(testFor='ApexClass:PW_GroupsController, ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsDirectoryServiceStub, ApexClass:PW_GroupsRollupServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
 private class PW_GroupsContractTest {
 
     private static User runner() {
@@ -16,6 +16,7 @@ private class PW_GroupsContractTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', new PW_GroupsGroupsServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new PW_GroupsDirectoryServiceStub());
+        PW_ServiceRegistry.setOverride('PW_GroupsRollupService', new PW_GroupsRollupServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsTeamDaysService', new PW_GroupsTeamDaysServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsRequirementsService', new PW_GroupsRequirementsServiceStub());
     }
@@ -25,6 +26,7 @@ private class PW_GroupsContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_GroupsServices.groups(), PW_IGroupsGroupsService.class, 'The registry should hand out the Groups part');
             Assert.isInstanceOfType(PW_GroupsServices.directory(), PW_IGroupsDirectoryService.class, 'The registry should hand out the Directory part');
+            Assert.isInstanceOfType(PW_GroupsServices.rollup(), PW_IGroupsRollupService.class, 'The registry should hand out the Rollup part');
             Assert.isInstanceOfType(PW_GroupsServices.teamDays(), PW_IGroupsTeamDaysService.class, 'The registry should hand out the TeamDays part');
             Assert.isInstanceOfType(PW_GroupsServices.requirements(), PW_IGroupsRequirementsService.class, 'The registry should hand out the Requirements part');
         }
@@ -91,6 +93,19 @@ private class PW_GroupsContractTest {
                 Assert.fail('getGroup should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Groups.getGroup', PW_ContractSupport.lastNotImplemented, 'The Directory part should answer getGroup');
+            }
+        }
+    }
+
+    @IsTest
+    static void recalculateGroupHoursReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_GroupsServices.rollup().recalculateGroupHours(null);
+                Assert.fail('recalculateGroupHours should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Groups.recalculateGroupHours', PW_ContractSupport.lastNotImplemented, 'The Rollup part should answer recalculateGroupHours');
             }
         }
     }

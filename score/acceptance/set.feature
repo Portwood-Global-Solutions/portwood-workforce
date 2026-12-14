@@ -743,3 +743,55 @@ Feature: Setup
     Then the number of sample records loaded matches the answer, give or take records a rule leaves blank
     And loading again while a sample data job is still running is refused with "PW_Error_Validation"
 
+  @card:SET-013 @api @op:Setup.verifySetupStep @negative
+  Scenario: Provider requests are not ready when a request is still unsent after its first retry
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And an Outgoing Provider Request saved an hour ago with Send Attempts 1 and Sent On blank
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed false
+    And its messageKey names a label that tells the admin to add Outgoing Provider Request in Setup, Change Data Capture
+    And getSetupStatus shows the step not done, with setupUrl "/lightning/setup/CdcObjectEnablement/home"
+
+  @card:SET-013 @api @op:Setup.verifySetupStep
+  Scenario: The provider requests step is done when no request is waiting
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And every Outgoing Provider Request has Sent On set
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed true
+
+  @card:SET-014 @ui @op:Setup.verifySetupStep
+  Scenario: The provider requests step sends the admin to Change Data Capture
+    Given an admin signed in to the Console
+    When the admin opens Set up Portwood and goes to the Provider requests step
+    Then the step explains in plain words why Portwood needs Change Data Capture on Outgoing Provider Request, and how to free a slot
+    And its Open Change Data Capture link goes to "/lightning/setup/CdcObjectEnablement/home"
+    And clicking Check shows what verifySetupStep found, in words
+
+  @card:SET-015 @api
+  Scenario: The seed puts every group's leader in the group
+    Given a scratch org loaded with npm run seed
+    Then every Volunteer Group with a Leader has a Group Member record for that Leader with Member Type "Leader"
+    And no group has a second Leader member
+
+  @card:SET-015 @api
+  Scenario: The seed gives each corporate partner a few employees
+    Given a scratch org loaded with npm run seed
+    Then every Account with Corporate Partner checked has 3 to 5 adult Contacts whose Account it is
+    And its Partner Contact is one of them
+    And every Company Team group with that Account is led by, and made of, those employees
+
+  @card:SET-015 @api
+  Scenario: The seed adds up hours after it loads
+    Given a scratch org loaded with npm run seed
+    Then Contacts with approved hours this year have Hours This Year above 0
+    And each Volunteer Group's Hours This Year is the sum of its members' Hours This Year
+
+  @card:SET-016 @api
+  Scenario: Sample data loaded in Set up Portwood has leaders in their groups, partner employees, and hours added up
+    Given an admin
+    When the admin loads Small sample data and the job finishes
+    Then every group's Leader is a Leader member of it
+    And every Corporate Partner account has 3 to 5 adult employees, including its Partner Contact
+    And Contacts and groups show Hours This Year without waiting for the night

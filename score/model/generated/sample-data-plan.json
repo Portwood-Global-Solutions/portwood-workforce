@@ -2736,6 +2736,18 @@
           }
         },
         {
+          "apiName": "PW_Hours_This_Year__c",
+          "type": "Number",
+          "precision": 10,
+          "scale": 2,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Active__c",
           "type": "Checkbox",
           "required": false,

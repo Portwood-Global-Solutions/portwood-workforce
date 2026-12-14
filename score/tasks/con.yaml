@@ -236,6 +236,53 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: CON-007
+    title: 'Console menu: hide the parts that are turned off'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A31: give each Console menu entry an optional feature (a feature key). The shell that CON-001 built reads Insights.getFeatureSwitches once when the Console opens and hides the entries whose feature is off; the routes stay reachable, so a bookmark still opens. A user who cannot call it, or a failed read, shows every entry. A follow-up of CON-001.'
+    score_slices:
+      - score/contracts/insights.yaml#getFeatureSwitches
+    implements: []
+    consumes:
+      - Insights.getFeatureSwitches
+    follows:
+      - CON-001
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/routes.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.tsx
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.test.ts
+      - tests/regression/ui/con/CON-007.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-001
+      - INS-008
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - 'The Console menu hides parts that are turned off'
+    test_plan:
+      unit:
+        - 'an entry with a feature that is off is hidden; its route still opens'
+        - 'the switches are read once per Console load'
+      bulk:
+        - 'a menu of every route renders after one switches read'
+      negative:
+        - 'when the switches cannot be read, every entry shows'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/con/CON-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: CON-003
     title: 'Catch up the CON cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -252,15 +299,18 @@ cards:
       - CON-002
       - CON-004
       - CON-006
+      - CON-007
     files: []
     test_files: []
     read_only:
       - score/acceptance/con.feature
     depends_on:
+      - PLT-012
       - CON-001
       - CON-002
       - CON-004
       - CON-006
+      - CON-007
     acceptance:
       feature: score/acceptance/con.feature
       scenarios: []
@@ -270,6 +320,7 @@ cards:
         - 'CON-002: tests written apart from the code (services.test.ts, draftAdapter.test.ts); regression scripts tests/regression/ui/con/CON-002.spec.ts and tests/regression/api/con/CON-002.spec.ts pass every scenario, with no fixme; the article pick-up-a-wizard-where-you-stopped with a screenshot of every step'
         - 'CON-004: tests written apart from the code (Wizard.test.tsx, engine.test.ts, and the tests for the error mapper); regression scripts tests/regression/ui/con/CON-004.spec.ts pass every scenario, with no fixme'
         - 'CON-006: tests written apart from the code (onNext.test.tsx); regression scripts tests/regression/ui/con/CON-006.spec.ts pass every scenario, with no fixme'
+        - 'CON-007: tests written apart from the code (navigation.test.ts); regression scripts tests/regression/ui/con/CON-007.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -278,7 +329,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2000
   - id: CON-004
     title: 'Wizard engine: labeled publish errors and custom step content'
     section: platform
@@ -368,6 +419,7 @@ cards:
     read_only:
       - docs/build/m1-first-slice.md
     depends_on:
+      - PLT-012
       - ASG-010
       - CHP-006
       - CON-003

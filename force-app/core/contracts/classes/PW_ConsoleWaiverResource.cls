@@ -129,9 +129,11 @@ global with sharing class PW_ConsoleWaiverResource {
 
     /**
      * The JSON body of Waiver.sendWaiverRequests: email volunteers a link to sign a waiver
-     * (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab).
+     * (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget
+     * counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once
+     * a transaction).
      *
-     * Callers: staff. Budget: 4 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 7 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Wvr_Not_Active.
      */
     public class SendWaiverRequestsCall implements PW_ContractSupport.Call {

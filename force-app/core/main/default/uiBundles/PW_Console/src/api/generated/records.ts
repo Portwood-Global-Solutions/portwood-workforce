@@ -2263,7 +2263,7 @@ export interface ProviderAdapterMetadata {
   PW_Description__c: string | null;
 }
 
-/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Only publishProviderRequests, run as the Automated Process user, turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. */
+/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. */
 export interface ProviderOutboxRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -2283,13 +2283,15 @@ export interface ProviderOutboxRecord {
   PW_Correlation_Id__c: string | null;
   /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
   PW_Payload_Json__c: string | null;
+  /** Send Attempts. How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object. */
+  PW_Attempts__c: number | null;
   /** Sent On. When the signed request was published. Blank means it has not gone yet. */
   PW_Sent_On__c: string | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
 }
 
-/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. A32 (RT-21): published only by publishProviderRequests, as the Automated Process user, and signed. */
+/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. A32 (RT-21), A33: published only by publishProviderRequests, from the Outgoing Provider Request change-event trigger as the Automated Process user, and signed. */
 export interface ProviderRequestEvent {
   /** Slot. Background Check, Payment, Donation, or Stipend. */
   PW_Slot__c: string | null;
@@ -3483,6 +3485,8 @@ export interface VolunteerGroupRecord {
   PW_Account__c: SalesforceId | null;
   /** Members. How many members are on the group's list. */
   PW_Member_Count__c: number | null;
+  /** Hours This Year. The Hours This Year of everyone now in the group, added together. Added up each night. */
+  PW_Hours_This_Year__c: number | null;
   /** Active. Clear this when the group stops signing up together. */
   PW_Active__c: boolean;
   /** Description. Anything staff should know about the group. */

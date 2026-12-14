@@ -400,3 +400,17 @@ Feature: Data requests
     When Ana uses the My data page with only the keyboard at 320 px wide and at 200% zoom
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
+
+  @card:DRQ-006 @api @security
+  Scenario: Anonymizing a person leaves no name, email, or signature behind
+    Given "Ava Reed" in the household Account "Reed Household", with a second data request she sent, and a signed waiver with ink and a PDF
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    When "Adrian Admin" anonymizes "Ava Reed"
+    Then the household Account is named with the Anonymized label, her other data request has no requester email, and the waiver keeps no ink image or PDF Id
+    And every word shown for her comes from a label
+
+  @card:DRQ-006 @api @bulk
+  Scenario: A person's data export includes all their messages
+    Given "Ava Reed" has 1200 Messages
+    When "Ava Reed" downloads her data from the portal
+    Then the export holds all 1200 Messages

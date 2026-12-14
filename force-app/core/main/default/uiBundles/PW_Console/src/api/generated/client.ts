@@ -150,7 +150,7 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** Save a group or household. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. */
   saveGroup(input: InputOf<'Groups.saveGroup'>): Promise<OutputOf<'Groups.saveGroup'>> {
     return this.transport.invoke('Groups.saveGroup', input);
   }
@@ -160,12 +160,12 @@ export class GroupsClient {
     return this.transport.invoke('Groups.addMembers', input);
   }
 
-  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). */
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. */
   listGroups(input: InputOf<'Groups.listGroups'>): Promise<OutputOf<'Groups.listGroups'>> {
     return this.transport.invoke('Groups.listGroups', input);
   }
 
-  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. */
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. */
   getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
     return this.transport.invoke('Groups.getGroup', input);
   }
@@ -370,6 +370,11 @@ export class InsightsClient {
     this.transport = transport;
   }
 
+  /** A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts that are off. Any Console user may call it; it answers only the switches, never other settings (Setup.getSettings stays admin-only). */
+  getFeatureSwitches(): Promise<OutputOf<'Insights.getFeatureSwitches'>> {
+    return this.transport.invoke('Insights.getFeatureSwitches', {});
+  }
+
   /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
   getHomeTodos(): Promise<OutputOf<'Insights.getHomeTodos'>> {
     return this.transport.invoke('Insights.getHomeTodos', {});
@@ -540,6 +545,11 @@ export class PeopleClient {
     this.transport = transport;
   }
 
+  /** A31: active Standard users (internal staff, never portal, guest, or integration users) whose name starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal user can already see. */
+  findStaffUsers(input: InputOf<'People.findStaffUsers'>): Promise<OutputOf<'People.findStaffUsers'>> {
+    return this.transport.invoke('People.findStaffUsers', input);
+  }
+
   /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
   listPeople(input: InputOf<'People.listPeople'>): Promise<OutputOf<'People.listPeople'>> {
     return this.transport.invoke('People.listPeople', input);
@@ -589,7 +599,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c) through its System class and never publishes; only publishProviderRequests, run as the Automated Process user by the packaged flow PW_Provider_Request_Publish (and by the hourly PW_ProviderRequestJob for any it missed), publishes it, signed: Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event. Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c) through its System class and never publishes; only publishProviderRequests publishes it, signed. A33: it runs from the change-event trigger PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (Change Data Capture, about 16 seconds after the save), which runs as the Automated Process user, so no person publishes and none needs Create on the event; the hourly PW_ProviderRequestJob only touches requests still unsent after 15 minutes so their change event fires again, and never publishes itself. Change Data Capture on the outbox uses one of the org's selected entities (5 by default). A34: the package does not select it, because an org with every entity in use would fail the install; the admin adds Outgoing Provider Request in Setup, Change Data Capture, through Set up Portwood's ProviderRequests step, and until then requests wait, unsent, and no person publishes them. Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event. Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -793,7 +803,7 @@ export class SetupClient {
     this.transport = transport;
   }
 
-  /** Where Set up Portwood stands. */
+  /** Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. */
   getSetupStatus(): Promise<OutputOf<'Setup.getSetupStatus'>> {
     return this.transport.invoke('Setup.getSetupStatus', {});
   }
@@ -823,7 +833,7 @@ export class SetupClient {
     return this.transport.invoke('Setup.setFeatures', input);
   }
 
-  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. */
+  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use. */
   verifySetupStep(input: InputOf<'Setup.verifySetupStep'>): Promise<OutputOf<'Setup.verifySetupStep'>> {
     return this.transport.invoke('Setup.verifySetupStep', input);
   }
@@ -951,7 +961,7 @@ export class SwapsClient {
     return this.transport.invoke('Swaps.decideSwaps', input);
   }
 
-  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   requestCoverage(input: InputOf<'Swaps.requestCoverage'>): Promise<OutputOf<'Swaps.requestCoverage'>> {
     return this.transport.invoke('Swaps.requestCoverage', input);
   }
@@ -1068,7 +1078,7 @@ export class WaiverClient {
     return this.transport.invoke('Waiver.listWaiverRoster', input);
   }
 
-  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction). */
   sendWaiverRequests(input: InputOf<'Waiver.sendWaiverRequests'>): Promise<OutputOf<'Waiver.sendWaiverRequests'>> {
     return this.transport.invoke('Waiver.sendWaiverRequests', input);
   }

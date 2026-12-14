@@ -566,9 +566,10 @@ public class PW_TestDataFactoryProviderSlots {
 
     /**
      * @description Builds Outgoing Provider Request records (PW_Provider_Outbox__c). A provider
-     * request Portwood saved to send (A32, RT-21). Only publishProviderRequests, run as the
-     * Automated Process user, turns it into a signed PW_Provider_Request__e, so no person needs
-     * Create on the event.
+     * request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33):
+     * its change-event trigger runs as the Automated Process user and calls
+     * publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person
+     * needs Create on the event.
      */
     public class ProviderOutboxBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Provider_Outbox__c.SObjectType);
