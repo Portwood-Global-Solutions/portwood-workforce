@@ -2,6 +2,13 @@
 # Services throw PW_Exception with the custom label; the Console and the portal show the
 # same words. A service card that adds an error adds it here. Format: score/labels/README.md.
 
+intake.error.doNotPlace:
+  customLabel: PW_Error_Int_Do_Not_Place
+  en: This person is marked Do Not Place. Clear that on their record before you approve them.
+  es: Esta persona está marcada como No asignar. Quita esa marca en su registro antes de aprobarla.
+  es_review: true
+  description: A reviewer tried to approve someone whose Volunteer Status is Do Not Place.
+
 intake.error.formClosed:
   customLabel: PW_Error_Int_Form_Closed
   en: This form is not taking applications right now.

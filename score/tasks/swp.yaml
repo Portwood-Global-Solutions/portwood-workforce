@@ -480,6 +480,59 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: SWP-007
+    title: 'Swaps service: auto-fill offers only shifts the portal shows'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A37, from the SWP-006 builder. runAutoFill offered every open shift in the window, even ones the portal hides, so a volunteer could get a link to a shift they cannot open, and an Invite Only shift went to people who were not invited. Change the auto-fill shift query in PW_SwapsCoverageSelector so it takes only shifts whose program and role have Show on Portal checked and whose Who Can See It is not Invite Only (a role set to Same as Program takes the program's), with no extra query; coverage waves, which a coordinator asks for, stay as they are. Also pin, with tests, what SWP-006 built for Messaging's 200-send cap: each batch holds at most the smaller of 50 and 200 divided by People per Coverage Round, no sendTemplated call carries more than 200 sends, and a shift whose wave would pass 200 waits for the next run. A follow-up of SWP-002 and SWP-006."
+    score_slices:
+      - score/contracts/swaps.yaml#runAutoFill
+      - score/contracts/swaps.yaml#sendCoverageWaves
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/programs.yaml#PW_Role__c
+    implements: []
+    consumes: []
+    follows:
+      - SWP-002
+      - SWP-006
+    files:
+      - force-app/core/swaps/classes/PW_SwapsCoverageSelector.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageWaves.cls
+    test_files:
+      - force-app/core/swaps/classes/PW_AutoFillJobTest.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageServiceTest.cls
+      - tests/regression/api/swp/SWP-007.spec.ts
+    read_only:
+      - score/contracts/swaps.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/swp.feature
+    depends_on:
+      - SWP-002
+      - SWP-006
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - 'Auto-fill skips shifts the portal does not show'
+        - 'Auto-fill never asks Messaging for more than 200 emails in one call'
+    test_plan:
+      unit:
+        - 'runAutoFill offers only shifts whose program and role show on the portal and are not Invite Only, and answers the number of shifts offered; budget 14 SOQL, 2 DML, 10000 ms CPU'
+        - 'sendCoverageWaves still sends for a hidden shift, because a coordinator asked for the cover'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'PW_AutoFillJob over 200 shifts, 40 of them hidden, offers the 160 others, with no sendTemplated call over 200 sends'
+      negative:
+        - 'a role set to Same as Program under an Invite Only program is skipped'
+        - 'with People per Coverage Round 30 a batch holds at most 6 shifts'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/swp/SWP-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 160
   - id: SWP-005
     title: 'Catch up the SWP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -497,6 +550,7 @@ cards:
       - SWP-003
       - SWP-004
       - SWP-006
+      - SWP-007
     files: []
     test_files: []
     read_only:
@@ -508,6 +562,7 @@ cards:
       - SWP-003
       - SWP-004
       - SWP-006
+      - SWP-007
     acceptance:
       feature: score/acceptance/swp.feature
       scenarios: []
@@ -518,6 +573,7 @@ cards:
         - 'SWP-003: tests written apart from the code (SwapsCoverageScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-003.spec.ts and tests/regression/api/swp/SWP-003.spec.ts pass every scenario, with no fixme; the article approve-swaps-and-find-cover with a screenshot of every step'
         - 'SWP-004: tests written apart from the code (SwapAShiftScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-004.spec.ts and tests/regression/api/swp/SWP-004.spec.ts pass every scenario, with no fixme; the article swap-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
         - 'SWP-006: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-006.spec.ts pass every scenario, with no fixme'
+        - 'SWP-007: tests written apart from the code (PW_AutoFillJobTest.cls, PW_SwapsCoverageServiceTest.cls); regression scripts tests/regression/api/swp/SWP-007.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -526,4 +582,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2000
+      changed_lines: 2400

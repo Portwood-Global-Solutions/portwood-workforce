@@ -3485,6 +3485,8 @@ export interface VolunteerGroupRecord {
   PW_Account__c: SalesforceId | null;
   /** Members. How many members are on the group's list. */
   PW_Member_Count__c: number | null;
+  /** Hours This Year. The Hours This Year of everyone now in the group, added together. Added up each night. */
+  PW_Hours_This_Year__c: number | null;
   /** Active. Clear this when the group stops signing up together. */
   PW_Active__c: boolean;
   /** Description. Anything staff should know about the group. */

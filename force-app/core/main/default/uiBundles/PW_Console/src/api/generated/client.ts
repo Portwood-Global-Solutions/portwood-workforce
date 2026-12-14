@@ -150,24 +150,29 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** Save a group or household. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. */
   saveGroup(input: InputOf<'Groups.saveGroup'>): Promise<OutputOf<'Groups.saveGroup'>> {
     return this.transport.invoke('Groups.saveGroup', input);
   }
 
-  /** Staff add people to a group (the Add to Group quick action). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
   }
 
-  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). */
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. */
   listGroups(input: InputOf<'Groups.listGroups'>): Promise<OutputOf<'Groups.listGroups'>> {
     return this.transport.invoke('Groups.listGroups', input);
   }
 
-  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. */
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. */
   getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
     return this.transport.invoke('Groups.getGroup', input);
+  }
+
+  /** A36: staff take people out of a group from its record (the group members card). Their Contacts stay. Taking out the group's Leader also clears the group's Leader. Taking out the last adult of a group that still has a Minor is refused for that member with PW_Error_Grp_Minor_Needs_Guardian, and a member that is gone or hidden answers PW_Error_Not_Found; the rest go on, one result per member. */
+  removeMembers(input: InputOf<'Groups.removeMembers'>): Promise<OutputOf<'Groups.removeMembers'>> {
+    return this.transport.invoke('Groups.removeMembers', input);
   }
 
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
@@ -406,7 +411,7 @@ export class InsightsClient {
   }
 }
 
-/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. */
+/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. A36: an application on a form with Auto-Approve checked is approved by the system soon after it comes in (autoApproveApplications), and no one approves a Do Not Place person. */
 export class IntakeClient {
   private readonly transport: PwTransport;
 
@@ -414,7 +419,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }
@@ -444,7 +449,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getApplicationDetail', input);
   }
 
-  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. */
+  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId works with exactly one application; with more, the call is refused with PW_Error_Validation. */
   decideApplications(input: InputOf<'Intake.decideApplications'>): Promise<OutputOf<'Intake.decideApplications'>> {
     return this.transport.invoke('Intake.decideApplications', input);
   }

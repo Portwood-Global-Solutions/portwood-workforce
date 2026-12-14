@@ -13,11 +13,11 @@ public inherited sharing class PW_DateRangeDto {
      * Start date.
      */
     @AuraEnabled
-    public Date startDate;
+    public Date startDate { get; set; }
 
     /**
      * End date.
      */
     @AuraEnabled
-    public Date endDate;
+    public Date endDate { get; set; }
 }

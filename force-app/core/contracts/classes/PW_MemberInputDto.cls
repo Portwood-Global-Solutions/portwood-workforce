@@ -11,35 +11,35 @@ public inherited sharing class PW_MemberInputDto {
      * Contact id. Optional.
      */
     @AuraEnabled
-    public Id contactId;
+    public Id contactId { get; set; }
 
     /**
      * First name. At most 40 characters.
      */
     @AuraEnabled
-    public String firstName;
+    public String firstName { get; set; }
 
     /**
      * Last name. At most 80 characters.
      */
     @AuraEnabled
-    public String lastName;
+    public String lastName { get; set; }
 
     /**
      * Email. At most 80 characters. Format: email. Optional.
      */
     @AuraEnabled
-    public String email;
+    public String email { get; set; }
 
     /**
      * Birthdate. Optional.
      */
     @AuraEnabled
-    public Date birthdate;
+    public Date birthdate { get; set; }
 
     /**
      * Role. One of: Leader, Member, Minor.
      */
     @AuraEnabled
-    public String role;
+    public String role { get; set; }
 }
