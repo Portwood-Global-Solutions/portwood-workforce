@@ -61,6 +61,10 @@ export interface Field {
     optional: boolean;
     maxLength?: number;
     maxItems?: number;
+    /** The smallest number allowed, for a number field. */
+    min?: number;
+    /** The largest number allowed, for a number field. */
+    max?: number;
     format?: string;
     description?: string;
 }
@@ -119,6 +123,14 @@ export interface Job {
     batchSize?: number;
 }
 
+/** A before-save trigger that refuses changes made outside Portwood code (A32). */
+export interface Guard {
+    name: string;
+    object: string;
+    error: string;
+    summary: string;
+}
+
 export interface Part {
     name: string;
     summary: string;
@@ -162,6 +174,7 @@ export interface Contract {
     errors: Record<string, string>;
     operations: Operation[];
     jobs: Job[];
+    guards: Guard[];
     providers: Provider[];
 }
 
@@ -225,12 +238,27 @@ function parseBody(body: string): TypeRef {
     return { kind: 'unknown', name: body };
 }
 
-function parseField(name: string, spec: unknown, file: string, problems: Problem[]): Field {
+/**
+ * The keys a field map may have. Anything else is a mistake, most often a description with a comma in
+ * a `{ ... }` map: YAML ends a plain value there at the first ", ", so the rest of the sentence becomes
+ * a stray key the generators never see (A30).
+ */
+const FIELD_KEYS = new Set(['type', 'optional', 'maxLength', 'maxItems', 'min', 'max', 'format', 'description']);
+
+function parseField(name: string, spec: unknown, file: string, problems: Problem[], where: string): Field {
     if (typeof spec === 'string') {
         const { ref, optional } = parseTypeText(spec);
         return { name, type: ref, raw: spec, optional };
     }
     if (isRecord(spec) && typeof spec.type === 'string') {
+        for (const key of Object.keys(spec).filter((key) => !FIELD_KEYS.has(key))) {
+            problems.push({
+                file,
+                message:
+                    `${where}.${name} has an unknown key "${key}"; a description with a comma in a { } map ` +
+                    'needs quotes, or YAML cuts it at the comma'
+            });
+        }
         const { ref, optional } = parseTypeText(spec.type);
         const field: Field = { name, type: ref, raw: spec.type, optional: optional || spec.optional === true };
         if (typeof spec.maxLength === 'number') {
@@ -238,6 +266,12 @@ function parseField(name: string, spec: unknown, file: string, problems: Problem
         }
         if (typeof spec.maxItems === 'number') {
             field.maxItems = spec.maxItems;
+        }
+        if (typeof spec.min === 'number') {
+            field.min = spec.min;
+        }
+        if (typeof spec.max === 'number') {
+            field.max = spec.max;
         }
         if (typeof spec.format === 'string') {
             field.format = spec.format;
@@ -251,8 +285,8 @@ function parseField(name: string, spec: unknown, file: string, problems: Problem
     return { name, type: { kind: 'unknown', name: String(spec) }, raw: String(spec), optional: false };
 }
 
-function parseFields(value: unknown, file: string, problems: Problem[]): Field[] {
-    return Object.entries(asRecord(value)).map(([name, spec]) => parseField(name, spec, file, problems));
+function parseFields(value: unknown, file: string, problems: Problem[], where: string): Field[] {
+    return Object.entries(asRecord(value)).map(([name, spec]) => parseField(name, spec, file, problems, where));
 }
 
 /**
@@ -298,7 +332,7 @@ function parseOperation(
         callers,
         exposure,
         cacheable: spec.cacheable === true,
-        inputs: parseFields(spec.inputs, file, problems),
+        inputs: parseFields(spec.inputs, file, problems, `${name} input`),
         output: parseTypeText(outputRaw || 'String').ref,
         outputRaw,
         errors: asStringList(spec.errors),
@@ -339,7 +373,7 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         return {
             name,
             description: typeof body.description === 'string' ? body.description : '',
-            fields: parseFields(body.fields, file, problems),
+            fields: parseFields(body.fields, file, problems, name),
             source: file
         };
     });
@@ -369,6 +403,11 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
             job.batchSize = body.batchSize;
         }
         return job;
+    });
+    const guards: Guard[] = Object.entries(asRecord(doc.guards)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        return { name, object: text(body.object), error: text(body.error), summary: text(body.summary) };
     });
     const providers: Provider[] = Object.entries(asRecord(doc.providers)).map(([name, spec]) => {
         const body = asRecord(spec);
@@ -427,6 +466,7 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         errors,
         operations,
         jobs,
+        guards,
         providers
     };
 }

@@ -77,6 +77,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Payout__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Reminders_Sent__c",
           "readable": true,
           "editable": false
@@ -592,6 +597,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Payout__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Reminders_Sent__c",
           "readable": true,
           "editable": false
@@ -1067,6 +1077,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Payout__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Reminders_Sent__c",
           "readable": true,
           "editable": false
@@ -1503,6 +1518,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Payout__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Reminders_Sent__c",
           "readable": true,
           "editable": false
@@ -1793,6 +1813,11 @@
         },
         {
           "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Payout__c",
           "readable": true,
           "editable": false
         },
@@ -2272,6 +2297,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Payout__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Reminders_Sent__c",
           "readable": true,
           "editable": false
@@ -2498,6 +2528,11 @@
         },
         {
           "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Payout__c",
           "readable": true,
           "editable": false
         },

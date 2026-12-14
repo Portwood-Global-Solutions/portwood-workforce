@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-256 task cards in 31 modules, in 10 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+261 task cards in 31 modules, in 10 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -29,7 +29,7 @@
 | PLT | - | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 1 |
 | POR | - | 3 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 |
 | PPL | People | 4 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| PRV | ProviderSlots | 13 | 7 | 3 | 1 | 1 | 0 | 0 | 0 | 1 |
+| PRV | ProviderSlots | 18 | 11 | 4 | 1 | 1 | 0 | 0 | 0 | 1 |
 | REC | Recognition | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
 | SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
@@ -39,7 +39,7 @@
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 8 | 2 | 2 | 1 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **256** | **100** | **53** | **30** | **14** | **6** | **2** | **19** | **32** |
+| **Total** |  | **261** | **104** | **54** | **30** | **14** | **6** | **2** | **19** | **32** |
 
 ## Slice: first
 
@@ -80,11 +80,11 @@
 | 1 | 51 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, GRP-011, HRS-002, HRS-003, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, PLT-006, PLT-007, PLT-009, POR-002, PPL-001, PPL-003, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
 | 2 | 87 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, CON-006, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MIG-006, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, PLT-010, POR-001, PPL-004, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SET-012, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
 | 3 | 56 | ASG-002, ASG-004, ASG-007, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-005, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, HRS-012, IDN-004, IDN-005, IDN-010, IMP-007, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-007, MSG-006, MSG-011, MSG-013, PLC-003, PLC-004, POR-003, PPL-002, PRV-008, PRV-013, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, TRN-007, TRN-008, WTL-003, WVR-005, WVR-008 |
-| 4 | 28 | ASG-008, ASG-011, ASG-013, CHP-008, CHP-013, DRQ-005, ELG-004, EVT-010, GRP-009, IDN-008, IDN-009, INC-007, INS-001, INT-006, KSK-002, MAT-006, MIG-005, MSG-012, PLC-005, PLT-008, PRV-012, REC-005, SCR-007, SET-008, SWP-005, TRN-006, WTL-004, WVR-007 |
-| 5 | 16 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-010, HRS-015, IDN-011, INS-007, INT-007, MSG-008, PLT-003, PRV-010, SET-009, SHF-012 |
-| 6 | 8 | ASG-010, CHP-009, EVT-008, HRS-014, IDN-007, KSK-008, SET-010, SHF-008 |
-| 7 | 5 | CHP-011, HRS-013, IMP-008, KSK-007, SET-011 |
-| 8 | 3 | CHP-012, IMP-006, SET-006 |
+| 4 | 30 | ASG-008, ASG-011, ASG-013, CHP-008, CHP-013, DRQ-005, ELG-004, EVT-010, GRP-009, IDN-008, IDN-009, INC-007, INS-001, INT-006, KSK-002, MAT-006, MIG-005, MSG-012, PLC-005, PLT-008, PRV-012, PRV-014, PRV-015, REC-005, SCR-007, SET-008, SWP-005, TRN-006, WTL-004, WVR-007 |
+| 5 | 16 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-010, HRS-015, IDN-011, INS-007, INT-007, MSG-008, PLT-003, PRV-016, SET-009, SHF-012 |
+| 6 | 9 | ASG-010, CHP-009, EVT-008, HRS-014, IDN-007, KSK-008, PRV-017, SET-010, SHF-008 |
+| 7 | 6 | CHP-011, HRS-013, IMP-008, KSK-007, PRV-018, SET-011 |
+| 8 | 4 | CHP-012, IMP-006, PRV-010, SET-006 |
 | 9 | 1 | CHP-006 |
 | 10 | 1 | CON-005 |
 
@@ -384,10 +384,15 @@
 | PRV-007 | Pay stipends and expenses | screen | 2 | CON-001 |
 | PRV-008 | Give or claim expenses | portal | 3 | POR-001 |
 | PRV-009 | Review a background check result | lwc | 2 | PRV-002, PLT-004 |
-| PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 5 | PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013 |
+| PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 8 | PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018 |
 | PRV-011 | Provider slots service: gift intake needs the intake permission | service | 2 | PRV-001, PRV-002 |
 | PRV-012 | Provider slots service: hourly and per-shift stipends | service | 4 | PRV-004, HRS-001 |
-| PRV-013 | Provider slots service: send checkout requests from a flow | service | 3 | PRV-003 |
+| PRV-013 | Provider slots service: send every provider request from a flow, signed | service | 3 | PRV-003 |
+| PRV-014 | Provider slots service: test requests for admins only, and checkouts and payment results checked | service | 4 | PRV-001, PRV-011, PRV-003, PRV-013 |
+| PRV-015 | Background checks: only Portwood code sets status, consent, and dates | service | 4 | PRV-002, PRV-013 |
+| PRV-016 | Expense claims: priced and checked by Portwood, and never rewritten by hand | service | 5 | PRV-004, PRV-012, PRV-015 |
+| PRV-017 | Payouts: one batch per period, approved before anything is sent, and never paid twice | service | 6 | PRV-002, PRV-004, PRV-012, PRV-013, PRV-016 |
+| PRV-018 | Approve a payout batch before it is paid | screen | 7 | PRV-007, PRV-017 |
 
 ### REC
 

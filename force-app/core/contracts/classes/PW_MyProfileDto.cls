@@ -69,7 +69,8 @@ public inherited sharing class PW_MyProfileDto {
     public String messageKey;
 
     /**
-     * Answer only. At most 80 characters. Format: email. Optional.
+     * Answer only, ignored when sent; the address an open email change moves to. At most 80
+     * characters. Format: email. Optional.
      */
     @AuraEnabled
     public String pendingEmail;

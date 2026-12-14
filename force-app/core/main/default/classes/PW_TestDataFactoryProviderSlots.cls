@@ -55,6 +55,14 @@ public class PW_TestDataFactoryProviderSlots {
     }
 
     /**
+     * @description Starts an Outgoing Provider Request builder.
+     * @return A new builder.
+     */
+    public static ProviderOutboxBuilder providerOutbox() {
+        return new ProviderOutboxBuilder();
+    }
+
+    /**
      * @description Starts a Stipend Rule builder.
      * @return A new builder.
      */
@@ -64,7 +72,9 @@ public class PW_TestDataFactoryProviderSlots {
 
     /**
      * @description Builds Background Check records (PW_Background_Check__c). One background check
-     * and its result. Only safety officers and admins see the result details.
+     * and its result. Only safety officers and admins see the result details. A32 (RT-27): Status
+     * and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015);
+     * the package, provider, consent, and dates are system-managed.
      */
     public class BackgroundCheckBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Background_Check__c.SObjectType)
@@ -156,7 +166,9 @@ public class PW_TestDataFactoryProviderSlots {
 
     /**
      * @description Builds Expense Claim records (PW_Expense_Claim__c). Money a person spent or
-     * miles they drove, sent in for repayment with a receipt.
+     * miles they drove, sent in for repayment with a receipt. A32 (RT-19): Status, Person, and Date
+     * change only through Portwood code (the trigger PW_ExpenseClaimGuard, PRV-016); Amount, the
+     * receipt, Approved By, and Payout are system-managed.
      */
     public class ExpenseClaimBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Expense_Claim__c.SObjectType)
@@ -541,6 +553,78 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public List<PW_Payout__c> insertRows(List<Map<SObjectField, Object>> rows) {
             return (List<PW_Payout__c>) factory.saveRows(rows);
+        }
+
+        /**
+         * @description Returns the engine behind this builder.
+         * @return The engine.
+         */
+        public PW_TestDataFactoryEngine engine() {
+            return factory;
+        }
+    }
+
+    /**
+     * @description Builds Outgoing Provider Request records (PW_Provider_Outbox__c). A provider
+     * request Portwood saved to send (A32, RT-21). Only publishProviderRequests, run as the
+     * Automated Process user, turns it into a signed PW_Provider_Request__e, so no person needs
+     * Create on the event.
+     */
+    public class ProviderOutboxBuilder implements PW_TestDataFactoryEngine.Builder {
+        private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Provider_Outbox__c.SObjectType);
+
+        /**
+         * @description Sets any field by API name.
+         * @param field The field API name.
+         * @param value The value to set.
+         * @return This builder.
+         */
+        public ProviderOutboxBuilder put(String field, Object value) {
+            factory.setField(field, value);
+            return this;
+        }
+
+        /**
+         * @description Builds one record without saving it.
+         * @return The record.
+         */
+        public PW_Provider_Outbox__c buildOne() {
+            return buildMany(1)[0];
+        }
+
+        /**
+         * @description Builds records without saving them.
+         * @param count How many records to build.
+         * @return The records.
+         */
+        public List<PW_Provider_Outbox__c> buildMany(Integer count) {
+            return (List<PW_Provider_Outbox__c>) factory.build(count);
+        }
+
+        /**
+         * @description Saves one record, making any missing parents first.
+         * @return The saved record.
+         */
+        public PW_Provider_Outbox__c insertOne() {
+            return insertMany(1)[0];
+        }
+
+        /**
+         * @description Saves records, making any missing parents first.
+         * @param count How many records to save.
+         * @return The saved records.
+         */
+        public List<PW_Provider_Outbox__c> insertMany(Integer count) {
+            return (List<PW_Provider_Outbox__c>) factory.insertRecords(count);
+        }
+
+        /**
+         * @description Saves one record per row, each row setting its own fields over the defaults.
+         * @param rows Field values for each record.
+         * @return The saved records.
+         */
+        public List<PW_Provider_Outbox__c> insertRows(List<Map<SObjectField, Object>> rows) {
+            return (List<PW_Provider_Outbox__c>) factory.saveRows(rows);
         }
 
         /**

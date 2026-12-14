@@ -248,7 +248,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "CheckReview": {
       "checkId": "a0PPW0002025855264",
@@ -1994,7 +1994,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "Chapters.listChapters": [
       {
@@ -2005,7 +2005,7 @@
         "volunteers": 3,
         "programs": 3,
         "hoursThisYear": 12.5,
-        "fillRate": 12.5
+        "fillRate": 0.8
       }
     ],
     "Chapters.assignToChapter": [
@@ -3124,6 +3124,17 @@
       }
     ],
     "ProviderSlots.buildPayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "overYearLimit": 3,
+      "status": "Draft"
+    },
+    "ProviderSlots.approvePayoutBatch": {
       "batchId": "a0PPW0001321536739",
       "range": {
         "startDate": "2027-03-06",

@@ -122,8 +122,9 @@ types:
         {
           type: String,
           maxLength: 64,
-          description: Made by the device for each action. Saved in the Assignment's Offline Actions Applied,
-          so a replay is applied only once.
+          description:
+            "Made by the device for each action. Saved in the Assignment's Offline Actions Applied, so a replay is
+            applied only once."
         }
   OfflineRoster:
     description: >-
