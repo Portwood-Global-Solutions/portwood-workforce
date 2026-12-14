@@ -88,7 +88,7 @@ public inherited sharing class PW_IncidentViewDto {
     public Boolean neededMedicalCare;
 
     /**
-     * Every note. Optional.
+     * Every note, newest first, each with its date and author. Optional.
      */
     @AuraEnabled
     public String followUpNotes;

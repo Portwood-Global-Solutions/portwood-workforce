@@ -103,6 +103,14 @@ function checkField(field: Field, where: string, add: (message: string) => void)
     if (field.maxItems !== undefined && field.type.kind !== 'list') {
         add(`${where}.${field.name}: maxItems applies to lists only`);
     }
+    const numeric =
+        field.type.kind === 'primitive' && ['Integer', 'Long', 'Decimal', 'Double'].includes(field.type.name);
+    if ((field.min !== undefined || field.max !== undefined) && !numeric) {
+        add(`${where}.${field.name}: min and max apply to numbers only`);
+    }
+    if (field.min !== undefined && field.max !== undefined && field.min > field.max) {
+        add(`${where}.${field.name}: min is more than max`);
+    }
 }
 
 function checkOperation(op: Operation, contract: Contract, set: ContractSet, add: (message: string) => void): void {

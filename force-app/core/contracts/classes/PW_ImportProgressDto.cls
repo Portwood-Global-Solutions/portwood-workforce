@@ -32,7 +32,7 @@ public inherited sharing class PW_ImportProgressDto {
     public Integer rowCount;
 
     /**
-     * Rows no longer Pending (Imported.
+     * Rows no longer Pending (Imported, Skipped, or Problem).
      */
     @AuraEnabled
     public Integer rowsDone;

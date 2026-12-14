@@ -74,7 +74,7 @@ public inherited sharing class PW_SettingsViewDto {
     public List<PW_FeatureToggleDto> features;
 
     /**
-     * Every setting by setting key. At most 200 items.
+     * Every setting by setting key, for the Settings screen. At most 200 items.
      */
     @AuraEnabled
     public List<PW_SettingValueDto> values;

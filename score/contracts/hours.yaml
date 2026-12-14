@@ -140,7 +140,7 @@ types:
       contactId: Id
       contactName: String
       shiftName: String?
-      programId: { type: Id, optional: true, description: The program of the shift, or of the logged hours }
+      programId: { type: Id, optional: true, description: 'The program of the shift, or of the logged hours' }
       programName: String?
       workDate: Date
       hours: Decimal
@@ -202,7 +202,7 @@ types:
     fields:
       hours: Decimal
       valueOfTime: Decimal
-      volunteers: { type: Integer, description: People with any counted hours, each counted once }
+      volunteers: { type: Integer, description: 'People with any counted hours, each counted once' }
       byProgram: List<ProgramHours>
 
 errors:
