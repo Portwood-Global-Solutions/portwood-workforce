@@ -304,3 +304,10 @@ Feature: Platform: identity and sharing
     When the Code Analyzer scan runs with Portwood's custom checks
     Then the scan fails, naming both classes and docs/build/job-catalog.md
     And with PW_NightlyThingJob implementing PW_ScheduledJob and PW_ScheduledWork naming only PW_ScheduledJob, the scan passes
+
+  @card:PLT-022 @api @negative @security
+  Scenario: A readability check through UserRecordAccess fails the scan
+    Given a selector that keeps the Ids whose UserRecordAccess.HasReadAccess is true
+    When the Code Analyzer scan runs with Portwood's custom checks
+    Then the scan fails, naming the class and SECURITY.md
+    And a selector that checks the same Ids with a user-mode query of the records passes

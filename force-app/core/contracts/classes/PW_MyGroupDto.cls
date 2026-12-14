@@ -3,7 +3,9 @@
  * contract and run the generator.
  *
  * The group or household the signed-in volunteer leads. A46: at most 200 members, the leader first,
- * then by name; details.memberCount counts them all.
+ * then by name; details.memberCount counts them all. A52: details.hoursThisYear is the group's
+ * Hours This Year field, filled each night by PW_GroupHoursRollupJob, so it covers every member,
+ * not only those answered.
  *
  * Used by Groups.getMyGroup, Groups.removeMyGroupMember.
  */
