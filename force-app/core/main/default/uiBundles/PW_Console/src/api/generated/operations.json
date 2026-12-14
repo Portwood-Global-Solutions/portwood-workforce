@@ -232,6 +232,19 @@
     "inputs": ["groupId"],
     "errors": ["PW_Error_Not_Found"]
   },
+  "Groups.removeMembers": {
+    "service": "Groups",
+    "operation": "removeMembers",
+    "path": "/portwood/v1/console/groups/removeMembers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["memberIds"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Not_Found",
+      "PW_Error_Grp_Minor_Needs_Guardian"
+    ]
+  },
   "Groups.listTeamDayRequests": {
     "service": "Groups",
     "operation": "listTeamDayRequests",

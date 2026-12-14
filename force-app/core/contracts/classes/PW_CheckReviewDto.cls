@@ -12,17 +12,17 @@ public inherited sharing class PW_CheckReviewDto {
      * Check id.
      */
     @AuraEnabled
-    public Id checkId;
+    public Id checkId { get; set; }
 
     /**
      * Outcome. One of: Clear, Pre-Adverse Notice, Adverse Action.
      */
     @AuraEnabled
-    public String outcome;
+    public String outcome { get; set; }
 
     /**
      * Note. At most 2000 characters. Optional.
      */
     @AuraEnabled
-    public String note;
+    public String note { get; set; }
 }

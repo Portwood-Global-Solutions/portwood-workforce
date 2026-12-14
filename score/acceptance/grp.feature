@@ -829,3 +829,46 @@ Feature: Groups
     Then a Volunteer Group "Book Club" exists with a blank Leader and no Group Member records
     And the answer has a blank leaderName and memberCount 0
     And saving "Book Club" again with Maria as the leader adds her as a Group Member with Member Type "Leader"
+
+  @card:GRP-009 @ui @op:Groups.getGroup
+  Scenario: The members card lists everyone in the group, before and after a save
+    Given a coordinator
+    And a Volunteer Group record "Rivera Family" with members "Maria Rivera" (Leader) and "Leo Rivera" (Minor)
+    And a volunteer "Ana Ruiz"
+    When the coordinator opens the group record
+    Then the group members card lists Maria and Leo
+    When the coordinator clicks Add, picks Ana, and saves
+    Then the card lists Maria, Leo, and Ana
+
+  @card:GRP-014 @api @op:Groups.removeMembers
+  Scenario: Staff take members out of a group from its record
+    Given a coordinator
+    And a group "Acme Team" led by "Pat Morgan", with members "Ana Ruiz" and "Ben Cole"
+    When the coordinator takes Ana and Pat out of the group
+    Then each gets a successful result and their Group Member records are gone
+    And their Contacts stay
+    And "Acme Team" has a blank Leader, and Ben is still a member
+
+  @card:GRP-014 @api @op:Groups.removeMembers @negative
+  Scenario: Taking out the last adult of a group with a minor is refused for that member
+    Given a coordinator
+    And a group "Rivera Family" whose only members are "Maria Rivera" (Leader) and "Leo Rivera" (Minor)
+    When the coordinator takes Maria out of the group
+    Then Maria's result is refused with "PW_Error_Grp_Minor_Needs_Guardian"
+    And Maria is still a member
+
+  @card:GRP-014 @api @op:Groups.removeMembers @bulk
+  Scenario: Take 200 members out of groups in one call
+    Given a coordinator
+    And 200 Group Members made by the factory, none of them a group's last adult with a minor
+    When the coordinator takes all 200 out
+    Then there are 200 successful results
+    And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+
+  @card:GRP-015 @ui @op:Groups.removeMembers
+  Scenario: A coordinator takes a member out from the group record
+    Given a coordinator
+    And a Volunteer Group record "Acme Team" with members "Ana Ruiz" and "Ben Cole"
+    When the coordinator opens the group record, clicks Take out beside Ana, and confirms
+    Then the group members card lists Ben only
+    And Ana's person record still exists
