@@ -47,7 +47,11 @@ private class PW_SetupWizardServiceTest {
         }
     }
 
-    /** Stands in for the Chapters sharing service: keeps the chapters, or fails with a label. */
+    /**
+     * Stands in for the Chapters sharing service: keeps the chapters, or fails with a label. Tests
+     * about assignments use it too, because the live service enqueues a members job from the
+     * wizard's own Queueable, and tests allow only one level of Queueables.
+     */
     private class FakeSharing implements PW_IChaptersSharingService {
         List<Id> chapterIds;
 
@@ -67,6 +71,15 @@ private class PW_SetupWizardServiceTest {
          * @return nothing
          */
         public Integer shareChapterRecords(List<Id> recordIds) {
+            return null;
+        }
+
+        /**
+         * Not used here.
+         * @param recordIds the records
+         * @return nothing
+         */
+        public Integer queueSharing(List<Id> recordIds) {
             return null;
         }
     }
@@ -161,6 +174,9 @@ private class PW_SetupWizardServiceTest {
                 }
                 when 'verifySetupStep' {
                     service.verifySetupStep((String) input);
+                }
+                when 'listStaffUsers' {
+                    service.listStaffUsers();
                 }
                 when 'assignPermissions' {
                     service.assignPermissions((List<PW_PermissionAssignmentDto>) input);
@@ -294,6 +310,7 @@ private class PW_SetupWizardServiceTest {
                 )
             );
             assertRefused(PW_SetupWizardService.LABEL_NOT_ADMIN, attempt(service, 'loadSampleData', 'Small'));
+            assertRefused(PW_SetupWizardService.LABEL_NOT_ADMIN, attempt(service, 'listStaffUsers', null));
         }
         Assert.isNull(deployer.container, 'No deployment should start');
         Assert.areEqual(0, [SELECT COUNT() FROM ContentVersion WITH SYSTEM_MODE LIMIT 1000], 'No file should be saved');
@@ -460,7 +477,43 @@ private class PW_SetupWizardServiceTest {
     }
 
     @IsTest
+    static void listStaffUsersShowsEachPersonsPortwoodGroups() {
+        User devUser = user(null);
+        User caraUser = user('PW_Coordinator');
+        User inaUser = user(null);
+        devUser.FirstName = 'Dev';
+        devUser.LastName = 'Shah';
+        caraUser.FirstName = 'Cara';
+        caraUser.LastName = 'Diaz';
+        inaUser.IsActive = false;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            update new List<User>{ devUser, caraUser, inaUser };
+        }
+        List<PW_StaffUserViewDto> staff;
+        Integer queries;
+        System.runAs(user('PW_Admin')) {
+            Test.startTest();
+            staff = new PW_SetupWizardService().listStaffUsers();
+            queries = Limits.getQueries();
+            Test.stopTest();
+        }
+        Assert.isTrue(queries <= 2, 'listStaffUsers should stay within 2 SOQL queries, used ' + queries);
+        Assert.isTrue(staff.size() <= 200, 'At most 200 people should come back');
+        String cara = JSON.serialize(staff).substringAfter('"userId":"' + caraUser.Id + '"').substringBefore('}');
+        Assert.isTrue(cara.contains('"groups":["PW_Coordinator"]'), 'Cara should be listed with her group: ' + cara);
+        Assert.isTrue(cara.contains('"email":"'), 'Cara should show her email: ' + cara);
+        String json = JSON.serialize(staff);
+        Assert.isTrue(json.indexOf(caraUser.Id) < json.indexOf(devUser.Id), 'Cara Diaz should come before Dev Shah');
+        Assert.isTrue(
+            json.substringAfter('"userId":"' + devUser.Id + '"').substringBefore('}').contains('"groups":[]'),
+            'Dev should have no Portwood group'
+        );
+        Assert.isFalse(json.contains(inaUser.Id), 'An inactive user should not be listed');
+    }
+
+    @IsTest
     static void assignPermissionsGivesUsersPortwoodGroups() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         User cara = user(null);
         User dev = user(null);
         System.runAs(user('PW_Admin')) {
@@ -503,6 +556,7 @@ private class PW_SetupWizardServiceTest {
 
     @IsTest
     static void oneUserWhoCannotBeFoundDoesNotStopTheOthers() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         User cara = user(null);
         User dev = user(null);
         dev.IsActive = false;
@@ -571,6 +625,7 @@ private class PW_SetupWizardServiceTest {
 
     @IsTest
     static void give200AssignmentsInOneCall() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         List<String> groupNames = new List<String>(PW_SetupWizardService.GROUPS);
         List<User> users = new List<User>();
         for (Integer i = 0; i < 30; i++) {
