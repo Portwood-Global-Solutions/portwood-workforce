@@ -218,7 +218,10 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 500 }
   addMembers:
     part: Groups
-    summary: Staff add people to a group (the Add to Group quick action).
+    summary: >-
+      Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger
+      and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -227,8 +230,8 @@ operations:
     output: List<GroupMemberView>
     errors: [PW_Error_Validation, PW_Error_Grp_Minor_Needs_Guardian]
     reads: [VolunteerGroup, GroupMember, Contact]
-    writes: [Contact, GroupMember]
-    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+    writes: [Contact, GroupMember, Account]
+    budget: { soql: 8, dml: 4, cpuMs: 1500 }
   listGroups:
     part: Directory
     summary: >-

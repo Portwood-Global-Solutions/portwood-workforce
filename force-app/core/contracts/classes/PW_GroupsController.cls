@@ -10,9 +10,12 @@
  */
 public with sharing class PW_GroupsController {
     /**
-     * Staff add people to a group (the Add to Group quick action).
+     * Staff add people to a group (the Add to Group quick action). With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert
+     * from PW_ContactTrigger and the Contact update that moves them into it), counted here as in
+     * addMyGroupMembers (A21, A36).
      *
-     * Callers: staff, lwc. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian.
      * @param groupId Group id.
      * @param members Members. At most 100 items.

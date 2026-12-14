@@ -141,4 +141,13 @@ test.describe('INT-004 Review new applications', () => {
         // Then the list is paged, sorted by Submitted On, and every row is reachable by keyboard
         // And axe finds no WCAG 2.1 AA violations
     });
+
+    test.fixme('Possible duplicates say why in plain words @card:INT-004', { tag: '@ui' }, async () => {
+        // Tags: @card:INT-004 @ui @op:Intake.getApplicationDetail
+        // Given a coordinator
+        // And an application from "Sam Lee" with a possible duplicate "Samuel Lee" who has the same phone number
+        // When the coordinator opens the application in Application Review
+        // Then the duplicate's reason shows the words of its review-queue label for phone, such as "Same phone number"
+        // And no reason shows a bare key such as "phone"
+    });
 });
