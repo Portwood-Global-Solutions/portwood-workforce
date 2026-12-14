@@ -4,19 +4,41 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { test } from '../../lib/fixtures.ts';
-
-// Reviewed by PRV-010. Every scenario here waits for a helper the regression harness does not have
-// yet; each test.fixme names it. They stay fixme, so this card stays open until those helpers land.
+import { expect, test } from '../../lib/fixtures.ts';
+import {
+    RUN,
+    count,
+    day,
+    expectNotAuthorized,
+    invoke,
+    tryInvoke,
+    volunteers,
+    type RecordResult
+} from './prvSupport.ts';
 
 test.describe('PRV-011 Provider slots service: gift intake needs the intake permission', () => {
-    test.fixme('A gift needs the provider intake permission @card:PRV-011', { tag: '@api' }, async () => {
-        // Not built yet: needs the persona-user helper (a user without the PW_Provider_Intake custom permission,
-        // and a sign-in as that user). The admin holds it, and the fixtures give one session only.
-        // Tags: @card:PRV-011 @api @op:ProviderSlots.recordGifts @negative @security
-        // Given neither NPSP nor Nonprofit Cloud is installed, and the donation slot is set up
-        // When a user without PW_Provider_Intake records a gift of 20.00 for "Ava Reed"
-        // Then the result fails with "PW_Error_Not_Authorized" and no Gift is saved
-        // And the same gift from a user who holds PW_Provider_Intake is saved
-    });
+    test(
+        'A gift needs the provider intake permission @card:PRV-011',
+        { tag: '@api' },
+        async ({ orgApi, asPersona }) => {
+            // Tags: @card:PRV-011 @api @op:ProviderSlots.recordGifts @negative @security
+            // Given neither NPSP nor Nonprofit Cloud is installed, and the donation slot is set up
+            // When a user without PW_Provider_Intake records a gift of 20.00 for "Ava Reed"
+            // Then the result fails with "PW_Error_Not_Authorized" and no Gift is saved
+            // And the same gift from a user who holds PW_Provider_Intake is saved
+            const [ava] = await volunteers(orgApi, 1);
+            const reference = `DEMO-GIFT-${RUN}-INTAKE`;
+            const gift = { contactId: ava.Id, amount: 20, giftDate: day(), providerReference: reference };
+            // Casey Coordinator holds no PW_Provider_Intake; only admins and the adapter's user do.
+            const casey = await asPersona('Casey Coordinator');
+            expectNotAuthorized(await tryInvoke<RecordResult>(casey.api, 'PW_RecordGiftAction', [gift]));
+            expect(await count(orgApi, 'PW_Gift__c', `PW_Provider_Ref__c = '${reference}'`)).toBe(0);
+            // The runner's admin holds PW_Provider_Intake through PW_Admin.
+            const [saved] = await invoke<RecordResult>(orgApi, 'PW_RecordGiftAction', [gift]);
+            expect(saved.success).toBe(true);
+            expect(await count(orgApi, 'PW_Gift__c', `PW_Provider_Ref__c = '${reference}' AND PW_Amount__c = 20`)).toBe(
+                1
+            );
+        }
+    );
 });

@@ -351,12 +351,10 @@ test.describe('PRV-001 Provider slots service: slots', () => {
         expect(await count(orgApi, 'PW_Gift__c', `PW_Provider_Ref__c LIKE 'DEMO-GIFT-${RUN}-B%'`)).toBe(200);
     });
 
-    test.fixme(
+    test(
         "The org's donation link for the Give button, or none when the slot is off @card:PRV-001",
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the guest helper (the portal site's address, so a call can reach the guest REST
-            // resource with no session). The org's API host refuses a call with no session before Portwood runs.
+        async ({ orgApi, guest }) => {
             // Tags: @card:PRV-001 @api @op:ProviderSlots.getGiveLink @public
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -369,12 +367,23 @@ test.describe('PRV-001 Provider slots service: slots', () => {
             // When a visitor with no session posts to portwood/v1/provider-slots/getGiveLink with no session field
             // Then the answer is HTTP 200 with the string "https://give.example.org/riverside"
             // And the answer carries no other field
+            const giveUrl = 'https://give.example.org/riverside';
+            await useAdapter(orgApi, { slot: 'Donation', adapterKind: 'Demo', giveUrl });
+            try {
+                // The guest fixture posts to the portal site with no session, as the real site guest.
+                const response = await guest.post('provider-slots/getGiveLink');
+                expect(response.status()).toBe(200);
+                expect(await response.json()).toBe(giveUrl);
+            } finally {
+                await useAdapter(orgApi, { slot: 'Donation', adapterKind: 'Manual', giveUrl: null });
+            }
         }
     );
 
     test.fixme('The Give link is empty when the donation slot is off @card:PRV-001', { tag: '@api' }, async () => {
-        // Not built yet: needs the guest helper (the portal site's address, so a call can reach the guest REST
-        // resource with no session). The org's API host refuses a call with no session before Portwood runs.
+        // Not built yet: needs a setup helper that turns off every adapter in the Donations slot. configureSlot
+        // always leaves one adapter active (choosing Manual saves the Manual one), so no card operation can.
+        // The guest helper (PLT-012) is here; the scenario above already reads the link as the site guest.
         // Tags: @card:PRV-001 @api @op:ProviderSlots.getGiveLink @public
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot

@@ -98,6 +98,44 @@ export async function invoke<T>(api: OrgApi, action: string, inputs: object[]): 
     });
 }
 
+/**
+ * Runs an invocable action as a user who may not be allowed to, and says how it ended: the outputs
+ * when the action ran, or `refused` when the platform turned the call away first (no access to the
+ * action's class). A persona without the right access gets one or the other, never a saved record.
+ */
+export async function tryInvoke<T>(
+    api: OrgApi,
+    action: string,
+    inputs: object[]
+): Promise<{ refused: true } | { refused: false; outputs: T[] }> {
+    const response = await api.request.post(`/services/data/v${api.apiVersion}/actions/custom/apex/${action}`, {
+        data: { inputs }
+    });
+    if (response.status() !== 200) {
+        expect(response.status(), `${action} answered ${response.status()}`).toBeGreaterThanOrEqual(400);
+        return { refused: true };
+    }
+    const answers = (await response.json()) as Array<ActionAnswer<T>>;
+    if (answers.some((answer) => !answer.isSuccess)) {
+        return { refused: true };
+    }
+    return { refused: false, outputs: answers.map((answer) => answer.outputValues as T) };
+}
+
+/**
+ * Expects every outcome of an action run by a user without the PW_Provider_Intake custom permission
+ * to fail with PW_Error_Not_Authorized, or the call itself to be refused before the action runs.
+ */
+export function expectNotAuthorized(answer: { refused: true } | { refused: false; outputs: RecordResult[] }): void {
+    if (answer.refused) {
+        return;
+    }
+    for (const outcome of answer.outputs) {
+        expect(outcome.success).toBe(false);
+        expect(outcome.errorKey).toBe('PW_Error_Not_Authorized');
+    }
+}
+
 /** Today, and other days, as yyyy-mm-dd in the org's local calendar (the runner's time zone is close enough for dates). */
 export function day(offset = 0, from = new Date()): string {
     const date = new Date(from.getFullYear(), from.getMonth(), from.getDate() + offset);
@@ -181,6 +219,54 @@ export async function volunteers(api: OrgApi, limit: number, offset = 0): Promis
     expect(rows.length, `the sample data has ${limit} active volunteers from ${offset}`).toBe(limit);
     return rows;
 }
+
+/**
+ * Turns Stipends on or off with Setup.setFeatures, as an admin does on the Settings screen, and waits
+ * for the background metadata deployment so the next call sees it.
+ */
+export async function setStipends(api: OrgApi, enabled: boolean): Promise<void> {
+    const now = async () =>
+        (
+            await query<{ PW_Stipends_Enabled__c: boolean }>(
+                api,
+                "SELECT PW_Stipends_Enabled__c FROM PW_Settings__mdt WHERE DeveloperName = 'Default'"
+            )
+        )[0]?.PW_Stipends_Enabled__c === true;
+    if ((await now()) === enabled) {
+        return;
+    }
+    const response = await api.request.post(apexRest('console/setup/setFeatures'), {
+        data: { toggles: [{ featureKey: 'stipends', enabled }] }
+    });
+    expect(response.status(), `setFeatures answered: ${(await response.text()).slice(0, 300)}`).toBe(200);
+    await expect.poll(now, { timeout: 120_000, intervals: [2_000, 3_000, 5_000] }).toBe(enabled);
+}
+
+/**
+ * An active volunteer with an email address (a portal sign-in needs one) who has made the fewest
+ * claims today, so a day of repeated runs stays under the 10 claims a person may make a day.
+ */
+export async function claimant(api: OrgApi, skip: string[] = []): Promise<Person> {
+    const people = (
+        await query<Person>(
+            api,
+            "SELECT Id, Name FROM Contact WHERE PW_Volunteer_Status__c = 'Active' AND Email != null ORDER BY CreatedDate, Id LIMIT 40"
+        )
+    ).filter((person) => !skip.includes(person.Id));
+    expect(people.length, 'the sample data has active volunteers with an email address').toBeGreaterThan(0);
+    const today = new Map(
+        (
+            await query<{ PW_Contact__c: string; expr0: number }>(
+                api,
+                'SELECT PW_Contact__c, COUNT(Id) FROM PW_Expense_Claim__c WHERE CreatedDate = TODAY GROUP BY PW_Contact__c'
+            )
+        ).map((row) => [row.PW_Contact__c, row.expr0])
+    );
+    return [...people].sort((a, b) => (today.get(a.Id) ?? 0) - (today.get(b.Id) ?? 0))[0];
+}
+
+/** A small JPEG, by its first bytes, as a receipt photo. */
+export const RECEIPT_JPEG = Buffer.from('ffd8ffe000104a464946000101', 'hex').toString('base64');
 
 /** The record Ids a list of RecordResults names, checking every one succeeded. */
 export function savedIds(results: RecordResult[]): string[] {

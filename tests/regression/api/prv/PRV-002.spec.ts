@@ -14,6 +14,7 @@ import {
     consoleOk,
     count,
     day,
+    expectNotAuthorized,
     expectRefused,
     missingId,
     myUserId,
@@ -21,9 +22,11 @@ import {
     peopleWithoutChecks,
     recordCheckResults,
     requestedChecks,
+    tryInvoke,
     useAdapter,
     waitForMessage,
-    type CheckView
+    type CheckView,
+    type RecordResult
 } from './prvSupport.ts';
 
 // Filled in by PRV-010. The scripts run as the org's admin (the runner's CLI user), who holds the
@@ -588,12 +591,10 @@ test.describe('PRV-002 Provider slots service: checks', () => {
         }
     );
 
-    test.fixme(
+    test(
         'A background check result needs the provider intake permission and an allowed status change @card:PRV-002',
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the persona-user helper (a user without the PW_Provider_Intake custom permission
-            // who runs the action). The admin holds it, and the fixtures give one session only.
+        async ({ orgApi, asPersona }) => {
             // Tags: @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @negative @security
             // Given "Ben Ortiz" has a Background Check "BC-1" with Status "Clear" and requestKey "{request key 1}"
             // And a Flow runs the Record Background Check Result action as a user without the custom permission PW_Provider_Intake
@@ -602,6 +603,25 @@ test.describe('PRV-002 Provider slots service: checks', () => {
             // When the same result is sent by a user who holds PW_Provider_Intake, with status "Requested"
             // Then that result fails with "PW_Error_Prv_Bad_Status_Change"
             // And Background Check "BC-1" still has Status "Clear"
+            const [ben] = await consentedPeople(orgApi, 1);
+            const [bc1] = await requestedChecks(orgApi, [ben]);
+            const [cleared] = await recordCheckResults(orgApi, [
+                { ...bc1, status: 'Clear', completedOn: day(), providerReference: `DEMO-BC-${RUN}-P` }
+            ]);
+            expect(cleared.success).toBe(true);
+            // Casey Coordinator holds no PW_Provider_Intake.
+            const casey = await asPersona('Casey Coordinator');
+            expectNotAuthorized(
+                await tryInvoke<RecordResult>(casey.api, 'PW_RecordBackgroundCheckResultAction', [
+                    { ...bc1, status: 'Clear', completedOn: day(), providerReference: `DEMO-BC-${RUN}-P2` }
+                ])
+            );
+            // The runner's admin holds it; a Clear check cannot go back to Requested.
+            const [backwards] = await recordCheckResults(orgApi, [
+                { ...bc1, status: 'Requested', providerReference: `DEMO-BC-${RUN}-P3` }
+            ]);
+            expect(backwards).toMatchObject({ success: false, errorKey: 'PW_Error_Prv_Bad_Status_Change' });
+            expect((await check(orgApi, bc1.checkId)).PW_Status__c).toBe('Clear');
         }
     );
 });

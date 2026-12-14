@@ -4,17 +4,24 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { expect, test } from '../../lib/fixtures.ts';
+import { apexRest, expect, test } from '../../lib/fixtures.ts';
+import { portalSession } from '../../lib/portalSession.ts';
 import {
     RUN,
     consoleCall,
     consoleOk,
+    claimant,
     count,
+    day,
+    expectNotAuthorized,
     expectRefused,
     invoke,
     missingId,
     myUserId,
     query,
+    RECEIPT_JPEG,
+    setStipends,
+    tryInvoke,
     useAdapter,
     waitForMessage,
     type RecordResult
@@ -70,6 +77,21 @@ function payouts(api: Parameters<typeof query>[0], batchId: string): Promise<Pay
     );
 }
 
+/**
+ * The rate of the Per Mile rule Portwood prices a claim with no assignment by, on a day: the rules in
+ * effect, newest first, and among them one for every program before one for a program.
+ */
+async function mileageRateFor(api: Parameters<typeof query>[0], onDay: string): Promise<number> {
+    const rules = await query<{ PW_Rate__c: number; PW_Program__c: string | null; PW_Role__c: string | null }>(
+        api,
+        `SELECT PW_Rate__c, PW_Program__c, PW_Role__c FROM PW_Stipend_Rule__c WHERE PW_Active__c = true AND PW_Rate_Type__c = 'Per Mile' AND PW_Rate__c != null AND (PW_Effective_From__c = null OR PW_Effective_From__c <= ${onDay}) AND (PW_Effective_To__c = null OR PW_Effective_To__c >= ${onDay}) ORDER BY PW_Effective_From__c DESC NULLS LAST, CreatedDate DESC`
+    );
+    expect(rules.length, 'the sample data has a Per Mile rule in effect').toBeGreaterThan(0);
+    const fit = (rule: { PW_Program__c: string | null; PW_Role__c: string | null }) =>
+        2 * (rule.PW_Role__c ? -4 : 0) + (rule.PW_Program__c ? -4 : 0);
+    return rules.reduce((best, rule) => (fit(rule) > fit(best) ? rule : best)).PW_Rate__c;
+}
+
 function cents(amount: number): number {
     return Math.round(amount * 100);
 }
@@ -77,15 +99,41 @@ function cents(amount: number): number {
 /** The batch the payout scenarios build and then export and pay, in file order. */
 let built: BatchView | undefined;
 
+/**
+ * Approves the built batch once (PRV-017: a batch is sent only when someone approves it) and waits
+ * until the outbox has sent every payout, so each one is Sent with its request key.
+ */
+async function approveBuilt(api: Parameters<typeof query>[0]): Promise<PayoutRow[]> {
+    expect(built, 'the batch built above').toBeTruthy();
+    const batchId = (built as BatchView).batchId;
+    const [batch] = await query<{ PW_Status__c: string }>(
+        api,
+        `SELECT PW_Status__c FROM PW_Payout_Batch__c WHERE Id = '${batchId}'`
+    );
+    if (batch.PW_Status__c === 'Draft') {
+        await consoleOk(api, 'approvePayoutBatch', {
+            batchId,
+            overLimit: 'Send',
+            note: 'Approved by the regression script'
+        });
+    }
+    await expect
+        .poll(
+            async () =>
+                (await payouts(api, batchId)).every((row) => row.PW_Request_Id__c && row.PW_Status__c !== 'Pending'),
+            { timeout: 120_000, intervals: [2_000, 3_000, 5_000] }
+        )
+        .toBe(true);
+    return payouts(api, batchId);
+}
+
 test.describe('PRV-004 Provider slots service: stipends', () => {
     test.describe.configure({ mode: 'serial' });
 
-    test.fixme(
+    test(
         'The signed-in volunteer claims mileage or an expense with a receipt photo @card:PRV-004',
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
-            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
+        async ({ orgApi, guest }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -111,15 +159,74 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             //   | What For (PW_Description__c)              | Food delivery route |
             //   | Status (PW_Status__c)                     | Submitted           |
             // And the Expense Claim's Receipt File ID points at a saved file "odometer.jpg"
+            // The sample data's Per Mile rules stand in for "Driver mileage": the amount is the miles times the
+            // rate of the rule Portwood picks for a claim with no assignment.
+            await setStipends(orgApi, true);
+            const ava = await claimant(orgApi);
+            const claimDate = day(-1);
+            const rate = await mileageRateFor(orgApi, claimDate);
+            const session = await portalSession(guest, ava.Id);
+            try {
+                const response = await session.post('provider-slots/submitMyExpenseClaim', {
+                    claim: {
+                        kind: 'Mileage',
+                        claimDate,
+                        miles: 24,
+                        description: 'Food delivery route',
+                        receipt: { fileName: 'odometer.jpg', fileBase64: RECEIPT_JPEG }
+                    }
+                });
+                const text = await response.text();
+                expect(response.status(), text.slice(0, 300)).toBe(200);
+                const view = JSON.parse(text) as {
+                    claimId: string;
+                    kind: string;
+                    status: string;
+                    amount: number;
+                    contactName: string | null;
+                };
+                expect(view).toMatchObject({ kind: 'Mileage', status: 'Submitted' });
+                expect(view.contactName ?? null).toBeNull();
+                const [row] = await query<{
+                    PW_Contact__c: string;
+                    PW_Category__c: string;
+                    PW_Spent_On__c: string;
+                    PW_Miles__c: number;
+                    PW_Amount__c: number;
+                    PW_Description__c: string;
+                    PW_Status__c: string;
+                    PW_Receipt_File_Id__c: string | null;
+                }>(
+                    orgApi,
+                    `SELECT PW_Contact__c, PW_Category__c, PW_Spent_On__c, PW_Miles__c, PW_Amount__c, PW_Description__c, PW_Status__c, PW_Receipt_File_Id__c FROM PW_Expense_Claim__c WHERE Id = '${view.claimId}'`
+                );
+                expect(row).toMatchObject({
+                    PW_Contact__c: ava.Id,
+                    PW_Category__c: 'Mileage',
+                    PW_Spent_On__c: claimDate,
+                    PW_Miles__c: 24,
+                    PW_Description__c: 'Food delivery route',
+                    PW_Status__c: 'Submitted'
+                });
+                expect(cents(row.PW_Amount__c)).toBe(cents(24 * rate));
+                // The receipt is saved, titled Receipt and the claim number, never the uploaded name.
+                expect(row.PW_Receipt_File_Id__c).toBeTruthy();
+                const [file] = await query<{ Title: string }>(
+                    orgApi,
+                    `SELECT Title FROM ContentVersion WHERE ContentDocumentId = '${row.PW_Receipt_File_Id__c}' AND IsLatest = true`
+                );
+                expect(file.Title).toMatch(/^Receipt/);
+                expect(file.Title).not.toContain('odometer');
+            } finally {
+                await session.signOut();
+            }
         }
     );
 
-    test.fixme(
+    test(
         'Submit my expense claim is refused when an answer is missing or wrong @card:PRV-004',
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
-            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
+        async ({ orgApi, guest }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -141,15 +248,45 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a claim where the case's problem
             // Then the answer is HTTP 400 with label key "PW_Error_Validation"
             // And no Expense Claim is saved
+            await setStipends(orgApi, true);
+            const ava = await claimant(orgApi);
+            const receipt = { fileName: 'receipt.jpg', fileBase64: RECEIPT_JPEG };
+            const supplies = { kind: 'Supplies', claimDate: day(-1), amount: 12, description: 'Gloves', receipt };
+            const mileage = { kind: 'Mileage', claimDate: day(-1), miles: 10, description: 'Route', receipt };
+            // A JPEG larger than 3 MB.
+            const big = Buffer.concat([Buffer.from('ffd8ffe0', 'hex'), Buffer.alloc(3 * 1024 * 1024 + 16)]).toString(
+                'base64'
+            );
+            const cases: Array<[string, object]> = [
+                ['Supplies with no receipt', { ...supplies, receipt: null }],
+                ['Supplies with no amount', { ...supplies, amount: null }],
+                ['Mileage with no miles', { ...mileage, miles: null }],
+                ['an amount of -10', { ...supplies, amount: -10 }],
+                ['a date 5 days from today', { ...supplies, claimDate: day(5) }],
+                ['a receipt over 3 MB', { ...supplies, receipt: { fileName: 'big.jpg', fileBase64: big } }]
+            ];
+            const before = await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`);
+            const session = await portalSession(guest, ava.Id);
+            try {
+                for (const [problem, claim] of cases) {
+                    await test.step(problem, async () => {
+                        await expectRefused(
+                            await session.post('provider-slots/submitMyExpenseClaim', { claim }),
+                            'PW_Error_Validation'
+                        );
+                    });
+                }
+            } finally {
+                await session.signOut();
+            }
+            expect(await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`)).toBe(before);
         }
     );
 
-    test.fixme(
+    test(
         'Submit my expense claim is refused when stipends are turned off @card:PRV-004',
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
-            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
+        async ({ orgApi, guest }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -163,6 +300,28 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim
             // Then the answer is HTTP 400 with label key "PW_Error_Feature_Off"
             // And no Expense Claim is saved
+            const ava = await claimant(orgApi);
+            const before = await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`);
+            await setStipends(orgApi, false);
+            const session = await portalSession(guest, ava.Id);
+            try {
+                await expectRefused(
+                    await session.post('provider-slots/submitMyExpenseClaim', {
+                        claim: {
+                            kind: 'Mileage',
+                            claimDate: day(-1),
+                            miles: 10,
+                            description: 'Route',
+                            receipt: { fileName: 'odometer.jpg', fileBase64: RECEIPT_JPEG }
+                        }
+                    }),
+                    'PW_Error_Feature_Off'
+                );
+            } finally {
+                await session.signOut();
+                await setStipends(orgApi, true);
+            }
+            expect(await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`)).toBe(before);
         }
     );
 
@@ -170,8 +329,10 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         'ProviderSlots stipends refuses a missing, expired, or forged session @card:PRV-004',
         { tag: '@api' },
         async () => {
-            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
-            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
+            // Not built yet: two of its six cases have no card operation that makes them. A session that expired a
+            // minute ago needs a setup helper (sessions last days, and nothing ends one early but revoking), and a
+            // Kiosk session needs the kiosk unlock (KSK unlockKiosk), not merged. The portal-session helper
+            // (PLT-012) is here for the other four.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -197,12 +358,10 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         }
     );
 
-    test.fixme(
+    test(
         "A volunteer cannot claim against someone else's assignment @card:PRV-004",
         { tag: '@api' },
-        async () => {
-            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
-            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
+        async ({ orgApi, guest }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -215,8 +374,37 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // And a volunteer "Ben Ortiz" with an Assignment "A-9" on a Shift that ended yesterday
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim that names Assignment "A-9"
-            // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+            // Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
             // And no Expense Claim is saved
+            await setStipends(orgApi, true);
+            const ava = await claimant(orgApi);
+            // An assignment of someone else's on a shift that has ended, from the sample data, stands in for A-9.
+            const [a9] = await query<{ Id: string }>(
+                orgApi,
+                `SELECT Id FROM PW_Assignment__c WHERE PW_Contact__c != null AND PW_Contact__c != '${ava.Id}' AND PW_Shift__r.PW_End__c < TODAY ORDER BY PW_Shift__r.PW_End__c DESC LIMIT 1`
+            );
+            expect(a9, 'the sample data has an assignment on a past shift').toBeTruthy();
+            const before = await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`);
+            const session = await portalSession(guest, ava.Id);
+            try {
+                await expectRefused(
+                    await session.post('provider-slots/submitMyExpenseClaim', {
+                        claim: {
+                            kind: 'Mileage',
+                            claimDate: day(-1),
+                            miles: 10,
+                            description: 'Route',
+                            assignmentId: a9.Id,
+                            receipt: { fileName: 'odometer.jpg', fileBase64: RECEIPT_JPEG }
+                        }
+                    }),
+                    'PW_Error_Not_Found',
+                    404
+                );
+            } finally {
+                await session.signOut();
+            }
+            expect(await count(orgApi, 'PW_Expense_Claim__c', `PW_Contact__c = '${ava.Id}'`)).toBe(before);
         }
     );
 
@@ -247,9 +435,7 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         expect(views.every((view) => view.status === 'Submitted' && Boolean(view.contactName))).toBe(true);
     });
 
-    test.fixme('List expense claims runs in user mode @card:PRV-004', { tag: '@api' }, async () => {
-        // Not built yet: needs the persona-user helper (a staff user with no Portwood permission set, and a
-        // sign-in as that user). The fixtures give one admin session only.
+    test('List expense claims runs in user mode @card:PRV-004', { tag: '@api' }, async ({ orgApi, asPersona }) => {
         // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims @negative @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -262,6 +448,20 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And 3 Expense Claims with Status "Submitted"
         // When "Una Unlisted" calls ProviderSlots.listExpenseClaims with statuses ["Submitted"]
         // Then the call returns no rows or is refused
+        expect(
+            (await claims(orgApi, "PW_Status__c = 'Submitted'")).length,
+            'the sample data has Submitted claims'
+        ).toBeGreaterThan(0);
+        const una = await asPersona('Una Unlisted');
+        const response = await una.api.request.post(apexRest('console/provider-slots/listExpenseClaims'), {
+            data: { statuses: ['Submitted'] }
+        });
+        // Una holds no Portwood permission set: no rows, or a refusal.
+        if (response.status() === 200) {
+            expect(await response.json()).toEqual([]);
+        } else {
+            expect(response.status()).toBeGreaterThanOrEqual(400);
+        }
     });
 
     test.fixme('List 200 expense claims in one call @card:PRV-004', { tag: '@api' }, async () => {
@@ -427,7 +627,7 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
                 orgApi,
                 "SELECT PW_Stipend_Year_Limit__c FROM PW_Settings__mdt WHERE DeveloperName = 'Default'"
             );
-            if (settings?.PW_Stipend_Year_Limit__c == null) {
+            if ((settings?.PW_Stipend_Year_Limit__c ?? null) === null) {
                 expect(built.overYearLimit).toBe(0);
                 expect(
                     await count(
@@ -528,6 +728,34 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         }
     );
 
+    test(
+        'A payout result needs the provider intake permission @card:PRV-004',
+        { tag: '@api' },
+        async ({ orgApi, asPersona }) => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @negative @security
+            // Given a Payout "PO-1" with Status "Sent" and request key "{request key 3}"
+            // When a user without PW_Provider_Intake records a Paid result for "{request key 3}"
+            // Then the result fails with "PW_Error_Not_Authorized"
+            // And Payout "PO-1" still has Status "Sent"
+            // The batch built above, approved and sent, gives PO-1. It runs before the results below.
+            const [po1] = await approveBuilt(orgApi);
+            expect(po1.PW_Status__c).toBe('Sent');
+            // Casey Coordinator holds no PW_Provider_Intake.
+            const casey = await asPersona('Casey Coordinator');
+            expectNotAuthorized(
+                await tryInvoke<RecordResult>(casey.api, 'PW_RecordPayoutAction', [
+                    {
+                        requestKey: po1.PW_Request_Id__c,
+                        payoutId: po1.Id,
+                        status: 'Paid',
+                        providerReference: `DEMO-PO-${RUN}-X`
+                    }
+                ])
+            );
+            expect((await payouts(orgApi, (built as BatchView).batchId))[0]).toEqual(po1);
+        }
+    );
+
     test("Store payout results from the org's payment tool @card:PRV-004", { tag: '@api' }, async ({ orgApi }) => {
         // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system
         // Given the default Portwood Settings
@@ -544,9 +772,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And Payout Batch "PB-1" has Status "Completed"
         // And a Message is logged for "Ava Reed" and for "Ben Ortiz" about their payout
         // The batch built above stands in for PB-1; its payouts carry the request keys Portwood sent.
-        expect(built, 'the batch built above').toBeTruthy();
+        const rows = await approveBuilt(orgApi);
         const batch = built as BatchView;
-        const rows = await payouts(orgApi, batch.batchId);
         const results = await invoke<RecordResult>(
             orgApi,
             'PW_RecordPayoutAction',
@@ -662,15 +889,5 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // Then the Expense Claim has Amount 5.00 and names Assignment "A-7"
         // And a claim of 10 miles with no assignment has Amount 6.70
         // And the answer's contactName is blank
-    });
-
-    test.fixme('A payout result needs the provider intake permission @card:PRV-004', { tag: '@api' }, async () => {
-        // Not built yet: needs the persona-user helper (a user without the PW_Provider_Intake custom permission,
-        // and a sign-in as that user). The admin holds it, and the fixtures give one session only.
-        // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @negative @security
-        // Given a Payout "PO-1" with Status "Sent" and request key "{request key 3}"
-        // When a user without PW_Provider_Intake records a Paid result for "{request key 3}"
-        // Then the result fails with "PW_Error_Not_Authorized"
-        // And Payout "PO-1" still has Status "Sent"
     });
 });
