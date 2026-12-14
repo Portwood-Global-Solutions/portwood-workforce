@@ -1,7 +1,9 @@
-@IsTest(testFor='ApexClass:PW_ProviderSlotsConsentService, ApexClass:PW_ProviderSlotsConsentSystem')
+@IsTest(
+    testFor='ApexClass:PW_ProviderSlotsConsentService, ApexClass:PW_ProviderSlotsConsentSystem, ApexClass:PW_ProviderSlotsConsentServiceStub'
+)
 private class PW_ProviderSlotsConsentServiceTest {
     private static PW_IProviderSlotsConsentService service() {
-        return PW_ProviderSlotsServices.consent();
+        return new PW_ProviderSlotsConsentService();
     }
 
     private static Contact person(String lastName) {
@@ -183,6 +185,18 @@ private class PW_ProviderSlotsConsentServiceTest {
             );
             Assert.isFalse(saved.isSuccess(), 'Authorization Form and Authorized On are not editable');
             Assert.isNull(reread(check.Id).PW_Consent_Waiver__c, 'Nothing changed');
+        }
+    }
+
+    @IsTest
+    static void theGeneratedStubSaysItIsNotBuilt() {
+        System.runAs(signer()) {
+            try {
+                new PW_ProviderSlotsConsentServiceStub().recordCheckConsent(new List<PW_CheckConsentDto>());
+                Assert.fail('The stub answers nothing');
+            } catch (Exception error) {
+                Assert.isTrue(error.getMessage().contains('recordCheckConsent'), 'Names the operation');
+            }
         }
     }
 }
