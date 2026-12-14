@@ -1,0 +1,17 @@
+.pw-my-profile {
+  display: grid;
+  gap: var(--pw-space-6);
+}
+
+.pw-my-profile__form {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-my-profile__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}

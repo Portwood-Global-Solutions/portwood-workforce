@@ -1,0 +1,62 @@
+# Strings of the Confirm email page (card IDN-008, screen confirm-email): the page an email change
+# link opens. Format: score/labels/README.md.
+
+confirmEmail.title:
+  en: Your new email
+  es: Tu correo nuevo
+  es_review: true
+  description: Heading of the page an email change link opens.
+
+confirmEmail.eyebrow:
+  en: Your account
+  es: Tu cuenta
+  es_review: true
+  description: Short line above the Confirm email heading.
+
+confirmEmail.intro:
+  en: We check the link from your email, then tell you what to do next.
+  es: Revisamos el enlace de tu correo y te decimos qué hacer después.
+  es_review: true
+  description: Line under the Confirm email heading.
+
+confirmEmail.checking:
+  en: Checking your link
+  es: Revisando tu enlace
+  es_review: true
+  description: Shown while the link is checked.
+
+confirmEmail.failed:
+  en: This link did not work. It may be old or used. Change your email on My profile to get a new one.
+  es: Este enlace no funcionó. Puede ser viejo o ya usado. Cambia tu correo en Mi perfil para recibir otro.
+  es_review: true
+  description: Any link that does not work. The page never says why.
+
+confirmEmail.toProfile:
+  en: Go to My profile
+  es: Ir a Mi perfil
+  es_review: true
+  description: Link from the page to My profile.
+
+confirmEmail.howItWorks.title:
+  en: How a new email works
+  es: Cómo funciona un correo nuevo
+  es_review: true
+  description: Heading of the steps band on the Confirm email page.
+
+confirmEmail.howItWorks.step1:
+  en: Open the link we sent to your old email. This says the change is yours.
+  es: Abre el enlace que mandamos a tu correo viejo. Así sabemos que el cambio es tuyo.
+  es_review: true
+  description: First step of changing an email.
+
+confirmEmail.howItWorks.step2:
+  en: Open the link we sent to your new email. This proves you can get mail there.
+  es: Abre el enlace que mandamos a tu correo nuevo. Así sabemos que te llega el correo ahí.
+  es_review: true
+  description: Second step of changing an email.
+
+confirmEmail.howItWorks.step3:
+  en: Sign in with your new email. Each link works once, for 30 minutes.
+  es: Entra con tu correo nuevo. Cada enlace sirve una vez, por 30 minutos.
+  es_review: true
+  description: Last step of changing an email, and how long a link works.

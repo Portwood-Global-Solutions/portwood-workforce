@@ -398,7 +398,7 @@ Feature: Recognition
   Scenario: A coordinator adds a 100-hour milestone
     Given a coordinator has the Console open on Recognition
       """
-      {{org}}/lightning/n/PW_Console#/recognition
+      {{org}}/app/c__PW_Console#/recognition
       """
     And the org has a "50 Hours" milestone and a badge "Century"
     When the coordinator clicks Milestones, adds "100 Hours" reached at 100 hours with the badge "Century" and Email certificate on, and saves

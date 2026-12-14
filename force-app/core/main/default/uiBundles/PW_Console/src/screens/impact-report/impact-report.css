@@ -1,0 +1,21 @@
+.pw-impact-report__filters {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-impact-report__result {
+  display: grid;
+  gap: var(--pw-space-4);
+  margin-block: var(--pw-space-5);
+}
+
+.pw-impact-report__tiles,
+.pw-impact-report__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-3);
+}
+
+.pw-impact-report__files {
+  margin-block-end: var(--pw-space-4);
+}

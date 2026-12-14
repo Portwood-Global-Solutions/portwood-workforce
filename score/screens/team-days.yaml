@@ -1,0 +1,50 @@
+# Screen: Team days (the request list), Make shift (the wizard that turns one request into a
+# shift), and the Partner report (card GRP-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/team-days/
+key: team-days
+card: GRP-005
+labels: score/labels/team-days.yaml
+article: plan-a-company-team-day
+routes:
+  - path: /groups/team-days
+    title: teamDays.menu
+    kind: list
+    menu: { section: events, label: teamDays.menu, icon: people }
+    calls: [Groups.listTeamDayRequests]
+    shows: >-
+      Team day requests, 25 a page, sorted by their dates (soonest first, or latest first): company,
+      people, dates with any closed day flagged in words and an icon, status, and Make shift for a
+      request still to plan or Open event for one already planned. The filter shows the requests to
+      plan (New, In Review) or all of them.
+  - path: /groups/team-days/make-shift
+    title: teamDays.wizard.title
+    kind: wizard
+    wizard: grp-make-shift
+    opens_with: ?request=<requestId> or ?draft=<draftId>
+    calls: [Groups.listTeamDayRequests, ShiftGeneration.listPrograms, Groups.convertTeamDay, Setup.saveWizardDraft]
+    steps:
+      - { id: program, field: programId, required: true, default: the only active program }
+      - { id: role, field: roleId, required: true, default: the only role, checks: [a role of the picked program] }
+      - {
+          id: when,
+          fields: [date, start, end],
+          default: 'the first open day asked for, 09:00 to 12:00',
+          checks: [not a closed day, ends after it starts]
+        }
+      - { id: spots, field: spots, default: the request's headcount, checks: [1 to 500] }
+      - { id: eventName, field: eventName, default: '<company> team day', checks: [at most 80 letters] }
+      - { id: review, publish: [convertTeamDay] }
+    stop: Saves the wizard draft (Setup.saveWizardDraft); nothing is made until Publish.
+    errors:
+      PW_Error_Validation: role
+      PW_Error_Shf_Ends_Before_Start: when
+      PW_Error_Not_Found: review
+    whats_next: [the new event's record page, /groups/team-days]
+  - path: /groups/partner-report
+    title: teamDays.report.title
+    kind: report
+    menu: { section: reports, label: teamDays.report.title, icon: chart }
+    calls: [Groups.getPartnerReport]
+    shows: >-
+      For the dates picked (this month first): each partner company with its people, approved hours,
+      match per hour, and match amount, 25 a page.

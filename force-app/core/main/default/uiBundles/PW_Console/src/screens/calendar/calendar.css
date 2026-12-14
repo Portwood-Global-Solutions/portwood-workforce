@@ -1,0 +1,24 @@
+/* Calendar: the week controls, the picked-shifts bar, and the empty week. */
+.pw-calendar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+}
+
+.pw-calendar__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--pw-space-3);
+}
+
+.pw-calendar__empty .pw-calendar__bar {
+  justify-content: center;
+}
+
+@media (max-width: 40rem) {
+  .pw-calendar__bar > .pw-button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,436 @@
+# Words for the portal page Sign up for a shift ({{site}}/#/shifts), card ASG-004.
+# Format: score/labels/README.md.
+
+signUp.title:
+  en: Sign up for a shift
+  es: Inscríbete en un turno
+  es_review: true
+  description: Heading of the portal page that lists open shifts.
+
+signUp.eyebrow:
+  en: Shifts
+  es: Turnos
+  es_review: true
+  description: Short line above the page title that names the part of the portal it belongs to.
+
+signUp.menu:
+  en: Sign up for a shift
+  es: Inscríbete en un turno
+  es_review: true
+  description: The portal menu entry for this page. Same words as the page title.
+
+signUp.intro:
+  en: Find a shift that fits your week. Open it to see the details, then sign up.
+  es: Busca un turno que te quede bien. Ábrelo para ver los detalles y luego inscríbete.
+  es_review: true
+  description: One line under the page heading.
+
+signUp.guide.title:
+  en: How signing up works
+  es: Cómo inscribirte
+  es_review: true
+  description: Title of the How it works band under the intro.
+
+signUp.guide.pick:
+  en: Pick a shift from the list to see the details.
+  es: Elige un turno de la lista para ver los detalles.
+  es_review: true
+  description: How it works, step 1. Matches step 2 of the article Sign up for a shift.
+
+signUp.guide.signUp:
+  en: Click Sign up. We send you an email with the details.
+  es: Haz clic en Inscribirme. Te enviamos un correo con los detalles.
+  es_review: true
+  description: How it works, step 2. Matches step 3 of the article.
+
+signUp.guide.full:
+  en: If the shift is full, click Join the waitlist to get the next open spot.
+  es: Si el turno está lleno, haz clic en Unirme a la lista de espera para tener el próximo lugar libre.
+  es_review: true
+  description: How it works, step 3. Matches step 4 of the article.
+
+signUp.list.caption:
+  en: Open shifts
+  es: Turnos abiertos
+  es_review: true
+  description: Caption of the table of open shifts.
+
+signUp.list.captionCount:
+  en: Open shifts ({count})
+  es: Turnos abiertos ({count})
+  es_review: true
+  description: Caption of the table of open shifts, with how many there are.
+
+signUp.list.empty:
+  en: No open shifts right now. New shifts come up often, so check again soon.
+  es: No hay turnos abiertos ahora. Salen turnos nuevos seguido, así que vuelve a mirar pronto.
+  es_review: true
+  description: Shown when no shift is open, with a button that looks again.
+
+signUp.list.emptyAction:
+  en: Check again
+  es: Volver a mirar
+  es_review: true
+  description: Button on the empty list that asks for open shifts again.
+
+signUp.column.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  description: Table column with the role name.
+
+signUp.column.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Table column with the date and time.
+
+signUp.column.where:
+  en: Where
+  es: Dónde
+  es_review: true
+  description: Table column with the place.
+
+signUp.column.spots:
+  en: Spots left
+  es: Lugares libres
+  es_review: true
+  description: Table column with the open spots.
+
+signUp.spotsLeft:
+  plural:
+    one: { en: 1 spot left, es: Queda 1 lugar }
+    other: { en: '{count} spots left', es: 'Quedan {count} lugares' }
+  es_review: true
+  description: How many people the shift still needs.
+
+signUp.spots.noLimit:
+  en: No limit
+  es: Sin límite
+  es_review: true
+  description: Spots left for a drop-in (Open-Ended) shift, which is never full.
+
+signUp.place.none:
+  en: Place to be set
+  es: Lugar por confirmar
+  es_review: true
+  description: Shown when a shift has no place yet.
+
+signUp.sort.label:
+  en: Sort by date
+  es: Ordenar por fecha
+  es_review: true
+  description: Label of the sort choice.
+
+signUp.sort.soonest:
+  en: Soonest first
+  es: Los más pronto primero
+  es_review: true
+  description: Sort choice, earliest shifts first.
+
+signUp.sort.latest:
+  en: Latest first
+  es: Los más tarde primero
+  es_review: true
+  description: Sort choice, latest shifts first.
+
+signUp.page.status:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where you are in the pages of shifts.
+
+signUp.page.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the next page of shifts.
+
+signUp.page.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the page before.
+
+signUp.page.label:
+  en: Pages of shifts
+  es: Páginas de turnos
+  es_review: true
+  description: Name of the paging controls for screen readers.
+
+signUp.details.back:
+  en: Back to all shifts
+  es: Volver a todos los turnos
+  es_review: true
+  description: Link from one shift back to the list.
+
+signUp.details.intro:
+  en: Check the time and place. Then sign up, or join the waitlist if it is full.
+  es: Revisa la hora y el lugar. Luego inscríbete, o únete a la lista de espera si está lleno.
+  es_review: true
+  description: One line under the shift title on the details view.
+
+signUp.details.heading:
+  en: About this shift
+  es: Sobre este turno
+  es_review: true
+  description: Title of the card with the shift details.
+
+signUp.details.program:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Label for the program of a shift.
+
+signUp.details.event:
+  en: Event
+  es: Evento
+  es_review: true
+  description: Label for the event of a shift.
+
+signUp.details.checking:
+  en: Checking if you can take this shift.
+  es: Revisando si puedes tomar este turno.
+  es_review: true
+  description: Shown while the eligibility check runs.
+
+signUp.details.full:
+  en: This shift is full. You can join the waitlist.
+  es: Este turno está lleno. Puedes unirte a la lista de espera.
+  es_review: true
+  description: Shown on a full shift.
+
+signUp.details.blocked:
+  en: You can't sign up for this shift yet.
+  es: Todavía no puedes inscribirte en este turno.
+  es_review: true
+  description: Title over the reasons a person cannot sign up.
+
+signUp.action.signUp:
+  en: Sign up
+  es: Inscribirme
+  es_review: true
+  description: The blue button that signs the person up.
+
+signUp.action.signingUp:
+  en: Signing you up
+  es: Inscribiéndote
+  es_review: true
+  description: The Sign up button while it works.
+
+signUp.action.joinWaitlist:
+  en: Join the waitlist
+  es: Unirme a la lista de espera
+  es_review: true
+  description: The blue button on a full shift.
+
+signUp.action.joining:
+  en: Adding you to the waitlist
+  es: Agregándote a la lista de espera
+  es_review: true
+  description: The Join the waitlist button while it works.
+
+signUp.done.title:
+  en: You are signed up.
+  es: Ya estás inscrito.
+  es_review: true
+  description: Shown after a sign-up is confirmed.
+
+signUp.done.email:
+  en: We sent you an email with the details.
+  es: Te enviamos un correo con los detalles.
+  es_review: true
+  description: Shown after a sign-up is confirmed.
+
+signUp.waitlist.title:
+  en: You are on the waitlist.
+  es: Estás en la lista de espera.
+  es_review: true
+  description: Shown after the person joins the waitlist.
+
+signUp.waitlist.place:
+  en: You are number {position} in line.
+  es: Eres el número {position} en la fila.
+  es_review: true
+  description: The person's place on the waitlist.
+
+signUp.waitlist.ahead:
+  plural:
+    one: { en: 1 person is ahead of you., es: Hay 1 persona antes que tú. }
+    other: { en: '{count} people are ahead of you.', es: 'Hay {count} personas antes que tú.' }
+  es_review: true
+  description: How many people are before the person on the waitlist.
+
+signUp.requested:
+  en: We got your request. A coordinator will look at it.
+  es: Recibimos tu pedido. Un coordinador lo va a revisar.
+  es_review: true
+  description: Shown when a sign-up waits for a coordinator.
+
+signUp.signIn.needed:
+  en: Sign in to see shifts and sign up.
+  es: Inicia sesión para ver turnos e inscribirte.
+  es_review: true
+  description: Shown when the person is not signed in.
+
+signUp.signIn.action:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  description: Button that goes to the Sign in page.
+
+signUp.group.title:
+  en: Sign up people in your group
+  es: Inscribe a personas de tu grupo
+  es_review: true
+  description: Heading of the group sign-up part of a shift.
+
+signUp.group.hint:
+  en: Check each person who is coming.
+  es: Marca a cada persona que va a venir.
+  es_review: true
+  description: Hint for the group sign-up boxes.
+
+signUp.group.action:
+  en: Sign them up
+  es: Inscribirlos
+  es_review: true
+  description: Button that signs up the checked group members (3 words or fewer).
+
+signUp.group.working:
+  en: Signing them up
+  es: Inscribiéndolos
+  es_review: true
+  description: The group button while it works.
+
+signUp.group.pickOne:
+  en: Check at least one person.
+  es: Marca al menos a una persona.
+  es_review: true
+  description: Error when no group member is checked.
+
+signUp.group.results:
+  en: What happened for each person
+  es: Lo que pasó con cada persona
+  es_review: true
+  description: Heading over the group sign-up results.
+
+signUp.group.confirmed:
+  en: '{name}: signed up'
+  es: '{name}: inscrito'
+  es_review: true
+  description: One group member was signed up.
+
+signUp.group.waitlisted:
+  en: '{name}: on the waitlist'
+  es: '{name}: en la lista de espera'
+  es_review: true
+  description: One group member went on the waitlist.
+
+signUp.group.requested:
+  en: '{name}: waiting for a coordinator'
+  es: '{name}: esperando a un coordinador'
+  es_review: true
+  description: A group member whose earlier request still waits for a coordinator.
+
+signUp.group.notDone:
+  en: '{name}: not signed up yet'
+  es: '{name}: todavía no está inscrito'
+  es_review: true
+  description: One group member could not be signed up.
+
+signUp.reason.capacityFull:
+  en: This shift is full.
+  es: Este turno está lleno.
+  es_review: true
+  description: Eligibility reason CapacityFull.
+
+signUp.reason.overlap:
+  en: You already have a shift at that time.
+  es: Ya tienes un turno a esa hora.
+  es_review: true
+  description: Eligibility reason Overlap.
+
+signUp.reason.missingWaiver:
+  en: You need to sign the waiver first.
+  es: Primero tienes que firmar el permiso.
+  es_review: true
+  description: Eligibility reason MissingWaiver.
+
+signUp.reason.expiredWaiver:
+  en: Your waiver ran out. Sign it again first.
+  es: Tu permiso venció. Fírmalo de nuevo primero.
+  es_review: true
+  description: Eligibility reason ExpiredWaiver.
+
+signUp.reason.missingTraining:
+  en: You need to finish a training first.
+  es: Primero tienes que terminar una capacitación.
+  es_review: true
+  description: Eligibility reason MissingTraining.
+
+signUp.reason.expiredCredential:
+  en: A card or license you need ran out.
+  es: Una tarjeta o licencia que necesitas venció.
+  es_review: true
+  description: Eligibility reason ExpiredCredential.
+
+signUp.reason.belowMinimumAge:
+  en: You are not old enough for this shift.
+  es: No tienes la edad para este turno.
+  es_review: true
+  description: Eligibility reason BelowMinimumAge.
+
+signUp.reason.guardianRequired:
+  en: A parent or guardian needs to say yes first.
+  es: Primero un padre o tutor tiene que decir que sí.
+  es_review: true
+  description: Eligibility reason GuardianRequired.
+
+signUp.reason.missingSkill:
+  en: This shift needs a skill you have not added.
+  es: Este turno pide una habilidad que no has agregado.
+  es_review: true
+  description: Eligibility reason MissingSkill.
+
+signUp.reason.screeningIncomplete:
+  en: You have steps to finish before you can join.
+  es: Tienes pasos por terminar antes de unirte.
+  es_review: true
+  description: Eligibility reason ScreeningIncomplete.
+
+signUp.reason.backgroundCheckNotClear:
+  en: Your background check is not done yet.
+  es: Tu revisión de antecedentes todavía no está lista.
+  es_review: true
+  description: Eligibility reason BackgroundCheckNotClear.
+
+signUp.reason.doNotPlace:
+  en: Please talk to a coordinator about this shift.
+  es: Por favor habla con un coordinador sobre este turno.
+  es_review: true
+  description: Eligibility reason DoNotPlace.
+
+signUp.reason.shiftClosed:
+  en: This shift is closed.
+  es: Este turno está cerrado.
+  es_review: true
+  description: Eligibility reason ShiftClosed.
+
+signUp.reason.customRule:
+  en: This shift has a rule you don't meet yet. Ask a coordinator.
+  es: Este turno tiene una regla que todavía no cumples. Pregunta a un coordinador.
+  es_review: true
+  description: Eligibility reason CustomRule.
+
+signUp.reasonAction.waiver:
+  en: Sign the waiver
+  es: Firmar el permiso
+  es_review: true
+  description: Link to sign a waiver the shift needs.
+
+signUp.reasonAction.other:
+  en: See what to do
+  es: Ver qué hacer
+  es_review: true
+  description: Link to fix any other reason.

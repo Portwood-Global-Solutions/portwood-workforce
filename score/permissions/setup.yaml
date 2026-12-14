@@ -1,0 +1,10 @@
+# Set up Portwood (score/contracts/setup.yaml, Wizard part) for the Portwood Admin group.
+# The model generator merges this into the admin persona's access.
+# PW_Manage_Setup is the custom permission the Setup service checks before it changes setup
+# (PW_Error_Set_Not_Admin when it is missing). Giving people permission set groups runs in user
+# mode, so the admin also needs Assign Permission Sets, which needs View Setup and Configuration,
+# which needs View Roles and Role Hierarchy.
+grants:
+  admin:
+    customPermissions: [PW_Manage_Setup]
+    userPermissions: [AssignPermissionSets, ViewRoles, ViewSetup]

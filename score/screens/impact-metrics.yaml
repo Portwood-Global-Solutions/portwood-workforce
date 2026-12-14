@@ -1,0 +1,45 @@
+# Screen: Impact metrics, with New metric and Log impact (card IMP-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/impact-metrics/
+key: impact-metrics
+card: IMP-003
+labels: score/labels/impact-metrics.yaml
+article: choose-what-impact-to-count
+routes:
+  - path: /impact/metrics
+    title: impactMetrics.menu.list
+    kind: list
+    menu: { section: reports, label: impactMetrics.menu.list, icon: list }
+    calls:
+      [
+        Impact.listMetrics,
+        Impact.saveMetric,
+        Impact.logImpact,
+        ShiftGeneration.listPrograms,
+        ShiftGeneration.listCalendar
+      ]
+    shows: Every metric by name, 25 a page, with unit, program (or every program), Active or Retired, the total this year, and entries.
+    actions:
+      - id: new
+        button: go
+        opens: New metric form
+        calls: [ShiftGeneration.listPrograms, Impact.saveMetric]
+        fields: [name, unit, programId, showOnPortal]
+        checks: [name and unit required, name at most 80 letters, unit at most 40]
+      - id: log
+        button: plain
+        opens: Log impact form
+        calls: [ShiftGeneration.listCalendar, Impact.logImpact]
+        fields: [metricId, shiftId, amount, entryDate]
+        default: Today, or the shift's day once a shift is picked.
+        checks: [active metrics only, shifts from the last 30 days that have started, amount 0 or more]
+      - id: retire
+        button: plain
+        per_row: true
+        calls: [Impact.saveMetric]
+        note: Saves the metric with active false. There is no Delete; entries stay. A retired metric shows Use again.
+    errors:
+      PW_Error_Imp_Negative_Value: amount
+      PW_Error_Imp_Metric_Inactive: metricId
+      PW_Error_Validation: form
+      PW_Error_Too_Many: form
+      PW_Error_Not_Authorized: form

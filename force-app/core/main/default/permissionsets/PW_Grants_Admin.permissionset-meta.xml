@@ -19,6 +19,10 @@
     </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
+        <name>PW_Manage_Setup</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
         <name>PW_Provider_Intake</name>
     </customPermissions>
     <customSettingAccesses>
@@ -1288,4 +1292,16 @@
         <object>PW_Wizard_Draft__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>AssignPermissionSets</name>
+    </userPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ViewRoles</name>
+    </userPermissions>
+    <userPermissions>
+        <enabled>true</enabled>
+        <name>ViewSetup</name>
+    </userPermissions>
 </PermissionSet>
