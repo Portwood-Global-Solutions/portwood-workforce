@@ -1011,6 +1011,103 @@ const index = {
         }
       ]
     },
+    "place-someone-in-an-ongoing-role": {
+      "title": "Place someone in an ongoing role",
+      "audience": "coordinator",
+      "module": "placements",
+      "cards": [
+        "PLC-002"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_place_someone_in_an_ongoing_role",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Placements",
+          "instruction": "Click People, then Placements, then New placement.",
+          "image": "images/place-someone-in-an-ongoing-role/step-01.png",
+          "alt": "Step 1: The Placements page lists each placement with its dates and status.",
+          "link": "/app/c__PW_Console#/placements",
+          "linkLabel": "Placements"
+        },
+        {
+          "number": 2,
+          "title": "Find the person",
+          "instruction": "Type part of their name or email and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-02.png",
+          "alt": "Step 2: The new placement steps ask who you are placing.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 3,
+          "title": "Pick the person",
+          "instruction": "Pick the right person from the list and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-03.png",
+          "alt": "Step 3: The new placement steps list the people who match.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 4,
+          "title": "Pick the role",
+          "instruction": "Pick the role they will have and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-04.png",
+          "alt": "Step 4: The new placement steps ask what role they will have.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 5,
+          "title": "Pick the supervisor",
+          "instruction": "Pick who on your staff approves their hours, or skip it, and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-05.png",
+          "alt": "Step 5: The new placement steps ask who supervises them.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 6,
+          "title": "Say when they help",
+          "instruction": "Type when they help, like Tuesdays 4 to 6 pm, and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-06.png",
+          "alt": "Step 6: The new placement steps ask when they help and how many hours each week.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 7,
+          "title": "Pick the dates",
+          "instruction": "Pick the first day and the last day, then click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-07.png",
+          "alt": "Step 7: The new placement steps ask when it starts and ends.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 8,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/place-someone-in-an-ongoing-role/step-08.png",
+          "alt": "Step 8: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 9,
+          "title": "End a placement",
+          "instruction": "On Placements, click End on the row, pick why it is ending, and click End placement.",
+          "image": "images/place-someone-in-an-ongoing-role/step-09.png",
+          "alt": "Step 9: The End box asks for the last day and why it is ending.",
+          "link": "/app/c__PW_Console#/placements",
+          "linkLabel": "Placements"
+        }
+      ]
+    },
     "plan-a-recurring-schedule": {
       "title": "Plan a recurring schedule",
       "audience": "coordinator",
@@ -1617,6 +1714,46 @@ const index = {
       {
         "slug": "see-a-person-schedule-in-the-console",
         "step": 2
+      }
+    ],
+    "/app/c__PW_Console#/placements": [
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 1
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 9
+      }
+    ],
+    "/app/c__PW_Console#/placements/new": [
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 2
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 3
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 4
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 5
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 6
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 7
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 8
       }
     ],
     "/app/c__PW_Console#/programs": [
