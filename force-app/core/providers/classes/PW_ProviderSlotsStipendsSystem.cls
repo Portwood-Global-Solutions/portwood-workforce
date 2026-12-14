@@ -15,11 +15,19 @@
  * identity, which the service passes in; an assignment Id from the client is used only after this
  * class has checked that the assignment is that Contact's own. Payout Request ID and Over Yearly
  * Limit are read-only for every permission set (systemManaged in the score), so staff cannot forge a
- * Correlation ID or clear the yearly limit flag; the service inserts Payouts here only under a batch
- * the coordinator just saved in user mode, and each event carries only that Payout's Id and amount.
- * Results come in as the user the adapter runs as, who holds no Payout access: the service lets only
- * a holder of the `PW_Provider_Intake` custom permission reach `recordResults`, and a result is
- * stored only when its Correlation ID matches an open Payout and its status is an allowed next step.
+ * Correlation ID or clear the yearly limit flag.
+ *
+ * A32 (RT-20, RT-24): Payout Batches and Payouts are Read only for every permission set, so a person
+ * can neither mark a paid batch Failed nor delete it to have the period paid again. The service
+ * saves a batch, its Payouts, and their links to claims and Assignments here only for a holder of
+ * the `PW_Manage_Payouts` custom permission; the batch's unique Covered Period refuses a second
+ * build of a period. Nothing is sent when a batch is built: approving it saves one Outgoing Provider
+ * Request per Payout through `PW_ProviderRequestOutbox`, which the outbox's change-event trigger
+ * sends, so no person publishes the event. Results come in as the user the adapter runs as, who
+ * holds no Payout access: the service lets only a holder of the `PW_Provider_Intake` custom
+ * permission reach `recordResults`, and a result is stored only when its Correlation ID matches an
+ * open Payout and its status is an allowed next step. A failed Payout frees its claims and
+ * Assignments, so the next batch pays them.
  */
 public without sharing class PW_ProviderSlotsStipendsSystem {
     /** Expense Claims: Status, Person, and Date change only through Portwood; a new claim starts Submitted. */
@@ -32,10 +40,11 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         PW_Expense_Claim__c.PW_Status__c,
         'Submitted'
     );
-    private static final String SLOT = 'Stipend';
     private static final String RECEIPT_TITLE = 'Receipt ';
     private static final String LABEL_NO_MILEAGE_RULE = 'PW_Error_Prv_No_Mileage_Rule';
     private static final String PER_MILE = 'Per Mile';
+    private static final String SLOT = 'Stipend';
+    private static final String SEND = 'Send';
     private static final String PENDING = 'Pending';
     private static final String SENT = 'Sent';
     private static final String PAID = 'Paid';
@@ -59,6 +68,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         false => PW_Exception.LABEL_VALIDATION
     };
     private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
+    private static final String LABEL_PERIOD_TAKEN = 'PW_Error_Prv_Period_Taken';
 
     /**
      * What a claim is worth. A mileage claim is always miles times the rate of the Per Mile rule in
@@ -210,48 +220,64 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
     }
 
     /**
-     * Ties approved claims to the payouts that repay them. Payout is system-managed, so no person
-     * moves a claim into or out of a payout.
-     * @param claims the claims, each with its Payout set
+     * Saves a new Draft payout batch. Its Covered Period is unique, so a second build of the same
+     * period, even at the same moment, is refused.
+     * @param batch the batch, not yet saved
      */
-    public static void linkClaims(List<PW_Expense_Claim__c> claims) {
-        List<PW_Expense_Claim__c> links = new List<PW_Expense_Claim__c>();
-        for (PW_Expense_Claim__c claim : claims) {
-            links.add(new PW_Expense_Claim__c(Id = claim.Id, PW_Payout__c = claim.PW_Payout__c));
+    public static void saveBatch(PW_Payout_Batch__c batch) {
+        try {
+            Database.insert(batch, AccessLevel.SYSTEM_MODE);
+        } catch (DmlException error) {
+            if (error.getDmlType(0) == StatusCode.DUPLICATE_VALUE) {
+                throw PW_Exception.validation(LABEL_PERIOD_TAKEN, 'A batch for this period exists');
+            }
+            throw error;
         }
+    }
+
+    /**
+     * Saves the Payouts of a batch just saved. Nothing is sent until the batch is approved.
+     * @param payouts the payouts, not yet saved
+     */
+    public static void savePayouts(List<PW_Payout__c> payouts) {
+        if (!payouts.isEmpty()) {
+            Database.insert(payouts, AccessLevel.SYSTEM_MODE);
+        }
+    }
+
+    /**
+     * Points claims and Assignments at the Payout that pays them (Payout, Stipend Paid In).
+     * @param links the claims and Assignments, each with only its Id and its payout link
+     */
+    public static void link(List<SObject> links) {
         if (!links.isEmpty()) {
             Database.update(links, AccessLevel.SYSTEM_MODE);
         }
     }
 
     /**
-     * Saves new Payouts, each with a fresh Correlation ID as its Request ID and its Over Yearly
-     * Limit flag, and publishes a payout request for each.
-     * @param payouts the payouts, not yet saved
-     * @param adapter the adapter that fills the slot
+     * Saves an approved batch, and sends its payouts: each gets a fresh Correlation ID as its Request
+     * ID, saved with the batch in one statement, and one Outgoing Provider Request (Action Send),
+     * which the outbox's change-event trigger sends. The request carries only the payout's Id and
+     * amount.
+     * @param batch the batch, with its approval fields
+     * @param sent the payouts to send
      */
-    public static void payOut(List<PW_Payout__c> payouts, String adapter) {
-        if (payouts.isEmpty()) {
-            return;
-        }
-        for (PW_Payout__c payout : payouts) {
-            payout.PW_Request_Id__c = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
-        }
-        Database.insert(payouts, AccessLevel.SYSTEM_MODE);
-        List<PW_Provider_Request__e> events = new List<PW_Provider_Request__e>();
-        for (PW_Payout__c payout : payouts) {
-            events.add(
-                new PW_Provider_Request__e(
-                    PW_Slot__c = SLOT,
-                    PW_Adapter_Name__c = adapter,
-                    PW_Action__c = 'Payout',
-                    PW_Record_Id__c = payout.Id,
-                    PW_Correlation_Id__c = payout.PW_Request_Id__c,
-                    PW_Payload_Json__c = JSON.serialize(new Map<String, Object>{ 'amount' => payout.PW_Amount__c })
+    public static void approve(PW_Payout_Batch__c batch, List<PW_Payout__c> sent) {
+        List<SObject> changes = new List<SObject>{ batch };
+        List<PW_ProviderRequestOutbox.Request> requests = new List<PW_ProviderRequestOutbox.Request>();
+        for (PW_Payout__c payout : sent) {
+            PW_ProviderRequestOutbox.Request request = PW_ProviderRequestOutbox.request(
+                    SLOT,
+                    SEND,
+                    new Map<String, Object>{ 'amount' => payout.PW_Amount__c }
                 )
-            );
+                .about(payout.Id);
+            requests.add(request);
+            changes.add(new PW_Payout__c(Id = payout.Id, PW_Request_Id__c = request.correlationId));
         }
-        EventBus.publish(events);
+        Database.update(changes, AccessLevel.SYSTEM_MODE);
+        PW_ProviderRequestOutbox.save(requests);
     }
 
     /**
@@ -283,6 +309,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         private final List<PW_Payout__c> changes = new List<PW_Payout__c>();
         private final List<PW_RecordResultDto> changeRows = new List<PW_RecordResultDto>();
         private final List<PW_Payout__c> matched = new List<PW_Payout__c>();
+        private final List<SObject> freed = new List<SObject>();
 
         private Intake(List<PW_PayoutResultDto> items) {
             this.items = items;
@@ -302,7 +329,9 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
                     PW_Contact__c,
                     PW_Payout_Batch__c,
                     PW_Request_Id__c,
-                    PW_Provider_Ref__c
+                    PW_Provider_Ref__c,
+                    (SELECT Id FROM PW_Expense_Claims__r),
+                    (SELECT Id FROM PW_Paid_Assignments__r)
                 FROM PW_Payout__c
                 WHERE PW_Request_Id__c IN :keys
                 WITH SYSTEM_MODE
@@ -321,7 +350,11 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
                 if (saved[i].isSuccess()) {
                     batchIds.add(matched[i].PW_Payout_Batch__c);
                     addMessage(matched[i], changes[i].PW_Status__c);
+                    free(matched[i], changes[i].PW_Status__c);
                 }
+            }
+            if (!freed.isEmpty()) {
+                Database.update(freed, AccessLevel.SYSTEM_MODE);
             }
             Database.update(batchUpdates(batchIds), false, AccessLevel.SYSTEM_MODE);
             return recorded;
@@ -371,6 +404,19 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
             return INVALID_IF_FALSE.get((item.providerReference?.length() ?? 0) <= 255);
         }
 
+        // A failed payout clears the payout link on its claims and Assignments, so the next batch pays them.
+        private void free(PW_Payout__c payout, String status) {
+            if (status != FAILED) {
+                return;
+            }
+            for (PW_Expense_Claim__c claim : payout.PW_Expense_Claims__r) {
+                freed.add(new PW_Expense_Claim__c(Id = claim.Id, PW_Payout__c = null));
+            }
+            for (PW_Assignment__c shift : payout.PW_Paid_Assignments__r) {
+                freed.add(new PW_Assignment__c(Id = shift.Id, PW_Payout__c = null));
+            }
+        }
+
         private void addMessage(PW_Payout__c payout, String status) {
             if (status != PAID) {
                 return;
@@ -385,12 +431,14 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
             recorded.sends.add(message);
         }
 
+        // A batch is Completed once every payout it sent has a result, and Failed only when none was
+        // paid. A payout held over the yearly limit was never sent, so it does not keep the batch open.
         private List<PW_Payout_Batch__c> batchUpdates(Set<Id> batchIds) {
             Map<Id, Set<String>> statusesByBatch = new Map<Id, Set<String>>();
             for (PW_Payout__c payout : [
                 SELECT PW_Payout_Batch__c, PW_Status__c
                 FROM PW_Payout__c
-                WHERE PW_Payout_Batch__c IN :batchIds
+                WHERE PW_Payout_Batch__c IN :batchIds AND PW_Request_Id__c != NULL
                 WITH SYSTEM_MODE
                 LIMIT 10000
             ]) {
@@ -403,8 +451,8 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
                 Set<String> statuses = statusesByBatch.get(batchId);
                 Set<String> open = new Set<String>(statuses);
                 open.retainAll(OPEN_STATUSES);
-                String settled = new Map<Boolean, String>{ true => FAILED, false => 'Completed' }
-                    .get(statuses.contains(FAILED));
+                String settled = new Map<Boolean, String>{ true => 'Completed', false => FAILED }
+                    .get(statuses.contains(PAID));
                 batches.add(
                     new PW_Payout_Batch__c(
                         Id = batchId,

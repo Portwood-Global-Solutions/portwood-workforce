@@ -18,6 +18,16 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     public static final Integer MAX_ITEMS = 200;
     /** The custom permission an adapter's user needs to store results. */
     public static final String INTAKE_PERMISSION = 'PW_Provider_Intake';
+    /** The custom permission that builds and approves payout batches (A32, RT-20, RT-24). */
+    public static final String MANAGE_PAYOUTS = 'PW_Manage_Payouts';
+    private static final String DRAFT = 'Draft';
+    private static final String SEND = 'Send';
+    private static final Set<String> OVER_LIMIT_CHOICES = new Set<String>{ 'Hold', SEND };
+    /** The Over Yearly Limit values a batch approval holds back: none when Send is chosen, else the flagged ones. */
+    private static final Map<Boolean, Set<Boolean>> HELD_BY_SEND = new Map<Boolean, Set<Boolean>>{
+        true => new Set<Boolean>(),
+        false => new Set<Boolean>{ true }
+    };
 
     private static final String MILEAGE = 'Mileage';
     private static final Set<String> KINDS = new Set<String>{ MILEAGE, 'Supplies', 'Meals', 'Other' };
@@ -78,6 +88,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     private static final String LABEL_NOT_READY = 'PW_Error_Prv_Slot_Not_Ready';
     private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
     private static final String LABEL_NEEDS_NOTE = 'PW_Error_Prv_Needs_Note';
+    private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
     private static final String LOG_SOURCE = 'PW_ProviderSlotsStipendsService';
     private static final PW_ProviderSlotsStipendsSelector SELECTOR = new PW_ProviderSlotsStipendsSelector();
 
@@ -165,16 +176,19 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     }
 
     /**
-     * Gathers the approved claims in a period that no payout has repaid, and the Per Hour and Per
-     * Shift stipends earned on attended shifts with approved hours in the period, into one Draft
-     * batch with one Pending payout per person, and publishes a payout request for each. Each shift
-     * is paid by the rule for its role, else the rule for its program, in effect on the shift's day;
-     * a shift on a day an earlier batch already covers is not paid again. A payout that takes the
-     * person past the Yearly Stipend Limit for the period's year has Over Yearly Limit checked.
+     * Gathers the approved claims dated up to the period's end that no payout has repaid, and the Per
+     * Hour and Per Shift stipends earned on attended shifts up to the period's end with approved
+     * hours and no Stipend Paid In, into one Draft batch with one Pending payout per person, and
+     * points each claim and Assignment at its payout. Nothing is sent until the batch is approved.
+     * Only a holder of PW_Manage_Payouts may build one, and a period is built once. Each shift is paid
+     * by the rule for its role, else the rule for its program, in effect on the shift's day. A
+     * payout that takes the person past the Yearly Stipend Limit for the period's year has Over
+     * Yearly Limit checked.
      * @param range the period
      * @return the batch
      */
     public PW_PayoutBatchViewDto buildPayoutBatch(PW_DateRangeDto range) {
+        require(FeatureManagement.checkPermission(MANAGE_PAYOUTS), PW_Exception.LABEL_NOT_AUTHORIZED);
         require(range?.startDate != null, PW_Exception.LABEL_VALIDATION);
         require(range.endDate != null, PW_Exception.LABEL_VALIDATION);
         require(range.endDate >= range.startDate, PW_Exception.LABEL_VALIDATION);
@@ -182,9 +196,31 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     }
 
     /**
+     * Approves a Draft payout batch and sends it: one Outgoing Provider Request (Action Send) per
+     * Pending payout, which the outbox's change-event trigger sends. Payouts over the Yearly Stipend
+     * Limit are held, staying Pending and unsent, unless overLimit is Send, which needs a note, kept
+     * as Approval Note. Only a holder of PW_Manage_Payouts may approve.
+     * @param batchId the batch
+     * @param overLimit Hold or Send
+     * @param note why payouts over the limit are sent; at most 255 characters
+     * @return the batch
+     */
+    public PW_PayoutBatchViewDto approvePayoutBatch(Id batchId, String overLimit, String note) {
+        require(FeatureManagement.checkPermission(MANAGE_PAYOUTS), PW_Exception.LABEL_NOT_AUTHORIZED);
+        require(OVER_LIMIT_CHOICES.contains(overLimit), PW_Exception.LABEL_VALIDATION);
+        require((note?.length() ?? 0) <= 255, PW_Exception.LABEL_VALIDATION);
+        require(batchId?.getSObjectType() == PW_Payout_Batch__c.SObjectType, LABEL_NOT_FOUND);
+        List<PW_Payout_Batch__c> found = SELECTOR.selectBatchForUpdate(batchId);
+        require(!found.isEmpty(), LABEL_NOT_FOUND);
+        require(found[0].PW_Status__c == DRAFT, LABEL_BAD_CHANGE);
+        readyAdapter();
+        return new Approval(found[0], overLimit == SEND, note).run();
+    }
+
+    /**
      * A CSV of a payout batch for the org's accounts payable tool, saved as a file on the batch.
-     * It holds the payout number, person, amount, status, yearly limit flag, and Request ID; no
-     * bank or tax details.
+     * It holds the payout number, person, amount, status, and yearly limit flag; no Request ID
+     * (A32, RT-29), and no bank or tax details.
      * @param batchId the batch
      * @return the file
      */
@@ -197,8 +233,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             csvCell(PW_Payout__c.PW_Contact__c.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Amount__c.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Status__c.getDescribe().getLabel()),
-            csvCell(PW_Payout__c.PW_Over_Year_Limit__c.getDescribe().getLabel()),
-            csvCell(PW_Payout__c.PW_Request_Id__c.getDescribe().getLabel())
+            csvCell(PW_Payout__c.PW_Over_Year_Limit__c.getDescribe().getLabel())
         };
         List<String> lines = new List<String>{ String.join(header, ',') };
         for (PW_Payout__c payout : found[0].PW_Payouts__r) {
@@ -209,8 +244,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                         csvCell(payout.PW_Contact__r?.Name),
                         csvCell(String.valueOf(payout.PW_Amount__c?.setScale(2))),
                         csvCell(payout.PW_Status__c),
-                        csvCell(String.valueOf(payout.PW_Over_Year_Limit__c)),
-                        csvCell(payout.PW_Request_Id__c)
+                        csvCell(String.valueOf(payout.PW_Over_Year_Limit__c))
                     },
                     ','
                 )
@@ -235,7 +269,9 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
      * Stores payout results from the org's payment tool. Only a holder of the `PW_Provider_Intake`
      * custom permission may call it. Each result must bring back the Correlation ID of an open
      * Payout and move it to an allowed next status; one bad result never stops the others. A Paid
-     * result sends PW_Payout_Paid. A batch whose payouts are all paid is Completed.
+     * result sends PW_Payout_Paid. A Failed payout frees its claims and Assignments for the next
+     * batch. A batch is Completed once every payout it sent has a result, and Failed only when none
+     * was paid.
      * @param results the results, at most 200
      * @return one outcome per result, in order
      */
@@ -462,6 +498,55 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         }
     }
 
+    /** One call to approvePayoutBatch. */
+    private inherited sharing class Approval {
+        private final PW_Payout_Batch__c batch;
+        private final Boolean sendOverLimit;
+        private final String note;
+
+        private Approval(PW_Payout_Batch__c batch, Boolean sendOverLimit, String note) {
+            this.batch = batch;
+            this.sendOverLimit = sendOverLimit;
+            this.note = note;
+        }
+
+        // Every payout of a Draft batch is Pending. Sending over the limit needs a note, kept on the batch.
+        private PW_PayoutBatchViewDto run() {
+            require(!sendOverLimit || String.isNotBlank(note), LABEL_NEEDS_NOTE);
+            List<PW_Payout__c> payouts = SELECTOR.selectPayoutsOfBatch(batch.Id);
+            Set<Boolean> held = HELD_BY_SEND.get(sendOverLimit);
+            Map<Boolean, List<PW_Payout__c>> byHeld = new Map<Boolean, List<PW_Payout__c>>{
+                true => new List<PW_Payout__c>(),
+                false => new List<PW_Payout__c>()
+            };
+            PW_PayoutBatchViewDto view = new PW_PayoutBatchViewDto();
+            view.total = 0;
+            view.overYearLimit = 0;
+            for (PW_Payout__c payout : payouts) {
+                view.total += payout.PW_Amount__c ?? 0;
+                view.overYearLimit += ONE_IF.get(payout.PW_Over_Year_Limit__c);
+                byHeld.get(held.contains(payout.PW_Over_Year_Limit__c)).add(payout);
+            }
+            PW_ProviderSlotsStipendsSystem.approve(
+                new PW_Payout_Batch__c(
+                    Id = batch.Id,
+                    PW_Status__c = APPROVED,
+                    PW_Approved_By__c = UserInfo.getUserId(),
+                    PW_Approved_On__c = Datetime.now(),
+                    PW_Approval_Note__c = note
+                ),
+                byHeld.get(false)
+            );
+            view.batchId = batch.Id;
+            view.range = new PW_DateRangeDto();
+            view.range.startDate = batch.PW_Period_Start__c;
+            view.range.endDate = batch.PW_Period_End__c;
+            view.payouts = payouts.size();
+            view.status = APPROVED;
+            return view;
+        }
+    }
+
     /** One call to buildPayoutBatch. */
     private inherited sharing class Batch {
         private final PW_DateRangeDto range;
@@ -471,8 +556,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         }
 
         private PW_PayoutBatchViewDto run(String adapter) {
-            List<PW_Expense_Claim__c> claims = SELECTOR.selectApprovedClaims(range.startDate, range.endDate);
-            ShiftPay shiftPay = new ShiftPay(range);
+            List<PW_Expense_Claim__c> claims = SELECTOR.selectUnpaidClaimsForUpdate(range.endDate);
+            ShiftPay shiftPay = new ShiftPay(range.endDate);
             Map<Id, Decimal> owed = shiftPay.owed.clone();
             for (PW_Expense_Claim__c claim : claims) {
                 owed.put(claim.PW_Contact__c, (owed.get(claim.PW_Contact__c) ?? 0) + (claim.PW_Amount__c ?? 0));
@@ -482,10 +567,11 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                 Name = String.valueOf(range.startDate) + ' - ' + String.valueOf(range.endDate),
                 PW_Period_Start__c = range.startDate,
                 PW_Period_End__c = range.endDate,
-                PW_Status__c = 'Draft',
+                PW_Covered_Period__c = String.valueOf(range.startDate) + '/' + String.valueOf(range.endDate),
+                PW_Status__c = DRAFT,
                 PW_Provider__c = adapter
             );
-            Database.insert(batch, AccessLevel.USER_MODE);
+            PW_ProviderSlotsStipendsSystem.saveBatch(batch);
             Map<Id, PW_Payout__c> byContact = new Map<Id, PW_Payout__c>();
             PW_PayoutBatchViewDto view = view(batch, owed.size());
             for (Id contactId : owed.keySet()) {
@@ -505,11 +591,15 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                     )
                 );
             }
-            PW_ProviderSlotsStipendsSystem.payOut(byContact.values(), adapter);
+            PW_ProviderSlotsStipendsSystem.savePayouts(byContact.values());
+            List<SObject> links = new List<SObject>();
             for (PW_Expense_Claim__c claim : claims) {
-                claim.PW_Payout__c = byContact.get(claim.PW_Contact__c).Id;
+                links.add(new PW_Expense_Claim__c(Id = claim.Id, PW_Payout__c = byContact.get(claim.PW_Contact__c).Id));
             }
-            PW_ProviderSlotsStipendsSystem.linkClaims(claims);
+            for (PW_Assignment__c shift : shiftPay.paid) {
+                links.add(new PW_Assignment__c(Id = shift.Id, PW_Payout__c = byContact.get(shift.PW_Contact__c).Id));
+            }
+            PW_ProviderSlotsStipendsSystem.link(links);
             return view;
         }
 
@@ -525,26 +615,28 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         }
     }
 
-    /** Per Hour and Per Shift stipends for a period, from approved hours on attended shifts (D4). */
+    /**
+     * Per Hour and Per Shift stipends owed up to a day, from approved hours on attended shifts with no
+     * Stipend Paid In (D4, A32).
+     */
     private inherited sharing class ShiftPay {
         private final Map<Id, Decimal> owed = new Map<Id, Decimal>();
         private final Map<Id, Decimal> hours = new Map<Id, Decimal>();
+        private final List<PW_Assignment__c> paid = new List<PW_Assignment__c>();
 
-        private ShiftPay(PW_DateRangeDto range) {
-            List<PW_Assignment__c> shifts = SELECTOR.selectPaidShifts(range.startDate, range.endDate);
-            List<PW_Stipend_Rule__c> rules = shifts.isEmpty()
-                ? new List<PW_Stipend_Rule__c>()
-                : SELECTOR.selectShiftRules(range.startDate, range.endDate);
-            if (rules.isEmpty()) {
-                return;
-            }
-            List<PW_Payout_Batch__c> earlier = SELECTOR.selectOverlappingBatches(range.startDate, range.endDate);
+        private ShiftPay(Date endDate) {
+            List<PW_Assignment__c> shifts = SELECTOR.selectUnpaidShiftsForUpdate(endDate);
+            // The rules are read from the oldest shift's day.
+            Date earliest = endDate;
             for (PW_Assignment__c shift : shifts) {
                 Date day = shift.PW_Shift__r.PW_Start__c.date();
-                PW_Stipend_Rule__c rule = ruleFor(shift, day, rules);
-                if (rule != null && !coveredBefore(day, earlier)) {
-                    add(shift, rule);
-                }
+                earliest = day < earliest ? day : earliest;
+            }
+            List<PW_Stipend_Rule__c> rules = shifts.isEmpty()
+                ? new List<PW_Stipend_Rule__c>()
+                : SELECTOR.selectShiftRules(earliest, endDate);
+            for (PW_Assignment__c shift : shifts) {
+                pay(shift, ruleFor(shift, shift.PW_Shift__r.PW_Start__c.date(), rules));
             }
         }
 
@@ -565,26 +657,18 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             return byProgram;
         }
 
-        private Boolean coveredBefore(Date day, List<PW_Payout_Batch__c> earlier) {
-            for (PW_Payout_Batch__c batch : earlier) {
-                if (batch.PW_Period_Start__c <= day && batch.PW_Period_End__c >= day) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         // A Per Hour rule pays the shift's approved hours; a Per Shift rule pays the shift once.
-        private void add(PW_Assignment__c shift, PW_Stipend_Rule__c rule) {
+        private void pay(PW_Assignment__c shift, PW_Stipend_Rule__c rule) {
             Id contactId = shift.PW_Contact__c;
-            Decimal amount = rule.PW_Rate__c ?? 0;
-            if (rule.PW_Rate_Type__c == 'Per Hour') {
+            Decimal amount = rule?.PW_Rate__c ?? 0;
+            if (rule?.PW_Rate_Type__c == 'Per Hour') {
                 Decimal worked = shift.PW_Hours__c ?? 0;
                 amount = (amount * worked).setScale(2, RoundingMode.HALF_UP);
                 hours.put(contactId, (hours.get(contactId) ?? 0) + worked);
             }
             if (amount > 0) {
                 owed.put(contactId, (owed.get(contactId) ?? 0) + amount);
+                paid.add(shift);
             }
         }
     }

@@ -120,23 +120,6 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
     }
 
     /**
-     * Earlier batches, other than failed ones, whose period overlaps a period. Shifts on their days
-     * were already paid.
-     * @param startDate the first day
-     * @param endDate the last day
-     * @return the batches with their periods
-     */
-    public List<PW_Payout_Batch__c> selectOverlappingBatches(Date startDate, Date endDate) {
-        return [
-            SELECT Id, PW_Period_Start__c, PW_Period_End__c
-            FROM PW_Payout_Batch__c
-            WHERE PW_Status__c != :FAILED AND PW_Period_Start__c <= :endDate AND PW_Period_End__c >= :startDate
-            WITH USER_MODE
-            LIMIT :MAX_ROWS
-        ];
-    }
-
-    /**
      * What each person has been paid, or is being paid, in batches that end in a year. Failed
      * payouts do not count.
      * @param contactIds the people
@@ -250,6 +233,85 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
     }
 
     /**
+     * Approved claims dated up to a day that no payout has repaid yet, locked so two builds cannot
+     * pay the same claim (A32, RT-20). A claim left out of an earlier batch, or freed by a failed
+     * payout, is picked up.
+     * @param endDate the period's last day
+     * @return the claims
+     */
+    public List<PW_Expense_Claim__c> selectUnpaidClaimsForUpdate(Date endDate) {
+        return [
+            SELECT Id, PW_Contact__c, PW_Amount__c
+            FROM PW_Expense_Claim__c
+            WHERE PW_Status__c = :APPROVED AND PW_Payout__c = NULL AND PW_Spent_On__c <= :endDate
+            WITH USER_MODE
+            LIMIT :MAX_ROWS
+            FOR UPDATE
+        ];
+    }
+
+    /**
+     * Attended assignments with approved hours on shifts that start up to a day, with no Stipend Paid
+     * In, locked so two builds cannot pay the same shift (A32, RT-20).
+     * @param endDate the period's last day
+     * @return the assignments with their hours, shift start, role, and program
+     */
+    public List<PW_Assignment__c> selectUnpaidShiftsForUpdate(Date endDate) {
+        Datetime toTime = Datetime.newInstance(endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
+        return [
+            SELECT
+                Id,
+                PW_Contact__c,
+                PW_Hours__c,
+                PW_Shift__r.PW_Start__c,
+                PW_Shift__r.PW_Role__c,
+                PW_Shift__r.PW_Role__r.PW_Program__c
+            FROM PW_Assignment__c
+            WHERE
+                PW_Contact__c != NULL
+                AND PW_Payout__c = NULL
+                AND PW_Status__c IN :ATTENDED
+                AND PW_Hours_Status__c = :APPROVED
+                AND PW_Shift__r.PW_Start__c < :toTime
+            WITH USER_MODE
+            LIMIT :MAX_ROWS
+            FOR UPDATE
+        ];
+    }
+
+    /**
+     * A payout batch, locked so two approvals cannot send it twice.
+     * @param batchId the batch
+     * @return the batch with its status and period, or an empty list when it is not there
+     */
+    public List<PW_Payout_Batch__c> selectBatchForUpdate(Id batchId) {
+        return [
+            SELECT Id, Name, PW_Status__c, PW_Period_Start__c, PW_Period_End__c
+            FROM PW_Payout_Batch__c
+            WHERE Id = :batchId
+            WITH USER_MODE
+            LIMIT 1
+            FOR UPDATE
+        ];
+    }
+
+    /**
+     * The payouts of a batch, for its approval.
+     * @param batchId the batch
+     * @return the payouts with their person, amount, status, and yearly limit flag
+     */
+    public List<PW_Payout__c> selectPayoutsOfBatch(Id batchId) {
+        return [
+            SELECT Id, PW_Contact__c, PW_Amount__c, PW_Status__c, PW_Over_Year_Limit__c
+            FROM PW_Payout__c
+            WHERE PW_Payout_Batch__c = :batchId
+            WITH USER_MODE
+            ORDER BY Name
+            LIMIT :MAX_ROWS
+        ];
+    }
+
+    /**
      * A payout batch with its payouts, for the CSV.
      * @param batchId the batch
      * @return the batch, or an empty list when it is not there
@@ -260,7 +322,7 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
                 Id,
                 Name,
                 (
-                    SELECT Name, PW_Contact__r.Name, PW_Amount__c, PW_Status__c, PW_Over_Year_Limit__c, PW_Request_Id__c
+                    SELECT Name, PW_Contact__r.Name, PW_Amount__c, PW_Status__c, PW_Over_Year_Limit__c
                     FROM PW_Payouts__r
                     ORDER BY Name
                 )

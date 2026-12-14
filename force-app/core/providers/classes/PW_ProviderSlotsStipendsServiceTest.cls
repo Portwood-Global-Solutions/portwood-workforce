@@ -1,7 +1,8 @@
 /**
  * Tests for PW_ProviderSlotsStipendsService: a volunteer's own claims, on their own assignments
  * only, priced by Portwood, with receipts checked by their bytes and claims rate limited, the staff
- * review with the Yearly Stipend Limit, payout batches with their requests and CSV,
+ * review with the Yearly Stipend Limit, payout batches built once per period by a payout manager,
+ * sending nothing, and their CSV without Request IDs,
  * and payout results stored only against the Correlation ID of an open Payout, as an allowed next
  * step, by a holder of the PW_Provider_Intake custom permission. The Slots part and Messaging are
  * test doubles.
@@ -492,15 +493,46 @@ private class PW_ProviderSlotsStipendsServiceTest {
         Date lastMonth = Date.today().toStartOfMonth().addMonths(-1);
         claims(new List<Contact>{ people[0], people[0], people[1] }, 'Approved', lastMonth.addDays(3));
         PW_Expense_Claim__c thisMonth = claims(new List<Contact>{ people[2] }, 'Approved', Date.today())[0];
+        // Repaid by a payout whose batch later failed: a claim with a Payout is never gathered again (A32).
+        Id failedBatch = PW_TestDataFactoryProviderSlots.payoutBatch()
+                .insertRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{ PW_Payout_Batch__c.PW_Status__c => 'Failed' }
+                    }
+                )[0]
+            .Id;
+        PW_TestDataFactoryProviderSlots.expenseClaim()
+            .insertRows(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{
+                        PW_Expense_Claim__c.PW_Contact__c => people[2].Id,
+                        PW_Expense_Claim__c.PW_Category__c => 'Supplies',
+                        PW_Expense_Claim__c.PW_Amount__c => claimAmount,
+                        PW_Expense_Claim__c.PW_Spent_On__c => lastMonth.addDays(3),
+                        PW_Expense_Claim__c.PW_Status__c => 'Approved',
+                        PW_Expense_Claim__c.PW_Payout__c => PW_TestDataFactoryProviderSlots.payout()
+                            .withPayoutBatch(failedBatch)
+                            .withContact(people[2].Id)
+                            .insertOne()
+                            .Id
+                    }
+                }
+            );
         PW_PayoutBatchViewDto view;
+        Integer queries;
         Integer statements;
+        String taken;
         System.runAs(staff('PW_Admin')) {
             Test.startTest();
             view = SERVICE.buildPayoutBatch(lastMonth());
+            queries = Limits.getQueries();
             statements = Limits.getDmlStatements();
             Test.stopTest();
+            taken = batchRefusal(lastMonth());
         }
-        Assert.isTrue(statements <= 4, 'Batch, payouts, publish, claims: ' + statements);
+        Assert.isTrue(queries <= 6, 'At most 6 SOQL queries: ' + queries);
+        Assert.isTrue(statements <= 4, 'Batch, payouts, links: ' + statements);
+        Assert.areEqual('PW_Error_Prv_Period_Taken', taken, 'A period is built once');
         Assert.areEqual(2, view.payouts, 'One payout per person');
         Assert.areEqual(60, view.total, 'The total');
         Assert.areEqual('Draft', view.status, 'A draft');
@@ -512,10 +544,22 @@ private class PW_ProviderSlotsStipendsServiceTest {
             WITH SYSTEM_MODE
         ];
         Assert.areEqual(40, payouts[0].PW_Amount__c, 'Two claims for one person');
-        Assert.isNotNull(payouts[0].PW_Request_Id__c, 'With a Correlation ID');
+        Assert.isNull(payouts[0].PW_Request_Id__c, 'Nothing is sent until the batch is approved (A32)');
+        Assert.areEqual(0, [SELECT COUNT() FROM PW_Provider_Outbox__c WITH SYSTEM_MODE], 'No provider request saved');
+        Assert.areEqual(
+            String.valueOf(lastMonth().startDate) + '/' + String.valueOf(lastMonth().endDate),
+            [SELECT PW_Covered_Period__c FROM PW_Payout_Batch__c WHERE Id = :view.batchId WITH SYSTEM_MODE]
+            .PW_Covered_Period__c,
+            'Covered Period is the first and last day'
+        );
         Assert.areEqual(
             3,
-            [SELECT COUNT() FROM PW_Expense_Claim__c WHERE PW_Payout__c != NULL WITH SYSTEM_MODE],
+            [
+                SELECT COUNT()
+                FROM PW_Expense_Claim__c
+                WHERE PW_Payout__r.PW_Payout_Batch__c = :view.batchId
+                WITH SYSTEM_MODE
+            ],
             'Last month claims point at payouts'
         );
         Assert.isNull(
@@ -578,12 +622,16 @@ private class PW_ProviderSlotsStipendsServiceTest {
             stipendSlotOn = false;
             refusals.add(batchRefusal(lastMonth()));
         }
+        System.runAs(staff('PW_Event_Staff')) {
+            refusals.add(batchRefusal(lastMonth()));
+        }
         Assert.areEqual(
             new List<String>{
                 'PW_Error_Validation',
                 'PW_Error_Validation',
                 'PW_Error_Validation',
-                'PW_Error_Prv_Slot_Not_Ready'
+                'PW_Error_Prv_Slot_Not_Ready',
+                'PW_Error_Not_Authorized'
             },
             refusals,
             'Each refused'
@@ -618,6 +666,8 @@ private class PW_ProviderSlotsStipendsServiceTest {
         Assert.areEqual(3, lines.size(), 'A header and two payouts');
         Assert.isTrue(csv.contains('"30.00"'), 'With the amounts');
         Assert.isTrue(csv.contains('\'=SUM(A1)'), 'A formula is kept as text');
+        Assert.isFalse(csv.contains('key-'), 'No Request ID anywhere (A32, RT-29)');
+        Assert.isFalse(csv.contains(PW_Payout__c.PW_Request_Id__c.getDescribe().getLabel()), 'No Request ID column');
         Assert.areEqual('PW_Error_Not_Found', refused, 'Not a batch');
     }
 

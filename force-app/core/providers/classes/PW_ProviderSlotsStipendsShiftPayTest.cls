@@ -107,8 +107,8 @@ private class PW_ProviderSlotsStipendsShiftPayTest {
             );
         worked(people[0].Id, shiftOn(role, 2), 'Completed').insertOne();
         worked(people[1].Id, shiftOn(otherRole, 2), 'Completed').insertOne();
-        worked(people[2].Id, shiftOn(role, 20), 'Completed').insertOne();
-        PW_TestDataFactoryProviderSlots.payoutBatch()
+        // Already paid (A32): the shift points at a payout of an earlier batch through Stipend Paid In.
+        PW_Payout_Batch__c earlier = PW_TestDataFactoryProviderSlots.payoutBatch()
             .insertRows(
                 new List<Map<SObjectField, Object>>{
                     new Map<SObjectField, Object>{
@@ -117,7 +117,10 @@ private class PW_ProviderSlotsStipendsShiftPayTest {
                         PW_Payout_Batch__c.PW_Period_End__c => lastMonth().endDate
                     }
                 }
-            );
+            )[0];
+        // The factory gives that payout a person of its own, so the check below sees only new payouts.
+        Id paidIn = PW_TestDataFactoryProviderSlots.payout().withPayoutBatch(earlier.Id).insertOne().Id;
+        worked(people[2].Id, shiftOn(role, 20), 'Completed').put('PW_Payout__c', paidIn).insertOne();
         System.runAs(coordinator()) {
             SERVICE.buildPayoutBatch(lastMonth());
         }
