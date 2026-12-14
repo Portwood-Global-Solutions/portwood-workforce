@@ -51,11 +51,20 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         return PW_TestDataFactoryProviderSlots.payment().insertRows(rows);
     }
 
+    // Where Change Data Capture is on for Outgoing Provider Requests (scratch orgs deploy
+    // force-app/scratch-only), its change-event trigger also runs in tests whenever events are
+    // delivered, at Test.stopTest or Test.getEventBus().deliver(), and sends what was saved. A test
+    // that checks a request waits unsent holds the trigger first, so it passes with CDC on or off.
+    private static void holdRequests() {
+        PW_TriggerHandler.bypass('PW_Provider_Outbox__ChangeEvent');
+    }
+
     private static List<PW_Provider_Outbox__c> savedRequests() {
         return [
             SELECT PW_Slot__c, PW_Action__c, PW_Record_Id__c, PW_Correlation_Id__c, PW_Payload_Json__c, PW_Sent_On__c
             FROM PW_Provider_Outbox__c
             WITH SYSTEM_MODE
+            LIMIT 1000
         ];
     }
 
@@ -83,6 +92,7 @@ private class PW_ProviderSlotsPaymentsServiceTest {
 
     @IsTest
     static void checkoutSavesAPendingPaymentAndAnOutgoingRequest() {
+        holdRequests();
         useDoubles();
         PW_Registration__c registration = registrations(1, 'Pending')[0];
         List<PW_ProviderRequestResultDto> results;

@@ -160,7 +160,9 @@ public without sharing class PW_ProviderSlotsSlotsSystem {
      * @return the test request's Correlation ID
      */
     public static String saveTest(String slot) {
-        return PW_ProviderRequestOutbox.save(slot, ACTION_TEST, null, new Map<String, Object>{ 'test' => true });
+        return PW_ProviderRequestOutbox.save(
+            PW_ProviderRequestOutbox.request(slot, ACTION_TEST, new Map<String, Object>{ 'test' => true })
+        );
     }
 
     /**

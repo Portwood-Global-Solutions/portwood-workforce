@@ -190,6 +190,9 @@ private class PW_ProviderSlotsSlotsSystemTest {
 
     @IsTest
     static void saveTestSavesATestRequestAndPublishesNothing() {
+        // With Change Data Capture on for the outbox, its change-event trigger would send the request
+        // when events are delivered; hold it so the test sees what saveTest itself does.
+        PW_TriggerHandler.bypass('PW_Provider_Outbox__ChangeEvent');
         User admin = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
         System.runAs(admin) {
             String correlationId = PW_ProviderSlotsSlotsSystem.saveTest('Donation');

@@ -301,12 +301,16 @@ private class PW_ProviderSlotsSlotsServiceTest {
 
             Assert.isTrue(queries <= 2, 'A test request should use at most 2 SOQL queries, used ' + queries);
             Assert.isTrue(statements <= 1, 'A test request should use at most 1 DML statement, used ' + statements);
+            Map<Boolean, String> expected = new Map<Boolean, String>{
+                true => null,
+                false => PW_ProviderSlotsSlotsService.LABEL_NOT_READY
+            };
             Assert.areEqual(
-                before.ready ? null : PW_ProviderSlotsSlotsService.LABEL_NOT_READY,
+                expected.get(before.ready),
                 refusal,
                 'A ready slot takes a test request; a slot that is not ready refuses it'
             );
-            Assert.areEqual(before.ready ? 1 : 0, savedTests(), 'One Outgoing Provider Request for a ready slot');
+            Assert.areEqual(before.ready, savedTests() == 1, 'One Outgoing Provider Request for a ready slot');
         }
     }
 
@@ -319,30 +323,28 @@ private class PW_ProviderSlotsSlotsServiceTest {
                     status = new PW_ProviderSlotsSlotsService().sendTestRequest(row.slot);
                 }
             }
-            Assert.isTrue(status == null || status.lastTestAt != null, 'A saved test says when it was saved');
-            Assert.isTrue(status == null || status.ready, 'And that the slot is ready');
+            Boolean sent = status != null;
+            Assert.areEqual(sent, status?.lastTestAt != null, 'A saved test says when it was saved');
+            Assert.areEqual(sent, status?.ready == true, 'And that the slot is ready');
+        }
+    }
+
+    private static void assertRefusedFor(User person) {
+        System.runAs(person) {
+            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, testRefusal('Background Check'), 'Refused');
+            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, testRefusal('Coffee'), 'Refused before anything else');
         }
     }
 
     @IsTest
     static void sendTestRequestIsForAdminsOnly() {
-        List<User> staff = new List<User>{
-            PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne(),
-            PW_TestDataFactory.user().withPermissionSetGroup('PW_Safety_Officer').insertOne(),
-            PW_TestDataFactory.user().withPermissionSetGroup('PW_Event_Staff').insertOne(),
-            PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())
-        };
-        for (User person : staff) {
-            System.runAs(person) {
-                Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, testRefusal('Background Check'), 'Refused');
-                Assert.areEqual(
-                    PW_Exception.LABEL_NOT_AUTHORIZED,
-                    testRefusal('Coffee'),
-                    'Refused before anything else'
-                );
-            }
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne());
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Safety_Officer').insertOne());
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Event_Staff').insertOne());
+            assertRefusedFor(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>()));
+            Assert.areEqual(0, savedTests(), 'Nothing is saved');
         }
-        Assert.areEqual(0, savedTests(), 'Nothing is saved');
     }
 
     @IsTest
