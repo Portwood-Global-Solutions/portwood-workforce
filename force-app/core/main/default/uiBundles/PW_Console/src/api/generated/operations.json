@@ -203,7 +203,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["draft"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
   },
   "Groups.addMembers": {
     "service": "Groups",
@@ -212,7 +212,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["groupId", "members"],
-    "errors": ["PW_Error_Validation", "PW_Error_Grp_Minor_Needs_Guardian"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Grp_Minor_Needs_Guardian",
+      "PW_Error_Not_Found"
+    ]
   },
   "Groups.listGroups": {
     "service": "Groups",

@@ -1142,6 +1142,46 @@
           "editable": false
         },
         {
+          "field": "PW_Placement__c.PW_Chapter__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_End_Date__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Hours_Per_Week__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Schedule__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Supervisor_User__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Supervisor__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Active__c",
           "readable": true,
           "editable": false
@@ -1352,6 +1392,15 @@
           "allowCreate": true,
           "allowRead": true,
           "allowEdit": true,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Placement__c",
+          "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
           "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false

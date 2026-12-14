@@ -15,7 +15,9 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
      * and unknown emails do the same database work, the rate-limit counts and one Login Challenge
      * insert; for an unknown email the challenge has no Contact, so it can never be traded for a
      * session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known
-     * address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated.
+     * address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when
+     * several Contacts share an email, the link is for the one made first (CreatedDate, then Id),
+     * whoever changed one last (IDN-014).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -24,6 +24,8 @@ global without sharing class PW_GuestMessagingResource {
         'getMyPreferences' => GetMyPreferencesCall.class,
         'saveMyPreferences' => SaveMyPreferencesCall.class,
         'getMyCalendarFeed' => GetMyCalendarFeedCall.class,
+        'newMyCalendarFeed' => NewMyCalendarFeedCall.class,
+        'turnOffMyCalendarFeed' => TurnOffMyCalendarFeedCall.class,
         'applyOneClick' => ApplyOneClickCall.class
     };
 
@@ -113,10 +115,12 @@ global without sharing class PW_GuestMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.getMyCalendarFeed: the signed-in volunteer's private calendar
-     * link, made on first ask.
+     * The JSON body of Messaging.getMyCalendarFeed: whether the signed-in volunteer's private
+     * calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from
+     * Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be
+     * shown again.
      *
-     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      */
     public class GetMyCalendarFeedCall implements PW_ContractSupport.Call {
         public String session;
@@ -127,6 +131,48 @@ global without sharing class PW_GuestMessagingResource {
          */
         public Object call() {
             return PW_MessagingServices.preferences().getMyCalendarFeed(PW_ContractSupport.resolve(session, SELF));
+        }
+    }
+
+    /**
+     * The JSON body of Messaging.newMyCalendarFeed: make the signed-in volunteer a new private
+     * calendar link, and show it this once. A47: the key is 32 random bytes from
+     * Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood
+     * stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and
+     * answers feedOn true, createdOn, and the feedUrl. The old link stops at once
+     * (renderCalendarFeed answers 404 for it).
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class NewMyCalendarFeedCall implements PW_ContractSupport.Call {
+        public String session;
+
+        /**
+         * Calls Messaging.newMyCalendarFeed.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_MessagingServices.preferences().newMyCalendarFeed(PW_ContractSupport.resolve(session, SELF));
+        }
+    }
+
+    /**
+     * The JSON body of Messaging.turnOffMyCalendarFeed: turn off the signed-in volunteer's private
+     * calendar link. A47: it clears Calendar Feed Digest and Calendar Feed Made On, so the link
+     * answers 404, and answers feedOn false. Turning off a link that is already off changes nothing
+     * and saves nothing.
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class TurnOffMyCalendarFeedCall implements PW_ContractSupport.Call {
+        public String session;
+
+        /**
+         * Calls Messaging.turnOffMyCalendarFeed.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_MessagingServices.preferences().turnOffMyCalendarFeed(PW_ContractSupport.resolve(session, SELF));
         }
     }
 

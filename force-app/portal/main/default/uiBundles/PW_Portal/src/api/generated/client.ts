@@ -142,7 +142,7 @@ export class EventRegistrationClient {
   }
 }
 
-/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. */
+/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. A46: every answer works a requirement's status out: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue when its due date has passed short of the target; otherwise Active. The letter still saves Met. */
 export class GroupsClient {
   private readonly transport: PwTransport;
 
@@ -150,17 +150,17 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** The group or household the signed-in volunteer leads, with members. */
+  /** The group or household the signed-in volunteer leads, with members. A46: the answer holds at most 200 members, the leader first, then by name, and details.memberCount counts them all; the group is never read whole. */
   getMyGroup(): Promise<OutputOf<'Groups.getMyGroup'>> {
     return this.transport.invoke('Groups.getMyGroup', {});
   }
 
-  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A46 (red team RT-39 to RT-44): a Contact Id outside the leader's group and household answers PW_Error_Not_Found, never PW_Error_Not_Authorized, so the leader stays signed in and learns nothing about the Id. A new person whose email any Contact already uses (the leader's own, or another new person's in the same call) answers PW_Error_Idn_Email_Taken before anything is saved; those answers count through PW_RateLimiter per leader, 5 a day, and past that every call that names a new person's email answers PW_Error_Rate_Limited for the rest of the day. New minors get the leader as Guardian only when the leader is an adult (no Birthdate under Age Needing a Guardian and no Guardian of their own); otherwise the call answers PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate (PW_Error_Grp_Birthdate_Needed); an existing person with no Birthdate whose Guardian is set counts as a minor. The role is Member or Minor; Leader answers PW_Error_Validation. Calls that make new Contacts count through PW_RateLimiter per leader, 10 a day, then PW_Error_Rate_Limited. Existing members are read only for the Contacts the call names. Budget counted, not measured: the email check adds 1 SOQL, the new-people count 1 SOQL and 1 DML, and 1 more of each when two calls make the same bucket at once (RT-09). */
   addMyGroupMembers(input: InputOf<'Groups.addMyGroupMembers'>): Promise<OutputOf<'Groups.addMyGroupMembers'>> {
     return this.transport.invoke('Groups.addMyGroupMembers', input);
   }
 
-  /** A group leader takes someone out of their group (their Contact stays). */
+  /** A group leader takes someone out of their group (their Contact stays). A46: a Group Member of another group answers PW_Error_Not_Found, the same as one that is gone, with no query to tell them apart, and the leader stays signed in. */
   removeMyGroupMember(input: InputOf<'Groups.removeMyGroupMember'>): Promise<OutputOf<'Groups.removeMyGroupMember'>> {
     return this.transport.invoke('Groups.removeMyGroupMember', input);
   }
@@ -175,7 +175,7 @@ export class GroupsClient {
     return this.transport.invoke('Groups.listMyServiceRequirements', {});
   }
 
-  /** Make the signed verification letter through the document provider (setting documentProvider) once the hours are met, or return the letter already made. The letter comes back in the answer; the file is stored on the requirement for staff only. */
+  /** Make the signed verification letter through the document provider (setting documentProvider) once the hours are met, or return the letter already made. The letter comes back in the answer; the file is stored on the requirement for staff only. A46: someone else's requirement answers PW_Error_Not_Found (404), the same as one that does not exist, never PW_Error_Not_Authorized (401), so the volunteer stays signed in and learns nothing about the Id. */
   requestVerificationLetter(input: InputOf<'Groups.requestVerificationLetter'>): Promise<OutputOf<'Groups.requestVerificationLetter'>> {
     return this.transport.invoke('Groups.requestVerificationLetter', input);
   }
@@ -432,9 +432,19 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.saveMyPreferences', input);
   }
 
-  /** The signed-in volunteer's private calendar link, made on first ask. */
+  /** Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be shown again. */
   getMyCalendarFeed(): Promise<OutputOf<'Messaging.getMyCalendarFeed'>> {
     return this.transport.invoke('Messaging.getMyCalendarFeed', {});
+  }
+
+  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once (renderCalendarFeed answers 404 for it). */
+  newMyCalendarFeed(): Promise<OutputOf<'Messaging.newMyCalendarFeed'>> {
+    return this.transport.invoke('Messaging.newMyCalendarFeed', {});
+  }
+
+  /** Turn off the signed-in volunteer's private calendar link. A47: it clears Calendar Feed Digest and Calendar Feed Made On, so the link answers 404, and answers feedOn false. Turning off a link that is already off changes nothing and saves nothing. */
+  turnOffMyCalendarFeed(): Promise<OutputOf<'Messaging.turnOffMyCalendarFeed'>> {
+    return this.transport.invoke('Messaging.turnOffMyCalendarFeed', {});
   }
 
   /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes. */
@@ -470,7 +480,7 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014). */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }

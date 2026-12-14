@@ -14,7 +14,9 @@ private class PW_WaitlistContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_WaitlistCoreService', new PW_WaitlistCoreServiceStub());
+        for (String part : new List<String>{ 'Core' }) {
+            PW_ServiceRegistry.setOverride('PW_Waitlist' + part + 'Service', Type.forName('PW_Waitlist' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

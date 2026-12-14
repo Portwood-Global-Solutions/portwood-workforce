@@ -14,9 +14,9 @@ private class PW_InsightsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_InsightsHomeService', new PW_InsightsHomeServiceStub());
-        PW_ServiceRegistry.setOverride('PW_InsightsMetricsService', new PW_InsightsMetricsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_InsightsSnapshotsService', new PW_InsightsSnapshotsServiceStub());
+        for (String part : new List<String>{ 'Home', 'Metrics', 'Snapshots' }) {
+            PW_ServiceRegistry.setOverride('PW_Insights' + part + 'Service', Type.forName('PW_Insights' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

@@ -14,8 +14,9 @@ private class PW_ChaptersContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ChaptersCoreService', new PW_ChaptersCoreServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new PW_ChaptersSharingServiceStub());
+        for (String part : new List<String>{ 'Core', 'Sharing' }) {
+            PW_ServiceRegistry.setOverride('PW_Chapters' + part + 'Service', Type.forName('PW_Chapters' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

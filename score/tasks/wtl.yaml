@@ -302,6 +302,7 @@ cards:
       - WTL-001
       - WTL-002
       - WTL-003
+      - PLT-019
     acceptance:
       feature: score/acceptance/wtl.feature
       scenarios: []
@@ -310,6 +311,7 @@ cards:
         - 'WTL-001: tests written apart from the code (PW_WaitlistCoreServiceTest.cls, PW_WaitlistCoreSelectorTest.cls, PW_WaitlistCoreSystemTest.cls); regression scripts tests/regression/api/wtl/WTL-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'WTL-002: tests written apart from the code (WaitlistScreen.test.tsx); regression scripts tests/regression/ui/wtl/WTL-002.spec.ts and tests/regression/api/wtl/WTL-002.spec.ts pass every scenario, with no fixme; the article work-the-waitlist with a screenshot of every step'
         - 'WTL-003: tests written apart from the code (pwWaitlist.test.js); regression scripts tests/regression/ui/wtl/WTL-003.spec.ts and tests/regression/api/wtl/WTL-003.spec.ts pass every scenario, with no fixme; the article work-the-waitlist-from-a-shift-record with a screenshot of every step'
+        - "RT-45 (A46): WaitlistEntry.contactName (Waitlist.listWaitlist, reorderWaitlist; PW_WaitlistCoreSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

@@ -38,9 +38,13 @@ global with sharing class PW_ConsoleGroupsResource {
     /**
      * The JSON body of Groups.saveGroup: save a group or household. A22, A35: the leader is
      * optional. With a leader, the leader is added as a Leader member; with none, the group is
-     * saved with no members and a blank leader name.
+     * saved with no members and a blank leader name. A46: a leader or group the user cannot see
+     * answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is
+     * already a member gets Member Type Leader, and the member who led before becomes a Member, in
+     * the same save.
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Not_Found.
      */
     public class SaveGroupCall implements PW_ContractSupport.Call {
         public PW_GroupDraftDto draft;
@@ -58,10 +62,11 @@ global with sharing class PW_ConsoleGroupsResource {
      * The JSON body of Groups.addMembers: staff add people to a group (the Add to Group quick
      * action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2
      * DML (the household Account insert from PW_ContactTrigger and the Contact update that moves
-     * them into it), counted here as in addMyGroupMembers (A21, A36).
+     * them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the
+     * user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21).
      *
      * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Grp_Minor_Needs_Guardian.
+     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Not_Found.
      */
     public class AddMembersCall implements PW_ContractSupport.Call {
         public Id groupId;
