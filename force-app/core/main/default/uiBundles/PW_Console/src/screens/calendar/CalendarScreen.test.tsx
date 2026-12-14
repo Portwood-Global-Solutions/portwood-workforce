@@ -71,7 +71,12 @@ function setup(
           programId: program.Id,
           name: program.Name,
           roles: [
-            { roleId: role.Id, name: role.Name, visibility: 'Same as Program' },
+            {
+              roleId: role.Id,
+              name: role.Name,
+              visibility: 'Same as Program',
+              kind: 'Shift',
+            },
           ],
         }) as ProgramView,
       ],

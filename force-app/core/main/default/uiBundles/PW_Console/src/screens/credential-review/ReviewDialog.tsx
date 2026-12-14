@@ -36,7 +36,7 @@ function FilePreview({ credential }: { credential: CredentialView }) {
   if (!file) {
     return <Notice tone="warning">{t('credentials.review.noFile')}</Notice>;
   }
-  const words = { name: credential.name, person: credential.contactName };
+  const words = { name: credential.name ?? '', person: credential.contactName };
   return (
     <figure className="pw-credential-review__file">
       {isImage(file.fileName) && (
@@ -121,7 +121,7 @@ export function ReviewDialog({
   };
 
   const words = credential
-    ? { name: credential.name, person: credential.contactName }
+    ? { name: credential.name ?? '', person: credential.contactName }
     : { name: '', person: '' };
 
   return (

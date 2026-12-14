@@ -129,7 +129,10 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
   const decided = (credential: CredentialView, status: CredentialStatus) => {
     drop(new Set([credential.credentialId]));
     setOpen(null);
-    const words = { name: credential.name, person: credential.contactName };
+    const words = {
+      name: credential.name ?? '',
+      person: credential.contactName,
+    };
     setMessage({
       tone: 'success',
       text:
@@ -142,7 +145,7 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
   const dateOf = (value?: string | null) =>
     value ? formatDate(value) : t('credentials.list.none');
   const words = (c: CredentialView) => ({
-    name: c.name,
+    name: c.name ?? '',
     person: c.contactName,
   });
   const columns: TableColumn<CredentialView>[] = [
