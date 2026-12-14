@@ -320,6 +320,21 @@ function builderBlock(model: Model, object: ObjectDef, guards: ReadonlyMap<strin
         '            factory.setField(field, value);',
         '            return this;',
         '        }',
+        ...(guards.has(object.apiName)
+            ? [
+                  '',
+                  ...doc(
+                      '        ',
+                      `Saves the next insert without turning ${guards.get(object.apiName) ?? ''} on, as a person saving by hand would, so a test can check the guard refuses it (A41). The insert after it is guarded again.`,
+                      [],
+                      'This builder.'
+                  ),
+                  `        public ${builder} unguarded() {`,
+                  '            factory.unguarded();',
+                  '            return this;',
+                  '        }'
+              ]
+            : []),
         '',
         ...doc('        ', 'Builds one record without saving it.', [], 'The record.'),
         `        public ${type} buildOne() {`,
@@ -461,6 +476,7 @@ function engineFile(): string {
         `${i1}private final Set<String> ownParents = new Set<String>();`,
         `${i1}private final Map<String, Object> overrides = new Map<String, Object>();`,
         `${i1}private Guard guard;`,
+        `${i1}private Boolean unguardedOnce = false;`,
         '',
         ...doc(i1, 'A typed builder that exposes its engine, so the engine can make parent records.'),
         `${i1}public interface Builder {`,
@@ -520,6 +536,17 @@ function engineFile(): string {
         ),
         `${i1}public ${ENGINE} byGuard(Guard guard) {`,
         `${i2}this.guard = guard;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves the next insert without turning the guard on, as a person saving by hand would (A41). Only that insert: the one after it is guarded again.',
+            [],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} unguarded() {`,
+        `${i2}unguardedOnce = true;`,
         `${i2}return this;`,
         `${i1}}`,
         '',
@@ -685,7 +712,9 @@ function engineFile(): string {
         `${i1}}`,
         '',
         `${i1}private List<SObject> saveGuarded(List<SObject> records) {`,
-        `${i2}if (guard == null) {`,
+        `${i2}Boolean byHand = unguardedOnce;`,
+        `${i2}unguardedOnce = false;`,
+        `${i2}if (guard == null || byHand) {`,
         `${i2}    return save(records);`,
         `${i2}}`,
         `${i2}guard.turnOn();`,

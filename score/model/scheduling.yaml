@@ -466,7 +466,7 @@ objects:
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
     name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -708,11 +708,12 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff, PW_Supervisor__c: Supervisor }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
       # A42: no shiftLead. A share (All Staff, or Chapter Member) would show a lead every Placement it names, and none is on a shift (staff-reach.test.ts).
+      # A43: on the maintainer's yes, shiftLead gets R (never V) with PLC-006's restriction rule, so a lead sees only Placements they supervise.
       portal: R
     sample: { count: 15, fixtures: 2 }
     fields:
