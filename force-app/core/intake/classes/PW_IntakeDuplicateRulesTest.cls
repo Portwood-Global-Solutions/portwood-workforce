@@ -55,6 +55,7 @@ private class PW_IntakeDuplicateRulesTest {
         PW_IntakeApplicationsTestData.Recorder recorder = PW_IntakeApplicationsTestData.installDoubles();
         Contact older = PW_IntakeApplicationsTestData.person('Ava Reed', 'ava.reed@example.org', '555-0100');
         Contact newer = PW_IntakeApplicationsTestData.person('Ava Reed', 'ava.reed2@example.org', '555-0100');
+        Integer contactsBefore = [SELECT COUNT() FROM Contact];
         PW_IntakeApplicationsNewPerson.simulated = ruleAnswer(false, new List<Id>{ newer.Id, older.Id }, null);
         PW_SubmitResultDto answer;
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
@@ -75,7 +76,7 @@ private class PW_IntakeDuplicateRulesTest {
         Contact after = [SELECT Email, Phone, PW_Volunteer_Status__c FROM Contact WHERE Id = :older.Id];
         Assert.areEqual('ava.reed@example.org', after.Email, 'Her Contact is unchanged');
         Assert.areEqual(older.PW_Volunteer_Status__c, after.PW_Volunteer_Status__c, 'Her status too');
-        Assert.areEqual(3, [SELECT COUNT() FROM Contact], 'No new Contact');
+        Assert.areEqual(contactsBefore, [SELECT COUNT() FROM Contact], 'No new Contact');
         Assert.isFalse(results[0].success, 'Auto-approve leaves it');
         Assert.areEqual(
             PW_IntakeAutoApproveSystem.POSSIBLE_DUPLICATE,
@@ -152,5 +153,42 @@ private class PW_IntakeDuplicateRulesTest {
         Assert.areEqual(ava.Id, application.PW_Contact__c, 'Linked to Ava');
         Assert.isTrue(application.PW_Matched_Existing__c, 'By her email');
         Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE Email = 'ava.reed@example.org'], 'No second Contact');
+    }
+
+    @IsTest
+    static void aPaperApplicationAmongTwoHundredPeopleStaysWithinBudget() {
+        PW_IntakeApplicationsTestData.volunteerWithUs();
+        List<Map<Schema.SObjectField, Object>> people = new List<Map<Schema.SObjectField, Object>>();
+        for (Integer i = 0; i < 200; i++) {
+            Boolean near = Math.mod(i, 3) == 0;
+            people.add(
+                new Map<Schema.SObjectField, Object>{
+                    Contact.FirstName => near ? 'Ava' : 'Pat' + i,
+                    Contact.LastName => near ? 'Reed' : 'Moss' + i,
+                    Contact.Phone => near ? '555-0100' : '555-1' + String.valueOf(i).leftPad(3, '0')
+                }
+            );
+        }
+        PW_TestDataFactory.createContacts(people);
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission('Ava Reed', 'ava.new@example.org');
+        sent.phone = '555-0100';
+        Integer queries;
+        Integer dml;
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            Test.startTest();
+            new PW_IntakeApplicationsService().submitPaperApplication(sent);
+            queries = Limits.getQueries();
+            dml = Limits.getDmlStatements();
+            Test.stopTest();
+        }
+        PW_Application__c application = [
+            SELECT PW_Contact__r.Email, PW_Possible_Duplicate__c, PW_Matched_Existing__c
+            FROM PW_Application__c
+        ];
+        Assert.isTrue(queries <= 13, 'SOQL budget 13, used ' + queries);
+        Assert.isTrue(dml <= 6, 'DML budget 6, used ' + dml);
+        Assert.areEqual('ava.new@example.org', application.PW_Contact__r.Email, 'A new Contact, by email only');
+        Assert.isTrue(application.PW_Possible_Duplicate__c, 'Flagged: 67 near matches');
+        Assert.isFalse(application.PW_Matched_Existing__c, 'Not an email match');
     }
 }
