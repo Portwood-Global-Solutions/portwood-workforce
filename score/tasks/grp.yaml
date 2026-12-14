@@ -631,6 +631,7 @@ cards:
         - shows the PW_Error_Grp_Too_Young message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "shows the PW_Error_Grp_Email_Taken message next to the new person's email when addMyGroupMembers fails with it, from the generated catalog, never the sign-in email message (A53)"
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
@@ -1284,7 +1285,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A46 decisions from the GRP-010 red team (docs/security/m0-red-team.md RT-42 to RT-44) and one functional finding, in GRP-001's files after GRP-017. (1) RT-43: in the portal every new person needs a birthdate; addMyGroupMembers refuses one without with PW_Error_Grp_Birthdate_Needed, so the under-13 and guardian rules always apply. An existing person with no Birthdate whose Guardian is set counts as a minor. Staff addMembers is unchanged: staff may add an adult with no birthdate. (2) RT-44: portal leaders add people as Member or Minor only; role Leader answers PW_Error_Validation. Only staff name a group's leader, through saveGroup. (3) RT-42: each addMyGroupMembers call that makes new Contacts counts through PW_RateLimiter per leader Contact, 10 a day (at most 200 new people), then PW_Error_Rate_Limited, counted only after every other check passes. getMyGroup, removeMyGroupMember, and addMyGroupMembers never read a whole group: the answer holds at most 200 members, the leader first, then by name, with details.memberCount counting them all, and addMyGroupMembers reads existing members only for the Contacts it names. (4) Functional: saveGroup naming a leader who is already a member leaves their Member Type Member (PW_GroupsGroupsRules.leaderMember skips existing Contacts). Give that member Member Type Leader, and make the member who led before a Member, in the same save (still 3 SOQL and 2 DML). The GRP-007 page offers Member and Minor only."
+    goal: "A46 decisions from the GRP-010 red team (docs/security/m0-red-team.md RT-42 to RT-44) and one functional finding, in GRP-001's files after GRP-017. (1) RT-43: in the portal every new person needs a birthdate; addMyGroupMembers refuses one without with PW_Error_Grp_Birthdate_Needed, so the under-13 and guardian rules always apply. An existing person with no Birthdate whose Guardian is set counts as a minor. Staff addMembers is unchanged: staff may add an adult with no birthdate. (2) RT-44: portal leaders add people as Member or Minor only; role Leader answers PW_Error_Validation. Only staff name a group's leader, through saveGroup. (3) RT-42: each addMyGroupMembers call that makes new Contacts counts through PW_RateLimiter per leader Contact, 10 a day (at most 200 new people), then PW_Error_Rate_Limited, counted only after every other check passes. getMyGroup, removeMyGroupMember, and addMyGroupMembers never read a whole group: the answer holds at most 200 members, the leader first, then by name, with details.memberCount counting them all, and addMyGroupMembers reads existing members only for the Contacts it names. (4) Functional: saveGroup naming a leader who is already a member leaves their Member Type Member (PW_GroupsGroupsRules.leaderMember skips existing Contacts). Give that member Member Type Leader, and make the member who led before a Member, in the same save (still 3 SOQL and 2 DML). The GRP-007 page offers Member and Minor only. A52, from this card's builder: (1) addMyGroupMembers answers PW_Error_Grp_Email_Taken, a label of its own ('Someone already uses that email. Leave a child's email blank, or use a different email.'), instead of PW_Error_Idn_Email_Taken: one constant in PW_GroupsGroupsPortalRules, plus the GRP-017 tests and regression script that expect the old key. (2) getMyGroup's details.hoursThisYear is the group's Hours This Year field (PW_Volunteer_Group__c.PW_Hours_This_Year__c, filled nightly by PW_GroupHoursRollupJob), as listGroups and getGroup answer it, not a sum of the 200 members answered; read it with the group in PW_GroupsGroupsSystem."
     score_slices:
       - score/contracts/groups.yaml#addMyGroupMembers
       - score/contracts/groups.yaml#getMyGroup
@@ -1304,10 +1305,13 @@ cards:
       - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
       - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
       - force-app/core/groups/classes/PW_GroupsGroupsViews.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPortalRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPortalReads.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsGroupsPortalRulesTest.cls
       - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
       - tests/regression/api/grp/GRP-018.spec.ts
+      - tests/regression/api/grp/GRP-017.spec.ts
     read_only:
       - score/contracts/groups.yaml
       - force-app/core/contracts/classes/
@@ -1315,6 +1319,7 @@ cards:
       - force-app/core/main/default/classes/PW_RateLimiter.cls
       - docs/security/m0-red-team.md
       - score/acceptance/grp.feature
+      - score/labels/errors-groups.yaml
     depends_on:
       - GRP-001
       - GRP-013
@@ -1334,6 +1339,8 @@ cards:
         - 'a call refused for any other reason, or one that adds only existing people, does not count toward the 10'
         - "saveGroup naming an existing Member as leader: their Member Type becomes Leader and the former leader's becomes Member; 3 SOQL, 2 DML"
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+        - 'a new person whose email another Contact uses is refused with PW_Error_Grp_Email_Taken (not PW_Error_Idn_Email_Taken), and the rate limit after 5 such answers is unchanged'
+        - "getMyGroup for a group of 250 answers details.hoursThisYear equal to the group's Hours This Year field, not the sum of the 200 members answered, within 4 SOQL"
       bulk:
         - 'a group of 250 members: getMyGroup answers 200 members and memberCount 250 within 4 SOQL; removeMyGroupMember and addMyGroupMembers stay within their budgets'
       negative:
@@ -1528,6 +1535,7 @@ cards:
       - GRP-019
       - GRP-020
       - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -1554,6 +1562,7 @@ cards:
         - 'GRP-019: tests written apart from the code (PW_GroupsRequirementsViewsTest.cls, PW_GroupsRequirementsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-019.spec.ts pass every scenario, with no fixme'
         - 'GRP-020: regression scripts tests/regression/ui/grp/GRP-020.spec.ts and tests/regression/api/grp/GRP-020.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/put-group-members-on-record-pages.md with a screenshot of every step'
         - "RT-45 (A46): GroupView.leaderName and GroupMemberView.name (Groups.listGroups, getGroup, saveGroup, addMembers; PW_GroupsDirectorySelector, PW_GroupsGroupsSelector), ServiceRequirementView.contactName (listServiceRequirements, saveServiceRequirement; PW_GroupsRequirementsSelector), and PartnerReportRow.companyName (getPartnerReport, the company Account) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_GroupHoursRollupJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

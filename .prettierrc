@@ -8,10 +8,16 @@
     "plugins": ["prettier-plugin-apex", "@prettier/plugin-xml"],
     "overrides": [
         {
-            "files": ["*.cls", "*.trigger", "*.apex"],
+            "files": ["*.cls", "*.trigger"],
             "options": {
                 "parser": "apex",
                 "apexInsertFinalNewline": true
+            }
+        },
+        {
+            "files": ["**/lwc/**/*.html"],
+            "options": {
+                "parser": "lwc"
             }
         },
         {
@@ -32,6 +38,13 @@
             "files": ["*.json"],
             "options": {
                 "tabWidth": 2
+            }
+        },
+        {
+            "files": ["*.apex"],
+            "options": {
+                "parser": "apex-anonymous",
+                "apexInsertFinalNewline": true
             }
         }
     ]

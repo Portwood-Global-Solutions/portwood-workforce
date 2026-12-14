@@ -37,7 +37,10 @@ global without sharing class PW_GuestGroupsResource {
     /**
      * The JSON body of Groups.getMyGroup: the group or household the signed-in volunteer leads,
      * with members. A46: the answer holds at most 200 members, the leader first, then by name, and
-     * details.memberCount counts them all; the group is never read whole.
+     * details.memberCount counts them all; the group is never read whole. A52:
+     * details.hoursThisYear is the group's Hours This Year field, as listGroups and getGroup answer
+     * it, never a sum of the members answered; it is read with the group, so the budget is
+     * unchanged.
      *
      * Callers: guestToken. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader.
@@ -60,12 +63,12 @@ global without sharing class PW_GuestGroupsResource {
      * counted here (A21). A46 (red team RT-39 to RT-44): a Contact Id outside the leader's group
      * and household answers PW_Error_Not_Found, never PW_Error_Not_Authorized, so the leader stays
      * signed in and learns nothing about the Id. A new person whose email any Contact already uses
-     * (the leader's own, or another new person's in the same call) answers PW_Error_Idn_Email_Taken
-     * before anything is saved; those answers count through PW_RateLimiter per leader, 5 a day, and
-     * past that every call that names a new person's email answers PW_Error_Rate_Limited for the
-     * rest of the day. New minors get the leader as Guardian only when the leader is an adult (no
-     * Birthdate under Age Needing a Guardian and no Guardian of their own); otherwise the call
-     * answers PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate
+     * (the leader's own, or another new person's in the same call) answers PW_Error_Grp_Email_Taken
+     * (A52) before anything is saved; those answers count through PW_RateLimiter per leader, 5 a
+     * day, and past that every call that names a new person's email answers PW_Error_Rate_Limited
+     * for the rest of the day. New minors get the leader as Guardian only when the leader is an
+     * adult (no Birthdate under Age Needing a Guardian and no Guardian of their own); otherwise the
+     * call answers PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate
      * (PW_Error_Grp_Birthdate_Needed); an existing person with no Birthdate whose Guardian is set
      * counts as a minor. The role is Member or Minor; Leader answers PW_Error_Validation. Calls
      * that make new Contacts count through PW_RateLimiter per leader, 10 a day, then
@@ -75,7 +78,7 @@ global without sharing class PW_GuestGroupsResource {
      *
      * Callers: guestToken. Budget: 12 SOQL, 7 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found,
-     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Grp_Birthdate_Needed, PW_Error_Idn_Email_Taken,
+     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Grp_Birthdate_Needed, PW_Error_Grp_Email_Taken,
      * PW_Error_Rate_Limited.
      */
     public class AddMyGroupMembersCall implements PW_ContractSupport.Call {

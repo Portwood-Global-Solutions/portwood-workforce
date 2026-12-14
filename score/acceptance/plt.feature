@@ -274,3 +274,40 @@ Feature: Platform: identity and sharing
     When an operation that lists those Payouts answers Casey through PW_ReadableRecords
     Then Ana's row has her name and Hidden Person's row has a blank name
     And both rows come back
+
+  @card:PLT-020 @api @negative
+  Scenario: The job catalog's tests pass whatever Portwood jobs the org already runs
+    Given "Portwood: PW_ChapterSharingJob" and "Portwood: PW_IdentityCleanupJob" are scheduled in the org
+    When PW_JobCatalogTest runs
+    Then every test in it passes
+    And both jobs are still scheduled, with the same CronTrigger Ids and next run times
+
+  @card:PLT-021 @api
+  Scenario: A deploy goes through while Portwood jobs are scheduled
+    Given "Portwood: PW_IdentityCleanupJob" and "Portwood: PW_HoursRollupJob" are scheduled through the job catalog
+    And PW_HoursRollupJob is not converted yet, so it is still Schedulable
+    When PW_IdentityCleanupJob, PW_HoursRollupJob, PW_HoursServices, PW_IdentitySystem, and PW_JobCatalog are deployed again
+    Then the deploy succeeds
+    And both jobs are still scheduled with the same CronTrigger Ids, and each CronTrigger runs PW_ScheduledWork
+
+  @card:PLT-021 @api @negative
+  Scenario: A scheduled job whose class is gone stops itself
+    Given PW_ScheduledWork is scheduled as "Portwood: PW_NoSuchJob" for the class "PW_NoSuchJob"
+    When it runs
+    Then its CronTrigger is gone
+    And the failure names PW_NoSuchJob, and every other scheduled job is still there
+
+  @card:PLT-022 @api @negative
+  Scenario: A scheduled class that names other Portwood code fails the scan
+    Given a new class PW_NightlyThingJob that implements Schedulable
+    And a PW_ScheduledWork that names PW_ErrorLog
+    When the Code Analyzer scan runs with Portwood's custom checks
+    Then the scan fails, naming both classes and docs/build/job-catalog.md
+    And with PW_NightlyThingJob implementing PW_ScheduledJob and PW_ScheduledWork naming only PW_ScheduledJob, the scan passes
+
+  @card:PLT-022 @api @negative @security
+  Scenario: A readability check through UserRecordAccess fails the scan
+    Given a selector that keeps the Ids whose UserRecordAccess.HasReadAccess is true
+    When the Code Analyzer scan runs with Portwood's custom checks
+    Then the scan fails, naming the class and SECURITY.md
+    And a selector that checks the same Ids with a user-mode query of the records passes

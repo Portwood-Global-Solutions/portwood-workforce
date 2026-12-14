@@ -19,6 +19,10 @@ public interface PW_IPortalIdentitySignInService {
      * core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day
      * (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the
      * link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014).
+     * A49: the first call in an org that has no sign-in pepper yet makes it and saves it in
+     * PW_Identity_Setting__c in system mode (1 more DML, once per org, for known and unknown emails
+     * alike). Every later call makes none, so the budget counts those; a budget test calls once to
+     * make the pepper, then measures the next call.
      *
      * Callers: public. Budget: 4 SOQL, 6 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Validation.
