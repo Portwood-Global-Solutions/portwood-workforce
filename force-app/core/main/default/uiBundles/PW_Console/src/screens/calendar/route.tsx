@@ -10,6 +10,7 @@ function Calendar() {
 export const route: ConsoleScreenRoute = {
   path: 'calendar',
   element: <Calendar />,
+  help: 'manage-shifts-on-the-calendar',
   menu: {
     section: 'shifts',
     labelKey: 'calendar.menu',

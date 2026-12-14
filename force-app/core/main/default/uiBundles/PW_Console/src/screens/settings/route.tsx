@@ -11,6 +11,7 @@ function Settings() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'settings',
+    help: 'change-portwood-settings',
     element: <Settings />,
     menu: {
       section: 'setup',

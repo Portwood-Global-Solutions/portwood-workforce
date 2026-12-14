@@ -2,9 +2,6 @@
 .pw-swap {
   display: grid;
   gap: var(--pw-space-4);
-  max-width: var(--pw-size-page);
-  margin: 0 auto;
-  padding: var(--pw-space-4);
 }
 
 .pw-swap__offer,

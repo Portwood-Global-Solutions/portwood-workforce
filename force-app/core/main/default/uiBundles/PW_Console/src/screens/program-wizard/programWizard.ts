@@ -16,6 +16,7 @@ import type {
   WizardDraft,
   WizardErrorTarget,
 } from '@/wizard';
+import { uniqueLines } from '@/wizard/lines';
 
 export const PROGRAM_WIZARD_ID = 'shf-program-wizard';
 export const PROGRAM_WIZARD_HELP = 'start-a-new-program';
@@ -44,17 +45,7 @@ const ROLE_NAME_MAX = 80;
 
 /** The role names typed one per line, trimmed, blank lines and repeats left out. */
 export function roleNames(text: string | undefined): string[] {
-  const seen = new Set<string>();
-  const names: string[] = [];
-  for (const line of (text ?? '').split(/\r?\n/)) {
-    const name = line.trim();
-    const folded = name.toLocaleLowerCase();
-    if (name && !seen.has(folded)) {
-      seen.add(folded);
-      names.push(name);
-    }
-  }
-  return names;
+  return uniqueLines(text);
 }
 
 function hoursApprover(a: ProgramAnswers): HoursApprover {

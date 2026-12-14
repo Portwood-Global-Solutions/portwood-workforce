@@ -288,3 +288,38 @@ calendar.cancel.done:
   es: 'Turnos cancelados: {shifts}. Personas avisadas: {people}.'
   es_review: true
   note: Shown after cancelling.
+calendar.how.title:
+  en: How the Calendar works
+  es: Cómo funciona el Calendario
+  es_review: true
+  note: Heading of the three short steps under the Calendar intro.
+calendar.how.week:
+  en: Pick a week with Last week, This week, or Next week.
+  es: Elige una semana con Semana pasada, Esta semana o Semana siguiente.
+  es_review: true
+  note: Step 1 of How the Calendar works.
+calendar.how.change:
+  en: Click Change on a shift to fix its time or how many people it needs.
+  es: Haz clic en Cambiar en un turno para cambiar la hora o cuántas personas necesita.
+  es_review: true
+  note: Step 2 of How the Calendar works.
+calendar.how.pick:
+  en: Tick shifts to copy them to later weeks, or to cancel them.
+  es: Marca turnos para copiarlos a otras semanas o para cancelarlos.
+  es_review: true
+  note: Step 3 of How the Calendar works.
+calendar.empty.next:
+  en: Add one shift, or plan a schedule that repeats.
+  es: Agrega un turno o planea un horario que se repite.
+  es_review: true
+  note: Second line of the empty week, under "No shifts this week.", above its two buttons.
+calendar.empty.schedule:
+  en: Plan a schedule
+  es: Planear un horario
+  es_review: true
+  note: Button in an empty week. It opens the schedule wizard.
+calendar.add.noRoles.action:
+  en: Start a new program
+  es: Empezar un programa nuevo
+  es_review: true
+  note: Button under "Add a program with a role first." in the Add a shift box.
