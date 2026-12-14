@@ -126,7 +126,8 @@ operations:
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   listChapters:
     part: Core
-    summary: Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them.
+    summary: >-
+      Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -136,7 +137,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Feature_Off]
     reads: [Chapter, Contact, Program, Assignment, Settings]
     writes: []
-    budget: { soql: 5, dml: 0, cpuMs: 3000, rows: 40000 }
+    budget: { soql: 6, dml: 0, cpuMs: 3000, rows: 40000 }
   assignToChapter:
     part: Core
     summary: >-
@@ -156,7 +157,7 @@ operations:
     summary: >-
       Keep each chapter's public group membership in step with its Chapter Coordinator and its Chapter
       Staff, and the all-staff group's membership in step with the org-wide staff permission set groups.
-      The all-staff part runs while the chapters feature is off too.
+      The all-staff part runs while the chapters feature is off too. A29: while the chapters feature is off it does only the all-staff part, leaves the chapter groups alone, and answers the count; it never answers PW_Error_Feature_Off, because its callers are the nightly job and the Chapter Staff trigger.
     callers: [system]
     exposure: [internal]
     inputs:
