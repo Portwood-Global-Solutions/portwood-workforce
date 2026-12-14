@@ -274,6 +274,29 @@ private class PW_KioskOfflineServiceTest {
     }
 
     @IsTest
+    static void aClientRefLongerThan64IsRefusedAlone() {
+        System.runAs(admin()) {
+            Contact leo = person('Leo', 'Lead');
+            PW_Shift__c sort = shift('Sort', place('North Warehouse').Id, leo.Id);
+            PW_Assignment__c ava = booking(sort.Id, person('Ava', 'Reed').Id);
+            Datetime at = Datetime.now().addMinutes(-5);
+
+            List<PW_RosterActionResultDto> results = service()
+                .syncOfflineActions(
+                    new PW_Identity(leo.Id, PW_Identity.MODE_LEAD, null),
+                    new List<PW_OfflineRosterActionDto>{
+                        action(new List<Object>{ ava.Id, 'CheckIn', 'r'.repeat(65) }, at),
+                        action(new List<Object>{ ava.Id, 'CheckIn', 'r'.repeat(64) }, at)
+                    }
+                );
+
+            Assert.areEqual('PW_Error_Validation', results[0].errorKey, 'A 65-character ref is refused');
+            Assert.isNull(results[1].errorKey, 'A 64-character ref is applied');
+            Assert.areEqual('r'.repeat(64), reread(ava.Id).PW_Offline_Refs__c, 'Only the short ref is kept');
+        }
+    }
+
+    @IsTest
     static void moreThan200ActionsAreRefused() {
         System.runAs(admin()) {
             Contact leo = person('Leo', 'Lead');
