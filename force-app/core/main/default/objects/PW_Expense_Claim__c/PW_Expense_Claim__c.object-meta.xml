@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>Money a person spent or miles they drove, sent in for repayment with a receipt.</description>
+    <description>Money a person spent or miles they drove, sent in for repayment with a receipt. A32 (RT-19): Status, Person, and Date change only through Portwood code (the trigger PW_ExpenseClaimGuard, PRV-016); Amount, the receipt, Approved By, and Payout are system-managed.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

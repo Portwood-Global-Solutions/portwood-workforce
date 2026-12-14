@@ -16,6 +16,7 @@ access: [Admin, Coordinator, ChapterCoordinator]
 parts:
   Groups: Groups and households, and their members.
   Directory: Staff list groups and open one with its members (A22).
+  Rollup: The nightly group hours roll-up (A35).
   TeamDays: Corporate team day requests and partner reports.
   Requirements: Court, school, and scholarship hours and verification letters.
 
@@ -202,7 +203,9 @@ errors:
 operations:
   saveGroup:
     part: Groups
-    summary: Save a group or household.
+    summary: >-
+      Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a
+      Leader member; with none, the group is saved with no members and a blank leader name.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -231,7 +234,8 @@ operations:
       Staff list active groups and households with their member counts (the Member Count roll-up), sorted
       by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId
       of the last group of an earlier answer, continues after it. Only groups the user can see are listed
-      (user mode).
+      (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob
+      fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -247,7 +251,8 @@ operations:
     part: Directory
     summary: >-
       One group with its members and whether each one's waiver is current, for staff. A group that does
-      not exist or that the user cannot see answers PW_Error_Not_Found.
+      not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the
+      group's Hours This Year field, as in listGroups, so the list and the group agree.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -257,6 +262,23 @@ operations:
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: []
     budget: { soql: 3, dml: 0, cpuMs: 800 }
+
+  recalculateGroupHours:
+    part: Rollup
+    summary: >-
+      A35: nightly at 02:00, after the Contact hours roll-up at 01:00, set each group's Hours This Year to the
+      sum of its current members' Hours This Year (blank counts as 0) with one aggregate query, and save only
+      the groups whose total changed. At most 200 groups in one call. Answers how many groups changed.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      groupIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [VolunteerGroup]
+    budget: { soql: 2, dml: 1, cpuMs: 2000, rows: 10000 }
+
   getMyGroup:
     part: Groups
     summary: The group or household the signed-in volunteer leads, with members.
@@ -407,3 +429,6 @@ operations:
     reads: [ServiceRequirement, Assignment, TimeEntry, Contact, ContentVersion, Settings]
     writes: [ContentVersion, ServiceRequirement]
     budget: { soql: 5, dml: 2, cpuMs: 6000, heapKb: 6000 }
+
+jobs:
+  PW_GroupHoursRollupJob: { schedule: 'nightly 02:00', calls: recalculateGroupHours, batchSize: 200 }

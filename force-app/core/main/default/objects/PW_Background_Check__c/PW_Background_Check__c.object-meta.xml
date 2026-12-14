@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>One background check and its result. Only safety officers and admins see the result details.</description>
+    <description>One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

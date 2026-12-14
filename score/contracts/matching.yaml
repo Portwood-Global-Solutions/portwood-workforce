@@ -50,6 +50,11 @@ types:
       eligible: Boolean
       blockedReason: String?
       lastServedOn: Date?
+  ShiftScores:
+    description: The volunteers scored for one shift, best first (A31).
+    fields:
+      shiftId: Id
+      candidates: List<MatchCandidate>
   FillShiftInvite:
     description: The Fill a shift wizard's choice of whom to ask.
     fields:
@@ -121,7 +126,8 @@ operations:
     budget: { soql: 8, dml: 0, cpuMs: 6000, rows: 30000 }
   scoreForShift:
     part: Ranking
-    summary: Score given volunteers for a shift, for coverage waves and auto-fill.
+    summary: >-
+      Score given volunteers for a shift, for coverage waves and auto-fill. Weights (A31, from MAT-001): skills 40 (an Important skill counts twice); availability 20 when a weekly window covers the shift, 10 when it overlaps; distance 15 within 5 km, 10 within 15 km, 5 within 40 km, else 0; reliability scaled to 15 (8 when the person has no history); recency 10 within 30 days, 7 within 90, 4 within 180, 2 when older. Eligible means Active and free at the shift's time (Eligibility.checkEligibility is too costly per pair); the service that sends the offer still checks eligibility when the person books.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -132,6 +138,25 @@ operations:
     reads: [Shift, Role, Location, Contact, VolunteerSkill, Availability, Assignment]
     writes: []
     budget: { soql: 7, dml: 0, cpuMs: 4000 }
+  scoreForShifts:
+    part: Ranking
+    summary: >-
+      A31: score the same volunteers for many shifts in one call, for coverage waves and auto-fill, with a
+      fixed number of queries whatever the number of shifts: one read of the shifts with their roles'
+      skills and locations, one of the people with their skills and availability, one of their bookings
+      across the shifts' times, and one of their past service. Same scores and weights as scoreForShift.
+      Answers one ShiftScores per shift, in the order given; an unknown shift gets an empty list.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      shiftIds: { type: List<Id>, maxItems: 50 }
+      contactIds: { type: List<Id>, maxItems: 400 }
+    output: List<ShiftScores>
+    errors: [PW_Error_Too_Many]
+    reads: [Shift, Role, Location, Contact, VolunteerSkill, Availability, Assignment]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 10000 }
+
   inviteCandidates:
     part: Ranking
     summary: Email chosen volunteers a one-click invite (template PW_Shift_Invite); the first yes takes the spot.

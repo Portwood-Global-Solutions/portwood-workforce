@@ -15,6 +15,7 @@
 @RestResource(urlMapping='/portwood/v1/console/people/*')
 global with sharing class PW_ConsolePeopleResource {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{
+        'findStaffUsers' => FindStaffUsersCall.class,
         'listPeople' => ListPeopleCall.class
     };
 
@@ -24,6 +25,27 @@ global with sharing class PW_ConsolePeopleResource {
     @HttpPost
     global static void handle() {
         PW_RestSupport.serve(OPERATIONS);
+    }
+
+    /**
+     * The JSON body of People.findStaffUsers: a31: active Standard users (internal staff, never
+     * portal, guest, or integration users) whose name starts with or contains searchText, at most
+     * 20, sorted by name, for the Placements supervisor and New chapter lead pickers.
+     * Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal
+     * user can already see.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     */
+    public class FindStaffUsersCall implements PW_ContractSupport.Call {
+        public String searchText;
+
+        /**
+         * Calls People.findStaffUsers.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_PeopleServices.directory().findStaffUsers(searchText);
+        }
     }
 
     /**

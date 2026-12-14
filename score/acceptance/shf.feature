@@ -955,3 +955,10 @@ Feature: Shift generation
     When "Kim Diaz" saves a new Program "Book Drive" with a Role "Sorter" that needs "General waiver"
     And the queued sharing job runs
     Then "Lee Park" can change "Book Drive", add a Shift to "Sorter", and link "General waiver" to "Sorter"
+
+  @card:SHF-013 @api @op:ShiftGeneration.listPrograms
+  Scenario: Each program role says whether it is for shifts or ongoing
+    Given a Program "Tutoring" with a Role "Weekly Tutor" of Kind "Ongoing" and a Role "Book Fair Helper" of Kind "Shift"
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls ShiftGeneration.listPrograms
+    Then "Weekly Tutor" has kind "Ongoing" and "Book Fair Helper" has kind "Shift"

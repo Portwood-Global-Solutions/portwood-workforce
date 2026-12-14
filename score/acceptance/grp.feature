@@ -788,3 +788,44 @@ Feature: Groups
     When the coordinator lists groups sorted by Name
     Then the answer has 200 groups in name order
     And the call stays within 2 SOQL queries, 0 DML statements, and 1500 ms of CPU
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system
+  Scenario: Each night, add up each group's hours from its members
+    Given a group "Acme Team" whose members have Hours This Year 10, 5.5, and blank
+    And a group "Book Club" with no members
+    When the nightly PW_GroupHoursRollupJob runs after the Contact hours roll-up
+    Then "Acme Team" has Hours This Year 15.5 and "Book Club" has 0
+    And the answer counts only the groups whose Hours This Year changed
+
+  @card:GRP-012 @api @op:Groups.listGroups @bulk
+  Scenario: The group list reads each group's hours without reading its members
+    Given a coordinator
+    And 200 active groups with 25 members each, with Hours This Year added up
+    When the coordinator lists groups sorted by Name
+    Then each group's hoursThisYear is its Hours This Year
+    And the call reads no Group Member rows and stays within 2 SOQL queries and 2001 rows
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system @bulk
+  Scenario: Add up hours for 200 groups in one call
+    Given 200 groups made by the factory with 5 members each
+    When the group roll-up runs for all 200
+    Then every group's Hours This Year is the sum of its members' Hours This Year
+    And the call stays within 2 SOQL queries, 1 DML statement, and 2000 ms of CPU
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system @negative
+  Scenario: The group roll-up refuses more than 200 groups
+    When the group roll-up runs for 201 group Ids
+    Then the call is refused with "PW_Error_Too_Many"
+    And no group changes
+
+  @card:GRP-013 @api @op:Groups.saveGroup
+  Scenario: Save a group without a leader
+    Given a coordinator
+    And an adult volunteer "Maria Rivera"
+    When the coordinator saves a group named "Book Club" of kind "Community Group" with no leader
+      """
+      draft = { name: "Book Club", kind: "Community Group" }
+      """
+    Then a Volunteer Group "Book Club" exists with a blank Leader and no Group Member records
+    And the answer has a blank leaderName and memberCount 0
+    And saving "Book Club" again with Maria as the leader adds her as a Group Member with Member Type "Leader"

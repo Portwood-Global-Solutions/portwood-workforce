@@ -8,7 +8,10 @@ objects:
   PW_Background_Check__c:
     label: Background Check
     plural: Background Checks
-    description: One background check and its result. Only safety officers and admins see the result details.
+    description: >-
+      One background check and its result. Only safety officers and admins see the result details. A32 (RT-27):
+      Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the
+      package, provider, consent, and dates are system-managed.
     name: { type: AutoNumber, label: Check Number, format: 'BGC-{000000}' }
     sharing: Private
     sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
@@ -37,23 +40,27 @@ objects:
       PW_Provider__c:
         type: Text(40)
         label: Provider
+        systemManaged: true
         help: The adapter that ran the check, such as Manual.
         sample: { kind: const, value: Manual }
       PW_Provider_Ref__c:
         type: Text(255)
         label: Provider Reference
+        systemManaged: true
         help: The provider's ID for this check.
         sample: { kind: code, length: 12, blank: 0.3 }
       PW_Package_Name__c:
         type: Text(80)
         label: Check Package
-        help: The kind of check ordered, such as Basic or Driving Record.
+        systemManaged: true
+        help: The kind of check ordered, such as Basic or Driving Record. The person's consent is for this package only.
         sample: { kind: list, values: [Basic, Basic plus Driving, Youth Program] }
       PW_Consent_Given_On__c:
         type: DateTime
         label: Authorized On
         history: true
-        help: When the person agreed to the check.
+        systemManaged: true
+        help: When the person agreed to the check. Consent counts for 30 days, and only for this check and its package.
         sensitive: { level: Confidential, compliance: [PII] }
         sample: { kind: datetime, days: [-400, -1], hours: [8, 21] }
       PW_Consent_Waiver__c:
@@ -61,23 +68,27 @@ objects:
         label: Authorization Form
         relationshipName: PW_Background_Checks
         relationshipLabel: Background Checks
+        systemManaged: true
         help: The signed consent form for the check.
         sample: { kind: blank }
       PW_Requested_On__c:
         type: DateTime
         label: Requested On
+        systemManaged: true
         help: When the check was sent to the provider.
         sample: { kind: datetime, days: [-400, -1], hours: [8, 18] }
       PW_Completed_On__c:
         type: DateTime
         label: Completed On
         history: true
+        systemManaged: true
         help: When the result came back.
         sample: { kind: offset, from: PW_Requested_On__c, days: [1, 10], blank: 0.2 }
       PW_Expires_On__c:
         type: Date
         label: Expires On
         history: true
+        systemManaged: true
         help: When the check must be run again.
         sample: { kind: date, days: [30, 700] }
       PW_Request_Id__c:
@@ -150,10 +161,18 @@ objects:
         help: The amount paid.
         sample: { kind: list, values: ['10', '25', '50'] }
         factory: '25'
+      PW_Paid_Amount__c:
+        type: Currency(10,2)
+        label: Amount Received
+        systemManaged: true
+        help: What the payment app says it took. A Paid result must match Amount, and Amount itself never changes.
+        description: A32 (RT-25). The result's amount is kept here, never written over Amount.
+        sample: { kind: blank }
       PW_Refunded_Amount__c:
         type: Currency(10,2)
         label: Refunded Amount
-        help: How much was refunded, if any.
+        systemManaged: true
+        help: How much was refunded, if any. Never more than Amount Received.
         sample: { kind: blank }
       PW_Status__c:
         type: Picklist
@@ -333,14 +352,19 @@ objects:
   PW_Expense_Claim__c:
     label: Expense Claim
     plural: Expense Claims
-    description: Money a person spent or miles they drove, sent in for repayment with a receipt.
+    description: >-
+      Money a person spent or miles they drove, sent in for repayment with a receipt. A32 (RT-19): Status,
+      Person, and Date change only through Portwood code (the trigger PW_ExpenseClaimGuard, PRV-016); Amount,
+      the receipt, Approved By, and Payout are system-managed.
     name: { type: AutoNumber, label: Claim Number, format: 'EXP-{000000}' }
     sharing: Private
     sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      portal: CRE
+      # Read only (A32, RT-19): submitMyExpenseClaim saves a claim through PW_ProviderSlotsStipendsSystem, so a
+      # portal login never needs Create or Edit; with them it could approve and re-price its own claim.
+      portal: R
     sample: { count: 25, fixtures: 2 }
     fields:
       PW_Contact__c:
@@ -369,6 +393,7 @@ objects:
       PW_Amount__c:
         type: Currency(10,2)
         label: Amount
+        systemManaged: true
         help: How much to repay. For mileage, Portwood works it out from the miles.
         sample: { kind: number, min: 5, max: 120, scale: 2 }
       PW_Miles__c:
@@ -384,6 +409,7 @@ objects:
       PW_Receipt_File_Id__c:
         type: Text(18)
         label: Receipt File ID
+        systemManaged: true
         help: ContentDocument ID of the receipt photo.
         sample: { kind: blank }
       PW_Booking__c:
@@ -409,6 +435,7 @@ objects:
         label: Approved By
         relationshipName: PW_Approved_Expense_Claims
         staffOnly: true
+        systemManaged: true
         help: The staff member who approved the claim.
         sample: { kind: currentUser, blank: 0.4 }
       PW_Decision_Note__c:
@@ -422,7 +449,8 @@ objects:
         label: Payout
         relationshipName: PW_Expense_Claims
         relationshipLabel: Expense Claims
-        help: The payout that repaid this claim.
+        systemManaged: true
+        help: The payout that repaid this claim. Cleared by Portwood when that payout fails, so the next batch pays it.
         sample: { kind: blank }
 
   PW_Payout_Batch__c:
@@ -433,7 +461,11 @@ objects:
     sharing: Private
     sharingReasons: { PW_All_Staff__c: All Staff }
     access:
-      coordinator: CREDV
+      # Read only (A32, RT-20, RT-24): buildPayoutBatch and approvePayoutBatch save batches through
+      # PW_ProviderSlotsStipendsSystem for callers holding PW_Manage_Payouts. With Edit or Delete a person could
+      # mark a paid batch Failed, or delete it, and rebuild the period to be paid twice.
+      admin: RV
+      coordinator: RV
     sample: { count: 3, fixtures: 1 }
     nameSample: { kind: pattern, pattern: 'Payout batch {n}' }
     fields:
@@ -476,21 +508,39 @@ objects:
         type: Lookup(User)
         label: Approved By
         relationshipName: PW_Approved_Payout_Batches
+        systemManaged: true
         help: The staff member who approved the batch.
         sample: { kind: currentUser, blank: 0.3 }
       PW_Approved_On__c:
         type: DateTime
         label: Approved On
-        help: When the batch was approved.
+        systemManaged: true
+        help: When the batch was approved. Nothing is sent before this.
+        sample: { kind: blank }
+      PW_Approval_Note__c:
+        type: Text(255)
+        label: Approval Note
+        systemManaged: true
+        help: Why payouts over the Yearly Stipend Limit were sent with the batch, when they were.
+        sample: { kind: blank }
+      PW_Covered_Period__c:
+        type: Text(21)
+        label: Covered Period
+        unique: true
+        systemManaged: true
+        help: The period's first and last day, such as 2026-11-01/2026-11-30. Unique, so one period is never built twice.
+        description: A32 (RT-20). Set by buildPayoutBatch; the unique index stops two builds of the same period at once.
         sample: { kind: blank }
       PW_Provider__c:
         type: Text(40)
         label: Provider
+        systemManaged: true
         help: The adapter that sends the money, such as Manual.
         sample: { kind: const, value: Manual }
       PW_Provider_Ref__c:
         type: Text(255)
         label: Provider Reference
+        systemManaged: true
         help: The provider's ID for this batch.
         sample: { kind: blank }
 
@@ -501,7 +551,10 @@ objects:
     name: { type: AutoNumber, label: Payout Number, format: 'PO-{000000}' }
     sharing: ControlledByParent
     access:
-      coordinator: CRED
+      # Read only (A32, RT-28): payouts are made, sent, and settled only by Portwood code, so the CSV and the
+      # yearly limit check always see the amounts Portwood worked out.
+      admin: R
+      coordinator: R
     sample: { count: 20, fixtures: 2 }
     fields:
       PW_Payout_Batch__c:
@@ -529,6 +582,7 @@ objects:
       PW_Hours__c:
         type: Number(8,2)
         label: Hours Paid
+        systemManaged: true
         help: Hours counted for hourly stipends.
         sample: { kind: number, min: 2, max: 30, scale: 1, blank: 0.4 }
       PW_Status__c:
@@ -542,6 +596,7 @@ objects:
       PW_Provider_Ref__c:
         type: Text(255)
         label: Provider Reference
+        systemManaged: true
         help: The provider's ID for this payout.
         sample: { kind: blank }
       PW_Request_Id__c:
@@ -561,7 +616,75 @@ objects:
       PW_Paid_On__c:
         type: Date
         label: Paid On
+        systemManaged: true
         help: When the money went out.
+        sample: { kind: blank }
+
+  PW_Provider_Outbox__c:
+    label: Outgoing Provider Request
+    plural: Outgoing Provider Requests
+    description: >-
+      A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its
+      change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it
+      into a signed PW_Provider_Request__e, so no person needs Create on the event.
+    name: { type: AutoNumber, label: Request Number, format: 'PRQ-{0000000}' }
+    sharing: Private
+    access:
+      # Read and View All only (A32, RT-21): no permission set creates, edits, or deletes an outgoing request.
+      # Each part's System class saves them, and publishProviderRequests sends them.
+      admin: RV
+    # No sample records: only Portwood Apex makes these, and a seeded one would be sent.
+    sample: { count: 0, fixtures: 1 }
+    fields:
+      PW_Slot__c:
+        type: Text(40)
+        label: Slot
+        systemManaged: true
+        help: Background Check, Payment, Donation, or Stipend.
+        sample: { kind: const, value: Background Check }
+      PW_Adapter_Name__c:
+        type: Text(40)
+        label: Adapter Name
+        systemManaged: true
+        help: The adapter that was active for the slot when the request was saved.
+        sample: { kind: const, value: Demo }
+      PW_Action__c:
+        type: Text(40)
+        label: Action
+        systemManaged: true
+        help: What is asked, such as Order, Checkout, Send, or Test.
+        sample: { kind: const, value: Test }
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Record ID
+        systemManaged: true
+        help: The Portwood record the request is about. Blank for a test request.
+        sample: { kind: blank }
+      PW_Correlation_Id__c:
+        type: Text(64)
+        label: Correlation ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The ID the adapter must send back with its result. The record keeps it as its Request ID.
+        sample: { kind: code, length: 32 }
+      PW_Payload_Json__c:
+        type: LongText(32768)
+        label: Details
+        systemManaged: true
+        help: Extra details for the adapter, as JSON. Never holds card or bank numbers.
+        sample: { kind: blank }
+      PW_Attempts__c:
+        type: Number(3,0)
+        label: Send Attempts
+        systemManaged: true
+        help: How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object.
+        sample: { kind: number, min: 0, max: 0 }
+      PW_Sent_On__c:
+        type: DateTime
+        label: Sent On
+        systemManaged: true
+        help: When the signed request was published. Blank means it has not gone yet.
         sample: { kind: blank }
 
   PW_Provider_Adapter__mdt:
@@ -648,8 +771,17 @@ objects:
     kind: event
     label: Provider Request
     plural: Provider Requests
-    description: Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action.
+    description: >-
+      Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and
+      answers through an invocable action. A32 (RT-21), A33: published only by publishProviderRequests, from
+      the Outgoing Provider Request change-event trigger as the Automated Process user, and signed.
     publishBehavior: PublishAfterCommit
+    access:
+      # No Create and no Read for any permission set (A32, RT-21): with Create a person could forge a payout or
+      # payment request, and with Read subscribe to every Correlation ID and amount. Portwood publishes only from
+      # the outbox's change-event trigger, as the Automated Process user (PRV-013, A33); an outside adapter's integration user gets Read from a permission
+      # set the org makes for it.
+      admin: none
     fields:
       PW_Slot__c:
         type: Text(40)
@@ -675,3 +807,10 @@ objects:
         type: LongText(32768)
         label: Details
         help: Extra details for the adapter, as JSON. Never holds card or bank numbers.
+      PW_Signature__c:
+        type: Text(64)
+        label: Signature
+        help: >-
+          HMAC-SHA256, in hex, of the slot, adapter name, action, record ID, Correlation ID, and details, joined by
+          new lines, keyed from the org's sign-in pepper. An Apex adapter checks it with
+          PW_ProviderRequestSigner.isValid before it acts.
