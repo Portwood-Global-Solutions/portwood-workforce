@@ -52,6 +52,10 @@ objects:
     description: Published by PW_ErrorLog.log the moment an error happens, so the log survives a rollback. A subscriber writes PW_Error_Log__c.
     publishBehavior: PublishImmediately
     access:
+      # The one event people publish themselves (RT-05): PW_ErrorLog runs as whoever hit the error, so every
+      # staff set and the portal set need Create. An entry holds only a message and a source, and the A40
+      # test in tools/generators/model/events.test.ts allows Create on no other event.
+      admin: CR
       coordinator: CR
       chapterCoordinator: CR
       shiftLead: CR
@@ -391,6 +395,7 @@ objects:
       to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       chapterCoordinator: R
       shiftLead: R
@@ -431,6 +436,7 @@ objects:
       with Kind Application Submitted and publishOutboxEvents publishes this event as the Automated Process user.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       chapterCoordinator: R
     fields:
@@ -458,6 +464,7 @@ objects:
       must first send it through the outbox, as Application Submitted does.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       safetyOfficer: R
     fields:
