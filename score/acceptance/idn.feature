@@ -13,10 +13,10 @@ Feature: Portal identity
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public
   Scenario: Email a one-time link and 8-digit code; identical answer and timing for every email; rate-limited by email and IP
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
-    And Portwood Settings has Magic Link Minutes 15 and Sign-In Requests per Hour 10
+    And Portwood Settings has Magic Link Minutes 15
       """
       Settings = PW_Settings__mdt, record Default
-        PW_Link_Minutes__c = 15, PW_Requests_Per_Hour__c = 10
+        PW_Link_Minutes__c = 15
       Login Challenge = PW_Login_Challenge__c
         PW_Contact__c, PW_Email_Digest__c, PW_Otp_Digest__c, PW_Link_Digest__c,
         PW_Expires_At__c, PW_Attempts__c, PW_Consumed__c
@@ -25,9 +25,9 @@ Feature: Portal identity
     Then the answer has status 200 with a messageKey and codeLength 8
     And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
     And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-    And a PW_Login_Link email is queued for Ana with an 8-digit code and a link whose key comes after "#"
+    And a PW_Login_Link email is queued for Ana through PW_MagicLinkEmailJob with an 8-digit code and a link whose key comes after "#"
     And no field on the Login Challenge holds the plain code or the plain link key
-    And the call stays within 4 SOQL queries and 3 DML statements
+    And the call stays within 4 SOQL queries and 6 DML statements
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @security
   Scenario: A known and an unknown email get the same answer in the same time
@@ -50,20 +50,19 @@ Feature: Portal identity
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @negative @security
   Scenario: Sign-in requests past the limit for one email are refused
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
-    And Portwood Settings has Sign-In Requests per Hour 10
-    And 10 sign-in requests for "ana.ruiz@example.org" were made in the last hour from 10 different IP addresses
-    When someone with no session asks for an eleventh sign-in email for "ana.ruiz@example.org"
+    And 5 sign-in requests for "ana.ruiz@example.org" were made in the last 15 minutes from 5 different IP addresses
+    When someone with no session asks for a sixth sign-in email for "ana.ruiz@example.org"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no new Login Challenge is created and no email is queued
-    And the Rate Limit Bucket for that email has Count 11 and its Key Digest is a SHA-256 hex digest, never the email itself
+    And the same happens to an eleventh request in one day, however far apart the ten before it were
+    And each Rate Limit Bucket for that email has a Key Digest that is a SHA-256 hex digest, never the email itself
       """
       Rate Limit Bucket = PW_Rate_Limit_Bucket__c (PW_Bucket_Digest__c, PW_Window_Start__c, PW_Count__c)
       """
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @negative @security
   Scenario: Sign-in requests past the limit for one IP address are refused
-    Given Portwood Settings has Sign-In Requests per Hour 10
-    And 10 sign-in requests for 10 different emails were made in the last hour from the IP address "203.0.113.7"
+    Given 30 sign-in requests for 30 different emails were made in the last 15 minutes from the IP address "203.0.113.7"
     When someone with no session at "203.0.113.7" asks for a sign-in email for "new.person@example.org"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no Login Challenge is created
@@ -124,8 +123,7 @@ Feature: Portal identity
 
   @card:IDN-001 @api @op:PortalIdentity.exchangeLink @public @negative @security
   Scenario: Link trades past the limit for one IP address are refused
-    Given Portwood Settings has Sign-In Requests per Hour 10
-    And 10 link trades with wrong keys were made in the last hour from the IP address "203.0.113.9"
+    Given 30 link trades with wrong keys were made in the last 15 minutes from the IP address "203.0.113.9"
     When someone with no session at "203.0.113.9" trades another link key
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
 
@@ -210,7 +208,7 @@ Feature: Portal identity
     Given Ana is signed in on "Ana's phone"
     And another volunteer "Ben Cole" has a live session on "Ben's phone"
     When Ana asks to sign out the session Id of "Ben's phone"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And "Ben's phone" still has Revoked false
 
   @card:IDN-001 @api @op:PortalIdentity.revokeMySession @guest @negative
@@ -769,3 +767,20 @@ Feature: Portal identity
     When the admin calls People.listPeople with search text "Ana R"
     Then the answer lists "Ana Ruiz" and not "Ana Lopez" or "Ben Cole"
 
+  # ---------------------------------------------------------------------------------------------
+  # IDN-011 One set of words for the sign-in email (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-011 @api @op:PortalIdentity.requestSignIn @public
+  Scenario: The sign-in email has one set of words
+    Given "Ana Ruiz" has a portal sign-in email address
+    When anyone asks to sign in as Ana
+    Then PW_MagicLinkEmailJob sends one email whose subject is PW_Email_Magic_Link_Subject and whose body is PW_Email_Magic_Link_Body with her code and link
+    And the org has no custom label PW_Email_Login_Link_Subject or PW_Email_Login_Link_Body, and no template PW_Login_Link
+
+  @card:IDN-012 @api @op:PortalIdentity.issueWelcomeLinks @system
+  Scenario: Welcome links work when the system approves an application
+    Given Contacts "Ana Ruiz" (Active, with an email) and "Ben Ortiz" (Active, with no email)
+    When the system calls PortalIdentity.issueWelcomeLinks for both, running as a user with no Portwood permission set
+    Then the answer has one welcome link, for "Ana Ruiz", that signs her in once within Welcome Link Days
+    And "Ben Ortiz" gets no link

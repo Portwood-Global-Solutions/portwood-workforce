@@ -21,7 +21,9 @@ cards:
       the deployment is refused, and the Set up Portwood how-to (SET-004) says so too. The wizard's step names and check words go in
       score/labels/setup-wizard.yaml. loadSampleData checks the admin here; the sample data loader (SET-007
       to SET-010) makes it queue PW_SampleDataJob and answer the planned count, and until then it answers
-      PW_Error_Not_Implemented to an admin."
+      PW_Error_Not_Implemented to an admin. A21: saveOrgProfile shares the logo file with the portal site so
+      guests can see it (for example through a ContentDistribution or an asset file), and Logo File holds the
+      Id getPortalBranding turns into logoUrl; it never widens the guest user's sharing to do so."
     score_slices:
       - score/contracts/setup.yaml#Wizard
       - score/model/intake.yaml#PW_Intake_Form__c
@@ -116,7 +118,11 @@ cards:
       PW_SetupSettingsSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_SetupSettingsSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestSetupResource already resolves the
-      session."
+      session. A21: saveSettings deploys from Apex, which in a subscriber org needs Customize Application or
+      Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses it answers
+      PW_Error_Set_Save_Failed. The deploy callback's log entry and getSettingsSaveStatus moved to SET-012
+      (A23). buildEmbedSnippet writes a
+      frame only (no script snippet), within 3 SOQL."
     score_slices:
       - score/contracts/setup.yaml#Settings
       - score/model/settings.yaml#PW_Settings__mdt
@@ -154,6 +160,7 @@ cards:
         - The portal's logo, colors, and name
         - "Save settings is refused: We don't know that setting"
         - "Save settings is refused: That value doesn't fit this setting"
+        - Save settings is refused when the org does not let Apex deploy
     test_plan:
       unit:
         - 'getSettings: Portwood Settings and feature switches; budget 2 SOQL, 0 DML, 300 ms CPU'
@@ -161,8 +168,8 @@ cards:
           1 SOQL, 0 DML, 1500 ms CPU'
         - 'setFeatures: Switch parts of Portwood on or off; menus show only what is on; budget 1 SOQL, 0 DML,
           1000 ms CPU'
-        - 'buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site; budget 1
-          SOQL, 0 DML, 300 ms CPU'
+        - 'buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site, a frame
+          only; budget 3 SOQL, 0 DML, 300 ms CPU'
         - "getPortalBranding: The portal's logo, colors, and name; budget 2 SOQL, 0 DML, 200 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
@@ -173,6 +180,7 @@ cards:
         - saveSettings refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
         - saveSettings refuses with PW_Error_Set_Unknown_Setting ("We don't know that setting.")
         - saveSettings refuses with PW_Error_Set_Bad_Value ("That value doesn't fit this setting.")
+        - saveSettings refuses with PW_Error_Set_Save_Failed when the org does not let Apex deploy metadata
         - buildEmbedSnippet refuses with PW_Error_Set_Site_Missing ("The portal site isn't there yet. Follow
           the steps to turn on Digital Experiences.")
         - 'getSettings runs in user mode: a user with none of the Admin permission sets sees no records and
@@ -271,6 +279,7 @@ cards:
     implements: []
     consumes:
       - Setup.getSetupStatus
+      - Setup.listStaffUsers
       - Setup.saveOrgProfile
       - Setup.verifySetupStep
       - Setup.assignPermissions
@@ -309,6 +318,7 @@ cards:
         - An admin finishes setup with only the required answers
         - Stop saves a draft and the wizard opens where it stopped
         - A failed step check says what to fix
+        - The Your team step lists the active staff to choose from
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
@@ -316,6 +326,7 @@ cards:
         - calls Setup.saveOrgProfile through the generated client and shows its answer
         - calls Setup.verifySetupStep through the generated client and shows its answer
         - calls Setup.assignPermissions through the generated client and shows its answer
+        - calls Setup.listStaffUsers through the generated client and shows its answer on the Your team step
         - calls Setup.loadSampleData through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
@@ -366,7 +377,11 @@ cards:
     user_facing: true
     screens:
       - settings
-    goal: 'Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet.'
+    goal: 'Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet
+      (a frame). After Save the screen says the change is saving and asks Setup.getSettingsSaveStatus every few
+      seconds until Saved or Failed, for at most two minutes. The how-to says, before its first step, that
+      saving needs Customize Application or the org setting Deploy Metadata from Non-Certified Package
+      Versions via Apex, as set-up-portwood does (A21).'
     score_slices:
       - score/contracts/setup.yaml#getSettings
       - score/contracts/setup.yaml#saveSettings
@@ -379,6 +394,7 @@ cards:
       - Setup.saveSettings
       - Setup.setFeatures
       - Setup.buildEmbedSnippet
+      - Setup.getSettingsSaveStatus
       - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/settings/
@@ -413,6 +429,7 @@ cards:
         - calls Setup.saveSettings through the generated client and shows its answer
         - calls Setup.setFeatures through the generated client and shows its answer
         - calls Setup.buildEmbedSnippet through the generated client and shows its answer
+        - calls Setup.getSettingsSaveStatus after Save until Saved or Failed, and stops after two minutes
         - every string comes from the message catalog; no hard-coded text
       bulk: []
       negative:
@@ -422,6 +439,7 @@ cards:
         - shows the PW_Error_Set_Bad_Value message in plain words on the step when an operation fails with it
         - shows the PW_Error_Set_Site_Missing message in plain words on the step when an operation fails with
           it
+        - shows the PW_Error_Set_Save_Failed message in plain words when the save is refused or fails
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
@@ -514,7 +532,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records."
+    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records. A31: add PW_SampleDataJob.isRunning(), which SET-010 calls."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/generate.ts
@@ -580,6 +598,11 @@ cards:
       - force-app/core/setup/classes/PW_SampleDataPeople.cls
       - force-app/core/setup/classes/PW_SampleDataPlaces.cls
       - force-app/core/setup/classes/PW_SampleDataWords.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholds.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholdLayout.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholdNames.cls
+      - force-app/core/setup/classes/PW_SampleDataAges.cls
+      - force-app/core/setup/classes/PW_SampleDataLinks.cls
     test_files:
       - force-app/core/setup/classes/PW_SampleDataPeopleTest.cls
       - force-app/core/setup/classes/PW_SampleDataPlacesTest.cls
@@ -621,7 +644,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataPlanner: how many records of each object each size loads (Small about 500, Medium about 2,000, Large about 10,000), scaled from the plan's counts the way tools/sample-data/sizes.ts scales them, with fixed-count objects kept. Then finish Setup.loadSampleData in PW_SetupWizardService (a follow-up of SET-001): for an admin it answers the planned total and queues PW_SampleDataJob for that size, so the Load sample data button works end to end."
+    goal: "Build PW_SampleDataPlanner: how many records of each object each size loads (Small about 500, Medium about 2,000, Large about 10,000), scaled from the plan's counts the way tools/sample-data/sizes.ts scales them, with fixed-count objects kept. Then finish Setup.loadSampleData in PW_SetupWizardService (a follow-up of SET-001): for an admin it answers the planned total and queues PW_SampleDataJob for that size, so the Load sample data button works end to end. A31: the Load button asks PW_SampleDataJob.isRunning() (SET-008) and stays disabled while a load runs."
     score_slices:
       - score/contracts/setup.yaml#loadSampleData
       - tools/sample-data/sizes.ts
@@ -669,6 +692,370 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-011
+    title: 'Setup service: list staff users'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: the Your team step of Set up Portwood needs the staff to choose from. Implement
+      Setup.listStaffUsers in SET-001's wizard service: the active Standard users (UserType Standard, never
+      portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set
+      groups they hold, in 2 queries (users, then their PermissionSetAssignments for the six Portwood groups).
+      Only a Portwood admin may call it (PW_Error_Set_Not_Admin), like the other wizard operations. A follow-up
+      of SET-001 and SET-010, in their wizard files."
+    score_slices:
+      - score/contracts/setup.yaml#listStaffUsers
+    implements:
+      - Setup.listStaffUsers
+    consumes: []
+    follows:
+      - SET-001
+      - SET-010
+    files:
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelectorTest.cls
+      - tests/regression/api/set/SET-011.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-010
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - List the staff users an admin can give Portwood groups to
+        - A coordinator cannot list staff users
+        - List staff users stops at 200
+    test_plan:
+      unit:
+        - 'listStaffUsers: active Standard users only, sorted by name, each with their Portwood groups; budget 2
+          SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - with 250 active Standard users, listStaffUsers answers the first 200 by name within its budget
+      negative:
+        - listStaffUsers refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: SET-012
+    title: 'Setup service: say when a settings save is done'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A21 added Setup.getSettingsSaveStatus after SET-002 was built, and the live PW_SetupSettingsService no
+      longer compiled without it. Build it here (A23): the saveSettings deploy callback writes one PW_ErrorLog entry
+      for every deployment, INFO when it saved and ERROR with PW_Error_Set_Save_Failed when the org refused it, with
+      the deployment Id as the Context ID; getSettingsSaveStatus answers Saving (no entry yet), Saved, or Failed from
+      the newest entry for that Id (15 or 18 characters), within 1 SOQL. Keep the status and log logic in
+      PW_SetupSettingsSaveLog so the service stays under the complexity limits. requireAdmin checks the
+      PW_Manage_Setup custom permission first (FeatureManagement.checkPermission, no query) and only then the old
+      check. A follow-up of SET-002, in PW_SetupSettingsService and PW_SetupSettingsSelector only.'
+    score_slices:
+      - score/contracts/setup.yaml#getSettingsSaveStatus
+      - score/contracts/setup.yaml#saveSettings
+    implements:
+      - Setup.getSettingsSaveStatus
+    consumes: []
+    follows:
+      - SET-002
+    files:
+      - force-app/core/setup/classes/PW_SetupSettingsService.cls
+      - force-app/core/setup/classes/PW_SetupSettingsSelector.cls
+      - force-app/core/setup/classes/PW_SetupSettingsSaveLog.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupSettingsSaveLogTest.cls
+      - tests/regression/api/set/SET-012.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-002
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - A settings save says when it is saved or why it failed
+    test_plan:
+      unit:
+        - "getSettingsSaveStatus: Saving, Saved, or Failed from the deployment's log entry; budget 1 SOQL, 0
+          DML, 300 ms CPU"
+        - the deploy callback writes one INFO entry for a saved deployment and one ERROR entry for a refused one
+        - requireAdmin passes a user with PW_Manage_Setup without a query
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getSettingsSaveStatus with 200 log entries for other deployments still reads only the newest for its Id
+      negative:
+        - getSettingsSaveStatus refuses a jobId that is not a deployment Id with PW_Error_Validation
+        - getSettingsSaveStatus refuses a user without PW_Manage_Setup or the admin check with PW_Error_Set_Not_Admin
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SET-013
+    title: 'Setup checks: provider requests need Change Data Capture'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A34: the package cannot select Outgoing Provider Request (PW_Provider_Outbox__c) for Change Data Capture, because an org with every entity in use would fail the install, so the admin adds it in Setup. Add the ProviderRequests step to getSetupStatus and verifySetupStep in PW_SetupWizardService, with its query in PW_SetupWizardSelector: the step is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), and done otherwise; setupUrl is /lightning/setup/CdcObjectEnablement/home. No callout, and at most one row read. Add the step's labels (its name, the passed message, and the failed message, which says to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use) to score/labels/setup-wizard.yaml. A follow-up of SET-001, SET-010, and SET-011. A39: applications use the outbox too (Kind Application Submitted), so the step counts any Outgoing Provider Request still unsent after its first retry, whatever its Kind and whether or not a slot is active."
+    score_slices:
+      - score/contracts/setup.yaml#getSetupStatus
+      - score/contracts/setup.yaml#verifySetupStep
+      - score/model/provider-slots.yaml#PW_Provider_Outbox__c
+    implements: []
+    consumes: []
+    follows:
+      - SET-001
+      - SET-010
+      - SET-011
+    files:
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+      - score/labels/setup-wizard.yaml
+    test_files:
+      - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
+      - tests/regression/api/set/SET-013.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-010
+      - SET-011
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'Provider requests are not ready when a request is still unsent after its first retry'
+        - 'The provider requests step is done when no request is waiting'
+    test_plan:
+      unit:
+        - 'ProviderRequests is not done only when an active slot exists and a request has Send Attempts 1 or more with Sent On blank'
+        - 'getSetupStatus 8 SOQL and verifySetupStep 4 SOQL; no callout'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'an org with 200 unsent requests answers the step from one row'
+      negative:
+        - 'with no active provider slot the step is done, whatever the outbox holds'
+        - 'a non-admin is refused with PW_Error_Set_Not_Admin, as for every step'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: SET-014
+    title: 'Turn on sending to providers in Set up Portwood'
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - setup-wizard
+    goal: "A34: add the Provider requests step to Set up Portwood (SET-004's wizard). It says in plain words that Portwood sends requests to a background check or payment provider through Change Data Capture on one of its objects, links to Setup, Change Data Capture (/lightning/setup/CdcObjectEnablement/home), asks the admin to add Outgoing Provider Request and save, explains that an org may select 5 objects by default and how to free one, and has a Check button that calls Setup.verifySetupStep with ProviderRequests and shows the answer. A follow-up of SET-004: it changes that card's setup-wizard folder after it merges. A39: every org needs the step now, because applications reach auto-approve through the same outbox; the article says so."
+    score_slices:
+      - score/contracts/setup.yaml#verifySetupStep
+      - score/contracts/setup.yaml#getSetupStatus
+    implements: []
+    consumes:
+      - Setup.verifySetupStep
+      - Setup.getSetupStatus
+    follows:
+      - SET-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/
+      - score/screens/setup-wizard.yaml
+      - score/labels/setup-screen.yaml
+      - docs/how-to/turn-on-sending-to-providers.md
+      - docs/how-to/images/turn-on-sending-to-providers/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/ProviderRequestsStep.test.tsx
+      - tests/regression/ui/set/SET-014.spec.ts
+      - tests/regression/api/set/SET-014.spec.ts
+      - tests/journeys/docs/turn-on-sending-to-providers.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-004
+      - SET-013
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'The provider requests step sends the admin to Change Data Capture'
+    test_plan:
+      unit:
+        - 'renders from the generated fixtures on the mock transport'
+        - 'Check calls Setup.verifySetupStep with ProviderRequests through the generated client and shows its answer'
+        - 'every string comes from the message catalog; no hard-coded text'
+      bulk:
+        - 'the step reads the same in a wizard with every step done'
+      negative:
+        - 'a failed check shows its message in plain words next to the Setup link'
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - 'the blue Check button checks once and says what it found, in words'
+      regression:
+        ui: tests/regression/ui/set/SET-014.spec.ts
+        api: tests/regression/api/set/SET-014.spec.ts
+    article:
+      slug: turn-on-sending-to-providers
+      title: Turn on sending to providers
+      audience: admin
+      module: setup
+      prerequisites:
+        - set-up-portwood
+      next: connect-a-background-check-or-payment-provider
+      steps:
+        - do: 'Open Set up Portwood and go to the Provider requests step.'
+          screen: 'The Provider requests step'
+          link: '{{org}}/app/c__PW_Console#/setup'
+        - do: 'Click Open Change Data Capture, move Outgoing Provider Request to Selected Entities, and click Save. If 5 are already selected, remove one your org no longer uses first.'
+          screen: 'Change Data Capture with Outgoing Provider Request selected'
+          link: '{{org}}/lightning/setup/CdcObjectEnablement/home'
+        - do: 'Come back to the step and click Check.'
+          screen: 'The step showing it is ready'
+          link: '{{org}}/app/c__PW_Console#/setup'
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+  - id: SET-015
+    title: 'Seed: leaders in their groups, partner employees, and hours added up'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A35: the scratch-org seed (npm run seed, tools/sample-data) left Acme Logistics Team's leader out of its members, showed every group at 0 hours because no roll-up had run, and put no one in the corporate partner accounts, so the design lead moved four Contacts into Kestrel Printing by hand. Make the seed do it: (1) every Volunteer Group with a Leader gets a Group Member row for that Leader with Member Type Leader, and no other member of the group is a Leader, as saveGroup does; (2) every Account with Corporate Partner checked gets 3 to 5 adult employees, taken from people not in a family household, whose Account becomes the partner (they get no solo household), its Partner Contact is one of them, and each Company Team group with that Account is led by and made of them; put this in a new tools/sample-data/partners.ts beside households.ts and call it from story.ts; (3) after the load, load.ts runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry(), in chunks of 200) and then the group roll-up (Groups.recalculateGroupHours, GRP-012) with anonymous Apex through sf.ts, and says so and goes on when a class is not in the org yet. The same seed still gives the same records. Update docs/build/sample-data.md, and run the regression specs that name seeded records (Acme Logistics Team is one) after the change."
+    score_slices:
+      - score/model/people.yaml#PW_Volunteer_Group__c
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/partners.yaml#Account
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/hours.yaml#recalculateTotals
+    implements: []
+    consumes: []
+    files:
+      - tools/sample-data/partners.ts
+      - tools/sample-data/story.ts
+      - tools/sample-data/load.ts
+      - docs/build/sample-data.md
+    test_files:
+      - tools/sample-data/sample-data.test.ts
+      - tests/regression/api/set/SET-015.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/households.ts
+      - tools/sample-data/generate.ts
+      - tools/sample-data/sf.ts
+      - score/acceptance/set.feature
+    depends_on:
+      - GRP-012
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - "The seed puts every group's leader in the group"
+        - 'The seed gives each corporate partner a few employees'
+        - 'The seed adds up hours after it loads'
+    test_plan:
+      unit:
+        - 'every generated group with a Leader has exactly one Leader member, and it is the Leader'
+        - 'each Corporate Partner account has 3 to 5 adult employees, including its Partner Contact, none from a family household'
+        - 'Company Team groups with a partner Account take their leader and members from its employees'
+        - 'the same seed gives the same records twice'
+      bulk:
+        - 'the Large size still loads within its time and keeps every rule above'
+      negative:
+        - 'a roll-up class missing from the org is reported and skipped; the load still finishes'
+        - 'no employee is a minor, and the unique group and member pair still holds'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: SET-016
+    title: 'Sample data loader: leaders in their groups, partner employees, and hours added up'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A35: give Load sample data in Set up Portwood the same three fixes the seed gets in SET-015, so both make the same believable data: every group's Leader is a Leader member of it; every Corporate Partner account gets 3 to 5 adult employees (not from a family household), including its Partner Contact, and its Company Team groups are made of them; and when the last object is loaded, the job runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry()) and then the group roll-up (Groups.recalculateGroupHours through PW_GroupsServices) over the loaded records, in steps within normal limits, so the Console shows hours at once instead of after the next night. Put the rules in a new PW_SampleDataStory, called by PW_SampleDataJob (SET-008) after the step that makes each object; a follow-up of SET-008 and SET-009."
+    score_slices:
+      - score/model/people.yaml#PW_Volunteer_Group__c
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/partners.yaml#Account
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/hours.yaml#recalculateTotals
+    implements: []
+    consumes: []
+    follows:
+      - SET-008
+      - SET-009
+    files:
+      - force-app/core/setup/classes/PW_SampleDataStory.cls
+      - force-app/core/setup/classes/PW_SampleDataJob.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SampleDataStoryTest.cls
+      - force-app/core/setup/classes/PW_SampleDataJobTest.cls
+      - tests/regression/api/set/SET-016.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - tools/sample-data/partners.ts
+      - tools/sample-data/story.ts
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-008
+      - SET-009
+      - SET-015
+      - GRP-012
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'Sample data loaded in Set up Portwood has leaders in their groups, partner employees, and hours added up'
+    test_plan:
+      unit:
+        - "PW_SampleDataStory makes each group's Leader a Leader member and gives each Corporate Partner 3 to 5 adult employees, the same for the same seed"
+        - 'the last step runs the Contact and group roll-ups over the loaded records, then ends the chain'
+      bulk:
+        - 'a Small load keeps every step within normal limits, roll-ups included'
+      negative:
+        - 'a failed roll-up step stops the chain and goes to PW_ErrorLog, and the loaded records stay'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-016.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -690,11 +1077,18 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
+      - SET-012
+      - SET-013
+      - SET-014
+      - SET-015
+      - SET-016
     files: []
     test_files: []
     read_only:
       - score/acceptance/set.feature
     depends_on:
+      - PLT-012
       - SET-001
       - SET-002
       - SET-003
@@ -704,6 +1098,12 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
+      - SET-012
+      - SET-013
+      - SET-014
+      - SET-015
+      - SET-016
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -718,6 +1118,12 @@ cards:
         - 'SET-008: tests written apart from the code (PW_SampleDataJobTest.cls, PW_SampleDataRulesTest.cls); regression scripts tests/regression/api/set/SET-008.spec.ts pass every scenario, with no fixme'
         - 'SET-009: tests written apart from the code (PW_SampleDataPeopleTest.cls, PW_SampleDataPlacesTest.cls, PW_SampleDataWordsTest.cls); regression scripts tests/regression/api/set/SET-009.spec.ts pass every scenario, with no fixme'
         - 'SET-010: tests written apart from the code (PW_SampleDataPlannerTest.cls); regression scripts tests/regression/api/set/SET-010.spec.ts pass every scenario, with no fixme'
+        - 'SET-011: tests written apart from the code (PW_SetupWizardServiceTest.cls, PW_SetupWizardSelectorTest.cls); regression scripts tests/regression/api/set/SET-011.spec.ts pass every scenario, with no fixme'
+        - 'SET-012: tests written apart from the code (PW_SetupSettingsSaveLogTest.cls); regression scripts tests/regression/api/set/SET-012.spec.ts pass every scenario, with no fixme'
+        - 'SET-013: tests written apart from the code (PW_SetupWizardServiceTest.cls); regression scripts tests/regression/api/set/SET-013.spec.ts pass every scenario, with no fixme'
+        - 'SET-014: tests written apart from the code (ProviderRequestsStep.test.tsx); regression scripts tests/regression/ui/set/SET-014.spec.ts and tests/regression/api/set/SET-014.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/turn-on-sending-to-providers.md with a screenshot of every step'
+        - 'SET-015: tests written apart from the code (sample-data.test.ts); regression scripts tests/regression/api/set/SET-015.spec.ts pass every scenario, with no fixme'
+        - 'SET-016: tests written apart from the code (PW_SampleDataStoryTest.cls, PW_SampleDataJobTest.cls); regression scripts tests/regression/api/set/SET-016.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -726,4 +1132,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 6000

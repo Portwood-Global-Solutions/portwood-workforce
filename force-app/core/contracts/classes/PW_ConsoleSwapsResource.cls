@@ -50,7 +50,7 @@ global with sharing class PW_ConsoleSwapsResource {
      * PW_Swap_Approved; a decline leaves the shift with the person who offered it and the claimant
      * gets PW_Swap_Declined.
      *
-     * Callers: staff. Budget: 14 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 14 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Asg_Not_Eligible.
      */
     public class DecideSwapsCall implements PW_ContractSupport.Call {
@@ -67,9 +67,12 @@ global with sharing class PW_ConsoleSwapsResource {
 
     /**
      * The JSON body of Swaps.requestCoverage: staff flag a gap; the first wave (PW_Cover_Needed)
-     * goes to the best-fit eligible volunteers.
+     * goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address
+     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
+     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
+     * which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: staff. Budget: 10 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 12 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      */
     public class RequestCoverageCall implements PW_ContractSupport.Call {

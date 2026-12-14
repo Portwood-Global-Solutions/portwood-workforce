@@ -10,7 +10,9 @@
  */
 public interface PW_IGroupsGroupsService {
     /**
-     * Save a group or household.
+     * Save a group or household. A22, A35: the leader is optional. With a leader, the leader is
+     * added as a Leader member; with none, the group is saved with no members and a blank leader
+     * name.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
@@ -19,9 +21,12 @@ public interface PW_IGroupsGroupsService {
     PW_GroupViewDto saveGroup(PW_GroupDraftDto draft);
 
     /**
-     * Staff add people to a group (the Add to Group quick action).
+     * Staff add people to a group (the Add to Group quick action). With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert
+     * from PW_ContactTrigger and the Contact update that moves them into it), counted here as in
+     * addMyGroupMembers (A21, A36).
      *
-     * Callers: staff, lwc. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian.
      * @param groupId Group id.
      * @param members Members. At most 100 items.
@@ -40,10 +45,11 @@ public interface PW_IGroupsGroupsService {
     PW_MyGroupDto getMyGroup(PW_Identity identity);
 
     /**
-     * A group leader or household manager adds members.
+     * A group leader or household manager adds members. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation.
+     * Callers: guestToken. Budget: 9 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return one entry per item: one member, with whether their waiver is current.

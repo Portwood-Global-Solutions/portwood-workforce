@@ -44,6 +44,7 @@ cards:
       - force-app/core/placements/classes/PW_PlacementsCoreSystemTest.cls
       - force-app/core/placements/classes/PW_PlacementReminderJobTest.cls
       - tests/regression/api/plc/PLC-001.spec.ts
+      - force-app/core/placements/classes/PW_PlacementsCoreSharingTest.cls
     read_only:
       - score/contracts/placements.yaml
       - force-app/core/contracts/classes/
@@ -105,8 +106,7 @@ cards:
           self scope answers 401 before any query'
         - 'logMyPlacementHours: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/plc/PLC-001.spec.ts
@@ -370,6 +370,7 @@ cards:
     read_only:
       - score/acceptance/plc.feature
     depends_on:
+      - PLT-012
       - PLC-001
       - PLC-002
       - PLC-003

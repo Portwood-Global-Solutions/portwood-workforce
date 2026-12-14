@@ -16,6 +16,10 @@ sf project deploy start --target-org pwv-dev
 
 The full walk-through, with a picture of every step, is [Set up a Portwood Workforce development org](docs/how-to/set-up-a-development-org.md).
 
+To deploy part of the project, name it by path with `-d`, for example
+`sf project deploy start -d force-app/core/hours --target-org pwv-dev`. Do not name metadata with `-m`:
+it fails with `ExpectedSourceFilesError` on the `PW_Portal` UI bundle.
+
 ## Read these first
 
 - [`CLAUDE.md`](CLAUDE.md) is the rulebook for everyone who changes the code, people and coding agents alike. If anything here disagrees with it, `CLAUDE.md` wins.
@@ -38,6 +42,13 @@ Keep each change in its own git worktree and branch, so parallel work never coll
 git worktree add .worktrees/<name> -b <CARD-ID>-<short-slug> main
 cd .worktrees/<name>
 ```
+
+Worktrees share one install instead of running `npm install` in each. Install once in one checkout, then
+link it from each worktree with `ln -s ../<installed-worktree>/node_modules node_modules`. When a card
+adds a dependency, install it once in the shared folder, and every linked worktree has it. For example,
+PLT-004's `npm run test:lwc` needs `@sa11y/jest` and `@salesforce/sfdx-lwc-jest`: run
+`npm install --no-save @sa11y/jest @salesforce/sfdx-lwc-jest` in the shared checkout until that card
+merges, and `npm ci` there after it does. Git shows the `node_modules` link as untracked. Never commit it.
 
 Never commit to `main` directly. Every change lands through a pull request.
 

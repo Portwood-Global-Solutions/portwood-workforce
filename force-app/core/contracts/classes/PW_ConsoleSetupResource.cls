@@ -19,8 +19,10 @@ global with sharing class PW_ConsoleSetupResource {
         'saveOrgProfile' => SaveOrgProfileCall.class,
         'getSettings' => GetSettingsCall.class,
         'saveSettings' => SaveSettingsCall.class,
+        'getSettingsSaveStatus' => GetSettingsSaveStatusCall.class,
         'setFeatures' => SetFeaturesCall.class,
         'verifySetupStep' => VerifySetupStepCall.class,
+        'listStaffUsers' => ListStaffUsersCall.class,
         'assignPermissions' => AssignPermissionsCall.class,
         'saveWizardDraft' => SaveWizardDraftCall.class,
         'listWizardDrafts' => ListWizardDraftsCall.class,
@@ -38,9 +40,15 @@ global with sharing class PW_ConsoleSetupResource {
     }
 
     /**
-     * The JSON body of Setup.getSetupStatus: where Set up Portwood stands.
+     * The JSON body of Setup.getSetupStatus: where Set up Portwood stands. A34: the
+     * ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when
+     * any provider slot has an active adapter and an Outgoing Provider Request is still unsent
+     * after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data
+     * Capture is not on for that object; otherwise it is done. A39: applications use the outbox
+     * too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its
+     * Kind and whether or not a slot is active. It makes no callout and reads one row at most.
      *
-     * Callers: staff. Budget: 7 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     * Callers: staff. Budget: 8 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
      */
     public class GetSetupStatusCall implements PW_ContractSupport.Call {
         /**
@@ -88,10 +96,13 @@ global with sharing class PW_ConsoleSetupResource {
 
     /**
      * The JSON body of Setup.saveSettings: change settings (deployed in the background, since they
-     * are custom metadata).
+     * are custom metadata). In a subscriber org, deploying from Apex needs Customize Application or
+     * the org setting Deploy Metadata from Non-Certified Package Versions via Apex; when the org
+     * refuses the deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says
+     * when it is done.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Set_Not_Admin,
-     * PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value.
+     * PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value, PW_Error_Set_Save_Failed.
      */
     public class SaveSettingsCall implements PW_ContractSupport.Call {
         public List<PW_SettingChangeDto> changes;
@@ -102,6 +113,29 @@ global with sharing class PW_ConsoleSetupResource {
          */
         public Object call() {
             return PW_SetupServices.settings().saveSettings(changes);
+        }
+    }
+
+    /**
+     * The JSON body of Setup.getSettingsSaveStatus: whether a settings save is still Saving, Saved,
+     * or Failed, from the deploymentId saveSettings answered. The deployment's callback writes one
+     * Portwood Error Log entry whose Context ID is the deployment Id: INFO when it saved, ERROR
+     * with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means
+     * Saving; the screen stops asking after two minutes and says the save is taking longer than
+     * usual.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Not_Admin,
+     * PW_Error_Validation.
+     */
+    public class GetSettingsSaveStatusCall implements PW_ContractSupport.Call {
+        public String jobId;
+
+        /**
+         * Calls Setup.getSettingsSaveStatus.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.settings().getSettingsSaveStatus(jobId);
         }
     }
 
@@ -126,9 +160,17 @@ global with sharing class PW_ConsoleSetupResource {
 
     /**
      * The JSON body of Setup.verifySetupStep: check that a Salesforce click (for example turning on
-     * Digital Experiences) worked.
+     * Digital Experiences) worked. A34: the ProviderRequests step (setupUrl
+     * /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active
+     * adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts
+     * 1 or more, Sent On blank), which means Change Data Capture is not on for that object;
+     * otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request
+     * still unsent after its first retry counts, whatever its Kind and whether or not a slot is
+     * active. It makes no callout and reads one row at most. A failed check says, in plain words,
+     * to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in
+     * use.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class VerifySetupStepCall implements PW_ContractSupport.Call {
         public String stepKey;
@@ -139,6 +181,23 @@ global with sharing class PW_ConsoleSetupResource {
          */
         public Object call() {
             return PW_SetupServices.wizard().verifySetupStep(stepKey);
+        }
+    }
+
+    /**
+     * The JSON body of Setup.listStaffUsers: the active Standard users (internal staff, never
+     * portal, guest, or integration users), at most 200, sorted by name, each with the Portwood
+     * permission set groups they have, for the Your team step.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     */
+    public class ListStaffUsersCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Setup.listStaffUsers.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.wizard().listStaffUsers();
         }
     }
 
@@ -234,9 +293,10 @@ global with sharing class PW_ConsoleSetupResource {
 
     /**
      * The JSON body of Setup.buildEmbedSnippet: write the website sign-up snippet the admin pastes
-     * into their own site.
+     * into their own site: one frame of the portal site's open-shifts page. No script, so nothing
+     * needs serving and no code from the org runs on the admin's site.
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Site_Missing.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Site_Missing.
      */
     public class BuildEmbedSnippetCall implements PW_ContractSupport.Call {
         public String kind;

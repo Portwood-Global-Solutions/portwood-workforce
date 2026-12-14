@@ -233,7 +233,7 @@ Feature: Assignment
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
     And a PW_Booking_Cancelled email is queued for Ana
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
@@ -250,7 +250,7 @@ Feature: Assignment
     And a Confirmed Assignment for Ben on a Shift "Saturday Food Sort" in 5 days
     And Ana is signed in to the portal
     When Ana cancels Ben's Assignment by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
@@ -270,6 +270,22 @@ Feature: Assignment
     When Ana lists her schedule from 30 days from today to today
     Then the call is refused with "PW_Error_Validation" and status 400
 
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead
+  Scenario: The shifts a lead leads, soonest first
+    Given Shifts "Saturday Food Sort" in 3 days and "Tuesday Pantry" tomorrow whose Lead Volunteer is "Lee Grant"
+    And a Shift "Sunday Pantry" tomorrow whose Lead Volunteer is "Kim Ono"
+    And Lee is signed in with lead tools
+    When Lee lists the shifts they lead from today to 7 days from today
+    Then the answer has 2 ShiftViews: "Tuesday Pantry" and then "Saturday Food Sort"
+    And it never includes "Sunday Pantry"
+    And the call stays within 2 SOQL queries and 0 DML statements
+
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead @negative
+  Scenario: Shifts I lead is refused for a range over 31 days
+    Given a shift lead "Lee Grant" signed in with lead tools
+    When Lee lists the shifts they lead from today to 32 days from today
+    Then the call is refused with "PW_Error_Validation" and status 400
+
   @card:ASG-013 @api @op:Assignment.listLedRoster @lead
   Scenario: The roster of a shift the signed-in lead leads today, first-timers flagged
     Given a Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"
@@ -285,7 +301,7 @@ Feature: Assignment
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Ono"
     And a shift lead "Lee Grant" signed in with lead tools
     When Lee opens the roster for "Sunday Pantry"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Not_Your_Shift" and Lee stays signed in
     And the answer holds no names from the roster
 
   @card:ASG-002 @api @op:Assignment.claimShift @guest @negative
@@ -310,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security
@@ -781,3 +797,17 @@ Feature: Assignment
     Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
     And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
 
+  @card:ASG-015 @ui
+  Scenario: A link to one shift opens its details on the sign-up page
+    Given an open public Shift "Monday Sort" on 2027-03-01 with 3 spots left
+    And 20 other open public Shifts that day
+    When anyone opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then the details of "Monday Sort" are open and in view, and its Sign up button has focus
+
+  @card:ASG-015 @ui @negative
+  Scenario: A link to a shift that is no longer open says so
+    Given a Shift "Monday Sort" on 2027-03-01 that is full
+    And 2 other open public Shifts that day
+    When anyone opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then a note says in plain words that this shift is no longer open
+    And the 2 other shifts that day are listed

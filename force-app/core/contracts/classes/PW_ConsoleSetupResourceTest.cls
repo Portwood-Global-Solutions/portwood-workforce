@@ -95,6 +95,17 @@ private class PW_ConsoleSetupResourceTest {
     }
 
     @IsTest
+    static void getSettingsSaveStatusAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getSettingsSaveStatus', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getSettingsSaveStatus should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_SettingsSaveStatusDto()), response.responseBody.toString(), 'getSettingsSaveStatus should answer with the JSON of its result');
+            Assert.areEqual('getSettingsSaveStatus', RECORDER.operation, 'The resource should hand getSettingsSaveStatus to its part');
+        }
+    }
+
+    @IsTest
     static void setFeaturesAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -123,6 +134,17 @@ private class PW_ConsoleSetupResourceTest {
             Assert.areEqual(200, response.statusCode, 'verifySetupStep should answer 200');
             Assert.areEqual(JSON.serialize(new PW_SetupCheckResultDto()), response.responseBody.toString(), 'verifySetupStep should answer with the JSON of its result');
             Assert.areEqual('verifySetupStep', RECORDER.operation, 'The resource should hand verifySetupStep to its part');
+        }
+    }
+
+    @IsTest
+    static void listStaffUsersAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listStaffUsers', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listStaffUsers should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_StaffUserViewDto>{ new PW_StaffUserViewDto() }), response.responseBody.toString(), 'listStaffUsers should answer with the JSON of its result');
+            Assert.areEqual('listStaffUsers', RECORDER.operation, 'The resource should hand listStaffUsers to its part');
         }
     }
 
@@ -211,6 +233,7 @@ private class PW_ConsoleSetupResourceTest {
             'PW_Error_Set_Bad_Value' => 400,
             'PW_Error_Set_Draft_Gone' => 400,
             'PW_Error_Set_Not_Admin' => 400,
+            'PW_Error_Set_Save_Failed' => 400,
             'PW_Error_Set_Site_Missing' => 400,
             'PW_Error_Set_Unknown_Setting' => 400,
             'PW_Error_Too_Many' => 400,
@@ -247,11 +270,20 @@ private class PW_ConsoleSetupResourceTest {
         /**
          * Records Setup.verifySetupStep and answers with a sample.
          * @param stepKey Step key. One of: Organization, SignIn, Features, Sender, FirstProgram,
-         *     FirstWaiver, Portal, Permissions, SampleData, Documents.
+         *     FirstWaiver, Portal, Permissions, SampleData, Documents, ProviderRequests.
          * @return whether a Salesforce click the admin made worked.
          */
         public PW_SetupCheckResultDto verifySetupStep(String stepKey) {
             return (PW_SetupCheckResultDto) RECORDER.answer('verifySetupStep', new List<Object>{ stepKey }, new PW_SetupCheckResultDto());
+        }
+
+        /**
+         * Records Setup.listStaffUsers and answers with a sample.
+         * @return one entry per item: one active staff user the admin can give Portwood groups to,
+         *     with the groups they have.
+         */
+        public List<PW_StaffUserViewDto> listStaffUsers() {
+            return (List<PW_StaffUserViewDto>) RECORDER.answer('listStaffUsers', new List<Object>(), new List<PW_StaffUserViewDto>{ new PW_StaffUserViewDto() });
         }
 
         /**
@@ -293,6 +325,15 @@ private class PW_ConsoleSetupResourceTest {
         }
 
         /**
+         * Records Setup.getSettingsSaveStatus and answers with a sample.
+         * @param jobId The deploymentId saveSettings answered. At most 18 characters.
+         * @return how a settings save (one background deployment) is going.
+         */
+        public PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId) {
+            return (PW_SettingsSaveStatusDto) RECORDER.answer('getSettingsSaveStatus', new List<Object>{ jobId }, new PW_SettingsSaveStatusDto());
+        }
+
+        /**
          * Records Setup.setFeatures and answers with a sample.
          * @param toggles Toggles. At most 20 items.
          * @return settings are custom metadata, so saving is a short background deployment.
@@ -303,7 +344,7 @@ private class PW_ConsoleSetupResourceTest {
 
         /**
          * Records Setup.buildEmbedSnippet and answers with a sample.
-         * @param kind Kind. One of: Frame, Script.
+         * @param kind Kind. One of: Frame.
          * @return the string result
          */
         public String buildEmbedSnippet(String kind) {

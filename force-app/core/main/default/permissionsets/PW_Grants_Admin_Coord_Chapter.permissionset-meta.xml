@@ -99,6 +99,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>Contact.MobilePhone</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PW_Application_Answer__c.PW_Answer_Text__c</field>
         <readable>true</readable>
@@ -259,13 +263,27 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Approved_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Booking__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Decision_Note__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Description__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Miles__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -825,6 +843,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Shift_Pattern__c.PW_Open_Ended__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Shift_Pattern__c.PW_Skip_Dates__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1060,6 +1083,12 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Event__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>PW_Expense_Claim__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

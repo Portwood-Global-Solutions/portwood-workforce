@@ -75,6 +75,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.stageFile with "people.csv"
     Then the call is refused
+    And the refusal comes from class access: only Portwood Admin's set has PW_ConsoleImportResource (score/permissions/contracts.yaml), so no Portwood code runs
     And no Import Batch is saved
 
   @card:MIG-001 @api @op:Import.saveMapping
@@ -262,7 +263,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staged, mapped, and trialed Import Batch with 210 people rows
     When the system calls Import.importChunk with the Ids of the 200 rows still pending
     Then 200 Contacts are created
-    And the call uses at most 10 SOQL queries, 8 DML statements, and 9000 ms of CPU
+    And the call uses at most 14 SOQL queries, 10 DML statements, and 9000 ms of CPU
 
   @card:MIG-001 @api @op:Import.importChunk @system @bulk
   Scenario: The import job handles 200 rows in one batch
@@ -377,6 +378,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.detectV4s
     Then the call is refused
+    And the refusal comes from class access: only Portwood Admin's set has PW_ConsoleImportResource (score/permissions/contracts.yaml), so no Portwood code runs
 
   @card:MIG-002 @api @op:Import.detectV4s @bulk
   Scenario: Detect V4S with 200 records of each kind stays in budget
@@ -408,6 +410,14 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And one Import Batch is saved with Source "Volunteers for Salesforce"
     And 154 Import Rows are saved under it with Status "Pending"
     And no Program, Role, Shift, Assignment, or Time Entry was created yet
+
+  @card:MIG-002 @api @op:Import.stageV4sMigration @negative
+  Scenario: Stage V4S migration is refused for more than 3,000 records of one kind
+    Given Volunteers for Salesforce is installed with 3,001 Volunteer Hours records and 10 jobs and shifts
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    When "Ada Admin" calls Import.stageV4sMigration
+    Then the call is refused with "PW_Error_Too_Many"
+    And no Import Batch or Import Row is saved
 
   @card:MIG-002 @api @op:Import.stageV4sMigration @negative
   Scenario: Stage v4s migration is refused: Volunteers for Salesforce isn't installed in this org
@@ -646,3 +656,85 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     When "Ada Admin" opens the Console at "#/v4s-migration" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------
+  # MIG-006: batch progress, a staged batch, and the row limit (A26)
+  # ---------------------------------------------------------------------------
+
+  @card:MIG-006 @api @op:Import.getImportBatch
+  Scenario: See how far an import has got while it runs
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And an Import Batch "Spring Import" with Status "Importing" and 500 rows: 200 Imported, 3 Problem, 1 Skipped, and 296 Pending
+    When "Ada Admin" calls Import.getImportBatch with its Id
+    Then the answer has status "Importing", rowCount 500, rowsDone 204, created 200, failed 3, and skipped 1
+    And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
+
+  @card:MIG-006 @api @op:Import.openStagedBatch
+  Scenario: Open a staged batch in the import wizard
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And the org has Volunteers for Salesforce objects with 4 jobs, 30 shifts, and 120 hours records
+    And "Ada Admin" staged the Volunteers for Salesforce move as Import Batch "V4S Move" with Status "Mapped"
+    When "Ada Admin" calls Import.openStagedBatch with its Id
+    Then the answer is the batch's ImportPreview, with status "Mapped", its row count, and its saved column matches
+
+  @card:MIG-006 @api @op:Import.openStagedBatch @negative
+  Scenario: A batch that already ran cannot be opened again
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And an Import Batch "Spring Import" with Status "Completed"
+    When "Ada Admin" calls Import.openStagedBatch with its Id
+    Then the call is refused with "PW_Error_Mig_Already_Run"
+
+  @card:MIG-006 @api @op:Import.stageFile @negative
+  Scenario: A file with more than 5,000 rows is refused with its own message
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And a CSV file "big.csv" with 5,001 rows of First Name, Last Name, and Email Address
+    When "Ada Admin" calls Import.stageFile with "big.csv"
+    Then the call is refused with "PW_Error_Mig_Too_Many_Rows"
+    And no Import Batch was made
+
+  @card:MIG-006 @api @op:Import.stageFile @bulk
+  Scenario: A 2 MB file of 5,000 rows stages within budget
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And a CSV file "full.csv" of just under 2 MB with 5,000 rows of First Name, Last Name, Email Address, Mobile, and Skills
+    When "Ada Admin" calls Import.stageFile with "full.csv"
+    Then the answer has rowCount 5000
+    And the call stays within 3 SOQL queries, 3 DML statements, and 9000 ms of CPU
+
+  # ---------------------------------------------------------------------------
+  # MIG-007: watch an import run and finish a move (A26)
+  # ---------------------------------------------------------------------------
+
+  @card:MIG-007 @api @ui @op:Import.getImportBatch @op:Import.runImport
+  Scenario: The import wizard shows the progress of a running import
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And a CSV file "500-people.csv" with 500 rows of First Name, Last Name, and Email Address
+    And "Ada Admin" is signed in to the Console
+    When "Ada Admin" imports "500-people.csv" at "#/import" with a trial first and clicks Import
+    Then the wizard shows rows done of 500, counting up while PW_ImportJob runs
+    And when the batch is Completed it shows 500 created and the undo deadline, and stops asking
+
+  @card:MIG-007 @api @ui @op:Import.stageV4sMigration @op:Import.openStagedBatch
+  Scenario: A Volunteers for Salesforce move starts with Start and opens in the import wizard
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And the org has Volunteers for Salesforce objects with 4 jobs, 30 shifts, and 120 hours records
+    And "Ada Admin" is signed in to the Console
+    When "Ada Admin" opens the Console at "#/v4s-migration" and reaches the review step
+    Then the blue button says "Start"
+    And after Start, Open in the import wizard opens "#/import" on the staged batch at Match columns
+
+  @card:MIG-007 @ui @op:Import.runTrial
+  Scenario: The 10-row trial runs while the next step loads
+    Given the default Portwood Settings
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    And a CSV file "people.csv" with 25 rows of First Name, Last Name, and Email Address
+    And "Ada Admin" is signed in to the Console
+    When "Ada Admin" reaches Try 10 rows at "#/import" and presses the blue button
+    Then the blue button shows it is working and ignores a second press
+    And the next step shows the 10 rows the trial made

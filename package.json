@@ -22,6 +22,7 @@
     "typecheck": "tsc --project tsconfig.json && tsc --project tools/generators/model/tsconfig.json && tsc --project tools/generators/contracts/tsconfig.json",
     "test:apex": "node scripts/ci/apex-tests.ts",
     "test:ci-scripts": "node --test scripts/ci/*.test.ts",
+    "test:contracts": "node --test tools/generators/contracts/*.test.ts",
     "test:model": "node --test tools/generators/model/*.test.ts",
     "test:tokens": "node --test tools/generators/tokens/tokens.test.ts",
     "scan": "node tools/code-analyzer/scan.ts",

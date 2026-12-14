@@ -29,6 +29,19 @@ private class PW_InsightsContractTest {
     }
 
     @IsTest
+    static void getFeatureSwitchesReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_InsightsServices.home().getFeatureSwitches();
+                Assert.fail('getFeatureSwitches should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Insights.getFeatureSwitches', PW_ContractSupport.lastNotImplemented, 'The Home part should answer getFeatureSwitches');
+            }
+        }
+    }
+
+    @IsTest
     static void getHomeTodosReachesItsPart() {
         useStub();
         System.runAs(runner()) {

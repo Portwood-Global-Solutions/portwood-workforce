@@ -9,10 +9,13 @@
 public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_IPortalIdentitySignInService {
     /**
      * Not built yet: email a one-time link and 8-digit code (PW_Login_Link); identical answer and
-     * timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing,
-     * both cases do the same work: one rate-limit write, one Login Challenge insert, and one
-     * Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a
-     * session, and the Queueable sends nothing.
+     * timing for every email; rate-limited by email and IP. This is the core's
+     * PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for
+     * one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known
+     * and unknown emails do the same database work, the rate-limit counts and one Login Challenge
+     * insert; for an unknown email the challenge has no Contact, so it can never be traded for a
+     * session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known
+     * address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -21,7 +24,8 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
     }
 
     /**
-     * Not built yet: trade the emailed link for a 30-day session on this device.
+     * Not built yet: trade the emailed link for a 30-day session on this device. The core limits
+     * link trades to 30 per 15 minutes for one network.
      * @param linkKey Link key. At most 64 characters.
      * @param deviceLabel Device label. At most 80 characters.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -90,7 +94,9 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
     /**
      * Not built yet: make one Login Challenge per person, so a welcome email can carry a link that
      * signs them in once. The link works for welcomeLinkDays (default 7). People with no email, or
-     * not Active, get no link and are left out of the answer.
+     * not Active, get no link and are left out of the answer. A39: it is system-only, so it reads
+     * Contacts in system mode: Intake's auto-approve calls it as the Automated Process user, who
+     * cannot read Contacts in user mode.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

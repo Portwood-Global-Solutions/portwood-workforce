@@ -57,7 +57,7 @@ Feature: Groups
     And Ana and Ben each have a Group Member record in the group with Member Type "Member"
     And no second Contact named "Ana Ruiz" is created
     And the answer lists 2 members, each with minor false
-    And the call stays within 4 SOQL queries and 2 DML statements
+    And with Make Households on, the call stays within 8 SOQL queries and 4 DML statements, Ben's household Account and his move into it among them (A36)
 
   @card:GRP-001 @api @op:Groups.addMembers @negative
   Scenario: Add members is refused: A minor needs a parent or guardian in the group
@@ -114,7 +114,7 @@ Feature: Groups
     Then a new Contact "Leo Rivera" exists with Guardian Maria and Is Minor checked
     And Leo has a Group Member record in "Rivera Family" with Member Type "Minor"
     And the answer lists Leo with role "Minor", minor true, and waiverCurrent false
-    And the call stays within 5 SOQL queries and 3 DML statements
+    And the call stays within 9 SOQL queries and 5 DML statements
 
   @card:GRP-001 @api @op:Groups.addMyGroupMembers @guest @negative
   Scenario: Add my group members is refused for a child under 13 added as a member
@@ -131,7 +131,7 @@ Feature: Groups
     And a volunteer "Ana Ruiz" who is in no group Maria leads
     And Maria is signed in to the portal
     When Maria adds Ana by her Contact Id with role "Member"
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And Ana has no Group Member record in "Rivera Family"
     And Ana's Contact is unchanged
 
@@ -142,7 +142,7 @@ Feature: Groups
     When Tom adds 20 new adult members with role "Member" in one call
     Then the group has 21 Group Member records, counting Tom
     And 20 new Contacts exist
-    And the call stays within 5 SOQL queries, 3 DML statements, and 1000 ms of CPU
+    And the call stays within 9 SOQL queries, 5 DML statements, and 1000 ms of CPU
 
   @card:GRP-001 @api @op:Groups.removeMyGroupMember @guest
   Scenario: A group leader takes someone out of their group (their Contact stays)
@@ -160,7 +160,7 @@ Feature: Groups
     And a Volunteer Group "Chen Family" led by "Wei Chen" with member "Lin Chen"
     And Maria is signed in to the portal
     When Maria removes Lin's Group Member record from "Chen Family"
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And Lin's Group Member record still exists
 
   @card:GRP-001 @api @op:Groups.removeMyGroupMember @guest @negative
@@ -169,7 +169,7 @@ Feature: Groups
     And a Group Member record for "Carlos Rivera" that was deleted
     And Maria is signed in to the portal
     When Maria removes that Group Member record
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
 
   @card:GRP-001 @api @op:Groups.getMyGroup @op:Groups.addMyGroupMembers @op:Groups.removeMyGroupMember @guest @negative @security
   Scenario: Groups groups refuses a missing, expired, or forged session
@@ -432,7 +432,7 @@ Feature: Groups
     Given "Jordan Lee" had a requirement that was deleted
     And Jordan is signed in to the portal
     When Jordan asks for the verification letter for that requirement
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
 
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative @security
   Scenario: A volunteer cannot ask for the letter on someone else's requirement
@@ -440,7 +440,7 @@ Feature: Groups
     And a document provider is installed
     And "Jordan Lee" is signed in to the portal
     When Jordan asks for the verification letter for Sam's requirement
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And no ContentVersion is created
     And Sam's requirement is unchanged
 
@@ -753,3 +753,122 @@ Feature: Groups
     When the coordinator pages through the members and adds one using only the keyboard
     Then every control is reached with Tab and shows a visible focus ring
     And the Jest accessibility check finds no violations
+
+  # ---------------------------------------------------------------------------------------------
+  # GRP-011 Groups service: list groups and open one (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:GRP-011 @api @op:Groups.listGroups
+  Scenario: Staff list groups with their member counts
+    Given a coordinator
+    And groups "Rivera Family" with 4 members, "Acme Team" with 12 members, and "Book Club" with no leader and 2 members
+    When the coordinator lists groups sorted by Largest
+    Then the answer has "Acme Team" (12), "Rivera Family" (4), then "Book Club" (2)
+    And "Book Club" has a blank leader name
+
+  @card:GRP-011 @api @op:Groups.getGroup
+  Scenario: Staff open a group with its members
+    Given a coordinator
+    And a group "Rivera Family" led by "Maria Rivera", with members "Leo Rivera" (a minor whose waiver is current) and "Ana Rivera" (no waiver)
+    When the coordinator opens "Rivera Family"
+    Then the answer has details for "Rivera Family" with memberCount 3
+    And the members are Maria (Leader), Leo (Minor, waiverCurrent true), and Ana (Member, waiverCurrent false)
+
+  @card:GRP-011 @api @op:Groups.getGroup @negative
+  Scenario: Opening a group that is gone answers Not Found
+    Given a coordinator
+    And a group "Old Team" that was deleted
+    When the coordinator opens "Old Team" by its Id
+    Then the call is refused with "PW_Error_Not_Found" and status 404
+
+  @card:GRP-011 @api @op:Groups.listGroups @bulk
+  Scenario: List 200 groups in one call
+    Given a coordinator
+    And 200 active groups made by the factory
+    When the coordinator lists groups sorted by Name
+    Then the answer has 200 groups in name order
+    And the call stays within 2 SOQL queries, 0 DML statements, and 1500 ms of CPU
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system
+  Scenario: Each night, add up each group's hours from its members
+    Given a group "Acme Team" whose members have Hours This Year 10, 5.5, and blank
+    And a group "Book Club" with no members
+    When the nightly PW_GroupHoursRollupJob runs after the Contact hours roll-up
+    Then "Acme Team" has Hours This Year 15.5 and "Book Club" has 0
+    And the answer counts only the groups whose Hours This Year changed
+
+  @card:GRP-012 @api @op:Groups.listGroups @bulk
+  Scenario: The group list reads each group's hours without reading its members
+    Given a coordinator
+    And 200 active groups with 25 members each, with Hours This Year added up
+    When the coordinator lists groups sorted by Name
+    Then each group's hoursThisYear is its Hours This Year
+    And the call reads no Group Member rows and stays within 2 SOQL queries and 2001 rows
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system @bulk
+  Scenario: Add up hours for 200 groups in one call
+    Given 200 groups made by the factory with 5 members each
+    When the group roll-up runs for all 200
+    Then every group's Hours This Year is the sum of its members' Hours This Year
+    And the call stays within 2 SOQL queries, 1 DML statement, and 2000 ms of CPU
+
+  @card:GRP-012 @api @op:Groups.recalculateGroupHours @system @negative
+  Scenario: The group roll-up refuses more than 200 groups
+    When the group roll-up runs for 201 group Ids
+    Then the call is refused with "PW_Error_Too_Many"
+    And no group changes
+
+  @card:GRP-013 @api @op:Groups.saveGroup
+  Scenario: Save a group without a leader
+    Given a coordinator
+    And an adult volunteer "Maria Rivera"
+    When the coordinator saves a group named "Book Club" of kind "Community Group" with no leader
+      """
+      draft = { name: "Book Club", kind: "Community Group" }
+      """
+    Then a Volunteer Group "Book Club" exists with a blank Leader and no Group Member records
+    And the answer has a blank leaderName and memberCount 0
+    And saving "Book Club" again with Maria as the leader adds her as a Group Member with Member Type "Leader"
+
+  @card:GRP-009 @ui @op:Groups.getGroup
+  Scenario: The members card lists everyone in the group, before and after a save
+    Given a coordinator
+    And a Volunteer Group record "Rivera Family" with members "Maria Rivera" (Leader) and "Leo Rivera" (Minor)
+    And a volunteer "Ana Ruiz"
+    When the coordinator opens the group record
+    Then the group members card lists Maria and Leo
+    When the coordinator clicks Add, picks Ana, and saves
+    Then the card lists Maria, Leo, and Ana
+
+  @card:GRP-014 @api @op:Groups.removeMembers
+  Scenario: Staff take members out of a group from its record
+    Given a coordinator
+    And a group "Acme Team" led by "Pat Morgan", with members "Ana Ruiz" and "Ben Cole"
+    When the coordinator takes Ana and Pat out of the group
+    Then each gets a successful result and their Group Member records are gone
+    And their Contacts stay
+    And "Acme Team" has a blank Leader, and Ben is still a member
+
+  @card:GRP-014 @api @op:Groups.removeMembers @negative
+  Scenario: Taking out the last adult of a group with a minor is refused for that member
+    Given a coordinator
+    And a group "Rivera Family" whose only members are "Maria Rivera" (Leader) and "Leo Rivera" (Minor)
+    When the coordinator takes Maria out of the group
+    Then Maria's result is refused with "PW_Error_Grp_Minor_Needs_Guardian"
+    And Maria is still a member
+
+  @card:GRP-014 @api @op:Groups.removeMembers @bulk
+  Scenario: Take 200 members out of groups in one call
+    Given a coordinator
+    And 200 Group Members made by the factory, none of them a group's last adult with a minor
+    When the coordinator takes all 200 out
+    Then there are 200 successful results
+    And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+
+  @card:GRP-015 @ui @op:Groups.removeMembers
+  Scenario: A coordinator takes a member out from the group record
+    Given a coordinator
+    And a Volunteer Group record "Acme Team" with members "Ana Ruiz" and "Ben Cole"
+    When the coordinator opens the group record, clicks Take out beside Ana, and confirms
+    Then the group members card lists Ben only
+    And Ana's person record still exists

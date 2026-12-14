@@ -19,7 +19,7 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.AssignmentResult[];
   };
-  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   'Assignment.cancelMyAssignment': {
     input: { assignmentId: T.RecordId; reason?: string | null; };
     output: T.AssignmentResult;
@@ -29,7 +29,12 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: T.AssignmentView[];
   };
-  /** The roster of a shift the signed-in lead leads today, first-timers flagged. */
+  /** The shifts the signed-in lead leads (Lead Volunteer is the session's Contact) from fromDate to toDate, soonest first, at most 50, for the lead tools' list of shifts. A range over 31 days, or one that ends before it starts, is refused with PW_Error_Validation. */
+  'Assignment.listMyLedShifts': {
+    input: { fromDate: T.IsoDate; toDate: T.IsoDate; };
+    output: T.ShiftView[];
+  };
+  /** The roster of a shift the signed-in lead leads today, first-timers flagged. A shift led by someone else answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized, which the portal treats as signed out (A21). */
   'Assignment.listLedRoster': {
     input: { shiftId: T.RecordId; };
     output: T.AssignmentView[];
@@ -59,7 +64,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyDataFile;
   };
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   'Eligibility.checkMyEligibility': {
     input: { shiftIds: T.RecordId[]; };
     output: T.EligibilityResult[];
@@ -79,7 +84,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.PublicEventView;
   };
-  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerPublic': {
     input: { request: T.RegistrationRequest; };
     output: T.SubmitResult;
@@ -89,7 +94,7 @@ export type OperationMap = {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
   };
-  /** The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person promoted gets PW_Event_Ticket. */
+  /** The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person promoted gets PW_Event_Ticket. A25: it does not promote in its own transaction. It enqueues PW_EventWaitlistQueue, which runs promoteEventWaitlists for that event (a free ticket is booked, a paid one held); the hourly PW_EventHoldJob is the safety net. */
   'EventRegistration.cancelMyRegistration': {
     input: { registrationId: T.RecordId; };
     output: T.RegistrationResult;
@@ -104,7 +109,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyGroup;
   };
-  /** A group leader or household manager adds members. */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Groups.addMyGroupMembers': {
     input: { members: T.MemberInput[]; };
     output: T.GroupMemberView[];
@@ -129,17 +134,17 @@ export type OperationMap = {
     input: { requirementId: T.RecordId; };
     output: T.LetterResult;
   };
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized. */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   'Hours.applyLedRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** A shift lead adds a walk-in to a shift they lead. */
+  /** A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addLedWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -184,7 +189,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
   };
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   'Incidents.reportLedIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -209,7 +214,7 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -229,12 +234,12 @@ export type OperationMap = {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
   };
-  /** Check someone out at the kiosk; hours come from the times. */
+  /** Check someone out at the kiosk; hours come from the times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015). */
   'Kiosk.kioskCheckOut': {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
   };
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   'Kiosk.kioskWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.KioskCheckInResult;
@@ -259,7 +264,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.OfflineRoster[];
   };
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015). */
   'Kiosk.syncOfflineActions': {
     input: { actions: T.OfflineRosterAction[]; };
     output: T.RosterActionResult[];
@@ -314,7 +319,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes. */
   'Messaging.applyOneClick': {
     input: { actionKey: string; };
     output: T.OneClickResult;
@@ -329,12 +334,12 @@ export type OperationMap = {
     input: { entry: T.PlacementHoursInput; };
     output: T.TimeEntryView;
   };
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
   'PortalIdentity.requestSignIn': {
     input: { request: T.SignInRequest; };
     output: T.SignInAck;
   };
-  /** Trade the emailed link for a 30-day session on this device. */
+  /** Trade the emailed link for a 30-day session on this device. The core limits link trades to 30 per 15 minutes for one network. */
   'PortalIdentity.exchangeLink': {
     input: { linkKey: string; deviceLabel: string; };
     output: T.PortalSessionInfo;
@@ -389,7 +394,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: string;
   };
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. */
   'ProviderSlots.submitMyExpenseClaim': {
     input: { claim: T.ExpenseClaimInput; };
     output: T.ExpenseClaimView;
@@ -409,17 +414,17 @@ export type OperationMap = {
     input: { choice: T.LeaderboardChoice; };
     output: T.LeaderboardChoice;
   };
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   'Screening.getReferenceForm': {
     input: { referenceKey: string; };
     output: T.ReferenceFormView;
   };
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   'Screening.submitReference': {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];
@@ -454,7 +459,7 @@ export type OperationMap = {
     input: { swapId: T.RecordId; };
     output: T.SwapOffer;
   };
-  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. */
+  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   'Swaps.requestLedCoverage': {
     input: { request: T.CoverageRequestInput; };
     output: T.CoverageView;

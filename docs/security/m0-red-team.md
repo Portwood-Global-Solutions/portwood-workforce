@@ -28,6 +28,18 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-15 | Medium | Availability | Re-test 4: every sign-in request its own limits allow still holds one org-wide row while it makes its challenge, so a flood spread over a few hundred IPv4 addresses slows sign-in for everyone and can use up the org's limit on long-running requests | `PW_RateLimiter.cls` L80-90; `PW_SignInLimits.cls` L73-76; `PW_MagicLinkService.cls` L95-121, L243-249 (`57cfefa`) | Live (simulated networks) | Fixed, verified (live + Apex) in re-test 5, except while the org's email count sits just under a warning threshold: RT-16 |
 | RT-16 | Medium | Availability | Re-test 5: while the org's daily email count is within 16 of the 80% mark or of the cap, every sign-in request locks one warning-marker row as it ends, so a flood of made-up addresses spread over many networks queues again and can use up the org's limit on long-running requests | `PW_SharedLimit.cls` L98-116; `PW_SignInLimits.cls` L96-109, L201-205 (`20d60ba`) | Live (simulated networks) | Open: needs a fix, or the product owner's written acceptance, before a portal goes live |
 | RT-17 | Low | Account takeover | Re-test 5: a wrong code compared just as the org's wrong-code limit fills is refused and undone, its try on the code included, so the limit bounds counted wrong codes but not compared ones: each address with a live code gets one uncounted guess each time the limit fills | `PW_MagicLinkService.cls` L165-186; `PW_SignInLimits.cls` L119-168; `PW_SharedLimit.cls` L80-86 (`20d60ba`) | Live (simulated networks) | Open: Low; raises note R8's ceiling by up to about half |
+| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them. A29: MSG-013 enforces in code that only PortalIdentity sends urgent mail |
+| RT-19 | **High** | Fraud | A portal login can approve and re-price its own expense claim, and clear its payout link to be paid again: portal had Create, Read, and Edit on claims, and Status, Person, Date, and Category are required fields that field permissions can't lock | `score/model/provider-slots.yaml` (`portal: CRE` on `PW_Expense_Claim__c`); no trigger or validation rule on the object | Review | Open: the score now gives the portal Read only and makes Amount, the receipt, Approved By, and Payout system-managed; owner PRV-016 (`PW_ExpenseClaimGuard`) |
+| RT-20 | **High** | Double payment | Shift stipends and claims can be paid twice: a Failed or deleted batch no longer counts as covering its period, one failed payout fails the whole batch, coordinators could edit and delete batches and payouts, and two builds at once both pay | `PW_ProviderSlotsStipendsSelector.cls` L132; `PW_ProviderSlotsStipendsService.cls` L469-475; `PW_ProviderSlotsStipendsSystem.cls` L334-339 (PRV-004 and PRV-012 branches) | Review | Open: the score makes Payout Batch and Payout read-only to people, adds the unique Covered Period and Stipend Paid In on Assignment; owner PRV-017 |
+| RT-21 | **High** (Medium today) | Forgery | Staff and portal users could create and read `PW_Provider_Request__e`, so they could forge a pay request an adapter acts on, and read every request in the org; events carried no signature | `score/model/provider-slots.yaml` (event access, PRV-002 branch); `PW_Grants_Admin_Coord_Event_Safety_Portal.permissionset-meta.xml` L7-11 (branch) | Review | Open: the score gives no person Create or Read on the event and adds Signature; owner PRV-013 (outbox, signed publish from its change-event trigger as the Automated Process user, A33; the admin turns on Change Data Capture for the outbox through Set up Portwood, SET-013 and SET-014, A34) |
+| RT-22 | Medium | Fraud | A Mileage claim takes the client's amount when no mileage rule is in effect on its date, needs no receipt, and has no earliest date | `PW_ProviderSlotsStipendsService.cls` L241, L246-248; `PW_ProviderSlotsStipendsSystem.cls` L55-56, L84-98 (PRV-004 branch) | Review | Open: owner PRV-016; the contract bounds dates, miles, and amounts |
+| RT-23 | Medium | Control bypass | The yearly-limit note can be dodged by approving claims one call at a time: approved, unpaid claims don't count, and the year is today's, not the claim's | `PW_ProviderSlotsStipendsService.cls` L345, L384-390; `PW_ProviderSlotsStipendsSelector.cls` L169-184 (PRV-004 branch) | Review | Open: owner PRV-016 |
+| RT-24 | Medium | Missing approval | Payout requests go out while the batch is still Draft, flagged payouts included; Approved, Approved By, and Approved On are never checked | `PW_ProviderSlotsStipendsService.cls` L409-436; `PW_ProviderSlotsStipendsSystem.cls` L161-183 (PRV-004 branch) | Review | Open: owners PRV-017 (`approvePayoutBatch`) and PRV-018 (the Approve button) |
+| RT-25 | Medium | Payment integrity | A Paid payment result of any amount, even 0.01 or negative, confirms the registration and overwrites Amount; refunds have no upper bound | `PW_ProviderSlotsPaymentsSystem.cls` L321-344 (PRV-003 branch) | Review | Open: the score adds Amount Received and makes Refunded Amount system-managed; owner PRV-014 |
+| RT-26 | Medium | Abuse | The portal expense-claim endpoint has no rate limit, checks a receipt by its file name only, and uses the uploaded name as the file title | `PW_ProviderSlotsStipendsService.cls` L31-32, L70-92; `PW_ProviderSlotsStipendsSystem.cls` L129-152 (PRV-004 branch) | Review | Open: owner PRV-016 |
+| RT-27 | Medium | Control bypass | Safety officers can set a check's Status without a provider result or the notice wait, and stamp consent; consent from any earlier check or package counts forever | `score/model/provider-slots.yaml` (`safetyOfficer: CREV` on `PW_Background_Check__c`); `PW_ProviderSlotsChecksService.cls` L287 (PRV-002 branch) | Review | Open: the score makes consent, package, provider, and dates system-managed; owner PRV-015 (`PW_BackgroundCheckGuard`) |
+| RT-28 | Medium | Insider fraud | Coordinators can edit a payout's amount, person, or status after the yearly-limit check, or create one by hand, and the CSV pays the edited values | `score/model/provider-slots.yaml` (`coordinator: CRED` on `PW_Payout__c`); `PW_ProviderSlotsStipendsService.cls` L157-197 (branch) | Review | Open: the score makes Payout read-only to people; owner PRV-017 checks it |
+| RT-29 | Low | Hardening | `requestCheckout` publishes directly (against A22) and doesn't scope Registration Ids to a person (A14); the payout CSV holds Correlation IDs; `sendTestRequest` has no admin check | `PW_ProviderSlotsPaymentsSystem.cls` L139; `PW_ProviderSlotsPaymentsService.cls` L34-39; `PW_ProviderSlotsSlotsService.cls` L96-110 (branches) | Review | Open: owners PRV-014 (checkout, test request) and PRV-017 (CSV); the EVT-003 caller must check the Registrations are the person's own |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. At that point nothing blocked merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2). **Re-test 3: RT-13 is fixed, but its fix introduced RT-14, a High: one network can slow or stop sign-in for the whole org, and with enough concurrent requests hit the org's limit on long-running requests, which refuses everyone's requests. RT-14 blocks merging `m0/security-fixes` into main until it is fixed.** **Re-test 4: RT-14 is fixed and verified, and no high is open, so no finding blocks merging `m0/security-fixes` into main.** The risk the builder accepted with the fix is RT-15 (Medium): requests that pass their own limits still go through the org one at a time, so a flood from a few hundred IPv4 addresses does what RT-14 did from one. It needs a fix, or the product owner's written acceptance, before a portal goes live. **Re-test 5 (`20d60ba`): RT-15 is fixed and RT-13 and RT-14 stay fixed, and no high is open. One medium is open: RT-16, which brings RT-15's queue back while the org's email count sits in one of two 16-email bands just under a warning threshold. Under the rule used so far it does not block the merge; it needs a fix (small) or the product owner's written acceptance before a portal goes live.** Also open: RT-17 (Low), RT-06 (portal card), and the choice of 8-digit codes (note R8).
 
@@ -498,6 +510,122 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 **Failing test.** None committed: the race happens inside one request. Reproduce with the scratch-only endpoint in How to reproduce.
 
 **Remediation.** Count the wrong code before the code is compared, on one of the five rows, and take the count back (roll back to a savepoint set just before it) when the code is right. The unlocked check still turns a flood away once the limit is full, so the row is held only by the few checks that count. At the least, save the code's try again after the rollback, so five wrong codes still end a code.
+
+### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
+
+**What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
+holds some sends to go out later from that record (quiet hours, the daily limit). The sign-in email
+carries the 8-digit code and the sign-in link, and the email-change emails carry the approve and verify
+links. Anyone who can read Messages, or the error log when a send fails, could use them to sign in as a
+volunteer or approve a change of their email. The address-change emails were also `transactional`, so
+quiet hours could hold the approve link past its 30 minutes, an Email Opt Out could skip it, and the
+"your address changed" notice could arrive too late to warn the person. Mail to the new address, which is
+on no Contact yet, always went in English.
+
+**Found by.** Review of the planned contract and the MSG-001 branch before it merged; no live attack.
+
+**Remediation (in the score).** Merge values can be marked `secret: true` in `score/templates`. A
+secret value goes only into the email handed to Salesforce; the Message, the error log, and debug output
+get the label `email.hiddenValue`. An email that carries one is never held: it is sent at once, or its
+row fails. The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`,
+`myDataLink`, `manageLink`, and `actionKey`. A new `urgent` class (sign-in and email-change mail, sent only
+by PortalIdentity) ignores opt-outs and quiet hours. `TemplatedSend.language` writes mail to a plain
+address in the person's language. `npm run contracts:validate` checks each template's secret names and
+who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
+scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
+secrets reach only the email").
+
+**Follow-up (A29).** The rule that only PortalIdentity sends urgent mail was checked only in the score
+(each template's `sentBy`), so any service could still pass an urgent template to `sendTemplated` and skip
+a person's opt-out and quiet hours. Now `sendTemplated` refuses an urgent template (its row fails with
+`PW_Error_Validation`), urgent mail goes only through the static `PW_MessagingSendsService.sendUrgent`,
+and the custom Code Analyzer rule `PW_UrgentMailOnlyFromIdentity` fails a scan that finds a call to it
+outside `force-app/core/identity` (and Messaging's sends service and its tests). MSG-013 builds it, IDN-008
+sends the address-change mail through it, and the scenario "Urgent mail goes only through sendUrgent"
+checks it.
+
+### RT-19 to RT-29 (Movement 1 review of the provider area, A32)
+
+**Scope.** A code review of PRV-001, PRV-002, PRV-003, PRV-004, PRV-011, and PRV-012, merged locally
+onto `m0/slice-plan`, with no live attack. Line numbers are in `force-app/core/providers/classes/` on
+those branches, before merge. The branches' own tests passed and cover none of the findings.
+
+**RT-19 (High): a portal login can approve and re-price its own claim.** The submit saves through the
+System class, so the volunteer owns the claim; with Edit on it, an update through the UI API set Status
+to Approved and Amount to any value, and the next batch paid it. Clearing Payout, setting Approved again,
+and moving the Date into the next period paid it twice. Required fields can't be locked with field
+permissions. *Fix:* the portal has Read only; Amount, the receipt, Approved By, and Payout are
+system-managed; the trigger `PW_ExpenseClaimGuard` (contract `guards:`) refuses a change to Status,
+Person, or Date that did not come through Portwood code (PRV-016).
+
+**RT-20 (High): paying twice by failing or deleting a batch.** The only guard against paying a shift
+twice was whether a non-Failed batch covered the period. One failed payout failed the batch, and a
+rebuild paid every stipend in the period again; a coordinator could set a batch to Failed, or delete it
+(which also unlinked its claims); and two builds at once both paid. *Fix:* Payout Batch and Payout are
+read-only to people (only `buildPayoutBatch` and `approvePayoutBatch`, behind the custom permission
+`PW_Manage_Payouts`, write them); each attended Assignment records the payout that paid it (Stipend Paid In),
+as claims already did; Covered Period is unique, so a second build of a period fails; rows are gathered
+`FOR UPDATE`. A failed payout frees its claims and Assignments for the next batch, and a batch is Failed
+only when nothing in it was paid (PRV-017).
+
+**RT-21 (High once an adapter acts on the event): forged provider requests.** Coordinators, event
+staff, safety officers, and portal users had Create and Read on `PW_Provider_Request__e`. Any of them
+could post a Stipend request for any amount; an adapter that pays from the event would pay it before the
+result was refused. Read let them see every request in the org. *Fix:* no permission set grants Create
+or Read on the event. Every part saves an Outgoing Provider Request (`PW_Provider_Outbox__c`). Change Data
+Capture is on for that object, and its change-event trigger, which runs as the Automated Process user,
+publishes the requests through `publishProviderRequests` (A33: a flow's scheduled path, the first design,
+runs as the person who saved the row, so it could not publish; a scratch-org probe showed the
+change-event trigger can, with no permission set, about 16 seconds after the save). The hourly
+`PW_ProviderRequestJob` only touches requests still unsent so their change event fires again; it never
+publishes. A34: the package does not select the outbox for Change Data Capture (an org with all 5 entities
+in use would fail the install); the admin adds it through Set up Portwood, and until then requests wait
+unsent, so the guarantee that no person publishes holds either way. Each event carries Signature, an HMAC-SHA256 keyed from
+the sign-in pepper, which Apex adapters check with `PW_ProviderRequestSigner.isValid`. The contract tells
+adapters to re-read the record and check its Request ID and amount before acting (PRV-013).
+
+**RT-22 (Medium): Mileage at any price.** With no Per Mile rule in effect on the claim's date, the
+client's amount was used, and a date in 2000 found no rule. *Fix:* the amount is always miles times the
+rule's rate; no rule refuses the claim (`PW_Error_Prv_No_Mileage_Rule`); dates run from January 1 of last
+year to today, miles from 0.1 to 500, other amounts from 0.01 to 1,000 (PRV-016).
+
+**RT-23 (Medium): dodging the yearly-limit note.** Approved claims not yet in a payout did not count,
+so two 400.00 claims approved in separate calls passed a 500.00 limit. *Fix:* the total, for the year of
+each claim's date, adds every Approved claim with no payout (PRV-016).
+
+**RT-24 (Medium): payouts before approval.** Building a batch published a request for every payout,
+flagged ones included, while it was Draft. *Fix:* building never sends; `approvePayoutBatch` sends
+Pending payouts and holds Over Yearly Limit ones unless a note says why (PRV-017, PRV-018).
+
+**RT-25 (Medium): payment results trusted for the amount.** *Fix:* a Paid amount must equal the
+Payment's Amount, negatives are refused, refunds stay within Amount Received (a new field), and Amount is
+never written by a result (PRV-014).
+
+**RT-26 (Medium): portal claim flooding.** *Fix:* at most 10 claims per person a day and 30 per network
+address an hour through `PW_RateLimiter`; receipts checked by their first bytes; the file title is
+"Receipt" and the claim number (PRV-016).
+
+**RT-27 (Medium): skipping the result, the wait, and consent.** *Fix:* consent, package, provider, and
+dates are system-managed; `PW_BackgroundCheckGuard` refuses a Status or Person change outside Portwood
+code; consent counts only for its own check and package, for 30 days (PRV-015).
+
+**RT-28 (Medium, insider): editing payouts after the checks.** Fixed by RT-20's read-only Payout;
+PRV-017's scenario "Staff cannot change or delete a payout or a batch" checks it.
+
+**RT-29 (Low).** `requestCheckout` saves an Outgoing Provider Request instead of publishing, and takes
+the amount from the Registration; `sendTestRequest` is admin-only (PRV-014). The payout CSV holds no
+Request IDs (PRV-017). `requestCheckout` is system-only and does not scope Registration Ids to a person,
+so the EVT-003 caller must pass only the person's own.
+
+**Functional findings, not security.** Rejecting a claim for someone over the yearly limit needed a
+note (PRV-016 fixes it); a second Pre-Adverse Notice restarted the wait and emailed again (PRV-015
+refuses it); claims on a Failed payout were never paid again (PRV-017 frees them).
+
+**Held.** The guest path resolves the session before any query and fails closed; a client
+`assignmentId` is checked against the claimant; error bodies carry only a label key. All four intake
+actions check `PW_Provider_Intake`; Correlation IDs are 128-bit random and never taken from the caller; a
+result applies once. `configureSlot` is admin-only; the CSV export guards against spreadsheet formulas;
+selectors bind their variables and run in user mode.
 
 ## Attacks that held
 
