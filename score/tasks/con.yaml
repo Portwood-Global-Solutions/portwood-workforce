@@ -406,7 +406,7 @@ cards:
     section: catchup
     effort: high
     user_facing: false
-    goal: 'End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over. scripts/ci-local.sh belongs to PLT-004 (the LWC harness) until PLT-004 is done; then add it back to the files of this card, as a card that is not done may take over the file of a done card.'
+    goal: "End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over. scripts/ci-local.sh belongs to PLT-004 (the LWC harness) until PLT-004 is done; then add it back to the files of this card, as a card that is not done may take over the file of a done card. A50: in the same way, once PLT-021 and PLT-022 are done, add PW_ScheduledWork.cls, PW_JobCatalog.cls, and tools/code-analyzer/lib.ts to this card's files and remove the job runner's transition (docs/build/job-catalog.md): the scan's list of jobs not yet converted, PW_ScheduledWork's path for a job that is still Schedulable, and PW_JobCatalog.ScheduledJob. This is before the first release, the last time PW_ScheduledWork may change. A54: Salesforce will not deploy PW_ScheduledWork while a job is scheduled through it (PLT-021 proved it; A56: even unchanged). So in every org with Portwood jobs scheduled (pwv-preview), this change goes in the steps of docs/build/job-catalog.md, Deploying while jobs are scheduled: note the scheduled jobs and run PW_JobCatalog.unscheduleAll(), deploy, then schedule each again with PW_JobCatalog.schedule(className). The Deployment Settings bypass is not for pwv-preview without the maintainer's yes. Give the conductor those steps in the merge note. A fresh scratch org has nothing scheduled."
     score_slices:
       - score/tasks/README.md
     implements: []
@@ -460,6 +460,8 @@ cards:
         - 'npm run ci:local with no flag runs what --full runs, on a fresh scratch org'
         - 'npm run ci:local -- --fast prints that it is not the merge gate'
         - 'every Movement 1 card is done, and npm run ci:local passes on main'
+        - 'no class in force-app implements Schedulable but PW_ScheduledWork and test classes, and the scan has no list of jobs not yet converted'
+        - 'the merge note gives the conductor the three steps for pwv-preview (docs/build/job-catalog.md, Deploying while jobs are scheduled), and every job scheduled there before the deploy is scheduled again after it (A54)'
       bulk: []
       negative:
         - 'a regression script with a test.fixme or test.skip left fails the run'

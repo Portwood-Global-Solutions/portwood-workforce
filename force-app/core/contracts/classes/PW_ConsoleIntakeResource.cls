@@ -20,6 +20,7 @@ global with sharing class PW_ConsoleIntakeResource {
         'saveFormDraft' => SaveFormDraftCall.class,
         'publishForm' => PublishFormCall.class,
         'listReviewQueue' => ListReviewQueueCall.class,
+        'getLostApplications' => GetLostApplicationsCall.class,
         'getApplicationDetail' => GetApplicationDetailCall.class,
         'decideApplications' => DecideApplicationsCall.class
     };
@@ -117,9 +118,11 @@ global with sharing class PW_ConsoleIntakeResource {
     }
 
     /**
-     * The JSON body of Intake.listReviewQueue: list applications waiting for a decision.
+     * The JSON body of Intake.listReviewQueue: list applications waiting for a decision. A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget
+     * counts its rows too.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU, 4000 rows. Errors: PW_Error_Validation.
      */
     public class ListReviewQueueCall implements PW_ContractSupport.Call {
         public PW_ReviewQueueFilterDto filter;
@@ -134,10 +137,33 @@ global with sharing class PW_ConsoleIntakeResource {
     }
 
     /**
-     * The JSON body of Intake.getApplicationDetail: read one application with its answers and
-     * possible duplicate Contacts.
+     * The JSON body of Intake.getLostApplications: a58 (INT-013): how many public applications
+     * could not be saved in the last 7 days. The applicant got the usual thank-you (RT-30), so
+     * without this no one would know. Counts Portwood Error Log entries with Source
+     * PW_IntakeApplicationsService.submitApplication and Severity ERROR whose Occurred At is in the
+     * last 7 days, in system mode, because the log is admin-only. Answers the count, the newest
+     * Occurred At, and the names of the forms in their Context IDs that the caller can read (user
+     * mode). A caller who cannot read applications gets PW_Error_Not_Authorized. Staff only: no
+     * guest or portal route.
      *
-     * Callers: staff, lwc. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class GetLostApplicationsCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Intake.getLostApplications.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_IntakeServices.lost().getLostApplications();
+        }
+    }
+
+    /**
+     * The JSON body of Intake.getApplicationDetail: read one application with its answers and
+     * possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
+     *
+     * Callers: staff, lwc. Budget: 6 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetApplicationDetailCall implements PW_ContractSupport.Call {
         public Id applicationId;

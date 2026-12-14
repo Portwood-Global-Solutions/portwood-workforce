@@ -732,7 +732,11 @@ record page does. It is proven for Name; other parent fields are not proven yet,
 `docs/security/templates/rt-lookup-parent-fields.md` settles them. *Rule (SECURITY.md, User mode):* a
 parent's fields from a lookup are shown only for parents `PW_ReadableRecords` (PLT-019) says the caller
 can read; otherwise blank, and the row still comes back. Master-detail parents, objects whose
-org-wide default is Read, and Users need no check. *Sweep:* the selectors that answer a Private or
+org-wide default is Read, and Users need no check. The check costs 1 SOQL per parent object type, and every operation RT-45 lists has that in its contract budget (A55). *A52 (PLC-006):* `UserRecordAccess.HasReadAccess`
+is true for a record a restriction rule hides, so it is never a readability check; use
+`PW_ReadableRecords` or a user-mode query of the records. The scan flags a `UserRecordAccess` query and
+`HasReadAccess` outside tests (PLT-022), and the one use today, `PW_IncidentsSafetySelector.readable`
+(INC-001), moves to user-mode queries. *Sweep:* the selectors that answer a Private or
 ControlledByParent lookup parent's fields in user mode, and the catch-up that applies the rule:
 
 | Selector | Fields shown | Owner |

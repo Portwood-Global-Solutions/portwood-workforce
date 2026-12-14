@@ -10,18 +10,20 @@
  */
 public interface PW_IImpactOutcomesService {
     /**
-     * Save an outcome the org counts. Retire one by saving it with active false.
+     * Save an outcome the org counts. Retire one by saving it with active false. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
      * @return an outcome and its total so far.
      */
     PW_ImpactMetricViewDto saveMetric(PW_ImpactMetricDraftDto draft);
 
     /**
-     * The org's outcomes with totals this year and how many entries each has.
+     * The org's outcomes with totals this year and how many entries each has. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU.
      * @return one entry per item: an outcome and its total so far.
      */
     List<PW_ImpactMetricViewDto> listMetrics();

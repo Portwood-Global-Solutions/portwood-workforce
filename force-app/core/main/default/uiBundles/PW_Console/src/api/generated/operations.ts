@@ -19,12 +19,12 @@ export type OperationMap = {
     input: { request: T.CancelRequest; };
     output: T.AssignmentResult[];
   };
-  /** List everyone on a shift, first-timers flagged (roster card, Shift page). */
+  /** List everyone on a shift, first-timers flagged (roster card, Shift page). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Assignment.listShiftRoster': {
     input: { shiftId: T.RecordId; };
     output: T.AssignmentView[];
   };
-  /** List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). */
+  /** List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Assignment.listPersonSchedule': {
     input: { contactId: T.RecordId; range: T.DateRange; };
     output: T.AssignmentView[];
@@ -49,7 +49,7 @@ export type OperationMap = {
     input: { request: T.ChapterAssignment; };
     output: T.RecordResult[];
   };
-  /** Data requests for an admin. */
+  /** Data requests for an admin. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'DataRequests.listDataRequests': {
     input: { statuses: T.DataRequestStatus[]; };
     output: T.DataRequestView[];
@@ -94,7 +94,7 @@ export type OperationMap = {
     input: { query: T.EventQuery; };
     output: T.EventView[];
   };
-  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each Attendee's check-in time. */
+  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each Attendee's check-in time. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'EventRegistration.scanTicket': {
     input: { eventId: T.RecordId; ticketCode: string; };
     output: T.ScanResult;
@@ -104,22 +104,22 @@ export type OperationMap = {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
   };
-  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Groups.saveGroup': {
     input: { draft: T.GroupDraft; };
     output: T.GroupView;
   };
-  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Groups.addMembers': {
     input: { groupId: T.RecordId; members: T.MemberInput[]; };
     output: T.GroupMemberView[];
   };
-  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. */
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   'Groups.listGroups': {
     input: { sortBy: T.GroupSort; afterGroupId?: T.RecordId | null; };
     output: T.GroupView[];
   };
-  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. */
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Groups.getGroup': {
     input: { groupId: T.RecordId; };
     output: T.GroupDetail;
@@ -139,17 +139,17 @@ export type OperationMap = {
     input: { request: T.ConvertTeamDay; };
     output: T.TeamDayView;
   };
-  /** Hours by company and the matching amount each owes. */
+  /** Hours by company and the matching amount each owes. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Account). */
   'Groups.getPartnerReport': {
     input: { range: T.DateRange; };
     output: T.PartnerReportRow[];
   };
-  /** Track court, school, or scholarship hours against a target. */
+  /** Track court, school, or scholarship hours against a target. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Groups.saveServiceRequirement': {
     input: { draft: T.ServiceRequirementDraft; };
     output: T.ServiceRequirementView;
   };
-  /** Service requirements for volunteers, with progress. */
+  /** Service requirements for volunteers, with progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Groups.listServiceRequirements': {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
@@ -169,7 +169,7 @@ export type OperationMap = {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
   };
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   'Hours.logHours': {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
@@ -179,7 +179,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; range?: T.DateRange | null; };
     output: T.HoursTotals[];
   };
-  /** Hours waiting for staff approval, with lines that look wrong flagged. */
+  /** Hours waiting for staff approval, with lines that look wrong flagged. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   'Hours.listHoursForApproval': {
     input: { filter: T.HoursQueueFilter; };
     output: T.HoursApprovalItem[];
@@ -189,12 +189,12 @@ export type OperationMap = {
     input: { decision: T.HoursDecision; };
     output: T.RecordResult[];
   };
-  /** Save an outcome the org counts. Retire one by saving it with active false. */
+  /** Save an outcome the org counts. Retire one by saving it with active false. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c). */
   'Impact.saveMetric': {
     input: { draft: T.ImpactMetricDraft; };
     output: T.ImpactMetricView;
   };
-  /** The org's outcomes with totals this year and how many entries each has. */
+  /** The org's outcomes with totals this year and how many entries each has. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c). */
   'Impact.listMetrics': {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
@@ -204,7 +204,7 @@ export type OperationMap = {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
   };
-  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, Contact). */
   'Impact.getImpactReport': {
     input: { query: T.ImpactReportQuery; };
     output: T.ImpactReport;
@@ -264,22 +264,22 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImportPreview;
   };
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   'Incidents.reportIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
   };
-  /** Incidents for staff and the safety officer; others see the ones they reported, without private details. */
+  /** Incidents for staff and the safety officer; others see the ones they reported, without private details. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   'Incidents.listIncidents': {
     input: { filter: T.IncidentFilter; };
     output: T.IncidentView[];
   };
-  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   'Incidents.updateIncident': {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
   };
-  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   'Incidents.getSatisfaction': {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
@@ -339,12 +339,17 @@ export type OperationMap = {
     input: { formId: T.RecordId; };
     output: T.IntakeFormView;
   };
-  /** List applications waiting for a decision. */
+  /** List applications waiting for a decision. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   'Intake.listReviewQueue': {
     input: { filter: T.ReviewQueueFilter; };
     output: T.ApplicationSummary[];
   };
-  /** Read one application with its answers and possible duplicate Contacts. */
+  /** A58 (INT-013): how many public applications could not be saved in the last 7 days. The applicant got the usual thank-you (RT-30), so without this no one would know. Counts Portwood Error Log entries with Source PW_IntakeApplicationsService.submitApplication and Severity ERROR whose Occurred At is in the last 7 days, in system mode, because the log is admin-only. Answers the count, the newest Occurred At, and the names of the forms in their Context IDs that the caller can read (user mode). A caller who cannot read applications gets PW_Error_Not_Authorized. Staff only: no guest or portal route. */
+  'Intake.getLostApplications': {
+    input: Record<string, never>;
+    output: T.LostApplications;
+  };
+  /** Read one application with its answers and possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Intake.getApplicationDetail': {
     input: { applicationId: T.RecordId; };
     output: T.ApplicationDetail;
@@ -359,12 +364,12 @@ export type OperationMap = {
     input: { draft: T.KioskDeviceDraft; };
     output: T.KioskSetupResult;
   };
-  /** Registered kiosks. */
+  /** Registered kiosks. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c). */
   'Kiosk.listDevices': {
     input: Record<string, never>;
     output: T.KioskDeviceView[];
   };
-  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. */
+  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c). */
   'Kiosk.retireDevice': {
     input: { deviceId: T.RecordId; };
     output: T.KioskDeviceView;
@@ -404,12 +409,12 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PendingSend[];
   };
-  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Messaging.listThreads': {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
   };
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
@@ -424,17 +429,17 @@ export type OperationMap = {
     input: { query: T.PeopleQuery; };
     output: T.PeoplePage;
   };
-  /** Save a placement. */
+  /** Save a placement. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   'Placements.savePlacement': {
     input: { draft: T.PlacementDraft; };
     output: T.PlacementView;
   };
-  /** Placements for staff. */
+  /** Placements for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   'Placements.listPlacements': {
     input: { filter: T.PlacementFilter; };
     output: T.PlacementView[];
   };
-  /** End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a placement already Completed or Ended, is refused. */
+  /** End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a placement already Completed or Ended, is refused. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   'Placements.endPlacement': {
     input: { placementId: T.RecordId; endDate: T.IsoDate; reason: T.PlacementEndReason; };
     output: T.PlacementView;
@@ -469,17 +474,17 @@ export type OperationMap = {
     input: { request: T.BackgroundCheckRequest; };
     output: T.ProviderRequestResult[];
   };
-  /** Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. */
+  /** Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ProviderSlots.listBackgroundChecks': {
     input: { statuses: T.BackgroundCheckStatus[]; };
     output: T.BackgroundCheckView[];
   };
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ProviderSlots.reviewBackgroundCheck': {
     input: { review: T.CheckReview; };
     output: T.BackgroundCheckView;
   };
-  /** Claims waiting for approval. */
+  /** Claims waiting for approval. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ProviderSlots.listExpenseClaims': {
     input: { statuses: T.ClaimStatus[]; };
     output: T.ExpenseClaimView[];
@@ -529,12 +534,12 @@ export type OperationMap = {
     input: { contactId: T.RecordId; };
     output: T.RecognitionSummary;
   };
-  /** Milestones volunteers reached in one calendar year, newest first, for the Certificates step. */
+  /** Milestones volunteers reached in one calendar year, newest first, for the Certificates step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   'Recognition.listReachedMilestones': {
     input: { query: T.ReachedMilestoneQuery; };
     output: T.ReachedMilestone[];
   };
-  /** Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). */
+  /** Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Recognition.listRecentAwards': {
     input: { days: number; };
     output: T.RecentAward[];
@@ -584,12 +589,12 @@ export type OperationMap = {
     input: { draft: T.ScreeningPlanDraft; };
     output: T.ScreeningPlanDraft;
   };
-  /** Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. */
+  /** Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, PW_Role__c). */
   'Screening.listPlans': {
     input: Record<string, never>;
     output: T.ScreeningPlanView[];
   };
-  /** The Screening Board for one plan, volunteers grouped by step. */
+  /** The Screening Board for one plan, volunteers grouped by step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Screening.getBoard': {
     input: { planId: T.RecordId; };
     output: T.ScreeningBoardColumn[];
@@ -599,7 +604,7 @@ export type OperationMap = {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
@@ -609,7 +614,7 @@ export type OperationMap = {
     input: { requests: T.ReferenceRequest[]; };
     output: T.RecordResult[];
   };
-  /** Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves it to In Progress. */
+  /** Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves it to In Progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Screening.scheduleInterview': {
     input: { request: T.InterviewRequest; };
     output: T.ScreeningCard;
@@ -689,6 +694,21 @@ export type OperationMap = {
     input: { kind: T.EmbedKind; };
     output: string;
   };
+  /** A56: every job in the job catalog (PW_JobCatalog.entries()), sorted by class name, with its cron expression, whether it is scheduled, and its next run. Only a Portwood admin may call it. */
+  'Setup.listScheduledJobs': {
+    input: Record<string, never>;
+    output: T.ScheduledJobView[];
+  };
+  /** A56: schedule one catalog job through PW_JobCatalog.schedule, one job a call because System.schedule counts against limits. A job that is already scheduled is left as it is. A class that is not a catalog job answers PW_Error_Not_Found. */
+  'Setup.scheduleJob': {
+    input: { className: string; };
+    output: T.ScheduledJobView;
+  };
+  /** A56: stop every Portwood scheduled job (PW_JobCatalog.unscheduleAll()), before a package upgrade or an uninstall, and answer the jobs that were scheduled, now stopped, so the screen can schedule the same ones again afterwards. Jobs that tests scheduled under their own prefix are left alone. */
+  'Setup.stopAllJobs': {
+    input: Record<string, never>;
+    output: T.ScheduledJobView[];
+  };
   /** Save the New program wizard's answers as a draft program with its roles, requirements, and skills. */
   'ShiftGeneration.saveProgramDraft': {
     input: { draft: T.ProgramDraft; };
@@ -714,22 +734,22 @@ export type OperationMap = {
     input: { draft: T.ShiftPatternDraft; };
     output: T.GenerationResult;
   };
-  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ShiftGeneration.createShift': {
     input: { draft: T.ShiftDraft; };
     output: T.ShiftView;
   };
-  /** Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days and may not end before it starts (PW_Error_Validation). */
+  /** Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days and may not end before it starts (PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ShiftGeneration.listCalendar': {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];
   };
-  /** Copy shifts to new dates. */
+  /** Copy shifts to new dates. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'ShiftGeneration.copyShifts': {
     input: { request: T.CopyShiftsRequest; };
     output: T.ShiftView[];
@@ -749,7 +769,7 @@ export type OperationMap = {
     input: { chapterId?: T.RecordId | null; };
     output: T.LocationSummary[];
   };
-  /** Claimed swaps waiting for a coordinator. */
+  /** Claimed swaps waiting for a coordinator. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Shift__c). */
   'Swaps.listSwapsForApproval': {
     input: Record<string, never>;
     output: T.SwapOffer[];
@@ -779,7 +799,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CourseView[];
   };
-  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Training.listCourseRoster': {
     input: { courseId: T.RecordId; };
     output: T.CourseEnrollmentView[];
@@ -794,7 +814,7 @@ export type OperationMap = {
     input: { results: T.CourseResultInput[]; };
     output: T.RecordResult[];
   };
-  /** Uploaded credentials waiting for staff. */
+  /** Uploaded credentials waiting for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Training.listCredentialsToVerify': {
     input: Record<string, never>;
     output: T.CredentialView[];
@@ -809,7 +829,7 @@ export type OperationMap = {
     input: { enrollmentIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** List the line for a shift in order. */
+  /** List the line for a shift in order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Waitlist.listWaitlist': {
     input: { shiftId: T.RecordId; };
     output: T.WaitlistEntry[];
@@ -819,7 +839,7 @@ export type OperationMap = {
     input: { assignmentIds: T.RecordId[]; };
     output: T.PromotionResult[];
   };
-  /** Staff put the line for one shift in a new order. */
+  /** Staff put the line for one shift in a new order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Waitlist.reorderWaitlist': {
     input: { shiftId: T.RecordId; orderedAssignmentIds: T.RecordId[]; };
     output: T.WaitlistEntry[];
@@ -839,12 +859,12 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.WaiverTemplateView[];
   };
-  /** List signed waivers for volunteers (Volunteer 360 Waivers tab). */
+  /** List signed waivers for volunteers (Volunteer 360 Waivers tab). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Waiver.listSignedWaivers': {
     input: { contactIds: T.RecordId[]; };
     output: T.SignedWaiverView[];
   };
-  /** Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next shift. */
+  /** Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next shift. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Waiver.listWaiverRoster': {
     input: { query: T.WaiverRosterQuery; };
     output: T.WaiverRosterRow[];

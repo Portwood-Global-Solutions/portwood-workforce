@@ -408,6 +408,15 @@ Feature: Groups
     And asking again returns the same file without making a new one
     And the call stays within 5 SOQL queries and 2 DML statements
 
+  @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @security
+  Scenario: A letter asked for twice through the real portal site is saved once
+    Given a volunteer "Ava Reed" with a portal session and a requirement whose hours are met and approved
+    And a document provider is installed
+    When Ava asks for the verification letter through the real portal site (the site's address and its API path)
+    Then the answer is HTTP 200 with the letter
+    When Ava asks for it again the same way
+    Then the answer is HTTP 200 with the letter, and the requirement still has exactly one letter file
+
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative
   Scenario: Request verification letter is refused: The letter is ready only after the hours are met and approved
     Given "Jordan Lee" has a "School" requirement of 40 hours with 30 Approved hours and 10 Pending hours tied to it
@@ -896,7 +905,7 @@ Feature: Groups
     And a volunteer "Ana Ruiz" with email "ana.ruiz@example.org" who is in no group Maria leads
     And Maria is signed in to the portal
     When Maria adds a new person "Ana Ruiz", born 30 years ago, with email " Ana.Ruiz@Example.org " and role "Member"
-    Then the call is refused with "PW_Error_Idn_Email_Taken" and status 400
+    Then the call is refused with "PW_Error_Grp_Email_Taken" and status 400
     And only Ana's own Contact has the email "ana.ruiz@example.org"
     And a sign-in link asked for "ana.ruiz@example.org" signs in to Ana's own Contact
 
@@ -906,7 +915,7 @@ Feature: Groups
     And 6 volunteers whose emails Maria has guessed
     And Maria is signed in to the portal
     When Maria adds a new person with each of the 6 emails, one call each
-    Then the first 5 calls are refused with "PW_Error_Idn_Email_Taken"
+    Then the first 5 calls are refused with "PW_Error_Grp_Email_Taken"
     And the 6th is refused with "PW_Error_Rate_Limited" and status 429
     And for the rest of the day a call that adds a new person with an unused email is refused with "PW_Error_Rate_Limited" too
 
@@ -984,6 +993,7 @@ Feature: Groups
     When Pat opens his group
     Then the answer lists 200 members, Pat first, then by name
     And details.memberCount is 250
+    And details.hoursThisYear is the group's Hours This Year, which covers all 250 members
     And the call stays within 4 SOQL queries
 
   @card:GRP-018 @api @op:Groups.saveGroup

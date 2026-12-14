@@ -14,9 +14,10 @@ public interface PW_IImpactReportService {
      * The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime,
      * unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range
      * and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL
-     * count whatever the number of people.
+     * count whatever the number of people. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (PW_Program__c, Contact).
      *
-     * Callers: staff. Budget: 7 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 9 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
      * @param query Query.
      * @return the funder impact report.
      */

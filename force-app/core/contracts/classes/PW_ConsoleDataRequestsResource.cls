@@ -29,9 +29,10 @@ global with sharing class PW_ConsoleDataRequestsResource {
     }
 
     /**
-     * The JSON body of DataRequests.listDataRequests: data requests for an admin.
+     * The JSON body of DataRequests.listDataRequests: data requests for an admin. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      */
     public class ListDataRequestsCall implements PW_ContractSupport.Call {
         public List<String> statuses;

@@ -822,6 +822,10 @@
         <name>PW_Error_Grp_Birthdate_Needed</name>
     </customLabels>
     <customLabels>
+        <label>Alguien ya usa ese correo. Deja en blanco el correo de un niño, o usa otro correo.</label>
+        <name>PW_Error_Grp_Email_Taken</name>
+    </customLabels>
+    <customLabels>
         <label>Un menor de edad necesita a su madre, padre o tutor en el grupo.</label>
         <name>PW_Error_Grp_Minor_Needs_Guardian</name>
     </customLabels>

@@ -588,11 +588,13 @@ export interface BadgeView {
   earnedOn?: IsoDate | null;
 }
 
-/** The volunteer's private calendar link. A47: feedUrl is filled only in the answer of newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256. */
+/** The volunteer's private calendar link. A47: the link is filled only in the answer of newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer carries feedPath, a path, not an address: the site serves Apex REST only under its API path (SFDC_ENV.apiPath, such as /sf/api), which Apex cannot read, and <site>/services/apexrest/... answers the site's HTML page. The portal page builds the link as location.origin + siteApiPath() + feedPath. feedUrl is never filled; the planner removes it once MSG-003 and ASG-005 have merged, so live code that names it still compiles until then. */
 export interface CalendarFeedLink {
   /** feed on */
   feedOn: boolean;
-  /** Only in newMyCalendarFeed's answer. (at most 255 characters) */
+  /** Only in newMyCalendarFeed's answer: /services/apexrest/portwood/v1/calendar/<key>.ics (at most 120 characters) */
+  feedPath?: string | null;
+  /** A57: never filled; use feedPath (at most 255 characters) */
   feedUrl?: string | null;
   /** The day the current link was made (Calendar Feed Made On). */
   createdOn?: IsoDate | null;
@@ -1964,6 +1966,18 @@ export interface LogHoursRequest {
   entries: TimeEntryInput[];
 }
 
+/** Public applications from the last 7 days that could not be saved. Counts, times, and form names only: never a log message, stack, or Id. */
+export interface LostApplications {
+  /** The days counted: always 7 */
+  days: number;
+  /** How many could not be saved in those days */
+  count: number;
+  /** When the newest one came in; blank when count is 0 */
+  lastAt?: IsoDateTime | null;
+  /** The names of the forms they were sent on that the caller can read (at most 200 items) */
+  formNames: string[];
+}
+
 /** The Match columns step's answers. */
 export interface MappingInput {
   /** batch id */
@@ -2140,7 +2154,7 @@ export interface MyDataFile {
   content: string;
 }
 
-/** The group or household the signed-in volunteer leads. A46: at most 200 members, the leader first, then by name; details.memberCount counts them all. */
+/** The group or household the signed-in volunteer leads. A46: at most 200 members, the leader first, then by name; details.memberCount counts them all. A52: details.hoursThisYear is the group's Hours This Year field, filled each night by PW_GroupHoursRollupJob, so it covers every member, not only those answered. */
 export interface MyGroup {
   /** details */
   details: GroupView;
@@ -3044,6 +3058,18 @@ export interface ScanResult {
   partySize?: number | null;
   /** The label key for the outcome, in score/labels/errors-event-registration.yaml: events.scan.admitted, events.scan.alreadyAdmitted, events.scan.wrongEvent, events.scan.cancelled, or events.scan.notFound */
   messageKey: string;
+}
+
+/** One job in the job catalog, and whether it is scheduled (A56). */
+export interface ScheduledJobView {
+  /** class name */
+  className: string;
+  /** cron expression */
+  cronExpression: string;
+  /** scheduled */
+  scheduled: boolean;
+  /** next run at */
+  nextRunAt?: IsoDateTime | null;
 }
 
 /** One column of the Screening Board. */
@@ -4237,6 +4263,7 @@ export interface ContractTypes {
   LetterResult: LetterResult;
   LocationSummary: LocationSummary;
   LogHoursRequest: LogHoursRequest;
+  LostApplications: LostApplications;
   MappingInput: MappingInput;
   MatchCandidate: MatchCandidate;
   MemberInput: MemberInput;
@@ -4311,6 +4338,7 @@ export interface ContractTypes {
   SatisfactionQuery: SatisfactionQuery;
   SatisfactionRow: SatisfactionRow;
   ScanResult: ScanResult;
+  ScheduledJobView: ScheduledJobView;
   ScreeningBoardColumn: ScreeningBoardColumn;
   ScreeningCard: ScreeningCard;
   ScreeningPlanDraft: ScreeningPlanDraft;

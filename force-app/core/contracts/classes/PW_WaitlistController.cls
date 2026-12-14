@@ -10,9 +10,10 @@
  */
 public with sharing class PW_WaitlistController {
     /**
-     * List the line for a shift in order.
+     * List the line for a shift in order. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param shiftId Shift id.
      * @return one entry per item: one person in line for a shift.
      */

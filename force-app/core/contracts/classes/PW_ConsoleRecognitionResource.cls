@@ -85,9 +85,10 @@ global with sharing class PW_ConsoleRecognitionResource {
 
     /**
      * The JSON body of Recognition.listReachedMilestones: milestones volunteers reached in one
-     * calendar year, newest first, for the Certificates step.
+     * calendar year, newest first, for the Certificates step. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 800 ms CPU, 4000 rows. Errors: PW_Error_Validation.
      */
     public class ListReachedMilestonesCall implements PW_ContractSupport.Call {
         public PW_ReachedMilestoneQueryDto query;
@@ -103,9 +104,10 @@ global with sharing class PW_ConsoleRecognitionResource {
 
     /**
      * The JSON body of Recognition.listRecentAwards: milestones and badges given in the last few
-     * days (days is 1 to 90; anything else is PW_Error_Validation).
+     * days (days is 1 to 90; anything else is PW_Error_Validation). A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class ListRecentAwardsCall implements PW_ContractSupport.Call {
         public Integer days;

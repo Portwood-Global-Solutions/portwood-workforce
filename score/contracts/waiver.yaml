@@ -226,7 +226,7 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   listSignedWaivers:
     part: Signing
-    summary: List signed waivers for volunteers (Volunteer 360 Waivers tab).
+    summary: 'List signed waivers for volunteers (Volunteer 360 Waivers tab). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -236,13 +236,13 @@ operations:
     errors: [PW_Error_Too_Many]
     reads: [WaiverSignature, WaiverTemplate, ContentVersion, Settings]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 800 }
+    budget: { soql: 4, dml: 0, cpuMs: 800 }
   listWaiverRoster:
     part: Signing
     summary: >-
       Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with
       whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next
-      shift.
+      shift. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -252,7 +252,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Not_Found]
     reads: [WaiverTemplate, Requirement, RoleRequirement, Shift, Assignment, Contact, WaiverSignature, Settings]
     writes: []
-    budget: { soql: 6, dml: 0, cpuMs: 2000, rows: 10000 }
+    budget: { soql: 7, dml: 0, cpuMs: 2000, rows: 10000 }
   sendWaiverRequests:
     part: Templates
     summary: >-

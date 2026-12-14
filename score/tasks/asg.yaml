@@ -422,18 +422,12 @@ cards:
     user_facing: true
     screens:
       - my-schedule
-    goal: 'My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
+    goal: "My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
       shift. A47: the calendar link is shown only once, so the page reads getMyCalendarFeed for whether it
       is on. Off: an Add to my calendar button (newMyCalendarFeed) that shows the link once to copy or open,
       with a note that it is shown only once. On: the day it was made, Get a new link (newMyCalendarFeed,
       after a confirm that the old link stops working), and Turn off (turnOffMyCalendarFeed, after a
-      confirm). Labels in score/labels/my-schedule.yaml, English and Spanish: schedule.calendar.add (Add to
-      my calendar), schedule.calendar.shownOnce (Copy this link now. We show it only once.),
-      schedule.calendar.on (Your calendar link is on. You made it on {date}.), schedule.calendar.newLink
-      (Get a new link), schedule.calendar.newLinkConfirm (Your old link will stop working, and calendars
-      that use it will stop updating.), schedule.calendar.turnOff (Turn off), schedule.calendar.turnOffConfirm
-      (Calendars that use your link will stop updating.), schedule.calendar.off (Your calendar link is
-      off.).'
+      confirm). Labels in score/labels/my-schedule.yaml under mySchedule.calendar (A53: the names the builder used), English and Spanish: action (Add to my calendar), shownOnce (Copy this link now. We show it only once.), on (Your calendar link is on. You made it on {date}.), newLink (Get a new link), newLinkTitle, newLinkConfirm (Your old link will stop working, and calendars that use it will stop updating.), turnOff (Turn off), turnOffTitle, turnOffConfirm (Calendars that use your link will stop updating.), off (Your calendar link is off.), and back. A52: the branch ASG-005-my-schedule was built before A47; rework it there to this flow, with its regression scripts' A47 scenarios. A57: the link the page shows is location.origin + siteApiPath() + feedPath from newMyCalendarFeed's answer. siteApiPath() is exported by the generated fetchTransport.ts and reads SFDC_ENV.apiPath, because the site serves Apex REST only under that path; the page never reads feedUrl."
     score_slices:
       - score/contracts/assignment.yaml#listMySchedule
       - score/contracts/assignment.yaml#cancelMyAssignment
@@ -487,6 +481,7 @@ cards:
         - calls Messaging.getMyCalendarFeed through the generated client and shows its answer
         - calls Messaging.newMyCalendarFeed and Messaging.turnOffMyCalendarFeed through the generated client, each after its confirm, and shows the link only in the answer of newMyCalendarFeed
         - every string comes from the message catalog; no hard-coded text
+        - 'the link shown after newMyCalendarFeed is location.origin + siteApiPath() + feedPath: with SFDC_ENV.apiPath set to /sf/api, it starts with the origin and then /sf/api (A57)'
       bulk:
         - 'a list of 200 rows from listMySchedule stays usable: paged, sorted, and reachable by keyboard'
       negative:
@@ -987,7 +982,7 @@ cards:
         - 'ASG-013: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-013.spec.ts pass every scenario, with no fixme; a red team pass over its portal operations'
         - 'ASG-014: tests written apart from the code (PW_AssignmentPortalServiceTest.cls); regression scripts tests/regression/api/asg/ASG-014.spec.ts pass every scenario, with no fixme; a red team pass over the lead path'
         - 'ASG-015: tests written apart from the code (OpenShiftFromLink.test.tsx); regression scripts tests/regression/ui/asg/ASG-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/open-a-shift-from-an-email.md with a screenshot of every step'
-        - "RT-45 (A46): AssignmentView.contactName (Assignment.listShiftRoster, listPersonSchedule; PW_AssignmentStaffSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): AssignmentView.contactName (Assignment.listShiftRoster, listPersonSchedule; PW_AssignmentStaffSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

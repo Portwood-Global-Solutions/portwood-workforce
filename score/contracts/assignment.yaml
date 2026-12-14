@@ -129,7 +129,7 @@ operations:
     budget: { soql: 8, dml: 2, cpuMs: 3000 }
   listShiftRoster:
     part: Staff
-    summary: List everyone on a shift, first-timers flagged (roster card, Shift page).
+    summary: 'List everyone on a shift, first-timers flagged (roster card, Shift page). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -139,10 +139,10 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [Assignment, Shift, Role, Location, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 500 }
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
   listPersonSchedule:
     part: Staff
-    summary: List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs).
+    summary: "List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact)."
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -153,7 +153,7 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Validation]
     reads: [Assignment, Shift, Role, Location]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
   rateAssignments:
     part: Staff
     summary: Save private staff ratings on finished assignments.

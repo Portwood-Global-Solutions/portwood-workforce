@@ -34,9 +34,10 @@ public interface PW_IIncidentsSurveysService {
     /**
      * Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read
      * Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for
-     * portal operations; staff operations keep Not_Authorized for missing access.
+     * portal operations; staff operations keep Not_Authorized for missing access. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      * @param query Query.
      * @return one entry per item: the average rating for one program or lead. A suppressed row

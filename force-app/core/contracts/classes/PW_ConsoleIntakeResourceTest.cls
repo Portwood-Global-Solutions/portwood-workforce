@@ -18,6 +18,7 @@ private class PW_ConsoleIntakeResourceTest {
     private static void useDoubles() {
         PW_ServiceRegistry.setOverride('PW_IntakeFormsService', new FormsDouble());
         PW_ServiceRegistry.setOverride('PW_IntakeApplicationsService', new ApplicationsDouble());
+        PW_ServiceRegistry.setOverride('PW_IntakeLostService', new LostDouble());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -121,6 +122,17 @@ private class PW_ConsoleIntakeResourceTest {
             RestResponse response = post('listReviewQueue', new Map<String, Object>{ 'filter' => new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Submitted', 200) } });
             Assert.areEqual(200, response.statusCode, 'listReviewQueue should take 200 items in one call');
             Assert.areEqual(200, ((PW_ReviewQueueFilterDto) RECORDER.args[0]).statuses.size(), 'listReviewQueue should hand every item to its part');
+        }
+    }
+
+    @IsTest
+    static void getLostApplicationsAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getLostApplications', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getLostApplications should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_LostApplicationsDto()), response.responseBody.toString(), 'getLostApplications should answer with the JSON of its result');
+            Assert.areEqual('getLostApplications', RECORDER.operation, 'The resource should hand getLostApplications to its part');
         }
     }
 
@@ -264,6 +276,17 @@ private class PW_ConsoleIntakeResourceTest {
          */
         public List<PW_RecordResultDto> decideApplications(PW_ReviewDecisionDto decision) {
             return (List<PW_RecordResultDto>) RECORDER.answer('decideApplications', new List<Object>{ decision }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
+        }
+    }
+
+    private class LostDouble implements PW_IIntakeLostService {
+        /**
+         * Records Intake.getLostApplications and answers with a sample.
+         * @return public applications from the last 7 days that could not be saved. Counts, times,
+         *     and form names only: never a log message, stack, or Id.
+         */
+        public PW_LostApplicationsDto getLostApplications() {
+            return (PW_LostApplicationsDto) RECORDER.answer('getLostApplications', new List<Object>(), new PW_LostApplicationsDto());
         }
     }
 }

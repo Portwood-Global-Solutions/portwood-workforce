@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_HoursApprovalServiceStub implements PW_IHoursApprovalService {
     /**
-     * Not built yet: hours waiting for staff approval, with lines that look wrong flagged.
+     * Not built yet: hours waiting for staff approval, with lines that look wrong flagged. A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).
      * @param filter Filter.
      * @return never returns; throws PW_Error_Not_Implemented
      */

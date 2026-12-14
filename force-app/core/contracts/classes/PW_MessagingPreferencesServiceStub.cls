@@ -28,8 +28,8 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
 
     /**
      * Not built yet: whether the signed-in volunteer's private calendar link is on, and the day it
-     * was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null,
-     * because the key is never stored and so cannot be shown again.
+     * was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedPath
+     * null, because the key is never stored and so cannot be shown again.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -41,8 +41,11 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
      * Not built yet: make the signed-in volunteer a new private calendar link, and show it this
      * once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with
      * no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and
-     * today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl.
-     * The old link stops at once (renderCalendarFeed answers 404 for it).
+     * today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and feedPath. The
+     * old link stops at once (renderCalendarFeed answers 404 for it). A57: feedPath is
+     * /services/apexrest/portwood/v1/calendar/<key>.ics, and the portal page puts the site's
+     * address and API path in front of it, so this operation reads no PW_PortalAddress.baseUrl and
+     * its budget is 1 SOQL again (A53's 2 more are gone).
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */

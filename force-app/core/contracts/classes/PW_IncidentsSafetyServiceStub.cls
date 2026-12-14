@@ -12,7 +12,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
      * checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because
      * reporters write the private details but cannot read them back. A23: Location is filled from
      * the Shift's Location, else the Event's, else the draft's locationId. Its budget counts
-     * notifySafetyContacts, which it calls.
+     * notifySafetyContacts, which it calls. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -33,7 +34,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
 
     /**
      * Not built yet: incidents for staff and the safety officer; others see the ones they reported,
-     * without private details.
+     * without private details. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (PW_Event__c, PW_Shift__c, Contact).
      * @param filter Filter.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -45,7 +47,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
      * Not built yet: the safety officer records follow-up and moves an incident toward closed. A23:
      * it first checks the caller may edit Incidents (a describe check: safety officers and admins),
      * then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer
-     * follows up incidents others reported; no Modify All and no sharing.
+     * follows up incidents others reported; no Modify All and no sharing. A55: the budget counts
+     * the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      * @param followUp Follow up.
      * @return never returns; throws PW_Error_Not_Implemented
      */

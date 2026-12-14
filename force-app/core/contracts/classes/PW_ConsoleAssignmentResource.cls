@@ -72,9 +72,10 @@ global with sharing class PW_ConsoleAssignmentResource {
 
     /**
      * The JSON body of Assignment.listShiftRoster: list everyone on a shift, first-timers flagged
-     * (roster card, Shift page).
+     * (roster card, Shift page). A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListShiftRosterCall implements PW_ContractSupport.Call {
         public Id shiftId;
@@ -90,9 +91,10 @@ global with sharing class PW_ConsoleAssignmentResource {
 
     /**
      * The JSON body of Assignment.listPersonSchedule: list one person's assignments in a date range
-     * (Volunteer 360 Upcoming and History tabs).
+     * (Volunteer 360 Upcoming and History tabs). A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      */
     public class ListPersonScheduleCall implements PW_ContractSupport.Call {

@@ -19,6 +19,7 @@ private class PW_ConsoleSetupResourceTest {
         PW_ServiceRegistry.setOverride('PW_SetupWizardService', new WizardDouble());
         PW_ServiceRegistry.setOverride('PW_SetupSettingsService', new SettingsDouble());
         PW_ServiceRegistry.setOverride('PW_SetupDraftsService', new DraftsDouble());
+        PW_ServiceRegistry.setOverride('PW_SetupJobsService', new JobsDouble());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -225,6 +226,39 @@ private class PW_ConsoleSetupResourceTest {
     }
 
     @IsTest
+    static void listScheduledJobsAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listScheduledJobs', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listScheduledJobs should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_ScheduledJobViewDto>{ new PW_ScheduledJobViewDto() }), response.responseBody.toString(), 'listScheduledJobs should answer with the JSON of its result');
+            Assert.areEqual('listScheduledJobs', RECORDER.operation, 'The resource should hand listScheduledJobs to its part');
+        }
+    }
+
+    @IsTest
+    static void scheduleJobAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('scheduleJob', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'scheduleJob should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_ScheduledJobViewDto()), response.responseBody.toString(), 'scheduleJob should answer with the JSON of its result');
+            Assert.areEqual('scheduleJob', RECORDER.operation, 'The resource should hand scheduleJob to its part');
+        }
+    }
+
+    @IsTest
+    static void stopAllJobsAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('stopAllJobs', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'stopAllJobs should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_ScheduledJobViewDto>{ new PW_ScheduledJobViewDto() }), response.responseBody.toString(), 'stopAllJobs should answer with the JSON of its result');
+            Assert.areEqual('stopAllJobs', RECORDER.operation, 'The resource should hand stopAllJobs to its part');
+        }
+    }
+
+    @IsTest
     static void getSetupStatusKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
@@ -385,6 +419,36 @@ private class PW_ConsoleSetupResourceTest {
          */
         public List<PW_WizardDraftViewDto> discardWizardDraft(Id draftId) {
             return (List<PW_WizardDraftViewDto>) RECORDER.answer('discardWizardDraft', new List<Object>{ draftId }, new List<PW_WizardDraftViewDto>{ new PW_WizardDraftViewDto() });
+        }
+    }
+
+    private class JobsDouble implements PW_ISetupJobsService {
+        /**
+         * Records Setup.listScheduledJobs and answers with a sample.
+         * @return one entry per item: one job in the job catalog, and whether it is scheduled
+         *     (A56).
+         */
+        public List<PW_ScheduledJobViewDto> listScheduledJobs() {
+            return (List<PW_ScheduledJobViewDto>) RECORDER.answer('listScheduledJobs', new List<Object>(), new List<PW_ScheduledJobViewDto>{ new PW_ScheduledJobViewDto() });
+        }
+
+        /**
+         * Records Setup.scheduleJob and answers with a sample.
+         * @param className The job's Apex class name, as listScheduledJobs answered it. At most 40
+         *     characters.
+         * @return one job in the job catalog, and whether it is scheduled (A56).
+         */
+        public PW_ScheduledJobViewDto scheduleJob(String className) {
+            return (PW_ScheduledJobViewDto) RECORDER.answer('scheduleJob', new List<Object>{ className }, new PW_ScheduledJobViewDto());
+        }
+
+        /**
+         * Records Setup.stopAllJobs and answers with a sample.
+         * @return one entry per item: one job in the job catalog, and whether it is scheduled
+         *     (A56).
+         */
+        public List<PW_ScheduledJobViewDto> stopAllJobs() {
+            return (List<PW_ScheduledJobViewDto>) RECORDER.answer('stopAllJobs', new List<Object>(), new List<PW_ScheduledJobViewDto>{ new PW_ScheduledJobViewDto() });
         }
     }
 }

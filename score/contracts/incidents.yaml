@@ -160,7 +160,7 @@ operations:
     summary: >-
       File an incident from the Console and tell the safety contacts. The service checks the caller may
       create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private
-      details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls.
+      details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -169,7 +169,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Not_Authorized]
     reads: [Shift, Event, Contact, User, PermissionSetAssignment, Settings]
     writes: [Incident, Message]
-    budget: { soql: 10, dml: 2, cpuMs: 800 }
+    budget: { soql: 13, dml: 2, cpuMs: 800 }
   reportLedIncident:
     part: Safety
     summary: >-
@@ -185,7 +185,7 @@ operations:
     budget: { soql: 12, dml: 2, cpuMs: 800 }
   listIncidents:
     part: Safety
-    summary: Incidents for staff and the safety officer; others see the ones they reported, without private details.
+    summary: 'Incidents for staff and the safety officer; others see the ones they reported, without private details. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -195,11 +195,11 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Incident, Shift, Event]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 5, dml: 0, cpuMs: 500 }
   updateIncident:
     part: Safety
     summary: >-
-      The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing.
+      The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -208,7 +208,7 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome]
     reads: [Incident]
     writes: [Incident]
-    budget: { soql: 2, dml: 1, cpuMs: 300 }
+    budget: { soql: 5, dml: 1, cpuMs: 300 }
   notifySafetyContacts:
     part: Safety
     summary: >-
@@ -250,7 +250,7 @@ operations:
   getSatisfaction:
     part: Surveys
     summary: >-
-      Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access.
+      Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -260,7 +260,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Not_Authorized]
     reads: [SurveyResponse, Program, Shift]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1500 }
+    budget: { soql: 5, dml: 0, cpuMs: 1500 }
   sendSurveyInvites:
     part: Surveys
     summary: >-

@@ -1694,6 +1694,14 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     When "Ava Reed" posts 10 more claims today
     Then the 11th answer is HTTP 429 with "PW_Error_Rate_Limited", and nothing is saved for it
 
+  @card:PRV-016 @api @op:ProviderSlots.submitMyExpenseClaim @guest @security
+  Scenario: A receipt sent through the real portal site is saved on its claim
+    Given Portwood Settings Stipends On is checked
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts a Supplies claim for 20.00 with a real JPEG receipt through the real portal site (the site's address and its API path)
+    Then the answer is HTTP 200 with the claim, not HTTP 500
+    And the claim's Receipt File ID is the ContentDocument linked to the claim, and its title is "Receipt" and the claim number
+
   @card:PRV-016 @api @op:ProviderSlots.decideExpenseClaims @negative
   Scenario: The yearly limit counts approved claims not yet paid
     Given Portwood Settings Yearly Stipend Limit is 500.00

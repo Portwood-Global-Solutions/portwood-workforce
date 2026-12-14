@@ -30,7 +30,8 @@ public inherited sharing class PW_AssignmentStaffServiceStub implements PW_IAssi
     }
 
     /**
-     * Not built yet: list everyone on a shift, first-timers flagged (roster card, Shift page).
+     * Not built yet: list everyone on a shift, first-timers flagged (roster card, Shift page). A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -40,7 +41,8 @@ public inherited sharing class PW_AssignmentStaffServiceStub implements PW_IAssi
 
     /**
      * Not built yet: list one person's assignments in a date range (Volunteer 360 Upcoming and
-     * History tabs).
+     * History tabs). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      * @param contactId Contact id.
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented

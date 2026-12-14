@@ -29,9 +29,10 @@ global with sharing class PW_ConsolePlacementsResource {
     }
 
     /**
-     * The JSON body of Placements.savePlacement: save a placement.
+     * The JSON body of Placements.savePlacement: save a placement. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact, PW_Role__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Plc_Overlap.
      */
     public class SavePlacementCall implements PW_ContractSupport.Call {
@@ -47,9 +48,10 @@ global with sharing class PW_ConsolePlacementsResource {
     }
 
     /**
-     * The JSON body of Placements.listPlacements: placements for staff.
+     * The JSON body of Placements.listPlacements: placements for staff. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
      */
     public class ListPlacementsCall implements PW_ContractSupport.Call {
         public PW_PlacementFilterDto filter;
@@ -67,9 +69,10 @@ global with sharing class PW_ConsolePlacementsResource {
      * The JSON body of Placements.endPlacement: end a placement on a date, with a reason. Term
      * Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you
      * email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the
-     * start date, or a placement already Completed or Ended, is refused.
+     * start date, or a placement already Completed or Ended, is refused. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Plc_Ended.
      */
     public class EndPlacementCall implements PW_ContractSupport.Call {
