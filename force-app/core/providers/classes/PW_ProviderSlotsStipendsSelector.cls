@@ -5,6 +5,7 @@
 public inherited sharing class PW_ProviderSlotsStipendsSelector {
     private static final String APPROVED = 'Approved';
     private static final String FAILED = 'Failed';
+    private static final Set<String> COUNTED_PAYOUTS = new Set<String>{ 'Sent', 'Paid' };
     private static final Integer MAX_ROWS = 2000;
     private static final Set<String> ATTENDED = new Set<String>{ 'Checked In', 'Completed' };
     private static final Set<String> SHIFT_RATES = new Set<String>{ 'Per Hour', 'Per Shift' };
@@ -32,7 +33,7 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
      */
     public List<PW_Expense_Claim__c> selectClaimsByIds(Set<Id> claimIds) {
         return [
-            SELECT Id, PW_Contact__c, PW_Amount__c, PW_Status__c, PW_Decision_Note__c
+            SELECT Id, PW_Contact__c, PW_Amount__c, PW_Status__c, PW_Decision_Note__c, PW_Spent_On__c
             FROM PW_Expense_Claim__c
             WHERE Id IN :claimIds
             WITH USER_MODE
@@ -181,6 +182,71 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
             totals.put((Id) row.get('contactId'), (Decimal) row.get('total'));
         }
         return totals;
+    }
+
+    /**
+     * What the people behind some claims count toward the Yearly Stipend Limit, for each calendar
+     * year of the claims' Dates: their Sent and Paid payouts in batches ending that year, and their
+     * Approved claims dated that year that no payout has taken yet.
+     * @param claims the claims, with Person and Date
+     * @return the total for each person and year that has one, keyed by `yearKey`
+     */
+    public Map<String, Decimal> selectYearTotals(List<PW_Expense_Claim__c> claims) {
+        Set<Id> contactIds = new Set<Id>();
+        Integer first = Date.today().year();
+        Integer last = first;
+        for (PW_Expense_Claim__c claim : claims) {
+            contactIds.add(claim.PW_Contact__c);
+            Integer year = (claim.PW_Spent_On__c ?? Date.today()).year();
+            first = Math.min(first, year);
+            last = Math.max(last, year);
+        }
+        Date fromDay = Date.newInstance(first, 1, 1);
+        Date toDay = Date.newInstance(last, 12, 31);
+        Map<String, Decimal> totals = new Map<String, Decimal>();
+        List<AggregateResult> rows = [
+            SELECT
+                PW_Contact__c contactId,
+                CALENDAR_YEAR(PW_Payout_Batch__r.PW_Period_End__c) year,
+                SUM(PW_Amount__c) total
+            FROM PW_Payout__c
+            WHERE
+                PW_Contact__c IN :contactIds
+                AND PW_Status__c IN :COUNTED_PAYOUTS
+                AND PW_Payout_Batch__r.PW_Period_End__c >= :fromDay
+                AND PW_Payout_Batch__r.PW_Period_End__c <= :toDay
+            WITH USER_MODE
+            GROUP BY PW_Contact__c, CALENDAR_YEAR(PW_Payout_Batch__r.PW_Period_End__c)
+        ];
+        rows.addAll(
+            [
+                SELECT PW_Contact__c contactId, CALENDAR_YEAR(PW_Spent_On__c) year, SUM(PW_Amount__c) total
+                FROM PW_Expense_Claim__c
+                WHERE
+                    PW_Contact__c IN :contactIds
+                    AND PW_Status__c = :APPROVED
+                    AND PW_Payout__c = NULL
+                    AND PW_Spent_On__c >= :fromDay
+                    AND PW_Spent_On__c <= :toDay
+                WITH USER_MODE
+                GROUP BY PW_Contact__c, CALENDAR_YEAR(PW_Spent_On__c)
+            ]
+        );
+        for (AggregateResult row : rows) {
+            String key = (Id) row.get('contactId') + ':' + row.get('year');
+            totals.put(key, (totals.get(key) ?? 0) + ((Decimal) row.get('total') ?? 0));
+        }
+        return totals;
+    }
+
+    /**
+     * The key `selectYearTotals` uses for a person and the year of a day.
+     * @param contactId the person
+     * @param day the day; today when null
+     * @return the key
+     */
+    public static String yearKey(Id contactId, Date day) {
+        return contactId + ':' + (day ?? Date.today()).year();
     }
 
     /**

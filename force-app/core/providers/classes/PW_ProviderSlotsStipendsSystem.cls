@@ -1,7 +1,13 @@
 /**
  * The reads and writes of the Stipends part that no signed-in person may do in user mode: a
- * volunteer's own expense claim from the portal, the Payouts and their Provider Requests, and the
- * payout results an adapter sends back.
+ * volunteer's own expense claim from the portal, the fields of a claim no person sets (Amount, the
+ * receipt, Approved By, and Payout), the Payouts and their Provider Requests, and the payout
+ * results an adapter sends back.
+ *
+ * A32 (RT-19, RT-22, RT-23, RT-26): a claim's Status, Person, and Date change only with
+ * PW_ProviderSlotsGuard on, which the trigger PW_ExpenseClaimGuard checks with `EXPENSE_CLAIM`; the
+ * portal has Read only on claims, so a portal login can neither approve nor re-price its own claim.
+ * A mileage claim is always priced here, at the Per Mile rule in effect on its date.
  *
  * Why without sharing and system mode: a volunteer signed in by magic link is the site guest user,
  * which has no object access at all, so the claim, its receipt file, the assignment it names, and
@@ -16,7 +22,19 @@
  * stored only when its Correlation ID matches an open Payout and its status is an allowed next step.
  */
 public without sharing class PW_ProviderSlotsStipendsSystem {
+    /** Expense Claims: Status, Person, and Date change only through Portwood; a new claim starts Submitted. */
+    public static final PW_ProviderSlotsGuard.Rule EXPENSE_CLAIM = new PW_ProviderSlotsGuard.Rule(
+        new List<SObjectField>{
+            PW_Expense_Claim__c.PW_Status__c,
+            PW_Expense_Claim__c.PW_Contact__c,
+            PW_Expense_Claim__c.PW_Spent_On__c
+        },
+        PW_Expense_Claim__c.PW_Status__c,
+        'Submitted'
+    );
     private static final String SLOT = 'Stipend';
+    private static final String RECEIPT_TITLE = 'Receipt ';
+    private static final String LABEL_NO_MILEAGE_RULE = 'PW_Error_Prv_No_Mileage_Rule';
     private static final String PER_MILE = 'Per Mile';
     private static final String PENDING = 'Pending';
     private static final String SENT = 'Sent';
@@ -43,17 +61,20 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
     private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
 
     /**
-     * What a claim is worth: miles times the mileage rate for a mileage claim when a rule pays by
-     * the mile, and otherwise the amount the volunteer gave. A claim that names an assignment must
-     * name one of the claimant's own; mileage then uses that assignment's program's rule.
-     * @param claim the claim
+     * What a claim is worth. A mileage claim is always miles times the rate of the Per Mile rule in
+     * effect on the claim's date, the rule for the assignment's program first, else the newest
+     * active one; any amount sent with it is ignored. Other claims are worth the amount given. A
+     * claim that names an assignment must name one of the claimant's own.
+     * @param claim the claim, already checked by the caller
      * @param contactId the claimant, from the resolved identity
-     * @return the amount, or null when there is none
+     * @return the amount
      */
     public static Decimal claimAmount(PW_ExpenseClaimInputDto claim, Id contactId) {
         PW_Assignment__c assignment = ownAssignment(claim.assignmentId, contactId);
-        Decimal rate = claim.kind == 'Mileage' ? mileageRate(claim.claimDate, assignment) : null;
-        return rate == null ? claim.amount : (rate * claim.miles).setScale(2);
+        if (claim.kind != 'Mileage') {
+            return claim.amount;
+        }
+        return (mileageRate(claim.claimDate, assignment) * claim.miles).setScale(2);
     }
 
     // The claimant's own assignment, or null when the claim names none; any other Id is refused.
@@ -77,79 +98,130 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         return found[0];
     }
 
-    // The mileage rate on a day: with an assignment, the newest active Per Mile rule for its role,
-    // then its program, then the whole org; without one, the newest active Per Mile rule.
+    // The rate of the Per Mile rule in effect on a day that fits the assignment best: a rule for its
+    // role, then for its program, then for every program; among equals, the newest. Without an
+    // assignment, a rule for every program comes first. With no rule in effect, the claim is refused.
     private static Decimal mileageRate(Date onDay, PW_Assignment__c assignment) {
-        if (assignment == null) {
-            List<PW_Stipend_Rule__c> rules = [
-                SELECT PW_Rate__c
-                FROM PW_Stipend_Rule__c
-                WHERE
-                    PW_Active__c = TRUE
-                    AND PW_Rate_Type__c = :PER_MILE
-                    AND (PW_Effective_From__c = NULL
-                    OR PW_Effective_From__c <= :onDay)
-                    AND (PW_Effective_To__c = NULL
-                    OR PW_Effective_To__c >= :onDay)
-                WITH SYSTEM_MODE
-                ORDER BY PW_Effective_From__c DESC NULLS LAST
-                LIMIT 1
-            ];
-            return rules.isEmpty() ? null : rules[0].PW_Rate__c;
-        }
-        Id roleId = assignment.PW_Shift__r?.PW_Role__c;
-        Id programId = assignment.PW_Shift__r?.PW_Role__r?.PW_Program__c;
-        List<PW_Stipend_Rule__c> rules = [
-            SELECT PW_Rate__c
+        Id roleId = assignment?.PW_Shift__r?.PW_Role__c;
+        Id programId = assignment?.PW_Shift__r?.PW_Role__r?.PW_Program__c;
+        PW_Stipend_Rule__c chosen;
+        Integer chosenFit;
+        for (PW_Stipend_Rule__c rule : [
+            SELECT PW_Rate__c, PW_Program__c, PW_Role__c
             FROM PW_Stipend_Rule__c
             WHERE
                 PW_Active__c = TRUE
                 AND PW_Rate_Type__c = :PER_MILE
+                AND PW_Rate__c != NULL
                 AND (PW_Effective_From__c = NULL
                 OR PW_Effective_From__c <= :onDay)
                 AND (PW_Effective_To__c = NULL
                 OR PW_Effective_To__c >= :onDay)
-                AND (PW_Program__c = NULL
-                OR PW_Program__c = :programId)
-                AND (PW_Role__c = NULL
-                OR PW_Role__c = :roleId)
             WITH SYSTEM_MODE
-            ORDER BY PW_Role__c NULLS LAST, PW_Program__c NULLS LAST, PW_Effective_From__c DESC NULLS LAST
-            LIMIT 1
-        ];
-        return rules.isEmpty() ? null : rules[0].PW_Rate__c;
+            ORDER BY PW_Effective_From__c DESC NULLS LAST, CreatedDate DESC
+            LIMIT 200
+        ]) {
+            Integer fit = 2 * fit(rule.PW_Role__c, roleId) + fit(rule.PW_Program__c, programId);
+            if (chosen == null || fit > chosenFit) {
+                chosen = rule;
+                chosenFit = fit;
+            }
+        }
+        if (chosen == null) {
+            throw PW_Exception.validation(LABEL_NO_MILEAGE_RULE, 'No Per Mile rule in effect on the claim date');
+        }
+        return chosen.PW_Rate__c;
+    }
+
+    // 1 when a rule names the claim's role or program, 0 when it names none, -4 when it names another.
+    private static Integer fit(Id ruleValue, Id claimValue) {
+        return ruleValue == null ? 0 : (ruleValue == claimValue ? 1 : -4);
     }
 
     /**
-     * Saves a volunteer's claim and its receipt photo, linked to the claim.
+     * Saves a volunteer's claim, with the guard on, and its receipt, linked to the claim and titled
+     * Receipt and the claim number, never the uploaded name.
      * @param claim the claim, already set to the resolved identity's Contact
-     * @param receipt the receipt photo, or null
+     * @param receipt the receipt, already checked to be an image or a PDF, or null
+     * @param extension the receipt's file type by its first bytes, such as pdf
      * @return the saved claim
      */
-    public static PW_Expense_Claim__c saveClaim(PW_Expense_Claim__c claim, PW_FileInputDto receipt) {
-        Database.insert(claim, AccessLevel.SYSTEM_MODE);
+    public static PW_Expense_Claim__c saveClaim(PW_Expense_Claim__c claim, PW_FileInputDto receipt, String extension) {
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            Database.insert(claim, AccessLevel.SYSTEM_MODE);
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
+        }
         if (receipt == null) {
             return claim;
         }
         ContentVersion file = new ContentVersion(
-            Title = receipt.fileName,
-            PathOnClient = receipt.fileName,
+            Title = RECEIPT_TITLE.trim(),
+            PathOnClient = RECEIPT_TITLE.trim() + '.' + extension,
             VersionData = EncodingUtil.base64Decode(receipt.fileBase64),
             FirstPublishLocationId = claim.Id
         );
         Database.insert(file, AccessLevel.SYSTEM_MODE);
-        claim.PW_Receipt_File_Id__c = [
-            SELECT ContentDocumentId
+        // One read gives both the claim number and the file's document; one save sets the file's
+        // title and the claim's Receipt File ID, so a claim with a receipt stays within its budget.
+        ContentVersion saved = [
+            SELECT ContentDocumentId, FirstPublishLocation.Name
             FROM ContentVersion
             WHERE Id = :file.Id
             WITH SYSTEM_MODE
-        ]
-        .ContentDocumentId;
+        ];
+        claim.PW_Receipt_File_Id__c = saved.ContentDocumentId;
         Database.update(
-            new PW_Expense_Claim__c(Id = claim.Id, PW_Receipt_File_Id__c = claim.PW_Receipt_File_Id__c),
+            new List<SObject>{
+                new PW_Expense_Claim__c(Id = claim.Id, PW_Receipt_File_Id__c = saved.ContentDocumentId),
+                new ContentVersion(Id = file.Id, Title = RECEIPT_TITLE + saved.FirstPublishLocation.Name)
+            },
             AccessLevel.SYSTEM_MODE
         );
         return claim;
+    }
+
+    /**
+     * Saves a decision on claims: Status and Decision Note in the decider's user mode, with the guard
+     * on, so their edit access still counts; then Approved By, which no person sets, for approvals.
+     * @param changes the claims with their new Status and Decision Note
+     * @param approverId the approver, or null for a rejection
+     * @return one save result per claim, in order
+     */
+    public static List<Database.SaveResult> decide(List<PW_Expense_Claim__c> changes, Id approverId) {
+        List<Database.SaveResult> saved;
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            saved = Database.update(changes, false, AccessLevel.USER_MODE);
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
+        }
+        List<PW_Expense_Claim__c> approved = new List<PW_Expense_Claim__c>();
+        for (Integer i = 0; i < saved.size() && approverId != null; i++) {
+            if (saved[i].isSuccess()) {
+                approved.add(new PW_Expense_Claim__c(Id = changes[i].Id, PW_Approved_By__c = approverId));
+            }
+        }
+        if (!approved.isEmpty()) {
+            Database.update(approved, AccessLevel.SYSTEM_MODE);
+        }
+        return saved;
+    }
+
+    /**
+     * Ties approved claims to the payouts that repay them. Payout is system-managed, so no person
+     * moves a claim into or out of a payout.
+     * @param claims the claims, each with its Payout set
+     */
+    public static void linkClaims(List<PW_Expense_Claim__c> claims) {
+        List<PW_Expense_Claim__c> links = new List<PW_Expense_Claim__c>();
+        for (PW_Expense_Claim__c claim : claims) {
+            links.add(new PW_Expense_Claim__c(Id = claim.Id, PW_Payout__c = claim.PW_Payout__c));
+        }
+        if (!links.isEmpty()) {
+            Database.update(links, AccessLevel.SYSTEM_MODE);
+        }
     }
 
     /**

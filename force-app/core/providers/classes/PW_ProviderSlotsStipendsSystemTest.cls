@@ -1,6 +1,6 @@
 /**
  * Tests for PW_ProviderSlotsStipendsSystem: claims priced and saved for a person with no object
- * access, mileage priced by the claimant's own assignment, and Payouts saved with the fields only
+ * access, mileage priced by the claimant's own assignment and refused with no rule in effect, and Payouts saved with the fields only
  * Portwood sets. Payout results are covered through the service tests.
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsStipendsSystem')
@@ -121,13 +121,48 @@ private class PW_ProviderSlotsStipendsSystemTest {
     }
 
     @IsTest
-    static void mileageWithNoRuleKeepsTheAmountGiven() {
-        System.runAs(nobody()) {
-            Assert.isNull(
-                PW_ProviderSlotsStipendsSystem.claimAmount(claim('Mileage', null, 10), null),
-                'No rate, no amount'
+    static void mileageIsAlwaysPricedByPortwoodByTheRuleInEffectOnItsDate() {
+        PW_TestDataFactoryProviderSlots.stipendRule()
+            .insertRows(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{
+                        PW_Stipend_Rule__c.PW_Rate_Type__c => 'Per Mile',
+                        PW_Stipend_Rule__c.PW_Rate__c => 0.50,
+                        PW_Stipend_Rule__c.PW_Effective_From__c => Date.today().addDays(-10)
+                    }
+                }
             );
+        PW_ExpenseClaimInputDto tooEarly = claim('Mileage', 25, 10);
+        tooEarly.claimDate = Date.today().addDays(-20);
+        Decimal priced;
+        String refusal;
+        System.runAs(nobody()) {
+            priced = PW_ProviderSlotsStipendsSystem.claimAmount(claim('Mileage', 5000, 1), null);
+            try {
+                PW_ProviderSlotsStipendsSystem.claimAmount(tooEarly, null);
+            } catch (PW_Exception error) {
+                refusal = error.getLabelKey();
+            }
         }
+        Assert.areEqual(0.50, priced, 'Miles times the rule; the amount sent is ignored');
+        Assert.areEqual('PW_Error_Prv_No_Mileage_Rule', refusal, 'No rule was in effect on the claim date');
+    }
+
+    @IsTest
+    static void mileageWithNoRuleInEffectIsRefused() {
+        String refusal;
+        System.runAs(nobody()) {
+            try {
+                PW_ProviderSlotsStipendsSystem.claimAmount(claim('Mileage', 25, 10), null);
+            } catch (PW_Exception error) {
+                refusal = error.getLabelKey();
+            }
+        }
+        Assert.areEqual(
+            'PW_Error_Prv_No_Mileage_Rule',
+            refusal,
+            'No rule in effect: refused, the amount sent is not kept'
+        );
     }
 
     @IsTest
@@ -142,6 +177,7 @@ private class PW_ProviderSlotsStipendsSystemTest {
                     PW_Spent_On__c = Date.today(),
                     PW_Amount__c = 9
                 ),
+                null,
                 null
             );
         }

@@ -9,6 +9,8 @@ private class PW_ProviderSlotsStipendsSelectorTest {
     static void aCoordinatorReadsEveryWay() {
         Contact ava = PW_TestDataFactory.createContacts(1)[0];
         Date day = Date.today().addDays(-2);
+        // An Approved claim is saved as Portwood code saves it: with PW_ProviderSlotsGuard on.
+        PW_ProviderSlotsGuard.turnOn();
         PW_Expense_Claim__c claim = PW_TestDataFactoryProviderSlots.expenseClaim()
             .insertRows(
                 new List<Map<SObjectField, Object>>{
@@ -20,6 +22,7 @@ private class PW_ProviderSlotsStipendsSelectorTest {
                     }
                 }
             )[0];
+        PW_ProviderSlotsGuard.turnOff();
         PW_Payout_Batch__c batch = PW_TestDataFactoryProviderSlots.payoutBatch()
             .insertRows(
                 new List<Map<SObjectField, Object>>{
