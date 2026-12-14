@@ -1,7 +1,7 @@
 /**
  * Resolves who a portal request acts as. Every portal entry point calls `resolve(token)` first
- * and gets the volunteer's Contact back, or a NotAuthorizedException. Callers never check which
- * identity mode is on.
+ * and gets the volunteer's Contact, or a kiosk's device, back, or a NotAuthorizedException.
+ * Callers never check which identity mode is on.
  *
  * - Small org mode: the token is a Portal Session value from a magic link. It is digested with
  *   SHA-256, matched against an active session (not revoked, not expired) in constant time, and
@@ -11,8 +11,13 @@
  *   change means the address that proved who the volunteer is now belongs to someone else).
  * - Large org mode: no token; the logged-in Experience Cloud user's Contact is used.
  * - Both: a token, when sent, must be valid; with no token the logged-in user's Contact is used.
+ * - Kiosk sessions, in every mode (a kiosk tablet never logs in): a session with Sign-In Type
+ *   Kiosk resolves to the kiosk's device, with no Contact, through `PW_KioskIdentity`, which
+ *   checks that Kiosk On is checked and that the session still belongs to an Active device. Only
+ *   a kiosk session may name a device.
  *
- * Anything else fails closed. Record access goes through `PW_IdentitySystem`.
+ * Anything else fails closed, with the same answer whatever the reason. Record access goes
+ * through `PW_IdentitySystem`.
  */
 public inherited sharing class PW_IdentityResolver {
     /** Magic link only. */
@@ -39,10 +44,7 @@ public inherited sharing class PW_IdentityResolver {
     public static PW_Identity resolve(String token) {
         String mode = identityMode();
         if (String.isNotBlank(token)) {
-            if (mode == MODE_LARGE) {
-                throw PW_Exception.notAuthorized('Portal sessions are off in large org mode');
-            }
-            return resolveSession(token);
+            return resolveSession(token, mode != MODE_LARGE);
         }
         if (mode == MODE_SMALL) {
             throw PW_Exception.notAuthorized('No portal session was sent');
@@ -66,7 +68,7 @@ public inherited sharing class PW_IdentityResolver {
         return MODE_SMALL;
     }
 
-    private static PW_Identity resolveSession(String value) {
+    private static PW_Identity resolveSession(String value, Boolean peopleMaySignIn) {
         if (!PW_Digest.isUrlValue(value)) {
             throw PW_Exception.notAuthorized('The portal session value is malformed');
         }
@@ -74,12 +76,25 @@ public inherited sharing class PW_IdentityResolver {
         if (match == null) {
             throw PW_Exception.notAuthorized('No active portal session matches');
         }
-        if (!isBound(match)) {
+        String mode = String.isBlank(match.PW_Mode__c) ? PW_Identity.MODE_MAGIC_LINK : match.PW_Mode__c;
+        PW_Identity identity = mode == PW_Identity.MODE_KIOSK
+            ? PW_KioskIdentity.forSession(match)
+            : personIdentity(match, mode, peopleMaySignIn);
+        touch(match);
+        return identity;
+    }
+
+    private static PW_Identity personIdentity(PW_Portal_Session__c session, String mode, Boolean peopleMaySignIn) {
+        if (!peopleMaySignIn) {
+            throw PW_Exception.notAuthorized('Portal sessions are off in large org mode');
+        }
+        if (session.PW_Kiosk_Device__c != null) {
+            throw PW_Exception.notAuthorized('Only a kiosk session may name a kiosk device');
+        }
+        if (!isBound(session)) {
             throw PW_Exception.notAuthorized('The portal session no longer matches its person or email address');
         }
-        touch(match);
-        String mode = String.isBlank(match.PW_Mode__c) ? PW_Identity.MODE_MAGIC_LINK : match.PW_Mode__c;
-        return new PW_Identity(match.PW_Contact__c, mode, match.Id);
+        return new PW_Identity(session.PW_Contact__c, mode, session.Id);
     }
 
     /**

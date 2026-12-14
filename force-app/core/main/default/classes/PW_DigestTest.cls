@@ -60,12 +60,17 @@ private class PW_DigestTest {
     static void randomDigitsKeepLengthAndRange() {
         System.runAs(runner()) {
             Set<String> seen = new Set<String>();
+            Set<String> firstDigits = new Set<String>();
             for (Integer i = 0; i < 200; i++) {
-                String code = PW_Digest.randomDigits(6);
-                Assert.isTrue(Pattern.matches('[0-9]{6}', code), 'A code is six digits: ' + code);
+                String code = PW_Digest.randomDigits(8);
+                Assert.isTrue(Pattern.matches('[0-9]{8}', code), 'A code is eight digits: ' + code);
                 seen.add(code);
+                firstDigits.add(code.left(1));
             }
             Assert.isTrue(seen.size() > 190, 'Codes are spread out, not repeated');
+            // Each first digit has a 1 in 10 chance, so all ten show up in 200 codes unless the
+            // spread is skewed; a 0 there means leading zeros are kept, not dropped.
+            Assert.areEqual(10, firstDigits.size(), 'Every first digit appears, 0 included: ' + firstDigits);
             Assert.areEqual(18, PW_Digest.randomDigits(18).length(), 'Eighteen digits keep their length');
         }
     }

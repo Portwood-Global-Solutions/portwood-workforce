@@ -33,13 +33,27 @@ public inherited sharing class PW_LoginChallengeDomain {
      * The stored digest for a code: HMAC-SHA256 of the email digest and the code together, keyed
      * with the org's sign-in pepper. The email digest means the same code for two addresses never
      * digests the same way; the pepper means someone who copies a digest out of the org cannot try
-     * all million codes against it offline (red team RT-04).
+     * all hundred million codes against it offline (red team RT-04).
      * @param emailDigest SHA-256 hex digest of the normalized address
-     * @param code the 6-digit code
+     * @param code the 8-digit code
      * @return the code digest
      */
     public static String codeDigest(String emailDigest, String code) {
         return PW_Digest.hmacSha256Hex(emailDigest + ':' + code, PW_IdentitySystem.pepper());
+    }
+
+    /**
+     * A code as an email shows it: two groups of 4 digits with a space between, easier to read and
+     * type than 8 in a row. The sign-in page takes the code with or without the space.
+     * @param code the 8-digit code
+     * @return the code in two groups, or the value unchanged when it is not 8 digits
+     */
+    public static String readableCode(String code) {
+        Integer half = PW_MagicLinkService.CODE_DIGITS / 2;
+        if (code == null || code.length() != PW_MagicLinkService.CODE_DIGITS) {
+            return code;
+        }
+        return code.left(half) + ' ' + code.substring(half);
     }
 
     /**
@@ -173,7 +187,7 @@ public inherited sharing class PW_LoginChallengeDomain {
         public PW_Login_Challenge__c challenge { get; set; }
         /** The one-time link value. */
         public String linkValue { get; set; }
-        /** The 6-digit code. */
+        /** The 8-digit code. */
         public String code { get; set; }
     }
 }
