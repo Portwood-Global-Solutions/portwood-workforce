@@ -117,6 +117,18 @@ describe('Providers (PRV-005)', () => {
     expect(within(table).getByText('Off')).toBeInTheDocument();
   });
 
+  it('says nothing about a test until one is sent on this visit', async () => {
+    showList(
+      {},
+      FOUR.map(row => ({ ...row, lastTestAt: '2027-03-01T15:30:00.000Z' }))
+    );
+    const table = await screen.findByRole('table', {
+      name: 'Provider slots (4)',
+    });
+    expect(within(table).queryByText(/Test sent at/)).not.toBeInTheDocument();
+    expect(within(table).queryByText(/No test/)).not.toBeInTheDocument();
+  });
+
   it('links an Off slot to the Add a provider steps', async () => {
     showList();
     const link = await screen.findByRole('link', {
@@ -141,7 +153,7 @@ describe('Providers (PRV-005)', () => {
     expect(calls(transport, 'ProviderSlots.sendTestRequest')[0]?.input).toEqual(
       { slot: 'Background Check' }
     );
-    expect(screen.getByText(/^Sent /)).toBeInTheDocument();
+    expect(screen.getByText(/^Test sent at \d/)).toBeInTheDocument();
   });
 
   it('shows PW_Error_Prv_Slot_Not_Ready in plain words', async () => {

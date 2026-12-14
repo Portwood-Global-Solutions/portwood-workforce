@@ -91,17 +91,11 @@ slotsScreen.list.adapterName:
   es_review: true
   description: 'The adapter kind and its Flow or class name.'
 
-slotsScreen.list.notTested:
-  en: 'No test sent yet'
-  es: 'Sin prueba enviada'
-  es_review: true
-  description: 'Shown when no test was sent this visit.'
-
 slotsScreen.list.testedAt:
-  en: 'Sent {when}'
-  es: 'Enviada {when}'
+  en: 'Test sent at {time}'
+  es: 'Prueba enviada a las {time}'
   es_review: true
-  description: 'When the last test request was sent.'
+  description: 'Last test cell, shown only after a test is sent on this visit.'
 
 slotsScreen.list.setUp:
   en: 'Set up'

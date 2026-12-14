@@ -83,7 +83,9 @@ Read your answers and click **Publish**.
 
 Click **Send a test** on the slot to see that the provider answers.
 
-![Step 7: The Providers page says the test request went to the slot.](images/connect-a-background-check-or-payment-provider/step-07.png)
+> Tip: Last test shows the time you sent it until you leave the page.
+
+![Step 7: The Providers page says the test request went to the slot and shows when it was sent.](images/connect-a-background-check-or-payment-provider/step-07.png)
 
 **Open this screen:** [Providers]({{org}}/app/c__PW_Console#/provider-slots)
 
