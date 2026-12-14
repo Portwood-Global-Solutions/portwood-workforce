@@ -17,14 +17,17 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     private static final String REQUIRED_ANSWER = 'PW_Error_Int_Required_Answer';
     private static final Pattern EMAIL = Pattern.compile('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
     private static final Integer MAX_TEXT = 32768;
-    private static final Integer MAX_FILE_NAME = 255;
-    private static final Integer MAX_FILE_BASE64 = 2796204;
     private static final Integer MAX_QUESTION_TEXT = 255;
     /** The Question Text of the answer that keeps what a known applicant typed (A41, RT-34). */
     public static final String AS_SENT = 'As sent';
 
     /** What was sent. */
     public final PW_ApplicationSubmissionDto input;
+    /**
+     * The step save was on: person, application, files, answers, or outbox. When a save fails, the
+     * log names this step and never the applicant (A41, INT-013 fix).
+     */
+    public String step { get; private set; }
     /** The form, set by checkAnswers. */
     public PW_Intake_Form__c form { get; private set; }
     /** The Contact the application is for, set by link. */
@@ -143,9 +146,11 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
      * @return the application's Id
      */
     public Id save(Writer writer, String source) {
+        step = 'person';
         if (applicant.Id == null) {
             savePerson(writer);
         }
+        step = 'application';
         PW_Application__c application = new PW_Application__c(
             PW_Contact__c = applicant.Id,
             PW_Intake_Form__c = form.Id,
@@ -161,7 +166,10 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         // A41 (RT-34): where an unknown applicant's Contact is inserted, a known one's typed name and
         // phone are kept in their own insert, so both cost the same work; the Contact keeps its own.
         writer.keepAsSent(application, input);
-        Map<Id, Id> documentByQuestion = saveFiles(application.Id, writer);
+        step = 'files';
+        Map<Id, Id> documentByQuestion = new PW_IntakeApplicationsFiles(application.Id, mode)
+            .save(input.answers, questionById, writer);
+        step = 'answers';
         List<PW_Application_Answer__c> answers = new List<PW_Application_Answer__c>();
         for (PW_AnswerInputDto answer : input.answers) {
             if (!PW_IntakeApplicationsAnswers.isBlank(answer)) {
@@ -169,6 +177,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             }
         }
         writer.insertAll(answers);
+        step = 'outbox';
         // No person may publish Application Submitted (A39, RT-21): the outbox row is published by
         // the Automated Process user from the outbox's change-event trigger.
         PW_OutboxEvents.queue(
@@ -190,53 +199,6 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             applicant = new Contact(Id = PW_IntakeApplicationsNewPerson.blockedMatch(saved));
             matchedExisting = false;
         }
-    }
-
-    // A41 (RT-31): Portwood names a saved file from the question and the application number, with
-    // the extension of the type found in its first bytes; the uploaded name is never used.
-    private Map<Id, Id> saveFiles(Id applicationId, Writer writer) {
-        Map<Id, ContentVersion> fileByQuestion = new Map<Id, ContentVersion>();
-        Map<Id, Id> documentByQuestion = new Map<Id, Id>();
-        String applicationNumber;
-        for (PW_AnswerInputDto answer : input.answers) {
-            if (answer.file == null) {
-                continue;
-            }
-            applicationNumber = applicationNumber ?? numberOf(applicationId);
-            String title = (questionById.get(answer.questionId).PW_Question_Text__c +
-                ' ' +
-                applicationNumber)
-                .left(MAX_QUESTION_TEXT);
-            fileByQuestion.put(
-                answer.questionId,
-                new ContentVersion(
-                    Title = title,
-                    PathOnClient = title + '.' + PW_FileTypes.ofBase64(answer.file.fileBase64),
-                    VersionData = EncodingUtil.base64Decode(answer.file.fileBase64),
-                    FirstPublishLocationId = applicationId
-                )
-            );
-        }
-        if (fileByQuestion.isEmpty()) {
-            return documentByQuestion;
-        }
-        writer.insertAll(fileByQuestion.values());
-        Map<Id, ContentVersion> saved = new Map<Id, ContentVersion>(
-            writer.versions(new Map<Id, ContentVersion>(fileByQuestion.values()).keySet())
-        );
-        for (Id questionId : fileByQuestion.keySet()) {
-            documentByQuestion.put(questionId, saved.get(fileByQuestion.get(questionId).Id).ContentDocumentId);
-        }
-        return documentByQuestion;
-    }
-
-    private String numberOf(Id applicationId) {
-        List<PW_Application__c> saved = Database.queryWithBinds(
-            'SELECT Name FROM PW_Application__c WHERE Id = :applicationId LIMIT 1',
-            new Map<String, Object>{ 'applicationId' => applicationId },
-            mode
-        );
-        return saved.isEmpty() ? '' : saved[0].Name;
     }
 
     private Contact newContact(Contact sent, PW_IntakeApplicationsAnswers rules) {
@@ -261,20 +223,6 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     }
 
     /**
-     * True when a file sent with an answer has a name, fits, and is a PDF, PNG, JPEG, GIF, or HEIC
-     * by its first bytes, whatever its name says (A41, RT-31).
-     * @param file the file
-     * @return whether to accept it
-     */
-    public static Boolean fileFits(PW_FileInputDto file) {
-        return file == null ||
-            (fits(file.fileName, MAX_FILE_NAME) &&
-            fits(file.fileBase64, MAX_FILE_BASE64) &&
-            PW_FileTypes.ofBase64(file.fileBase64) != null &&
-            decodes(file.fileBase64));
-    }
-
-    /**
      * True when an answer's text fits.
      * @param value the text
      * @return whether it is short enough
@@ -290,14 +238,6 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
      */
     public static Boolean isEmail(String value) {
         return EMAIL.matcher(value.trim()).matches();
-    }
-
-    private static Boolean decodes(String base64) {
-        try {
-            return EncodingUtil.base64Decode(base64).size() > 0;
-        } catch (Exception error) {
-            return false;
-        }
     }
 
     private static Boolean fits(String value, Integer maxLength) {
@@ -336,11 +276,11 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         void keepAsSent(PW_Application__c application, PW_ApplicationSubmissionDto typed);
 
         /**
-         * Reads saved file versions back for their ContentDocument Ids.
-         * @param versionIds the versions
-         * @return the versions with ContentDocumentId
+         * Finds the files saved on an application, through its ContentDocumentLinks.
+         * @param applicationId the application the files were published to
+         * @return each file's ContentDocument Id by its latest version's Id
          */
-        List<ContentVersion> versions(Set<Id> versionIds);
+        Map<Id, Id> documentsByVersion(Id applicationId);
     }
 
     /**
@@ -374,12 +314,19 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         }
 
         /**
-         * Reads file versions in user mode.
-         * @param versionIds the versions
-         * @return the versions
+         * Finds an application's files in user mode.
+         * @param applicationId the application
+         * @return each file's ContentDocument Id by its latest version's Id
          */
-        public List<ContentVersion> versions(Set<Id> versionIds) {
-            return [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id IN :versionIds WITH USER_MODE];
+        public Map<Id, Id> documentsByVersion(Id applicationId) {
+            return PW_IntakeApplicationsFiles.documentsByVersion(
+                [
+                    SELECT ContentDocumentId, ContentDocument.LatestPublishedVersionId
+                    FROM ContentDocumentLink
+                    WHERE LinkedEntityId = :applicationId
+                    WITH USER_MODE
+                ]
+            );
         }
     }
 }

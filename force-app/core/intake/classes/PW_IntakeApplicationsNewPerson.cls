@@ -99,6 +99,16 @@ public inherited sharing class PW_IntakeApplicationsNewPerson {
     }
 
     /**
+     * A failure's type and status code for the log, with nothing the applicant typed.
+     * @param failure the failure
+     * @return the type, then the status code when it adds one
+     */
+    public static String describe(Exception failure) {
+        String status = statusOf(failure);
+        return status == failure.getTypeName() ? status : failure.getTypeName() + ' ' + status;
+    }
+
+    /**
      * A failure's Salesforce status code, never its message, which can carry what was typed.
      * @param failure what was thrown
      * @return the status code, or the exception's type

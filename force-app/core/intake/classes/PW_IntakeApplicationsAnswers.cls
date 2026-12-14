@@ -58,8 +58,7 @@ public inherited sharing class PW_IntakeApplicationsAnswers {
             return false;
         }
         if (
-            !PW_IntakeApplicationsSubmission.textFits(answer.value) ||
-            !PW_IntakeApplicationsSubmission.fileFits(answer.file)
+            !PW_IntakeApplicationsSubmission.textFits(answer.value) || !PW_IntakeApplicationsFiles.fileFits(answer.file)
         ) {
             return false;
         }

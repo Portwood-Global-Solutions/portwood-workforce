@@ -160,12 +160,20 @@ public without sharing class PW_IntakeApplicationsSystem {
         }
 
         /**
-         * Reads file versions in system mode.
-         * @param versionIds the versions
-         * @return the versions
+         * Finds an application's files in system mode, through its ContentDocumentLinks: the site
+         * guest cannot read back a ContentVersion it inserted, even in system mode (INT-013 fix).
+         * @param applicationId the application
+         * @return each file's ContentDocument Id by its latest version's Id
          */
-        public List<ContentVersion> versions(Set<Id> versionIds) {
-            return [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id IN :versionIds WITH SYSTEM_MODE];
+        public Map<Id, Id> documentsByVersion(Id applicationId) {
+            return PW_IntakeApplicationsFiles.documentsByVersion(
+                [
+                    SELECT ContentDocumentId, ContentDocument.LatestPublishedVersionId
+                    FROM ContentDocumentLink
+                    WHERE LinkedEntityId = :applicationId
+                    WITH SYSTEM_MODE
+                ]
+            );
         }
     }
 }

@@ -5,7 +5,7 @@
  * question needs text; and the largest submission the contract allows is checked within the heap.
  */
 @IsTest(
-    testFor='ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsAnswers, ApexClass:PW_FileTypes'
+    testFor='ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsAnswers, ApexClass:PW_FileTypes, ApexClass:PW_IntakeApplicationsFiles'
 )
 private class PW_IntakeFileAnswersTest {
     private static final String PDF_BYTES = '%PDF-1.7\n%%EOF';
@@ -148,5 +148,94 @@ private class PW_IntakeFileAnswersTest {
         }
         Assert.isTrue(Limits.getHeapSize() < Limits.getLimitHeapSize(), 'Within the heap');
         Assert.isTrue(used < 500000, 'Checking 98 files read only their first bytes; used ' + used);
+    }
+
+    // A writer that saves as the user but cannot find the files again, as the site guest could not
+    // before the INT-013 fix.
+    private class FilesNotFound implements PW_IntakeApplicationsSubmission.Writer {
+        private final PW_IntakeApplicationsSubmission.UserWriter saves = new PW_IntakeApplicationsSubmission.UserWriter();
+
+        /**
+         * Saves as the user.
+         * @param records the records
+         */
+        public void insertAll(List<SObject> records) {
+            saves.insertAll(records);
+        }
+
+        /**
+         * Saves the new Contact as the user.
+         * @param person the new Contact
+         * @return what happened
+         */
+        public PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person) {
+            return saves.insertPerson(person);
+        }
+
+        /**
+         * Keeps what was typed, as the user writer does.
+         * @param application the saved application
+         * @param typed what was sent
+         */
+        public void keepAsSent(PW_Application__c application, PW_ApplicationSubmissionDto typed) {
+            saves.keepAsSent(application, typed);
+        }
+
+        /**
+         * Finds nothing, as the site guest found nothing before the fix.
+         * @param applicationId the application
+         * @return no documents
+         */
+        public Map<Id, Id> documentsByVersion(Id applicationId) {
+            return new Map<Id, Id>();
+        }
+    }
+
+    @IsTest
+    static void aFileThatCannotBeFoundAgainStopsTheSaveAtTheFilesStep() {
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ivy Hall',
+            'ivy@example.org'
+        );
+        PW_IntakeApplicationsSubmission application = new PW_IntakeApplicationsSubmission(sent);
+        String failure;
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            application.checkAnswers(new PW_IntakeApplicationsSelector().formBySlug(sent.formSlug));
+            application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.USER_MODE);
+            try {
+                application.save(new FilesNotFound(), 'Console');
+            } catch (PW_IntakeApplicationsNewPerson.SaveFailedException error) {
+                failure = error.getMessage();
+            }
+        }
+        Assert.areEqual(PW_IntakeApplicationsFiles.FILE_NOT_LINKED, failure, 'A named failure, not a null');
+        Assert.areEqual('files', application.step, 'At the files step');
+    }
+
+    @IsTest
+    static void staffFindTheFilesOfAPaperApplication() {
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ivy Hall',
+            'ivy@example.org'
+        );
+        System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
+            new PW_IntakeApplicationsService().submitPaperApplication(sent);
+        }
+        Id documentId = [
+            SELECT PW_File_Id__c
+            FROM PW_Application_Answer__c
+            WHERE PW_File_Id__c != NULL
+            WITH SYSTEM_MODE
+        ]
+        .PW_File_Id__c;
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM ContentVersion WHERE ContentDocumentId = :documentId WITH SYSTEM_MODE],
+            'The answer points at the saved file'
+        );
     }
 }

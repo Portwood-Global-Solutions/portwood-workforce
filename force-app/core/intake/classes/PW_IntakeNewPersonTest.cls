@@ -93,4 +93,23 @@ private class PW_IntakeNewPersonTest {
         }
         Assert.isFalse(matched, 'Nobody like Una');
     }
+
+    @IsTest
+    static void aFailureIsDescribedByItsTypeAndStatusOnly() {
+        List<String> described = new List<String>();
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            described.add(
+                PW_IntakeApplicationsNewPerson.describe(
+                    new PW_IntakeApplicationsNewPerson.SaveFailedException(PW_IntakeApplicationsFiles.FILE_NOT_LINKED)
+                )
+            );
+            described.add(PW_IntakeApplicationsNewPerson.describe(new NullPointerException()));
+        }
+        Assert.areEqual(
+            'PW_IntakeApplicationsNewPerson.SaveFailedException FILE_NOT_LINKED',
+            described[0],
+            'The type, then the status code'
+        );
+        Assert.areEqual('System.NullPointerException', described[1], 'Once when the type is all there is');
+    }
 }

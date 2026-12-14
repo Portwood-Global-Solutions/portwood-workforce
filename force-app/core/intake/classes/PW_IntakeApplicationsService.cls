@@ -90,12 +90,16 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
             throw refusal;
         } catch (Exception failure) {
             Database.rollback(beforeSave);
+            // The guest still gets the usual thank-you (RT-30), so this ERROR is the only place a lost
+            // application shows: the form, the step, and the failure's type, never the applicant.
             PW_ErrorLog.log(
                 LOG_SOURCE,
                 'An application on form ' +
                     form.Id +
-                    ' was not saved: ' +
-                    PW_IntakeApplicationsNewPerson.statusOf(failure),
+                    ' was not saved at the ' +
+                    application.step +
+                    ' step: ' +
+                    PW_IntakeApplicationsNewPerson.describe(failure),
                 PW_ErrorLog.SEVERITY_ERROR
             );
         }

@@ -113,6 +113,7 @@ private class PW_IntakeDuplicateRulesTest {
         Assert.areEqual(1, logs.size(), 'Logged once');
         Assert.isTrue(logs[0].PW_Message__c.contains(form.Id), 'With the form');
         Assert.isTrue(logs[0].PW_Message__c.contains('FIELD_CUSTOM_VALIDATION_EXCEPTION'), 'And the status code');
+        Assert.isTrue(logs[0].PW_Message__c.contains('at the person step'), 'And the step that failed');
         Assert.isFalse(logs[0].PW_Message__c.containsIgnoreCase('quill'), 'With no name or email');
     }
 
