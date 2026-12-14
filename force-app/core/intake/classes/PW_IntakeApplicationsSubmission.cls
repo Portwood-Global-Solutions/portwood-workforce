@@ -31,6 +31,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     public Boolean matchedExisting { get; private set; }
     /** Other Contacts that may be the same person, set by link. */
     public List<PW_DuplicateCandidateDto> duplicates { get; private set; }
+    /** True when one of the org's duplicate rules matched the new Contact (A41, RT-30). */
+    public Boolean ruleMatched { get; private set; }
     private final Map<Id, PW_Form_Question__c> questionById = new Map<Id, PW_Form_Question__c>();
 
     /**
@@ -106,13 +108,33 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     }
 
     /**
-     * Links the application to an existing Contact or a new one, and finds possible duplicates.
-     * @param candidates Contacts read for this person, oldest first
+     * Links as a paper application does: by email, else by name and phone, and finds possible
+     * duplicates.
+     * @param candidates Contacts read for this person, the email match first, then oldest first
      * @param mode USER_MODE to fill only Contact fields the running user may create
      */
     public void link(List<Contact> candidates, AccessLevel mode) {
         Contact sent = person();
-        Contact existing = PW_IntakeApplicationsMatches.existingFor(sent, candidates);
+        linkTo(PW_IntakeApplicationsMatches.existingFor(sent, candidates), sent, candidates, mode);
+    }
+
+    /**
+     * Links as the public form does (A41): only the same email links; the same name and phone only
+     * flag Possible Duplicate, so no one can attach an application to someone else's Contact.
+     * @param candidates Contacts read for this person, the email match first, then oldest first
+     */
+    public void linkByEmail(List<Contact> candidates) {
+        Contact sent = person();
+        linkTo(
+            PW_IntakeApplicationsMatches.existingByEmail(sent, candidates),
+            sent,
+            candidates,
+            AccessLevel.SYSTEM_MODE
+        );
+    }
+
+    private void linkTo(Contact existing, Contact sent, List<Contact> candidates, AccessLevel mode) {
+        ruleMatched = false;
         matchedExisting = PW_IntakeApplicationsMatches.matchedByEmail(sent, existing);
         applicant = existing == null ? newContact(sent, new PW_IntakeApplicationsAnswers(mode)) : existing;
         Contact compared = sent.clone(false);
@@ -128,7 +150,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
      */
     public Id save(Writer writer, String source) {
         if (applicant.Id == null) {
-            writer.insertAll(new List<Contact>{ applicant });
+            savePerson(writer);
         }
         PW_Application__c application = new PW_Application__c(
             PW_Contact__c = applicant.Id,
@@ -139,7 +161,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             PW_Source__c = source,
             PW_Submitted_On__c = Datetime.now(),
             PW_Matched_Existing__c = matchedExisting,
-            PW_Possible_Duplicate__c = !duplicates.isEmpty()
+            PW_Possible_Duplicate__c = ruleMatched || !duplicates.isEmpty()
         );
         PW_IntakeApplicationsSystem.insertApplication(application);
         Map<Id, Id> documentByQuestion = saveFiles(application.Id, writer);
@@ -158,6 +180,18 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             new Map<String, Object>{ PW_OutboxEvents.PERSON_ID => applicant.Id, PW_OutboxEvents.FORM_ID => form.Id }
         );
         return application.Id;
+    }
+
+    // Saves the new Contact past Alert duplicate rules. When a Block rule refuses it, the
+    // application goes to the oldest Contact the rule matched, flagged, and that Contact is never
+    // changed; any other failure stops the save with its status code only.
+    private void savePerson(Writer writer) {
+        PW_IntakeApplicationsNewPerson.Result saved = writer.insertPerson(applicant);
+        ruleMatched = saved.duplicate;
+        if (!saved.saved) {
+            applicant = new Contact(Id = PW_IntakeApplicationsNewPerson.blockedMatch(saved));
+            matchedExisting = false;
+        }
     }
 
     private Map<Id, Id> saveFiles(Id applicationId, Writer writer) {
@@ -269,6 +303,13 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         void insertAll(List<SObject> records);
 
         /**
+         * Inserts the applicant's new Contact past Alert duplicate rules.
+         * @param person the new Contact
+         * @return what happened
+         */
+        PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person);
+
+        /**
          * Reads saved file versions back for their ContentDocument Ids.
          * @param versionIds the versions
          * @return the versions with ContentDocumentId
@@ -286,6 +327,15 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
          */
         public void insertAll(List<SObject> records) {
             Database.insert(records, AccessLevel.USER_MODE);
+        }
+
+        /**
+         * Inserts the new Contact in user mode, past Alert duplicate rules.
+         * @param person the new Contact
+         * @return what happened
+         */
+        public PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person) {
+            return PW_IntakeApplicationsNewPerson.save(person, AccessLevel.USER_MODE);
         }
 
         /**

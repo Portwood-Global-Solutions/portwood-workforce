@@ -6,6 +6,10 @@
  * fields are checked, Applications per Email per Day and Public Forms per Hour (One Address) are
  * counted through PW_RateLimiter (digests only), and the form, the matching Contacts, and the save
  * go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
+ * A41 (RT-30): the public form links by email only, saves a new Contact past the org's Alert
+ * duplicate rules, and answers the usual thank-you when the save fails for any other reason, after
+ * rolling back and logging the form and the status code only, so the answer never differs by what
+ * the org holds.
  * Staff calls run in user mode: paper applications, the queue, the detail, and decisions (see
  * PW_IntakeApplicationsDecisions). How a Contact is matched is in PW_IntakeApplicationsMatches.
  */
@@ -14,6 +18,7 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
     public static final String MESSAGE_RECEIVED = 'apply.received';
     private static final String FORM_CLOSED = 'PW_Error_Int_Form_Closed';
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
+    private static final String LOG_SOURCE = 'PW_IntakeApplicationsService';
     private static final String SETTINGS_RECORD = 'Default';
     private static final Integer DEFAULT_MIN_SECONDS = 5;
     private static final Integer DEFAULT_PER_EMAIL_PER_DAY = 3;
@@ -62,8 +67,23 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
             throw PW_Exception.validation(FORM_CLOSED, 'No active form at that address');
         }
         application.checkAnswers(form);
-        application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.SYSTEM_MODE);
-        PW_IntakeApplicationsSystem.savePublic(application);
+        Savepoint beforeSave = Database.setSavepoint();
+        try {
+            application.linkByEmail(PW_IntakeApplicationsSystem.candidatesFor(application.person()));
+            PW_IntakeApplicationsSystem.savePublic(application);
+        } catch (PW_Exception refusal) {
+            throw refusal;
+        } catch (Exception failure) {
+            Database.rollback(beforeSave);
+            PW_ErrorLog.log(
+                LOG_SOURCE,
+                'An application on form ' +
+                    form.Id +
+                    ' was not saved: ' +
+                    PW_IntakeApplicationsNewPerson.statusOf(failure),
+                PW_ErrorLog.SEVERITY_ERROR
+            );
+        }
         return received();
     }
 

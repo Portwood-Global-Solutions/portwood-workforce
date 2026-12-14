@@ -324,7 +324,7 @@ Feature: Application forms, applications, and review
     And an Outgoing Provider Request with Kind "Application Submitted" is saved for each Application, and the visitor publishes no event (A39)
 
   @card:INT-002 @api @op:Intake.submitApplication @public
-  Scenario: A public application matches by name and phone when the email is new
+  Scenario: A public application with a new email and a known name and phone makes a new, flagged Contact
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And an Intake Form "Volunteer With Us" with:
@@ -343,7 +343,8 @@ Feature: Application forms, applications, and review
     And a Contact "Ben Ortiz" with Email "ben@old.example.org" and Phone "555-0100"
     When the visitor posts to portwood/v1/intake/submitApplication for "Ben Ortiz" with email "ben@new.example.org", phone "555-0100", and every required answer
     Then the answer is HTTP 200 with accepted true
-    And the Application is linked to the existing Contact "Ben Ortiz"
+    And the Application is linked to a new Contact "Ben Ortiz" with Email "ben@new.example.org", with Possible Duplicate checked and Matched an Existing Person unchecked (A41: the public form links by email only)
+    And the existing Contact "Ben Ortiz" keeps Email "ben@old.example.org" and Phone "555-0100"
 
   @card:INT-002 @api @op:Intake.submitApplication @public
   Scenario: A mapped answer fills the Contact field

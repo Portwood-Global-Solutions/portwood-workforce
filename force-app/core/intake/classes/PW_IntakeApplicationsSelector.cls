@@ -15,6 +15,11 @@ public inherited sharing class PW_IntakeApplicationsSelector {
         ' FROM PW_Questions__r ORDER BY PW_Order__c ASC, Id ASC)' +
         ' FROM PW_Intake_Form__c WHERE PW_Url_Slug__c = :slug LIMIT 1';
     /** Contacts with an email, phone, or last name in the binds, oldest first. */
+    /** The oldest Contact with exactly this email (A41, RT-33). */
+    public static final String EMAIL_MATCH_QUERY =
+        'SELECT Id, Name, FirstName, LastName, Email, Phone FROM Contact' +
+        ' WHERE Email = :email ORDER BY CreatedDate ASC, Id ASC LIMIT 1';
+    /** Contacts that share the email, phone, or last name, oldest first, bounded. */
     public static final String CANDIDATE_QUERY =
         'SELECT Id, Name, FirstName, LastName, Email, Phone FROM Contact' +
         ' WHERE Email IN :emails OR Phone IN :phones OR LastName IN :lastNames' +

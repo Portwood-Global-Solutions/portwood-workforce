@@ -2,8 +2,8 @@
  * How Intake decides that an applicant is a Contact already in the org, and which other Contacts
  * may be the same person. Works on records already read; it runs no query.
  *
- * Linking: the oldest Contact with the same email, else the oldest with the same first name, last
- * name, and phone. Possible duplicates: every other Contact with the same email, phone, or full
+ * Linking: the oldest Contact with the same email, else (paper applications only) the oldest with
+ * the same first name, last name, and phone; the public form links by email only (A41). Possible duplicates: every other Contact with the same email, phone, or full
  * name, scored email 60, phone 30, name 20 (at most 100), highest first. matchReason is the
  * strongest reason as a key the screens translate: email, phone, or name. Phones compare by their
  * digits, so 555-0100 and (555) 0100 are the same.
@@ -43,6 +43,22 @@ public inherited sharing class PW_IntakeApplicationsMatches {
             }
         }
         return byNameAndPhone;
+    }
+
+    /**
+     * The existing Contact with the applicant's email, if any; the public form links by email only
+     * (A41), and the same name and phone only flag a possible duplicate.
+     * @param applicant the applicant's name, email, and phone
+     * @param candidates Contacts read for the applicant, the email match first
+     * @return the oldest Contact with the same email, else null
+     */
+    public static Contact existingByEmail(Contact applicant, List<Contact> candidates) {
+        for (Contact candidate : candidates) {
+            if (same(applicant.Email, candidate.Email)) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     /**

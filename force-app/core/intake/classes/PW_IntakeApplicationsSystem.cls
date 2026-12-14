@@ -34,11 +34,43 @@ public without sharing class PW_IntakeApplicationsSystem {
      * @return the Contacts, oldest first
      */
     public static List<Contact> candidatesFor(Contact person) {
-        return Database.queryWithBinds(
-            PW_IntakeApplicationsSelector.CANDIDATE_QUERY,
-            PW_IntakeApplicationsSelector.candidateBinds(new List<Contact>{ person }),
+        // A41 (RT-33): the email match is its own query, so no crowd of namesakes can push it
+        // past the candidates' limit; the bounded candidates only flag possible duplicates.
+        List<Contact> found = Database.queryWithBinds(
+            PW_IntakeApplicationsSelector.EMAIL_MATCH_QUERY,
+            new Map<String, Object>{ 'email' => person.Email },
             AccessLevel.SYSTEM_MODE
         );
+        Set<Id> seen = new Map<Id, Contact>(found).keySet();
+        for (
+            Contact candidate : (List<Contact>) Database.queryWithBinds(
+                PW_IntakeApplicationsSelector.CANDIDATE_QUERY,
+                PW_IntakeApplicationsSelector.candidateBinds(new List<Contact>{ person }),
+                AccessLevel.SYSTEM_MODE
+            )
+        ) {
+            if (!seen.contains(candidate.Id)) {
+                found.add(candidate);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The oldest of the Contacts a Block duplicate rule matched (A41, RT-30).
+     * @param contactIds the matched Contacts
+     * @return the oldest one's Id, or null when none is left
+     */
+    public static Id oldestOf(List<Id> contactIds) {
+        List<Contact> oldest = [
+            SELECT Id
+            FROM Contact
+            WHERE Id IN :contactIds
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate ASC, Id ASC
+            LIMIT 1
+        ];
+        return oldest.isEmpty() ? null : oldest[0].Id;
     }
 
     /**
@@ -68,6 +100,15 @@ public without sharing class PW_IntakeApplicationsSystem {
          */
         public void insertAll(List<SObject> records) {
             Database.insert(records, AccessLevel.SYSTEM_MODE);
+        }
+
+        /**
+         * Inserts the new Contact in system mode, past Alert duplicate rules.
+         * @param person the new Contact
+         * @return what happened
+         */
+        public PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person) {
+            return PW_IntakeApplicationsNewPerson.save(person, AccessLevel.SYSTEM_MODE);
         }
 
         /**

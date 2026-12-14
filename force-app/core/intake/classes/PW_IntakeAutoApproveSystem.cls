@@ -8,6 +8,9 @@
  * Auto-Approve checked, never a Do Not Place person, and records no reviewer. Only
  * PW_IntakeAutoApproveService calls it.
  *
+ * A41: an application flagged Possible Duplicate stays Submitted for a coordinator and sends
+ * nothing; it answers a failure with no key.
+ *
  * A39: while Sender Address (PW_Sender_Email__c) is blank it approves nothing, because mail from
  * the Automated Process user's own address may not arrive; each application answers
  * PW_Error_Int_No_Sender, and PW_ErrorLog gets one entry a day about it. It reads that day's entry
@@ -64,7 +67,8 @@ public without sharing class PW_IntakeAutoApproveSystem {
                 PW_Program__c,
                 PW_Program__r.Name,
                 PW_Intake_Form__r.Name,
-                PW_Intake_Form__r.PW_Auto_Approve__c
+                PW_Intake_Form__r.PW_Auto_Approve__c,
+                PW_Possible_Duplicate__c
             FROM PW_Application__c
             WHERE Id IN :asked
             WITH SYSTEM_MODE
@@ -113,6 +117,11 @@ public without sharing class PW_IntakeAutoApproveSystem {
         }
         if (application.PW_Intake_Form__r?.PW_Auto_Approve__c != true) {
             return NOT_AUTO_APPROVE;
+        }
+        // A41 (RT-30): a possible duplicate waits for a coordinator with no key, so no welcome
+        // email goes to a Contact a duplicate rule chose.
+        if (application.PW_Possible_Duplicate__c) {
+            return '';
         }
         return hasSender
             ? PW_IntakeApplicationsDecisionChecks.refusalFor(application, PW_IntakeApplicationsFollowUp.APPROVED)

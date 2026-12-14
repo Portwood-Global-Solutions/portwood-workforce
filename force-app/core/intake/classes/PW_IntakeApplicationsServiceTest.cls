@@ -77,7 +77,7 @@ private class PW_IntakeApplicationsServiceTest {
     }
 
     @IsTest
-    static void aNewEmailMatchesByNameAndPhone() {
+    static void aNewEmailWithAKnownNameAndPhoneIsANewFlaggedContact() {
         PW_IntakeApplicationsTestData.volunteerWithUs();
         Contact ben = PW_IntakeApplicationsTestData.person('Ben Ortiz', 'ben@old.example.org', '555-0100');
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
@@ -89,10 +89,18 @@ private class PW_IntakeApplicationsServiceTest {
                     )
                 );
         }
-        PW_Application__c application = [SELECT PW_Contact__c, PW_Matched_Existing__c FROM PW_Application__c];
-        Assert.areEqual(ben.Id, application.PW_Contact__c, 'Linked to Ben by name and phone');
+        PW_Application__c application = [
+            SELECT PW_Contact__c, PW_Matched_Existing__c, PW_Possible_Duplicate__c
+            FROM PW_Application__c
+        ];
+        // A41: the public form links by email only; the same name and phone only flag it.
+        Assert.areNotEqual(ben.Id, application.PW_Contact__c, 'Not attached to Ben by name and phone');
         Assert.isFalse(application.PW_Matched_Existing__c, 'A22: only an email match sets the flag');
-        Assert.areEqual(1, [SELECT COUNT() FROM Contact WHERE LastName = 'Ortiz'], 'No new Contact');
+        Assert.isTrue(application.PW_Possible_Duplicate__c, 'Flagged as a possible duplicate of Ben');
+        Assert.areEqual(2, [SELECT COUNT() FROM Contact WHERE LastName = 'Ortiz'], 'A new Contact');
+        Contact after = [SELECT Email, Phone FROM Contact WHERE Id = :ben.Id];
+        Assert.areEqual('ben@old.example.org', after.Email, 'Ben\'s email is untouched');
+        Assert.areEqual('555-0100', after.Phone, 'And his phone');
     }
 
     @IsTest
