@@ -37,3 +37,9 @@
 .pw-schedule__feed-url {
   overflow-wrap: anywhere;
 }
+
+.pw-schedule__feed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+}

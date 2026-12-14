@@ -165,7 +165,8 @@ export function blocksServing(summary: ComplianceSummary | null): boolean {
 }
 
 /** The calendar link only when it is an https address; anything else is dropped. */
-export function safeFeedUrl(url: string): string | null {
+export function safeFeedUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
   try {
     const parsed = new URL(url);
     return parsed.protocol === 'https:' ? parsed.href : null;

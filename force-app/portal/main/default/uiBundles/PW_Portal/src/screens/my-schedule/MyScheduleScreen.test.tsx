@@ -52,8 +52,23 @@ function requirement(overrides: Partial<RequirementStatus>): RequirementStatus {
 }
 
 const CLEAR = sample('ComplianceSummary', { badge: 'Green', items: [] });
-const FEED = sample('CalendarFeedLink', {
-  feedUrl: 'https://example.org/volunteer/feed/abc.ics',
+const LINK = 'https://example.org/volunteer/feed/abc.ics';
+// A47: getMyCalendarFeed and turnOffMyCalendarFeed never answer the link; only newMyCalendarFeed does.
+const FEED_OFF = sample('CalendarFeedLink', {
+  feedOn: false,
+  feedUrl: null,
+  createdOn: null,
+});
+const FEED_ON = sample('CalendarFeedLink', {
+  feedOn: true,
+  feedUrl: null,
+  createdOn: '2027-03-06',
+});
+const ON_TEXT = /^Your calendar link is on\. You made it on .*2027\.$/;
+const FEED_NEW = sample('CalendarFeedLink', {
+  feedOn: true,
+  feedUrl: LINK,
+  createdOn: '2027-03-06',
 });
 
 interface Setup {
@@ -69,7 +84,9 @@ function setup({ options = {}, client, signedIn = true }: Setup = {}) {
       'Assignment.listMySchedule': () =>
         Promise.resolve([DRIVE, FOOD_SORT, DONE]),
       'Eligibility.getMyComplianceSummary': () => Promise.resolve(CLEAR),
-      'Messaging.getMyCalendarFeed': () => Promise.resolve(FEED),
+      'Messaging.getMyCalendarFeed': () => Promise.resolve(FEED_OFF),
+      'Messaging.newMyCalendarFeed': () => Promise.resolve(FEED_NEW),
+      'Messaging.turnOffMyCalendarFeed': () => Promise.resolve(FEED_OFF),
       'Assignment.cancelMyAssignment': () =>
         Promise.resolve(
           sample('AssignmentResult', { status: 'Cancelled', reasons: [] })
@@ -259,33 +276,120 @@ describe('My schedule', () => {
   });
 
   it('calls Messaging.getMyCalendarFeed through the generated client and shows its answer', async () => {
+    const { transport } = setup({
+      options: {
+        handlers: {
+          // Even if an answer carried a link, the page never shows one from getMyCalendarFeed.
+          'Messaging.getMyCalendarFeed': () =>
+            Promise.resolve({ ...FEED_ON, feedUrl: LINK }),
+        },
+      },
+    });
+    expect(await screen.findByText(ON_TEXT)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Get a new link' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Turn off' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Add to my calendar' })
+    ).toBeNull();
+    expect(screen.queryByText(LINK)).toBeNull();
+    expect(transport.calls.map(call => call.key)).toContain(
+      'Messaging.getMyCalendarFeed'
+    );
+  });
+
+  it('shows Add to my calendar when the link is off', async () => {
+    setup();
+    expect(
+      await screen.findByText('Your calendar link is off.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Add to my calendar' })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Turn off' })).toBeNull();
+  });
+
+  it('calls Messaging.newMyCalendarFeed and Messaging.turnOffMyCalendarFeed through the generated client, each after its confirm, and shows the link only in the answer of newMyCalendarFeed', async () => {
     const { transport, user } = setup();
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText },
       configurable: true,
     });
+    const made = () =>
+      transport.calls.filter(call => call.key === 'Messaging.newMyCalendarFeed')
+        .length;
+    const turnedOff = () =>
+      transport.calls.filter(
+        call => call.key === 'Messaging.turnOffMyCalendarFeed'
+      ).length;
+
+    // Off: Add to my calendar makes the link at once and shows it this once.
     await user.click(
       await screen.findByRole('button', { name: 'Add to my calendar' })
     );
-    expect(await screen.findByText(FEED.feedUrl)).toBeInTheDocument();
+    expect(await screen.findByText(LINK)).toBeInTheDocument();
+    expect(
+      screen.getByText('Copy this link now. We show it only once.')
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'Open in my calendar' })
-    ).toHaveAttribute('href', FEED.feedUrl);
+    ).toHaveAttribute('href', LINK);
     await user.click(screen.getByRole('button', { name: 'Copy link' }));
-    expect(writeText).toHaveBeenCalledWith(FEED.feedUrl);
+    expect(writeText).toHaveBeenCalledWith(LINK);
     expect(await screen.findByText('Copied.')).toBeInTheDocument();
-    expect(transport.calls.map(call => call.key)).toContain(
-      'Messaging.getMyCalendarFeed'
+    expect(screen.getByText(ON_TEXT)).toBeInTheDocument();
+    expect(made()).toBe(1);
+
+    // Get a new link asks first; Go back changes nothing.
+    await user.click(screen.getByRole('button', { name: 'Get a new link' }));
+    let box = await screen.findByRole('dialog', {
+      name: 'Get a new calendar link?',
+    });
+    expect(box).toHaveTextContent(
+      'Your old link will stop working, and calendars that use it will stop updating.'
     );
+    await user.click(within(box).getByRole('button', { name: 'Go back' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(made()).toBe(1);
+
+    await user.click(screen.getByRole('button', { name: 'Get a new link' }));
+    box = await screen.findByRole('dialog', {
+      name: 'Get a new calendar link?',
+    });
+    await user.click(
+      within(box).getByRole('button', { name: 'Get a new link' })
+    );
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(made()).toBe(2);
+    expect(screen.getByText(LINK)).toBeInTheDocument();
+
+    // Turn off asks first, then the link leaves the page.
+    await user.click(screen.getByRole('button', { name: 'Turn off' }));
+    box = await screen.findByRole('dialog', {
+      name: 'Turn off your calendar link?',
+    });
+    expect(box).toHaveTextContent(
+      'Calendars that use your link will stop updating.'
+    );
+    expect(turnedOff()).toBe(0);
+    await user.click(within(box).getByRole('button', { name: 'Turn off' }));
+    expect(
+      await screen.findByText('Your calendar link is off.')
+    ).toBeInTheDocument();
+    expect(turnedOff()).toBe(1);
+    expect(screen.queryByText(LINK)).toBeNull();
   });
 
   it('never shows a calendar link that is not https', async () => {
     const { user } = setup({
       options: {
         handlers: {
-          'Messaging.getMyCalendarFeed': () =>
-            Promise.resolve({ ...FEED, feedUrl: 'javascript:alert(1)' }),
+          'Messaging.newMyCalendarFeed': () =>
+            Promise.resolve({ ...FEED_NEW, feedUrl: 'javascript:alert(1)' }),
         },
       },
     });
@@ -383,7 +487,7 @@ describe('My schedule errors in plain words', () => {
   });
 
   it('shows failed to-dos and a failed calendar link in plain words', async () => {
-    const { user } = setup({
+    setup({
       options: {
         failures: {
           'Eligibility.getMyComplianceSummary': 'PW_Error_Not_Found',
@@ -395,12 +499,30 @@ describe('My schedule errors in plain words', () => {
     expect(
       await within(todos).findByText(en['shared.error.notFound'])
     ).toBeInTheDocument();
-    await user.click(
-      screen.getByRole('button', { name: 'Add to my calendar' })
-    );
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    const calendar = screen.getByRole('region', { name: 'Your calendar link' });
+    expect(await within(calendar).findByRole('alert')).toHaveTextContent(
       en['shared.error.validation']
     );
+  });
+
+  it('shows a failed Turn off in plain words in its box and keeps the link on', async () => {
+    const { user } = setup({
+      options: {
+        handlers: {
+          'Messaging.getMyCalendarFeed': () => Promise.resolve(FEED_ON),
+        },
+        failures: { 'Messaging.turnOffMyCalendarFeed': 'PW_Error_Not_Found' },
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Turn off' }));
+    const box = await screen.findByRole('dialog', {
+      name: 'Turn off your calendar link?',
+    });
+    await user.click(within(box).getByRole('button', { name: 'Turn off' }));
+    expect(await within(box).findByRole('alert')).toHaveTextContent(
+      en['shared.error.notFound']
+    );
+    expect(screen.getByText(ON_TEXT)).toBeInTheDocument();
   });
 });
 
@@ -447,7 +569,8 @@ describe('My schedule guest security', () => {
     const answers: Record<string, unknown> = {
       listMySchedule: [FOOD_SORT],
       getMyComplianceSummary: CLEAR,
-      getMyCalendarFeed: FEED,
+      getMyCalendarFeed: FEED_OFF,
+      newMyCalendarFeed: FEED_NEW,
       cancelMyAssignment: sample('AssignmentResult', {
         status: 'Cancelled',
         reasons: [],
@@ -472,13 +595,13 @@ describe('My schedule guest security', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Add to my calendar' })
     );
-    await screen.findByText(FEED.feedUrl);
+    await screen.findByText(LINK);
     const box = await openCancel(user);
     await user.click(
       within(box).getByRole('button', { name: 'Cancel my shift' })
     );
     await screen.findByText(/You cancelled Saturday Food Sort/);
-    expect(fetch.mock.calls.length).toBe(4);
+    expect(fetch.mock.calls.length).toBe(5);
     for (const [url, init] of fetch.mock.calls) {
       expect(url).not.toContain(KEY);
       expect(init.method).toBe('POST');
@@ -491,6 +614,48 @@ describe('My schedule guest security', () => {
       }
     }
     expect(document.body.innerHTML).not.toContain(KEY);
+  });
+});
+
+describe('the calendar link stays on the page only', () => {
+  it('the calendar link is never stored in the browser (no local or session storage) and leaves the page when the person leaves it', async () => {
+    // Record every write to either storage while the link is on the page.
+    const writes: string[] = [];
+    const recording = (): Storage => ({
+      length: 0,
+      clear: () => undefined,
+      getItem: () => null,
+      key: () => null,
+      removeItem: () => undefined,
+      setItem: (key: string, value: string) => {
+        writes.push(`${key}=${value}`);
+      },
+    });
+    const saved = ['localStorage', 'sessionStorage'].map(
+      name => [name, Object.getOwnPropertyDescriptor(window, name)] as const
+    );
+    for (const [name] of saved) {
+      Object.defineProperty(window, name, {
+        value: recording(),
+        configurable: true,
+      });
+    }
+    const { user, view } = setup();
+    await user.click(
+      await screen.findByRole('button', { name: 'Add to my calendar' })
+    );
+    await screen.findByText(LINK);
+    for (const [name, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(window, name, descriptor);
+      else Reflect.deleteProperty(window, name);
+    }
+    expect(writes.join('\n')).not.toContain(LINK);
+    view.unmount();
+    setup();
+    expect(
+      await screen.findByText('Your calendar link is off.')
+    ).toBeInTheDocument();
+    expect(screen.queryByText(LINK)).toBeNull();
   });
 });
 
@@ -553,7 +718,7 @@ it('keyboard-only: every control is reachable with visible focus; axe finds no W
     screen.getByRole('button', { name: 'Add to my calendar' })
   );
   await user.keyboard('{Enter}');
-  await screen.findByText(FEED.feedUrl);
+  await screen.findByText(LINK);
   await expectNoAxeViolations(view.container);
   const box = await openCancel(user);
   expect(box).toBeInTheDocument();

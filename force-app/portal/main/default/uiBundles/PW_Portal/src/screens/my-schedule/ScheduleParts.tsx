@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import type {
   AssignmentView,
@@ -170,7 +170,13 @@ export function CancelBox({
   );
 }
 
-/** Add to my calendar: asks for the private link and shows it to open or copy. */
+type Asking = 'newLink' | 'turnOff';
+
+/**
+ * The calendar link (A47). The page reads getMyCalendarFeed for whether the link is on, and the day
+ * it was made; the link itself is shown only in newMyCalendarFeed's answer, once, and is held in
+ * this component's state only, never in the browser's storage.
+ */
 export function CalendarBox({
   client,
   onSignedOut,
@@ -179,23 +185,49 @@ export function CalendarBox({
   onSignedOut: () => void;
 }) {
   const { t } = useI18n();
-  const [feed, setFeed] = useState<Load<CalendarFeedLink> | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [feed, setFeed] = useState<Load<CalendarFeedLink>>({
+    state: 'loading',
+  });
+  const [shown, setShown] = useState<string | null>(null);
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<MessageKey | null>(null);
 
-  const ask = async () => {
-    setFeed({ state: 'loading' });
-    try {
-      setFeed({
-        state: 'ready',
-        value: await client.messaging.getMyCalendarFeed(),
+  useEffect(() => {
+    let live = true;
+    client.messaging
+      .getMyCalendarFeed()
+      .then(value => live && setFeed({ state: 'ready', value }))
+      .catch((caught: unknown) => {
+        if (!live) return;
+        if (sessionEnded(caught)) onSignedOut();
+        setFeed({ state: 'failed', key: messageFor(caught) });
       });
+    return () => {
+      live = false;
+    };
+  }, [client, onSignedOut]);
+
+  const change = async (to: Asking | 'add') => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      const value =
+        to === 'turnOff'
+          ? await client.messaging.turnOffMyCalendarFeed()
+          : await client.messaging.newMyCalendarFeed();
+      const url = to === 'turnOff' ? null : safeFeedUrl(value.feedUrl);
+      if (to !== 'turnOff' && !url) setFailure('shared.error.unexpected');
+      setShown(url);
+      setFeed({ state: 'ready', value: { ...value, feedUrl: null } });
+      setAsking(null);
     } catch (caught) {
       if (sessionEnded(caught)) onSignedOut();
-      setFeed({ state: 'failed', key: messageFor(caught) });
+      setFailure(messageFor(caught));
+    } finally {
+      setBusy(false);
     }
   };
-
-  const url = feed?.state === 'ready' ? safeFeedUrl(feed.value.feedUrl) : null;
 
   return (
     <section
@@ -205,47 +237,159 @@ export function CalendarBox({
       <Heading level={2} id="pw-schedule-calendar">
         {t('mySchedule.calendar.title')}
       </Heading>
-      <Button
-        icon="calendar"
-        label={t('mySchedule.calendar.action')}
-        busy={feed?.state === 'loading'}
-        busyLabel={t('mySchedule.calendar.working')}
-        onClick={() => void ask()}
-      />
-      {feed?.state === 'failed' && (
+      {feed.state === 'loading' && (
+        <p role="status">{t('mySchedule.calendar.working')}</p>
+      )}
+      {feed.state === 'failed' && (
         <Notice tone="danger" role="alert">
           {t(feed.key)}
         </Notice>
       )}
-      {feed?.state === 'ready' && !url && (
+      {failure && asking === null && (
         <Notice tone="danger" role="alert">
-          {t('shared.error.unexpected')}
+          {t(failure)}
         </Notice>
       )}
-      {url && (
-        <div className="pw-schedule__feed">
-          <p>{t('mySchedule.calendar.hint')}</p>
-          <p>
-            <span className="pw-schedule__feed-label">
-              {t('mySchedule.calendar.link')}
-            </span>{' '}
-            <code className="pw-schedule__feed-url">{url}</code>
-          </p>
-          <a className="pw-button pw-button--plain" href={url}>
-            {t('mySchedule.calendar.open')}
-          </a>{' '}
-          <Button
-            icon="link"
-            label={t('mySchedule.calendar.copy')}
-            onClick={() =>
-              void navigator.clipboard
-                ?.writeText(url)
-                .then(() => setCopied(true))
-            }
-          />
-          {copied && <p role="status">{t('mySchedule.calendar.copied')}</p>}
-        </div>
+      {feed.state === 'ready' && (
+        <FeedState
+          feed={feed.value}
+          busy={busy}
+          onAdd={() => void change('add')}
+          onAsk={setAsking}
+        />
       )}
+      {shown && <ShownLink url={shown} />}
+      <Dialog
+        open={asking !== null}
+        onOpenChange={open => {
+          if (!open) {
+            setAsking(null);
+            setFailure(null);
+          }
+        }}
+        title={t(
+          asking === 'turnOff'
+            ? 'mySchedule.calendar.turnOffTitle'
+            : 'mySchedule.calendar.newLinkTitle'
+        )}
+        description={t(
+          asking === 'turnOff'
+            ? 'mySchedule.calendar.turnOffConfirm'
+            : 'mySchedule.calendar.newLinkConfirm'
+        )}
+        actions={
+          asking && (
+            <>
+              <Button
+                icon="back"
+                label={t('mySchedule.calendar.back')}
+                onClick={() => {
+                  setAsking(null);
+                  setFailure(null);
+                }}
+              />
+              <Button
+                variant={asking === 'turnOff' ? 'stop' : 'go'}
+                icon={asking === 'turnOff' ? 'close' : 'calendar'}
+                label={t(
+                  asking === 'turnOff'
+                    ? 'mySchedule.calendar.turnOff'
+                    : 'mySchedule.calendar.newLink'
+                )}
+                busy={busy}
+                busyLabel={t('mySchedule.calendar.working')}
+                onClick={() => void change(asking)}
+              />
+            </>
+          )
+        }
+      >
+        {failure && (
+          <Notice tone="danger" role="alert">
+            {t(failure)}
+          </Notice>
+        )}
+      </Dialog>
     </section>
+  );
+}
+
+/** On: the day it was made, Get a new link, and Turn off. Off: Add to my calendar. */
+function FeedState({
+  feed,
+  busy,
+  onAdd,
+  onAsk,
+}: {
+  feed: CalendarFeedLink;
+  busy: boolean;
+  onAdd: () => void;
+  onAsk: (asking: Asking) => void;
+}) {
+  const { t, formatDate } = useI18n();
+  if (!feed.feedOn) {
+    return (
+      <>
+        <p>{t('mySchedule.calendar.off')}</p>
+        <Button
+          icon="calendar"
+          label={t('mySchedule.calendar.action')}
+          busy={busy}
+          busyLabel={t('mySchedule.calendar.working')}
+          onClick={onAdd}
+        />
+      </>
+    );
+  }
+  return (
+    <>
+      <p>
+        {t('mySchedule.calendar.on', {
+          date: feed.createdOn ? formatDate(feed.createdOn) : '',
+        })}
+      </p>
+      <div className="pw-schedule__feed-actions">
+        <Button
+          icon="calendar"
+          label={t('mySchedule.calendar.newLink')}
+          onClick={() => onAsk('newLink')}
+        />
+        <Button
+          variant="stop"
+          icon="close"
+          label={t('mySchedule.calendar.turnOff')}
+          onClick={() => onAsk('turnOff')}
+        />
+      </div>
+    </>
+  );
+}
+
+/** The link from newMyCalendarFeed, shown this once to open or copy. */
+function ShownLink({ url }: { url: string }) {
+  const { t } = useI18n();
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="pw-schedule__feed">
+      <Notice tone="info">{t('mySchedule.calendar.shownOnce')}</Notice>
+      <p>{t('mySchedule.calendar.hint')}</p>
+      <p>
+        <span className="pw-schedule__feed-label">
+          {t('mySchedule.calendar.link')}
+        </span>{' '}
+        <code className="pw-schedule__feed-url">{url}</code>
+      </p>
+      <a className="pw-button pw-button--plain" href={url}>
+        {t('mySchedule.calendar.open')}
+      </a>{' '}
+      <Button
+        icon="link"
+        label={t('mySchedule.calendar.copy')}
+        onClick={() =>
+          void navigator.clipboard?.writeText(url).then(() => setCopied(true))
+        }
+      />
+      {copied && <p role="status">{t('mySchedule.calendar.copied')}</p>}
+    </div>
   );
 }

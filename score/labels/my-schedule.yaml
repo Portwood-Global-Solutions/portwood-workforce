@@ -283,6 +283,66 @@ mySchedule.calendar.copied:
   es_review: true
   description: Shown after the calendar link is copied.
 
+mySchedule.calendar.shownOnce:
+  en: Copy this link now. We show it only once.
+  es: Copia este enlace ahora. Solo lo mostramos una vez.
+  es_review: true
+  description: A47. Shown with a new calendar link, which the portal cannot show again.
+
+mySchedule.calendar.on:
+  en: Your calendar link is on. You made it on {date}.
+  es: Tu enlace de calendario está activo. Lo creaste el {date}.
+  es_review: true
+  description: A47. Shown when the person has a calendar link; {date} is the day it was made.
+
+mySchedule.calendar.off:
+  en: Your calendar link is off.
+  es: Tu enlace de calendario está desactivado.
+  es_review: true
+  description: A47. Shown when the person has no calendar link.
+
+mySchedule.calendar.newLink:
+  en: Get a new link
+  es: Obtener un enlace nuevo
+  es_review: true
+  description: A47. Button that replaces the calendar link with a new one, after a confirm.
+
+mySchedule.calendar.newLinkTitle:
+  en: Get a new calendar link?
+  es: ¿Obtener un enlace de calendario nuevo?
+  es_review: true
+  description: A47. Heading of the box that confirms a new calendar link.
+
+mySchedule.calendar.newLinkConfirm:
+  en: Your old link will stop working, and calendars that use it will stop updating.
+  es: Tu enlace anterior dejará de funcionar y los calendarios que lo usan dejarán de actualizarse.
+  es_review: true
+  description: A47. What a new calendar link does to the old one.
+
+mySchedule.calendar.turnOff:
+  en: Turn off
+  es: Desactivar
+  es_review: true
+  description: A47. Button that turns the calendar link off, after a confirm.
+
+mySchedule.calendar.turnOffTitle:
+  en: Turn off your calendar link?
+  es: ¿Desactivar tu enlace de calendario?
+  es_review: true
+  description: A47. Heading of the box that confirms turning the calendar link off.
+
+mySchedule.calendar.turnOffConfirm:
+  en: Calendars that use your link will stop updating.
+  es: Los calendarios que usan tu enlace dejarán de actualizarse.
+  es_review: true
+  description: A47. What turning off the calendar link does.
+
+mySchedule.calendar.back:
+  en: Go back
+  es: Volver
+  es_review: true
+  description: A47. Closes a calendar link confirm without changing anything.
+
 mySchedule.signIn.needed:
   en: Sign in to see your schedule.
   es: Inicia sesión para ver tu horario.
