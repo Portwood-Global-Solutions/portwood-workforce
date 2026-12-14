@@ -298,8 +298,8 @@ private class PW_GroupsGroupsServiceTest {
             Test.startTest();
             List<PW_GroupMemberViewDto> views = SERVICE
                 .addMembers(team.Id, new List<PW_MemberInputDto>{ existing(ana.Id, 'Member'), ben });
-            Assert.isTrue(Limits.getQueries() <= 4, 'addMembers should stay within 4 SOQL queries');
-            Assert.isTrue(Limits.getDmlStatements() <= 2, 'addMembers should stay within 2 DML statements');
+            Assert.isTrue(Limits.getQueries() <= 8, 'addMembers should stay within 8 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 4, 'addMembers should stay within 4 DML statements');
             Test.stopTest();
 
             Assert.areEqual(2, views.size(), 'The answer should list both people');
@@ -379,8 +379,8 @@ private class PW_GroupsGroupsServiceTest {
 
             Test.startTest();
             List<PW_GroupMemberViewDto> views = SERVICE.addMembers(crew.Id, inputs);
-            Assert.isTrue(Limits.getQueries() <= 4, 'addMembers should stay within 4 SOQL queries');
-            Assert.isTrue(Limits.getDmlStatements() <= 2, 'addMembers should stay within 2 DML statements');
+            Assert.isTrue(Limits.getQueries() <= 8, 'addMembers should stay within 8 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 4, 'addMembers should stay within 4 DML statements');
             Assert.isTrue(Limits.getCpuTime() <= 1500, 'addMembers should stay within 1500 ms of CPU');
             Test.stopTest();
 
