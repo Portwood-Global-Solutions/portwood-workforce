@@ -3422,6 +3422,8 @@ export interface SignWaiverRequest {
   scrolledToEnd: boolean;
   /** text digest shown (at most 64 characters) */
   textDigestShown: string;
+  /** The check this signature allows (A38), from listWaiversToSign */
+  backgroundCheckId?: RecordId | null;
 }
 
 /** The stored acceptance. */
@@ -3984,6 +3986,10 @@ export interface WaiverToSign {
   forContactName: string;
   /** guardian signing */
   guardianSigning: boolean;
+  /** Set when this is the Background Check Form for one check (A38); sign it with this Id */
+  backgroundCheckId?: RecordId | null;
+  /** The check's package, such as Driving Record (A38) (at most 80 characters) */
+  checkPackage?: string | null;
 }
 
 /** Someone who showed up without signing up. They still sign the waiver at the kiosk. */

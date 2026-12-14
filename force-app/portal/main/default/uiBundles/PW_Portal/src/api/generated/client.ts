@@ -305,7 +305,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }
@@ -711,12 +711,12 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. */
+  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed. */
   listWaiversToSign(input: InputOf<'Waiver.listWaiversToSign'>): Promise<OutputOf<'Waiver.listWaiversToSign'>> {
     return this.transport.invoke('Waiver.listWaiversToSign', input);
   }
 
-  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. */
+  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active Background Check Form, and the check must be the signer's or their minor's and at Consent Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs a Background Check Form. */
   signWaiver(input: InputOf<'Waiver.signWaiver'>): Promise<OutputOf<'Waiver.signWaiver'>> {
     return this.transport.invoke('Waiver.signWaiver', input);
   }

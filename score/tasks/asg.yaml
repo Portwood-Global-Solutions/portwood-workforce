@@ -834,7 +834,7 @@ cards:
     user_facing: true
     screens:
       - sign-up-for-shifts
-    goal: "A31: the coverage and open-shift emails (SWP-006) link to {portal}/#/shifts?shift=<shiftId>&on=<YYYY-MM-DD>. Make the Sign Up for Shifts page that ASG-004 built read those two values: it asks ShiftGeneration.listOpenShifts for that one day, opens that shift's details with its Sign up button in focus, and, when the shift is gone, full, or no longer public, says so in plain words and shows the other shifts that day. Bad or missing values show the page as usual. A follow-up of ASG-004: it changes that card's sign-up-for-shifts folder after it merges."
+    goal: "A31: the coverage and open-shift emails (SWP-006) link to {portal}/#/shifts?shift=<shiftId>&on=<YYYY-MM-DD>. Make the Sign Up for Shifts page that ASG-004 built read those two values: it asks ShiftGeneration.listOpenShifts for that one day, opens that shift's details with its Sign up button in focus, and, when the shift is gone, full, or no longer public, says so in plain words and shows the other shifts that day. Bad or missing values show the page as usual. A follow-up of ASG-004: it changes that card's sign-up-for-shifts folder after it merges. A38: #/shifts stays a signed-in page. With no session, the link goes through Sign in and then opens the linked shift; the page does not run for people who are not signed in."
     score_slices:
       - score/contracts/shift-generation.yaml#listOpenShifts
       - score/templates/swaps.yaml
@@ -878,7 +878,7 @@ cards:
         - 'a shift that is full, cancelled, or no longer public shows the plain-words note and the other shifts that day'
         - "keyboard-only: the opened shift's Sign up button has visible focus; axe finds no WCAG 2.1 AA violations"
       guest:
-        - 'the page runs for anyone, signed in or not; the link carries only a shift Id and a date, and opening it reveals nothing listOpenShifts would not'
+        - 'the page stays signed-in: with no session the link goes through Sign in and then opens the linked shift; the link carries only a shift Id and a date, and opening it reveals nothing listOpenShifts would not'
       blue_button: []
       regression:
         ui: tests/regression/ui/asg/ASG-015.spec.ts

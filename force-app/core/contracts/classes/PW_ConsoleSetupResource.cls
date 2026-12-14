@@ -44,8 +44,9 @@ global with sharing class PW_ConsoleSetupResource {
      * ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when
      * any provider slot has an active adapter and an Outgoing Provider Request is still unsent
      * after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data
-     * Capture is not on for that object; otherwise it is done. It makes no callout and reads one
-     * row at most.
+     * Capture is not on for that object; otherwise it is done. A39: applications use the outbox
+     * too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its
+     * Kind and whether or not a slot is active. It makes no callout and reads one row at most.
      *
      * Callers: staff. Budget: 8 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
      */
@@ -163,9 +164,11 @@ global with sharing class PW_ConsoleSetupResource {
      * /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active
      * adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts
      * 1 or more, Sent On blank), which means Change Data Capture is not on for that object;
-     * otherwise it is done. It makes no callout and reads one row at most. A failed check says, in
-     * plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot
-     * if all are in use.
+     * otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request
+     * still unsent after its first retry counts, whatever its Kind and whether or not a slot is
+     * active. It makes no callout and reads one row at most. A failed check says, in plain words,
+     * to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in
+     * use.
      *
      * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */

@@ -512,6 +512,8 @@ function objectAccess(value: unknown, kind: ObjectKind, where: string): Map<stri
         const set = new Set<AccessLetter>();
         // `none` gives the set no access at all, for objects only system-mode Apex may touch (such as a
         // setting that holds a secret). Admin otherwise gets the default access for the object kind.
+        // A40: an event gives admin nothing by default; the score names admin's access (admin: R) like
+        // anyone else's, so no permission set gets Create on an event the score did not grant.
         if (text === 'none') {
             result.set(alias, set);
             continue;
@@ -526,7 +528,7 @@ function objectAccess(value: unknown, kind: ObjectKind, where: string): Map<stri
     }
     if (!result.has('admin') && kind !== 'standard') {
         const defaults: Record<string, readonly AccessLetter[]> = {
-            event: ['C', 'R'],
+            event: [],
             metadata: ['R'],
             setting: ['R']
         };
