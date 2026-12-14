@@ -5,7 +5,8 @@
  *
  * Calendar apps cannot send a portal session or a request body, so the feed key in the address is
  * the only secret, as with any private calendar link. Only its SHA-256 digest is stored, an unknown
- * key answers 404 and counts toward a per-network limit, and the volunteer can get a new link.
+ * key answers 404 and counts toward a per-network limit, and the volunteer can get a new link
+ * (the old one stops at once) or turn the feed off.
  *
  * Without sharing because the site guest user has no object access of its own; the service reads
  * only the Contact whose feed digest matches the key and that Contact's own Assignments, through
@@ -13,6 +14,7 @@
  */
 @RestResource(urlMapping='/portwood/v1/calendar/*')
 global without sharing class PW_GuestCalendarFeedResource {
+    private static final String MAPPED_PATH = '/portwood/v1/calendar/';
     private static final Map<String, Integer> STATUS_OF = new Map<String, Integer>{
         'PW_Error_Not_Found' => 404,
         'PW_Error_Rate_Limited' => 429,
@@ -27,7 +29,9 @@ global without sharing class PW_GuestCalendarFeedResource {
         RestResponse response = RestContext.response;
         response.addHeader('Cache-Control', 'no-store');
         try {
-            String feedKey = RestContext.request.requestURI.substringAfterLast('/');
+            // Everything after the mapped path is the key: extra segments and traversal fail its
+            // shape check, so they answer 404.
+            String feedKey = RestContext.request.requestURI.substringAfter(MAPPED_PATH);
             response.responseBody = Blob.valueOf(PW_MessagingServices.preferences().renderCalendarFeed(feedKey));
             response.addHeader('Content-Type', 'text/calendar; charset=utf-8');
             response.statusCode = 200;

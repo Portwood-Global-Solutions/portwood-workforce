@@ -1,10 +1,10 @@
 /**
  * Tests for the signed-in operations of PW_MessagingPreferencesService, from the MSG-003 scenarios
  * in score/acceptance/msg.feature: a volunteer reads and saves their notification preferences and
- * gets their private calendar link. One-click links and the calendar feed itself are tested in
+ * turns their private calendar link on, gets a new one, or turns it off. One-click links and the calendar feed itself are tested in
  * PW_MessagingPreferencesSystemTest.
  */
-@IsTest(testFor='ApexClass:PW_MessagingPreferencesService')
+@IsTest(testFor='ApexClass:PW_MessagingPreferencesService, ApexClass:PW_MessagingPreferencesFeed')
 private class PW_MessagingPreferencesServiceTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -33,7 +33,8 @@ private class PW_MessagingPreferencesServiceTest {
                 PW_Quiet_Start_Hour__c,
                 PW_Quiet_End_Hour__c,
                 PW_Reminder_Lead_Hours__c,
-                PW_Calendar_Feed_Digest__c
+                PW_Calendar_Feed_Digest__c,
+                PW_Calendar_Feed_Made_On__c
             FROM Contact
             WHERE Id = :contactId
             WITH SYSTEM_MODE
@@ -142,6 +143,16 @@ private class PW_MessagingPreferencesServiceTest {
                     refused++;
                 }
                 try {
+                    service.newMyCalendarFeed(identity);
+                } catch (PW_Exception.NotAuthorizedException error) {
+                    refused++;
+                }
+                try {
+                    service.turnOffMyCalendarFeed(identity);
+                } catch (PW_Exception.NotAuthorizedException error) {
+                    refused++;
+                }
+                try {
                     service.saveMyPreferences(identity, goodAnswers());
                 } catch (PW_Exception.NotAuthorizedException error) {
                     refused++;
@@ -150,28 +161,121 @@ private class PW_MessagingPreferencesServiceTest {
             Assert.areEqual(0, Limits.getQueries(), 'No query runs before the session is checked');
             Test.stopTest();
         }
-        Assert.areEqual(4, refused, 'Every call without the self scope is refused');
+        Assert.areEqual(8, refused, 'Every call without the self scope is refused');
     }
 
     @IsTest
-    static void getMyCalendarFeedGivesTheSameLinkAndStoresOnlyItsDigest() {
+    static void newMyCalendarFeedMakesARandomKeyShownOnceAndStoresOnlyItsDigest() {
         Contact ava;
         System.runAs(runner()) {
             ava = volunteer(true, 'en_US');
         }
         PW_CalendarFeedLinkDto first;
         PW_CalendarFeedLinkDto second;
+        PW_CalendarFeedLinkDto status;
+        Date today;
         System.runAs(guestLike()) {
             PW_MessagingPreferencesService service = new PW_MessagingPreferencesService();
-            first = service.getMyCalendarFeed(identityOf(ava.Id));
-            second = service.getMyCalendarFeed(identityOf(ava.Id));
+            // The volunteer's own today, in the running user's time zone.
+            today = Date.today();
+            Test.startTest();
+            first = service.newMyCalendarFeed(identityOf(ava.Id));
+            // The contract's 1 SOQL plus PW_PortalAddress.baseUrl's 2 for the link's address
+            // (the budget change is with the architect).
+            Assert.isTrue(Limits.getQueries() <= 3, 'newMyCalendarFeed: its read plus the portal address');
+            Assert.isTrue(Limits.getDmlStatements() <= 1, 'newMyCalendarFeed: 1 DML');
+            second = service.newMyCalendarFeed(identityOf(ava.Id));
+            status = service.getMyCalendarFeed(identityOf(ava.Id));
+            Test.stopTest();
         }
-        Assert.areEqual(first.feedUrl, second.feedUrl, 'Asking again gives the same link');
-        Assert.areEqual(Date.today(), first.createdOn, 'The link has a date');
-        String feedKey = first.feedUrl.substringAfterLast('/').removeEnd('.ics');
-        String digest = reread(ava.Id).PW_Calendar_Feed_Digest__c;
-        Assert.areEqual(PW_Digest.sha256Hex(feedKey), digest, 'The Contact stores the digest of the key');
-        Assert.areNotEqual(feedKey, digest, 'The key itself is never stored');
+        String firstKey = first.feedUrl.substringAfterLast('/').removeEnd('.ics');
+        String secondKey = second.feedUrl.substringAfterLast('/').removeEnd('.ics');
+        Assert.isTrue(
+            PW_Digest.isUrlValue(firstKey) && PW_Digest.isUrlValue(secondKey),
+            'Keys are 43 base64url characters'
+        );
+        Assert.areNotEqual(firstKey, secondKey, 'A new link has a new key');
+        Assert.isTrue(first.feedOn && second.feedOn, 'A new link is on');
+        Assert.areEqual(today, second.createdOn, 'The link has the day it was made');
+        Contact saved = reread(ava.Id);
+        Assert.areEqual(
+            PW_Digest.sha256Hex(secondKey),
+            saved.PW_Calendar_Feed_Digest__c,
+            'Only the newest key\'s digest is stored'
+        );
+        Assert.areEqual(today, saved.PW_Calendar_Feed_Made_On__c, 'The day is stored');
+        Assert.isTrue(status.feedOn, 'Reading the status says the link is on');
+        Assert.isNull(status.feedUrl, 'The link is never shown again');
+        Assert.areEqual(today, status.createdOn, 'The status carries the stored day');
+    }
+
+    @IsTest
+    static void getMyCalendarFeedOnlyReads() {
+        Contact ava;
+        System.runAs(runner()) {
+            ava = volunteer(true, 'en_US');
+        }
+        PW_CalendarFeedLinkDto status;
+        System.runAs(guestLike()) {
+            Test.startTest();
+            status = new PW_MessagingPreferencesService().getMyCalendarFeed(identityOf(ava.Id));
+            Assert.areEqual(0, Limits.getDmlStatements(), 'Reading the status saves nothing');
+            Test.stopTest();
+        }
+        Assert.isFalse(status.feedOn, 'A volunteer with no link has the feed off');
+        Assert.isNull(status.feedUrl, 'No link is shown');
+        Assert.isNull(status.createdOn, 'An off link has no date');
+        Assert.isNull(reread(ava.Id).PW_Calendar_Feed_Digest__c, 'Reading never makes a link');
+    }
+
+    @IsTest
+    static void turnOffMyCalendarFeedClearsTheLinkAndSavesNothingWhenAlreadyOff() {
+        Contact ava;
+        System.runAs(runner()) {
+            ava = volunteer(true, 'en_US');
+        }
+        PW_CalendarFeedLinkDto off;
+        Integer secondCallDml;
+        System.runAs(guestLike()) {
+            PW_MessagingPreferencesService service = new PW_MessagingPreferencesService();
+            service.newMyCalendarFeed(identityOf(ava.Id));
+            Test.startTest();
+            off = service.turnOffMyCalendarFeed(identityOf(ava.Id));
+            Integer before = Limits.getDmlStatements();
+            service.turnOffMyCalendarFeed(identityOf(ava.Id));
+            secondCallDml = Limits.getDmlStatements() - before;
+            Test.stopTest();
+        }
+        Assert.isFalse(off.feedOn, 'The answer says the link is off');
+        Assert.isNull(off.feedUrl, 'No link is shown');
+        Contact saved = reread(ava.Id);
+        Assert.isNull(saved.PW_Calendar_Feed_Digest__c, 'The digest is cleared');
+        Assert.isNull(saved.PW_Calendar_Feed_Made_On__c, 'The day is cleared');
+        Assert.areEqual(0, secondCallDml, 'Turning off a link that is already off saves nothing');
+    }
+
+    @IsTest
+    static void calendarFeedOperationsRefuseAContactThatIsGone() {
+        // An identity whose Id names no Contact, as when the Contact is gone after sign-in.
+        PW_Shift__c notAPerson;
+        System.runAs(runner()) {
+            notAPerson = PW_TestDataFactoryScheduling.shift().insertOne();
+        }
+        Integer refused = 0;
+        System.runAs(guestLike()) {
+            PW_MessagingPreferencesService service = new PW_MessagingPreferencesService();
+            try {
+                service.newMyCalendarFeed(identityOf(notAPerson.Id));
+            } catch (PW_Exception.NotAuthorizedException error) {
+                refused++;
+            }
+            try {
+                service.turnOffMyCalendarFeed(identityOf(notAPerson.Id));
+            } catch (PW_Exception.NotAuthorizedException error) {
+                refused++;
+            }
+        }
+        Assert.areEqual(2, refused, 'A deleted Contact gets no link');
     }
 
     @IsTest
