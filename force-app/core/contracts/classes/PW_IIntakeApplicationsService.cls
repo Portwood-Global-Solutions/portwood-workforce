@@ -19,9 +19,18 @@ public interface PW_IIntakeApplicationsService {
      * was refused; instead it saves one Outgoing Provider Request per application with Kind
      * Application Submitted (Record ID the application; details the Person ID and Form ID) through
      * PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process
-     * user.
+     * user. A41 (INT-010 red team): the new Contact is saved past the org's Alert duplicate rules
+     * (DuplicateRuleHeader.allowSave) and the application flagged Possible Duplicate; when a Block
+     * rule still refuses, the application goes to the oldest Contact the rule matched, flagged, and
+     * that Contact is never changed; any other save failure is logged and answered with the usual
+     * thank-you (INT-012). The email match is its own query (INT-012). Only document and picture
+     * files are taken, by their first bytes, and only on File questions (INT-013). Known and
+     * unknown emails do the same queries and the same DML (INT-014). The per-network limit is
+     * counted first and the per-email limit (plus-addressing removed) only for a submission that
+     * passes the form checks (INT-015). Fastest Human Form is timed from formStamp, never from
+     * startedAt (INT-016).
      *
-     * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
+     * Callers: public. Budget: 13 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      * @param submission Submission.

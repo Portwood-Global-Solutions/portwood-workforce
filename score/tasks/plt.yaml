@@ -698,6 +698,59 @@ cards:
       ci_attempts: 3
       changed_lines: 160
 
+  - id: PLT-017
+    title: 'Stand in for contract operations not built yet, so a fresh build compiles'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A41, from the SET-015 builder: a fresh build of m1/integration stops at live service classes that lack an operation their regenerated contract interface declares (npm run contracts:gaps lists them). Four gaps have no card in flight: People.findStaffUsers (PPL-005), Hours.getHoursTotals with a range and Hours.sumHours (HRS-014; A26 and A27 changed the score after HRS-002 was built), and Import.getImportBatch and openStagedBatch (MIG-006). Add each missing method to the live class: getHoursTotals(contactIds, range) answers the one-input method's totals with the range fields blank, as the contract allows without a range, so the Volunteer 360 header keeps working; the others throw PW_ContractSupport.notImplemented('<Service>.<operation>') as the generated stubs do. The owning cards replace them. The other gaps close when SET-011, SET-012, TRN-007, and ASG-014 merge and when PRV-017 adds approvePayoutBatch. Done when npm run contracts:gaps on m1/integration, with those branches merged, prints nothing missing and a fresh scratch org deploy of force-app/core compiles. Planner note: a change to a live operation's inputs now comes with its stand-in card, or as a new operation."
+    score_slices:
+      - score/contracts/people.yaml#findStaffUsers
+      - score/contracts/hours.yaml#getHoursTotals
+      - score/contracts/hours.yaml#sumHours
+      - score/contracts/import.yaml#getImportBatch
+      - score/contracts/import.yaml#openStagedBatch
+    implements: []
+    consumes: []
+    follows:
+      - PPL-001
+      - HRS-002
+      - MIG-001
+    files:
+      - force-app/core/people/classes/PW_PeopleDirectoryService.cls
+      - force-app/core/hours/classes/PW_HoursEntryService.cls
+      - force-app/core/import/classes/PW_ImportSheetsService.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ContractStandInsTest.cls
+      - tests/regression/api/plt/PLT-017.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - tools/generators/contracts/gaps.ts
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PPL-001
+      - HRS-002
+      - MIG-001
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A fresh build compiles while some operations are not built yet'
+    test_plan:
+      unit:
+        - 'getHoursTotals with a range answers the same totals as without one, the range fields blank'
+        - 'sumHours, findStaffUsers, getImportBatch, and openStagedBatch throw PW_Error_Not_Implemented'
+      bulk: []
+      negative:
+        - 'npm run contracts:gaps exits 1 on a class that lacks an interface method (tools/generators/contracts/gaps.test.ts)'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-017.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 80
+
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -727,6 +780,7 @@ cards:
       - PLT-012
       - PLT-013
       - PLT-015
+      - PLT-017
     files: []
     test_files: []
     read_only:
@@ -745,6 +799,7 @@ cards:
       - PLT-012
       - PLT-013
       - PLT-015
+      - PLT-017
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -765,6 +820,7 @@ cards:
         - 'PLT-012: regression scripts tests/regression/api/plt/PLT-012.spec.ts pass every scenario, with no fixme'
         - 'PLT-013: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-013.spec.ts pass every scenario, with no fixme'
         - 'PLT-015: tests written apart from the code (PW_StaffReachTest.cls); regression scripts tests/regression/api/plt/PLT-015.spec.ts pass every scenario, with no fixme'
+        - 'PLT-017: tests written apart from the code (PW_ContractStandInsTest.cls); regression scripts tests/regression/api/plt/PLT-017.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -773,7 +829,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5200
+      changed_lines: 5600
   - id: PLT-014
     title: "Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows"
     section: catchup
