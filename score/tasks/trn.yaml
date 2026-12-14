@@ -132,7 +132,7 @@ cards:
       and write through PW_TrainingCredentialsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestTrainingResource already
       resolves the session. Also build the nightly 02:30 job PW_CredentialExpiryJob. Calls
-      Messaging.sendTemplated through the generated PW_*Services accessors. A31: CredentialView.name is optional; send null for a credential with no name, and the screens show the credential type instead."
+      Messaging.sendTemplated through the generated PW_*Services accessors. A31: CredentialView.name is optional; send null for a credential with no name, and the screens show the credential type instead. A58 (on this card's branch, though it has merged): a file the site guest saves belongs to the site's default owner at once, so the guest cannot read it, even in system mode. listMyCredentials reads ContentVersion for the proof file's name, which answers no rows, so a volunteer's own file never shows. Build the file part from Proof File ID and the credential's name, with no file query. uploadCredential titles the file with the uploaded name: title it with the credential's name instead, never the uploaded one. A regression step through the real portal site checks the upload, the list, and that the file link opens for the volunteer; if the link does not open, leave file out of portal answers (it is optional) and tell the conductor."
     score_slices:
       - score/contracts/training.yaml#Credentials
       - score/model/people.yaml#Contact
@@ -180,6 +180,7 @@ cards:
         - Nightly, expire lapsed credentials and enrollments and send reminders ahead of expiry
         - 'Upload credential is refused: That file is too big. Pick one under 2 MB'
         - Training credentials refuses a missing, expired, or forged session
+        - A credential file sent through the real portal site shows in the volunteer's list
     test_plan:
       unit:
         - 'listCredentialsToVerify: Uploaded credentials waiting for staff; budget 3 SOQL, 0 DML, 800 ms CPU'
@@ -197,6 +198,7 @@ cards:
           expiry; budget 3 SOQL, 3 DML, 8000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - "A58: uploadCredential sets the proof file's Title to the credential name, never the uploaded name; listMyCredentials builds the file part from Proof File ID and the credential name with no ContentVersion query"
       bulk:
         - PW_CredentialExpiryJob over 200 records in one batch stays within the budget of expireCredentials
       negative:

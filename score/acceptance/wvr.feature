@@ -378,6 +378,15 @@ Feature: Waiver
     Then the answer has 1 SignedWaiverView: "Warehouse Waiver" version 2, signed last month, status "Valid", with a signedPdf download link
     And nothing of Ben's is in the answer
 
+  @card:WVR-002 @api @op:Waiver.signWaiver @op:Waiver.listMySignedWaivers @guest @security
+  Scenario: A waiver signed through the real portal site shows in the volunteer's list
+    Given a volunteer "Ava Reed" with a portal session and an Active waiver "General Volunteer Waiver"
+    When Ava signs "General Volunteer Waiver" through the real portal site (the site's address and its API path)
+    Then the answer is HTTP 200 with the signature, not HTTP 500
+    When Ava asks for her signed waivers the same way
+    Then "General Volunteer Waiver" is listed with today's date
+    And the PDF link the answer gives opens for Ava through the real site, or the answer gives no link
+
   @card:WVR-002 @api @op:Waiver.listMySignedWaivers @guest
   Scenario: A guardian sees the waivers they signed for their minor
     Given Ben Cole signed "Warehouse Waiver" as Guardian for Mia Cole last week

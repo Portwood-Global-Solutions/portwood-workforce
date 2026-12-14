@@ -122,7 +122,7 @@ cards:
       Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses it answers
       PW_Error_Set_Save_Failed. The deploy callback's log entry and getSettingsSaveStatus moved to SET-012
       (A23). buildEmbedSnippet writes a
-      frame only (no script snippet), within 3 SOQL."
+      frame only (no script snippet), within 3 SOQL. A58 (on this card's branch, though it has merged): the site guest cannot read a file someone else saved, even in system mode, so getPortalBranding's ContentDocument and ContentVersion reads for the logo may answer no rows and leave logoUrl blank. A regression step through the real portal site checks that logoUrl is set and the logo loads. If it does not, build the path from Logo File with no file query: saveOrgProfile (SET-001, run by staff) stores the newest ContentVersion Id there. Tell the conductor which way it went."
     score_slices:
       - score/contracts/setup.yaml#Settings
       - score/model/settings.yaml#PW_Settings__mdt
@@ -161,6 +161,7 @@ cards:
         - "Save settings is refused: We don't know that setting"
         - "Save settings is refused: That value doesn't fit this setting"
         - Save settings is refused when the org does not let Apex deploy
+        - The logo loads through the real portal site
     test_plan:
       unit:
         - 'getSettings: Portwood Settings and feature switches; budget 2 SOQL, 0 DML, 300 ms CPU'
@@ -173,6 +174,7 @@ cards:
         - "getPortalBranding: The portal's logo, colors, and name; budget 2 SOQL, 0 DML, 200 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'A58: getPortalBranding answers logoUrl without a file query when Logo File holds a ContentVersion Id'
       bulk:
         - saveSettings with 50 changes to different setting keys in one call stays within its budget
         - setFeatures with 18 toggles (every feature key twice) in one call stays within its budget
@@ -1066,7 +1068,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A38, from the PRV-015 builder: tools/sample-data/load.ts saves about 30 Background Checks, and the Expense Claims, over REST with sampled statuses, with Portwood triggers off through PW_Trigger_Setting__c. The guard triggers PW_BackgroundCheckGuard (PRV-015) and PW_ExpenseClaimGuard (PRV-016) ignore that setting on purpose and refuse any status but the first, so npm run seed --reset fails in any org that has them. Add a scratch-only Apex REST class, PW_SeedGuardedRecords, under force-app/scratch-only (listed in sfdx-project.json with no package since A34, so it is never packaged): POST /portwood/seed/guarded takes the loader's sObject Collections body for one object with a guard in score/contracts (today Background Check and Expense Claim) and an optional sample key field, turns PW_ProviderSlotsGuard on, inserts or upserts the records in system mode, and answers the per-record results in the sObject Collections shape, so the manifest takes the Ids as before. It answers 403 to a user without Modify All Data and 400 for any other object. load.ts sends the chunks of those objects to it and every other chunk to sObject Collections as before; when the class is not in the org, the seed stops before it loads anything and says to deploy force-app/scratch-only. The packaged Apex loader (SET-016) turns the guard on itself, because it is Portwood code; there is no public hook. Update docs/build/sample-data.md. A follow-up of SET-015."
+    goal: "A38, from the PRV-015 builder: tools/sample-data/load.ts saves about 30 Background Checks, and the Expense Claims, over REST with sampled statuses, with Portwood triggers off through PW_Trigger_Setting__c. The guard triggers PW_BackgroundCheckGuard (PRV-015) and PW_ExpenseClaimGuard (PRV-016) ignore that setting on purpose and refuse any status but the first, so npm run seed --reset fails in any org that has them. Add a scratch-only Apex REST class, PW_SeedGuardedRecords, under force-app/scratch-only (listed in sfdx-project.json with no package since A34, so it is never packaged): POST /portwood/seed/guarded takes the loader's sObject Collections body for one object with a guard in score/contracts (today Background Check and Expense Claim) and an optional sample key field, turns PW_ProviderSlotsGuard on, inserts or upserts the records in system mode, and answers the per-record results in the sObject Collections shape, so the manifest takes the Ids as before. It answers 403 to a user without Modify All Data and 400 for any other object. load.ts sends the chunks of those objects to it and every other chunk to sObject Collections as before; when the class is not in the org, the seed stops before it loads anything and says to deploy force-app/scratch-only. The packaged Apex loader (SET-016) turns the guard on itself, because it is Portwood code; there is no public hook. Update docs/build/sample-data.md. A follow-up of SET-015. A58: PRV-002's Start checks scenario and PRV-009's A reviewer clears a result need checks with consent on a fresh seed. Consent is Authorization Form plus Authorized On (PW_Consent_Waiver__c, PW_Consent_Given_On__c), which are system-managed, and the sample plan leaves system-managed fields blank, since the loader works as an admin who cannot set them. So after PW_SeedGuardedRecords saves the Background Checks, it gives consent itself in system mode. It makes one Active waiver template with the Series Code in Portwood Settings' Background Check Form, if the org has none, and one Waiver Signature on it per check that gets consent. Then it sets both fields through PW_ProviderSlotsConsentSystem.save, the writer recordCheckConsent uses. Every check past Consent Needed gets consent, and every other Consent Needed check, starting with the first, so the seed has Consent Needed checks both with and without consent. Authorized On is 1 to 20 days ago, inside the 30 days consent counts. The loader sends no consent values; PW_SeedGuardedRecords decides."
     score_slices:
       - score/contracts/provider-slots.yaml#PW_BackgroundCheckGuard
       - score/contracts/provider-slots.yaml#PW_ExpenseClaimGuard
@@ -1091,22 +1093,26 @@ cards:
       - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/set.feature
+      - force-app/core/providers/classes/PW_ProviderSlotsConsentSystem.cls
     depends_on:
       - SET-015
       - PLT-012
       - PRV-013
       - PRV-015
       - PRV-016
+      - PRV-020
     acceptance:
       feature: score/acceptance/set.feature
       scenarios:
         - 'The seed saves guarded records with their sampled statuses'
         - 'Only the seed saves guarded records past the guard, and never from the package'
+        - A fresh seed has background checks with and without consent
     test_plan:
       unit:
         - 'load.ts sends Background Check and Expense Claim chunks to PW_SeedGuardedRecords and every other object to sObject Collections'
         - 'PW_SeedGuardedRecords answers per-record results in the sObject Collections shape, and its upsert on the sample key keeps a second seed from making copies'
         - 'PW_SeedGuardedRecordsTest gets its records from PW_TestDataFactory and names the class it tests in @IsTest(testFor=...)'
+        - 'A58: after a seed, every Background Check past Consent Needed has an Authorization Form and Authorized On, and Consent Needed checks are split between with and without consent, Authorized On 1 to 20 days ago'
       bulk:
         - 'the Large size loads its Background Checks and Expense Claims in about the time it took before'
       negative:

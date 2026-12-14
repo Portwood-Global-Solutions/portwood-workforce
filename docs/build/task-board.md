@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-322 task cards in 31 modules, in 15 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+324 task cards in 31 modules, in 15 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -20,7 +20,7 @@
 | IMP | Impact | 8 | 3 | 2 | 0 | 0 | 1 | 0 | 1 | 1 |
 | INC | Incidents | 7 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 1 |
 | INS | Insights | 8 | 3 | 2 | 0 | 0 | 1 | 1 | 0 | 1 |
-| INT | Intake | 16 | 10 | 2 | 1 | 1 | 0 | 0 | 0 | 2 |
+| INT | Intake | 18 | 11 | 3 | 1 | 1 | 0 | 0 | 0 | 2 |
 | KSK | Kiosk | 8 | 4 | 1 | 2 | 0 | 0 | 0 | 0 | 1 |
 | MAT | Matching | 8 | 4 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | MIG | Import | 7 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -39,7 +39,7 @@
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 11 | 4 | 2 | 2 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **322** | **137** | **56** | **32** | **17** | **6** | **2** | **38** | **34** |
+| **Total** |  | **324** | **138** | **57** | **32** | **17** | **6** | **2** | **38** | **34** |
 
 ## Slice: first
 
@@ -87,8 +87,8 @@
 | 8 | 9 | CHP-012, GRP-010, IMP-006, INT-011, MSG-008, PLC-005, PRV-010, SET-013, WVR-007 |
 | 9 | 3 | CHP-006, INT-012, SET-014 |
 | 10 | 2 | INT-013, SET-006 |
-| 11 | 1 | INT-014 |
-| 12 | 1 | INT-015 |
+| 11 | 2 | INT-014, INT-017 |
+| 12 | 2 | INT-015, INT-018 |
 | 13 | 1 | INT-016 |
 | 14 | 1 | INT-007 |
 | 15 | 1 | CON-005 |
@@ -295,7 +295,7 @@
 | INT-004 | Review new applications | screen | 2 | CON-001 |
 | INT-005 | Apply to volunteer | portal | 3 | POR-001 |
 | INT-006 | Decide an application from its record | lwc | 4 | INT-002, PLT-004 |
-| INT-007 | Catch up the INT cards: tests, articles, regression scripts, red team | catchup | 14 | PLT-012, INT-001, INT-003, INT-004, INT-005, INT-006, INT-008, INT-009, INT-011, INT-012, INT-013, INT-014, INT-015, INT-016, PLT-019 |
+| INT-007 | Catch up the INT cards: tests, articles, regression scripts, red team | catchup | 14 | PLT-012, INT-001, INT-003, INT-004, INT-005, INT-006, INT-008, INT-009, INT-011, INT-012, INT-013, INT-014, INT-015, INT-016, PLT-019, INT-017, INT-018 |
 | INT-008 | Intake service: paper matching across private records, Do Not Place, and one-application moves | service | 4 | INT-002 |
 | INT-009 | Intake service: approve applications on Auto-Approve forms | service | 5 | INT-002, INT-008 |
 | INT-010 | Catch up INT-002 now: tests, regression script, red team | catchup | 4 | PLT-012, INT-002 |
@@ -305,6 +305,8 @@
 | INT-014 | Intake: the same database work for known and unknown emails, and staff can see new applicants | service | 11 | INT-010, INT-011, INT-012, INT-013, PPL-003, IDN-008, CHP-008, INT-009, INT-008 |
 | INT-015 | Intake: rate limits a stranger can't burn for someone else, and one per person whatever the plus sign | service | 12 | INT-012, INT-014, INT-008, INT-011, INT-013, INT-002 |
 | INT-016 | Intake: the form clock comes from the server, and the spam path looks like a real one | service | 13 | INT-001, INT-005, INT-015, INT-011, INT-012, INT-013, INT-014, INT-002, INT-008 |
+| INT-017 | Intake service: count public applications that could not be saved | service | 11 | INT-013 |
+| INT-018 | Applications: a warning when public applications could not be saved | screen | 12 | INT-004, INT-017 |
 
 ### KSK
 
@@ -500,7 +502,7 @@
 | SET-014 | Turn on sending to providers in Set up Portwood | screen | 9 | SET-004, SET-013 |
 | SET-015 | Seed: leaders in their groups, partner employees, and hours added up | platform | 3 | GRP-012, HRS-002 |
 | SET-016 | Sample data loader: leaders in their groups, partner employees, and hours added up | platform | 6 | SET-008, SET-009, SET-015, GRP-012, PRV-015, PRV-016 |
-| SET-017 | Seed: save guarded records past the guard, from scratch-only code | platform | 6 | SET-015, PLT-012, PRV-013, PRV-015, PRV-016 |
+| SET-017 | Seed: save guarded records past the guard, from scratch-only code | platform | 6 | SET-015, PLT-012, PRV-013, PRV-015, PRV-016, PRV-020 |
 | SET-018 | Setup service: list, schedule, and stop Portwood scheduled jobs (A56) | service | 3 | SET-001, PLT-021 |
 | SET-019 | Scheduled jobs: turn Portwood's jobs on, and stop them before an upgrade (A56) | screen | 2 | CON-001 |
 

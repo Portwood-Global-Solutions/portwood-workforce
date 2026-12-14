@@ -221,7 +221,7 @@ cards:
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
       resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
       from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
-      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it."
+      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it. A58 (on this card's branch, though it has merged): a file the site guest saves belongs to the site's default owner at once, so the guest cannot read it, even in system mode. requestVerificationLetter reads the letter it made before (ContentVersion with VersionData) to answer a second request, and that answers no rows, so the letter already made is never found. Never read the file as the guest: answer a later request by making the letter again from the same requirement, and save no second file. A regression step through the real portal site asks twice."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact
@@ -268,6 +268,7 @@ cards:
         - 'Request verification letter is refused: The letter is ready only after the hours are met and
           approved'
         - Groups requirements refuses a missing, expired, or forged session
+        - A letter asked for twice through the real portal site is saved once
     test_plan:
       unit:
         - 'saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 4 SOQL,
@@ -283,6 +284,7 @@ cards:
         - pace is On Track at exactly the share of time used, Behind just under it, blank unless Active
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'A58: no ContentVersion query or update in requestVerificationLetter; a second request makes the letter again and saves no second file'
       bulk:
         - listServiceRequirements with 200 items in one call stays within its budget
       negative:

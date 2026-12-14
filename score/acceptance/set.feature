@@ -405,6 +405,13 @@ Feature: Setup
     Then the answer has organizationName "Riverside Food Bank" and no logoUrl
     And the call stays within 2 SOQL queries, 0 DML statements, and 200 ms of CPU
 
+  @card:SET-002 @api @op:Setup.getPortalBranding @public @security
+  Scenario: The logo loads through the real portal site
+    Given an admin saved a PNG logo in Set up Portwood
+    When a signed-out person asks for the portal's branding through the real portal site (the site's address and its API path)
+    Then the answer has a logoUrl
+    And that address answers HTTP 200 with an image through the real site
+
   # ---------------------------------------------------------------------------------------------
   # SET-003 Setup service: drafts
   # ---------------------------------------------------------------------------------------------
@@ -811,6 +818,14 @@ Feature: Setup
     When an admin posts Contacts to it
     Then the answer is 400 and nothing is saved
     And no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords
+
+  @card:SET-017 @api
+  Scenario: A fresh seed has background checks with and without consent
+    Given a fresh scratch org with Portwood
+    When the maintainer runs npm run seed --reset
+    Then every Background Check past Consent Needed has an Authorization Form on the Background Check Form and an Authorized On 1 to 20 days ago
+    And at least one Consent Needed check has consent and at least one does not
+    And a safety officer can start checks for the Consent Needed checks with consent, and the others get the consent form first
 
   # SET-018 and SET-019: Portwood's scheduled jobs (A56)
   @card:SET-018 @api @op:Setup.listScheduledJobs

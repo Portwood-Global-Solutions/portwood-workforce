@@ -210,4 +210,16 @@ test.describe('GRP-003 Groups service: requirements', () => {
             // And no ContentVersion is created
         }
     );
+    test.fixme(
+        'A letter asked for twice through the real portal site is saved once @card:GRP-003',
+        { tag: '@api' },
+        async () => {
+            // Given a volunteer "Ava Reed" with a portal session and a requirement whose hours are met and approved
+            // And a document provider is installed
+            // When Ava asks for the verification letter through the real portal site (the site's address and its API path)
+            // Then the answer is HTTP 200 with the letter
+            // When Ava asks for it again the same way
+            // Then the answer is HTTP 200 with the letter, and the requirement still has exactly one letter file
+        }
+    );
 });
