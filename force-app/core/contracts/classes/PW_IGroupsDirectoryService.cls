@@ -29,9 +29,10 @@ public interface PW_IGroupsDirectoryService {
      * One group with its members and whether each one's waiver is current, for staff. A group that
      * does not exist or that the user cannot see answers PW_Error_Not_Found. A35:
      * details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and
-     * the group agree.
+     * the group agree. A36: the group members card (GRP-009) reads it to list everyone in the
+     * group, before and after a save.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param groupId Group id.
      * @return one group with its members, for staff (A22).
      */

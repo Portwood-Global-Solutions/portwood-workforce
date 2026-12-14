@@ -27,7 +27,8 @@ public inherited sharing class PW_GroupsDirectoryServiceStub implements PW_IGrou
      * Not built yet: one group with its members and whether each one's waiver is current, for
      * staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found.
      * A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the
-     * list and the group agree.
+     * list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in
+     * the group, before and after a save.
      * @param groupId Group id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -165,9 +165,14 @@ export class GroupsClient {
     return this.transport.invoke('Groups.listGroups', input);
   }
 
-  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. */
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. */
   getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
     return this.transport.invoke('Groups.getGroup', input);
+  }
+
+  /** A36: staff take people out of a group from its record (the group members card). Their Contacts stay. Taking out the group's Leader also clears the group's Leader. Taking out the last adult of a group that still has a Minor is refused for that member with PW_Error_Grp_Minor_Needs_Guardian, and a member that is gone or hidden answers PW_Error_Not_Found; the rest go on, one result per member. */
+  removeMembers(input: InputOf<'Groups.removeMembers'>): Promise<OutputOf<'Groups.removeMembers'>> {
+    return this.transport.invoke('Groups.removeMembers', input);
   }
 
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
