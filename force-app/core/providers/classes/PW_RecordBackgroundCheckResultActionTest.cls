@@ -31,6 +31,8 @@ private class PW_RecordBackgroundCheckResultActionTest {
             new List<String>{ 'PW_Safety_Officer' }
         );
         PW_Background_Check__c check;
+        // A Requested check is saved as Portwood code saves it: with PW_ProviderSlotsGuard on.
+        PW_ProviderSlotsGuard.turnOn();
         System.runAs(officer) {
             check = PW_TestDataFactoryProviderSlots.backgroundCheck()
                 .insertRows(
@@ -42,6 +44,7 @@ private class PW_RecordBackgroundCheckResultActionTest {
                     }
                 )[0];
         }
+        PW_ProviderSlotsGuard.turnOff();
         List<PW_RecordBackgroundCheckResultAction.Result> outcomes;
         System.runAs(runner()) {
             outcomes = PW_RecordBackgroundCheckResultAction.record(

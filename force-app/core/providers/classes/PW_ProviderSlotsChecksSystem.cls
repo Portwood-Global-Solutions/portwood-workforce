@@ -1,19 +1,23 @@
 /**
- * The Background Check work only Portwood itself may do: publish the Provider Request, write the
- * fields no person sets (Request ID and Pre-Adverse Notice Sent On), and store the results an
- * adapter sends back.
+ * The Background Check work only Portwood itself may do: save checks and their Outgoing Provider
+ * Requests, write the fields no person sets (Package, Provider, Request ID, and Pre-Adverse Notice
+ * Sent On), and store the results an adapter sends back.
  *
- * Why system mode and without sharing: Request ID and Pre-Adverse Notice Sent On are read-only for
- * every permission set (systemManaged in the score), so no person can forge a Correlation ID or move
- * the start of the adverse-action waiting period. An adapter's results come in as the user the
- * adapter runs as, who never holds Background Check access; `PW_ProviderSlotsChecksService` lets
- * only a holder of the `PW_Provider_Intake` custom permission reach `recordResults`, and a result is
- * stored only when its Correlation ID matches an open request and its status is an allowed next
- * step. Ordering is called only after the service's own user-mode write of the same checks
- * succeeded. Each event carries only the check's own Id and package name.
+ * Why system mode and without sharing: those fields are read-only for every permission set
+ * (systemManaged in the score), and Status and Person change only with PW_ProviderSlotsGuard on
+ * (A32, RT-27), so no person can forge a Correlation ID, order a check without its own consent, or
+ * move the start of the adverse-action waiting period. `PW_ProviderSlotsChecksService` calls `save`
+ * only for checks the safety officer may create and can see, and nothing here publishes: each order
+ * is an Outgoing Provider Request (Action Order), which the outbox's change-event trigger sends
+ * (A33). An adapter's results come in as the user the adapter runs as, who never holds Background
+ * Check access; the service lets only a holder of the `PW_Provider_Intake` custom permission reach
+ * `recordResults`, and a result is stored only when its Correlation ID matches an open request and
+ * its status is an allowed next step. Each request carries only the check's own Id and package name.
  */
 public without sharing class PW_ProviderSlotsChecksSystem {
     private static final String SLOT = 'Background Check';
+    private static final String ACTION_ORDER = 'Order';
+    private static final String STATUS_REQUESTED = 'Requested';
     private static final String STATUS_REVIEW = 'Needs Review';
     private static final Set<String> NEXT_STEPS = new Set<String>{
         'In Progress',
@@ -25,7 +29,7 @@ public without sharing class PW_ProviderSlotsChecksSystem {
     };
     /** The statuses an open check may move to; a check in any other status takes no result. */
     private static final Map<String, Set<String>> NEXT_BY_STATUS = new Map<String, Set<String>>{
-        'Requested' => NEXT_STEPS,
+        STATUS_REQUESTED => NEXT_STEPS,
         'In Progress' => NEXT_STEPS
     };
     private static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
@@ -46,42 +50,54 @@ public without sharing class PW_ProviderSlotsChecksSystem {
     };
 
     /**
-     * Gives each check a fresh Correlation ID, saves it as the check's Request ID, and publishes a
-     * Provider Request for it.
-     * @param checks the checks to order, already saved with Status Requested
+     * Writes the system-managed fields of new checks, which wait for consent, and orders the checks
+     * whose own consent counts: each gets Status Requested, the adapter, a fresh Correlation ID as
+     * its Request ID, and one Outgoing Provider Request (Action Order). Saved with the guard on;
+     * nothing is published. The service saved the same checks in user mode first.
+     * @param newChecks new checks, already saved, with their package and provider to write
+     * @param toOrder saved checks to order
      * @param adapter the adapter that fills the slot
-     * @return one entry per check, in order
+     * @return one entry per check ordered, in order
      */
-    public static List<PW_ProviderRequestResultDto> order(List<PW_Background_Check__c> checks, String adapter) {
-        List<PW_Background_Check__c> keyed = new List<PW_Background_Check__c>();
-        List<PW_Provider_Request__e> events = new List<PW_Provider_Request__e>();
-        List<PW_ProviderRequestResultDto> rows = new List<PW_ProviderRequestResultDto>();
-        for (PW_Background_Check__c check : checks) {
-            String key = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
-            keyed.add(new PW_Background_Check__c(Id = check.Id, PW_Request_Id__c = key));
-            events.add(
-                new PW_Provider_Request__e(
-                    PW_Slot__c = SLOT,
-                    PW_Adapter_Name__c = adapter,
-                    PW_Action__c = 'Order',
-                    PW_Record_Id__c = check.Id,
-                    PW_Correlation_Id__c = key,
-                    PW_Payload_Json__c = JSON.serialize(
-                        new Map<String, Object>{ 'packageName' => check.PW_Package_Name__c }
-                    )
+    public static List<PW_ProviderRequestResultDto> save(
+        List<PW_Background_Check__c> newChecks,
+        List<PW_Background_Check__c> toOrder,
+        String adapter
+    ) {
+        List<PW_Background_Check__c> rows = new List<PW_Background_Check__c>(newChecks);
+        List<PW_ProviderRequestOutbox.Request> requests = new List<PW_ProviderRequestOutbox.Request>();
+        List<PW_ProviderRequestResultDto> results = new List<PW_ProviderRequestResultDto>();
+        for (PW_Background_Check__c check : toOrder) {
+            PW_ProviderRequestOutbox.Request request = PW_ProviderRequestOutbox.request(
+                    SLOT,
+                    ACTION_ORDER,
+                    new Map<String, Object>{ 'packageName' => check.PW_Package_Name__c }
+                )
+                .about(check.Id);
+            requests.add(request);
+            rows.add(
+                new PW_Background_Check__c(
+                    Id = check.Id,
+                    PW_Status__c = STATUS_REQUESTED,
+                    PW_Request_Id__c = request.correlationId,
+                    PW_Provider__c = adapter
                 )
             );
-            rows.add(requestResult(check.Id, key));
+            results.add(requestResult(check.Id, request.correlationId));
         }
-        if (keyed.isEmpty()) {
-            return rows;
+        if (rows.isEmpty()) {
+            return results;
         }
-        Database.update(keyed, AccessLevel.SYSTEM_MODE);
-        List<Database.SaveResult> published = EventBus.publish(events);
-        for (Integer i = 0; i < published.size(); i++) {
-            rows[i].published = published[i].isSuccess();
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            Database.update(rows, AccessLevel.SYSTEM_MODE);
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
         }
-        return rows;
+        if (!requests.isEmpty()) {
+            PW_ProviderRequestOutbox.save(requests);
+        }
+        return results;
     }
 
     /**
@@ -95,7 +111,7 @@ public without sharing class PW_ProviderSlotsChecksSystem {
         row.requestKey = requestKey;
         row.slot = SLOT;
         row.recordId = checkId;
-        row.action = 'Order';
+        row.action = ACTION_ORDER;
         row.published = false;
         return row;
     }
@@ -183,7 +199,13 @@ public without sharing class PW_ProviderSlotsChecksSystem {
             for (PW_BackgroundCheckResultDto item : items) {
                 judge(item);
             }
-            List<Database.SaveResult> saved = Database.update(updates, false, AccessLevel.SYSTEM_MODE);
+            List<Database.SaveResult> saved;
+            PW_ProviderSlotsGuard.turnOn();
+            try {
+                saved = Database.update(updates, false, AccessLevel.SYSTEM_MODE);
+            } finally {
+                PW_ProviderSlotsGuard.turnOff();
+            }
             for (Integer i = 0; i < saved.size(); i++) {
                 updateRows[i].success = saved[i].isSuccess();
                 updateRows[i].errorKey = ERROR_BY_SAVED.get(saved[i].isSuccess());

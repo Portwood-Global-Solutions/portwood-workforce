@@ -1,5 +1,6 @@
 /**
- * Tests for PW_ProviderSlotsChecksService: ordering checks with consent first, storing provider
+ * Tests for PW_ProviderSlotsChecksService: ordering checks with their own consent first and saving
+ * an Outgoing Provider Request for each (never publishing), storing provider
  * results through Correlation IDs of open requests only and for holders of the PW_Provider_Intake
  * custom permission only, the safety officer's list, and the review with its adverse-action
  * waiting period. The Slots part and Messaging are test doubles.
@@ -11,7 +12,9 @@ private class PW_ProviderSlotsChecksServiceTest {
     private static Boolean slotReady = true;
     private static Boolean sendsFail = false;
     /** Checks are saved as this user, so they own them: safety officers see every check but edit their own. */
-    private static User owner;
+    private static User owner = new User(Id = UserInfo.getUserId());
+    /** The signed Authorization Form the waiting checks point at. */
+    private static Id consentForm;
 
     private static void install(Boolean ready) {
         slotReady = ready;
@@ -33,15 +36,34 @@ private class PW_ProviderSlotsChecksServiceTest {
         return new PW_ProviderSlotsChecksService();
     }
 
+    // Checks in a later status are set up as Portwood code would save them: with the guard on.
     private static List<PW_Background_Check__c> checks(List<Map<SObjectField, Object>> rows) {
-        if (owner == null) {
-            return PW_TestDataFactoryProviderSlots.backgroundCheck().insertRows(rows);
-        }
         List<PW_Background_Check__c> saved;
-        System.runAs(owner) {
-            saved = PW_TestDataFactoryProviderSlots.backgroundCheck().insertRows(rows);
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            System.runAs(owner) {
+                saved = PW_TestDataFactoryProviderSlots.backgroundCheck().insertRows(rows);
+            }
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
         }
         return saved;
+    }
+
+    // A check waiting on consent for a package, with its own Authorization Form signed some days
+    // ago (one form, signed once per test). When Change Data Capture is on for the outbox, its
+    // change-event trigger would send saved requests at Test.stopTest(); tests that order checks
+    // hold it here so the requests stay unsent.
+    private static Map<SObjectField, Object> waiting(Id contactId, String packageName, Integer daysAgo) {
+        consentForm = consentForm ?? PW_TestDataFactoryCompliance.waiverAcceptance().insertMany(1)[0].Id;
+        PW_TriggerHandler.bypass('PW_Provider_Outbox__ChangeEvent');
+        return new Map<SObjectField, Object>{
+            PW_Background_Check__c.PW_Contact__c => contactId,
+            PW_Background_Check__c.PW_Status__c => 'Consent Needed',
+            PW_Background_Check__c.PW_Package_Name__c => packageName,
+            PW_Background_Check__c.PW_Consent_Given_On__c => Datetime.now().addDays(-daysAgo),
+            PW_Background_Check__c.PW_Consent_Waiver__c => consentForm
+        };
     }
 
     private static List<PW_Background_Check__c> requested(Integer count) {
@@ -93,10 +115,7 @@ private class PW_ProviderSlotsChecksServiceTest {
 
     private static Integer waitDays() {
         PW_Settings__mdt settings = PW_Settings__mdt.getInstance('Default');
-        return settings == null ||
-            settings.PW_Adverse_Wait_Days__c == null
-            ? 5
-            : settings.PW_Adverse_Wait_Days__c.intValue();
+        return (settings?.PW_Adverse_Wait_Days__c ?? 5).intValue();
     }
 
     @IsTest
@@ -110,12 +129,7 @@ private class PW_ProviderSlotsChecksServiceTest {
         Contact ben = people[0];
         Contact ava = people[1];
         PW_Background_Check__c signed = checks(
-            new List<Map<SObjectField, Object>>{
-                new Map<SObjectField, Object>{
-                    PW_Background_Check__c.PW_Contact__c => ben.Id,
-                    PW_Background_Check__c.PW_Consent_Given_On__c => Datetime.now().addDays(-1)
-                }
-            }
+            new List<Map<SObjectField, Object>>{ waiting(ben.Id, 'Standard County', 1) }
         )[0];
         List<PW_ProviderRequestResultDto> results;
         System.runAs(officer) {
@@ -131,19 +145,33 @@ private class PW_ProviderSlotsChecksServiceTest {
             WITH SYSTEM_MODE
         ];
         Assert.areEqual('Requested', benCheck.PW_Status__c, 'Consent on file: the check is ordered');
-        Assert.areEqual('Standard County', benCheck.PW_Package_Name__c, 'Package saved');
-        Assert.isNotNull(benCheck.PW_Requested_On__c, 'Requested On set');
+        Assert.areEqual('Standard County', benCheck.PW_Package_Name__c, 'Package kept');
+        Assert.isNull(benCheck.PW_Requested_On__c, 'Requested On waits until the request is sent');
         Assert.areEqual('Demo', benCheck.PW_Provider__c, 'Provider is the active adapter');
         Assert.areEqual(results[0].requestKey, benCheck.PW_Request_Id__c, 'Request ID is the Correlation ID');
-        Assert.isTrue(results[0].published, 'The Provider Request event is published');
+        Assert.isFalse(results[0].published, 'Nothing is published here');
         Assert.areEqual('Background Check', results[0].slot, 'Slot');
+        List<PW_Provider_Outbox__c> orders = [
+            SELECT PW_Record_Id__c, PW_Correlation_Id__c, PW_Sent_On__c, PW_Payload_Json__c
+            FROM PW_Provider_Outbox__c
+            WHERE PW_Slot__c = 'Background Check' AND PW_Action__c = 'Order'
+            WITH SYSTEM_MODE
+            LIMIT 1000
+        ];
+        Assert.areEqual(1, orders.size(), 'One Outgoing Provider Request, for the person with consent');
+        Assert.areEqual(signed.Id, orders[0].PW_Record_Id__c, 'About the ordered check');
+        Assert.areEqual(benCheck.PW_Request_Id__c, orders[0].PW_Correlation_Id__c, 'Same Correlation ID');
+        Assert.isNull(orders[0].PW_Sent_On__c, 'Not sent yet');
+        Assert.isTrue(orders[0].PW_Payload_Json__c.contains('Standard County'), 'Carries the package');
         PW_Background_Check__c avaCheck = [
-            SELECT PW_Status__c, PW_Request_Id__c
+            SELECT PW_Status__c, PW_Request_Id__c, PW_Package_Name__c, PW_Provider__c
             FROM PW_Background_Check__c
             WHERE PW_Contact__c = :ava.Id
             WITH SYSTEM_MODE
         ];
         Assert.areEqual('Consent Needed', avaCheck.PW_Status__c, 'No consent: the check waits for it');
+        Assert.areEqual('Standard County', avaCheck.PW_Package_Name__c, 'Package written by Portwood');
+        Assert.areEqual('Demo', avaCheck.PW_Provider__c, 'Provider written by Portwood');
         Assert.isNull(avaCheck.PW_Request_Id__c, 'Nothing was sent for it');
         Assert.isFalse(results[1].published, 'No event without consent');
         Assert.areEqual(1, SENT.size(), 'One consent email');
@@ -160,13 +188,7 @@ private class PW_ProviderSlotsChecksServiceTest {
         List<Id> contactIds = new List<Id>();
         for (Contact person : PW_TestDataFactory.createContacts(200)) {
             contactIds.add(person.Id);
-            rows.add(
-                new Map<SObjectField, Object>{
-                    PW_Background_Check__c.PW_Contact__c => person.Id,
-                    PW_Background_Check__c.PW_Status__c => 'Consent Needed',
-                    PW_Background_Check__c.PW_Consent_Given_On__c => Datetime.now().addDays(-1)
-                }
-            );
+            rows.add(waiting(person.Id, 'Standard County', 1));
         }
         checks(rows);
         List<PW_ProviderRequestResultDto> results;
@@ -180,7 +202,13 @@ private class PW_ProviderSlotsChecksServiceTest {
             Test.stopTest();
         }
         Assert.areEqual(200, results.size(), 'One result per person');
-        Assert.isTrue(results[199].published && results[0].requestKey != null, 'Every check published');
+        Assert.isNotNull(results[0].requestKey, 'The first check ordered');
+        Assert.isNotNull(results[199].requestKey, 'The last check ordered');
+        Assert.areEqual(
+            200,
+            [SELECT COUNT() FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Order' WITH SYSTEM_MODE],
+            'One Outgoing Provider Request per check'
+        );
         Assert.isTrue(queries <= 4, 'At most 4 SOQL, used ' + queries);
         Assert.isTrue(statements <= 3, 'At most 3 DML, used ' + statements);
         Assert.isTrue(SENT.isEmpty(), 'Everyone consented: no consent email');
@@ -201,6 +229,73 @@ private class PW_ProviderSlotsChecksServiceTest {
         Assert.areEqual('key-0', results[0].requestKey, 'With its Correlation ID');
         Assert.isFalse(results[0].published, 'Nothing new is published');
         Assert.areEqual(1, [SELECT COUNT() FROM PW_Background_Check__c WITH SYSTEM_MODE], 'No second check');
+    }
+
+    @IsTest
+    static void consentCountsOnlyForItsOwnCheckAndPackageFor30Days() {
+        install(true);
+        User officer = safetyOfficer();
+        List<Contact> people;
+        System.runAs(officer) {
+            people = PW_TestDataFactory.createContacts(4);
+        }
+        Integer limitDays = PW_ProviderSlotsChecksService.CONSENT_DAYS;
+        Map<SObjectField, Object> unsigned = waiting(people[2].Id, 'Driving Record', 2);
+        unsigned.remove(PW_Background_Check__c.PW_Consent_Waiver__c);
+        List<PW_Background_Check__c> given = checks(
+            new List<Map<SObjectField, Object>>{
+                waiting(people[0].Id, 'Driving Record', limitDays + 1),
+                waiting(people[1].Id, 'Standard County', 2),
+                unsigned,
+                waiting(people[3].Id, 'Driving Record', limitDays - 1)
+            }
+        );
+        PW_BackgroundCheckRequestDto driving = request(
+            new List<Id>{ people[0].Id, people[1].Id, people[2].Id, people[3].Id }
+        );
+        driving.packageName = 'Driving Record';
+        List<PW_ProviderRequestResultDto> results;
+        System.runAs(officer) {
+            Test.startTest();
+            results = service().requestBackgroundChecks(driving);
+            Test.stopTest();
+        }
+        Map<Id, PW_Background_Check__c> saved = new Map<Id, PW_Background_Check__c>(
+            [SELECT PW_Status__c FROM PW_Background_Check__c WITH SYSTEM_MODE LIMIT 20]
+        );
+        Assert.areEqual(5, saved.size(), 'One new check, for the other package');
+        Assert.areEqual(
+            'Consent Needed',
+            saved.get(given[0].Id).PW_Status__c,
+            'Consent older than 30 days does not count'
+        );
+        Assert.areEqual(given[0].Id, results[0].recordId, 'The waiting check is asked again, not a new one');
+        Assert.areNotEqual(given[1].Id, results[1].recordId, 'Consent for another package: a new check');
+        Assert.areEqual(
+            'Consent Needed',
+            saved.get(results[1].recordId).PW_Status__c,
+            'The new check waits for consent'
+        );
+        Assert.areEqual(
+            'Consent Needed',
+            saved.get(given[2].Id).PW_Status__c,
+            'A date with no signed form does not count'
+        );
+        Assert.areEqual('Requested', saved.get(given[3].Id).PW_Status__c, 'Its own form, within 30 days: ordered');
+        List<PW_Provider_Outbox__c> orders = [
+            SELECT PW_Record_Id__c, PW_Correlation_Id__c, PW_Sent_On__c, PW_Payload_Json__c
+            FROM PW_Provider_Outbox__c
+            WHERE PW_Slot__c = 'Background Check' AND PW_Action__c = 'Order'
+            WITH SYSTEM_MODE
+            LIMIT 1000
+        ];
+        Assert.areEqual(1, orders.size(), 'Only the check with its own consent is ordered');
+        Assert.areEqual(given[3].Id, orders[0].PW_Record_Id__c, 'For that check');
+        Assert.areEqual(3, SENT.size(), 'The consent form goes again to the other three, not to the fourth');
+        Assert.areEqual('PW_Check_Consent_Request', SENT[2].templateKey, 'Consent template');
+        Assert.areEqual(people[0].Id, SENT[0].contactId, 'To the person whose consent is too old');
+        Assert.areEqual(people[1].Id, SENT[1].contactId, 'To the person who consented to another package');
+        Assert.areEqual(people[2].Id, SENT[2].contactId, 'To the person with no signed form');
     }
 
     @IsTest
@@ -528,6 +623,38 @@ private class PW_ProviderSlotsChecksServiceTest {
         Assert.areEqual('PW_Check_Pre_Adverse_Notice', SENT[0].templateKey, 'Notice email');
         Assert.areEqual(check.PW_Contact__c, SENT[0].contactId, 'To the person');
         Assert.areEqual(String.valueOf(waitDays()), SENT[0].mergeValues.get('days'), 'With the days');
+    }
+
+    @IsTest
+    static void aSecondPreAdverseNoticeIsRefusedAndStartsNoNewWait() {
+        install(true);
+        User officer = safetyOfficer();
+        Date firstSent = Date.today().addDays(-3);
+        List<PW_Background_Check__c> pending = checks(
+            new List<Map<SObjectField, Object>>{
+                new Map<SObjectField, Object>{ PW_Background_Check__c.PW_Status__c => NEEDS_REVIEW },
+                new Map<SObjectField, Object>{
+                    PW_Background_Check__c.PW_Status__c => NEEDS_REVIEW,
+                    PW_Background_Check__c.PW_Notice_Sent_On__c => firstSent
+                }
+            }
+        );
+        String note = 'Second look.';
+        String twice;
+        String again;
+        System.runAs(officer) {
+            service().reviewBackgroundCheck(review(pending[0].Id, 'Pre-Adverse Notice', note));
+            twice = refusalOf(new ReviewCall(review(pending[0].Id, 'Pre-Adverse Notice', note)));
+            again = refusalOf(new ReviewCall(review(pending[1].Id, 'Pre-Adverse Notice', note)));
+        }
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', twice, 'A notice sent twice is refused');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', again, 'A notice sent 3 days ago is not sent again');
+        Map<Id, PW_Background_Check__c> saved = new Map<Id, PW_Background_Check__c>(
+            [SELECT PW_Notice_Sent_On__c FROM PW_Background_Check__c WITH SYSTEM_MODE LIMIT 10]
+        );
+        Assert.areEqual(Date.today(), saved.get(pending[0].Id).PW_Notice_Sent_On__c, 'The first notice day stays');
+        Assert.areEqual(firstSent, saved.get(pending[1].Id).PW_Notice_Sent_On__c, 'The wait does not restart');
+        Assert.areEqual(1, SENT.size(), 'One notice email in all');
     }
 
     @IsTest

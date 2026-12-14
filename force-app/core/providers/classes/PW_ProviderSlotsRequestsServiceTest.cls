@@ -48,7 +48,14 @@ private class PW_ProviderSlotsRequestsServiceTest {
                 }
             );
         }
-        List<PW_Background_Check__c> saved = PW_TestDataFactoryProviderSlots.backgroundCheck().insertRows(rows);
+        // Requested checks are saved as Portwood code saves them: with PW_ProviderSlotsGuard on.
+        List<PW_Background_Check__c> saved;
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            saved = PW_TestDataFactoryProviderSlots.backgroundCheck().insertRows(rows);
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
+        }
         link(built, saved);
         return saved;
     }

@@ -4,17 +4,23 @@
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsChecksSelector')
 private class PW_ProviderSlotsChecksSelectorTest {
+    // Checks in a later status are saved as Portwood code saves them: with PW_ProviderSlotsGuard on.
     private static List<PW_Background_Check__c> givenChecks() {
-        return PW_TestDataFactoryProviderSlots.backgroundCheck()
-            .insertRows(
-                new List<Map<SObjectField, Object>>{
-                    new Map<SObjectField, Object>{
-                        PW_Background_Check__c.PW_Status__c => 'Requested',
-                        PW_Background_Check__c.PW_Request_Id__c => 'selector-key'
-                    },
-                    new Map<SObjectField, Object>{ PW_Background_Check__c.PW_Status__c => 'Needs Review' }
-                }
-            );
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            return PW_TestDataFactoryProviderSlots.backgroundCheck()
+                .insertRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{
+                            PW_Background_Check__c.PW_Status__c => 'Requested',
+                            PW_Background_Check__c.PW_Request_Id__c => 'selector-key'
+                        },
+                        new Map<SObjectField, Object>{ PW_Background_Check__c.PW_Status__c => 'Needs Review' }
+                    }
+                );
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
+        }
     }
 
     @IsTest
