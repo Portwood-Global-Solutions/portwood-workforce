@@ -55,7 +55,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of the welcome email sent when an application is approved.</shortDescription>
-        <value>Good news. You are in! Use this link to sign in and pick your first shift: {link} The link works once and for a short time. If it stops working, ask for a new one on the sign-in page.</value>
+        <value>Good news. You are in! Use this link to sign in and pick your first shift: {loginLink} The link works once and for a short time. If it stops working, ask for a new one on the sign-in page.</value>
     </labels>
     <labels>
         <fullName>PW_Email_Application_Approved_Subject</fullName>
@@ -1480,6 +1480,22 @@
         <protected>false</protected>
         <shortDescription>Staff declined an application without giving a reason.</shortDescription>
         <value>Say why you are declining. We use it to tell them kindly.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Int_No_Sender</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-approve waits because Sender Address in Portwood Settings is blank.</shortDescription>
+        <value>Pick a Sender Address in Portwood Settings. Then forms can say yes on their own.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Int_Not_Auto_Approve</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-approve skipped an application whose form is not set to Auto-Approve.</shortDescription>
+        <value>This form is not set to say yes on its own. Staff will decide.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Int_Required_Answer</fullName>

@@ -13,12 +13,15 @@ import {
 import { SignaturePad, type SignaturePadHandle } from './SignaturePad';
 import {
   inkToSend,
+  isCheckForm,
   labelKeyOf,
   messageKeyFor,
+  NOT_FOUND,
   sameWaiver,
   TEXT_CHANGED,
   TYPED_NAME_MAX,
   waiverParagraphs,
+  waiverTitle,
   type WaiverToSign,
 } from './signWaivers';
 
@@ -97,11 +100,18 @@ export function SignWaiverForm({
           consentGiven: consent,
           scrolledToEnd: read,
           textDigestShown: waiver.textDigest,
+          ...(isCheckForm(waiver)
+            ? { backgroundCheckId: waiver.backgroundCheckId }
+            : {}),
         },
       });
       onSigned(result);
     } catch (error) {
-      setProblem(messageKeyFor(error, 'signWaivers.error.sign'));
+      setProblem(
+        isCheckForm(waiver) && labelKeyOf(error) === NOT_FOUND
+          ? 'signWaivers.checkForm.notFound'
+          : messageKeyFor(error, 'signWaivers.error.sign')
+      );
       if (labelKeyOf(error) === TEXT_CHANGED) {
         try {
           const fresh = await client.waiver.listWaiversToSign({
@@ -125,7 +135,7 @@ export function SignWaiverForm({
     <form className="pw-sign-waivers__form" onSubmit={sign} noValidate>
       <div className="pw-sign-waivers__head">
         <Heading level={2} id={SIGN_HEADING_ID} tabIndex={-1}>
-          {waiver.name}
+          {waiverTitle(waiver, t)}
         </Heading>
         <p className="pw-sign-waivers__meta">
           <span>{t('signWaivers.version', { version: waiver.version })}</span>
@@ -133,6 +143,11 @@ export function SignWaiverForm({
             {t('signWaivers.sign.for', { name: waiver.forContactName })}
           </span>
         </p>
+        {isCheckForm(waiver) && (
+          <p className="pw-sign-waivers__note">
+            {t('signWaivers.checkForm.note')}
+          </p>
+        )}
         {waiver.guardianSigning && (
           <div className="pw-sign-waivers__guardian">
             <StatusBadge tone="info" label={t('signWaivers.signer.guardian')} />

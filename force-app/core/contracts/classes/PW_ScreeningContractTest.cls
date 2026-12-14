@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ScreeningServices, ApexClass:PW_ScreeningPipelineServiceStub, ApexClass:PW_ScreeningReferencesServiceStub')
+@IsTest(testFor='ApexClass:PW_ScreeningServices, ApexClass:PW_ScreeningPipelineServiceStub, ApexClass:PW_ScreeningReferencesServiceStub, ApexClass:PW_ScreeningApprovalServiceStub')
 private class PW_ScreeningContractTest {
 
     private static User runner() {
@@ -16,6 +16,7 @@ private class PW_ScreeningContractTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_ScreeningPipelineService', new PW_ScreeningPipelineServiceStub());
         PW_ServiceRegistry.setOverride('PW_ScreeningReferencesService', new PW_ScreeningReferencesServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ScreeningApprovalService', new PW_ScreeningApprovalServiceStub());
     }
 
     @IsTest
@@ -23,6 +24,7 @@ private class PW_ScreeningContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_ScreeningServices.pipeline(), PW_IScreeningPipelineService.class, 'The registry should hand out the Pipeline part');
             Assert.isInstanceOfType(PW_ScreeningServices.references(), PW_IScreeningReferencesService.class, 'The registry should hand out the References part');
+            Assert.isInstanceOfType(PW_ScreeningServices.approval(), PW_IScreeningApprovalService.class, 'The registry should hand out the Approval part');
         }
     }
 
@@ -74,6 +76,19 @@ private class PW_ScreeningContractTest {
                 Assert.fail('enrollVolunteers should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Screening.enrollVolunteers', PW_ContractSupport.lastNotImplemented, 'The Pipeline part should answer enrollVolunteers');
+            }
+        }
+    }
+
+    @IsTest
+    static void enrollApprovedVolunteersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ScreeningServices.approval().enrollApprovedVolunteers(null, null);
+                Assert.fail('enrollApprovedVolunteers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Screening.enrollApprovedVolunteers', PW_ContractSupport.lastNotImplemented, 'The Approval part should answer enrollApprovedVolunteers');
             }
         }
     }

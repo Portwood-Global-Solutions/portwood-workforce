@@ -23,6 +23,7 @@ import {
   sortToSign,
   statusBadge,
   waiverKey,
+  waiverTitle,
   WAIVER_PAGE_SIZE,
   type SignedWaiverView,
   type WaiverToSign,
@@ -197,7 +198,9 @@ export function SignWaiversScreen({
           <Notice
             tone="success"
             role="status"
-            title={t('signWaivers.done.title', { name: done.waiver.name })}
+            title={t('signWaivers.done.title', {
+              name: waiverTitle(done.waiver, t),
+            })}
           >
             <p>
               {done.result.expiresOn
@@ -228,7 +231,7 @@ export function SignWaiversScreen({
         <div className="pw-sign-waivers">
           {backToList}
           <SignWaiverForm
-            key={`${open.templateId}-${open.forContactId}-${open.textDigest}`}
+            key={`${waiverKey(open)}-${open.textDigest}`}
             client={client}
             waiver={open}
             onNewVersion={setOpen}
@@ -262,9 +265,9 @@ export function SignWaiversScreen({
               id={id}
               icon="chevron"
               iconPosition="end"
-              label={waiver.name}
+              label={waiverTitle(waiver, t)}
               aria-label={t('signWaivers.open.label', {
-                name: waiver.name,
+                name: waiverTitle(waiver, t),
                 person: waiver.forContactName,
               })}
               onClick={() => {

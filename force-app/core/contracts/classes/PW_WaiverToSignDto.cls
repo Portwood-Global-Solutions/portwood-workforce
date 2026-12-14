@@ -54,4 +54,17 @@ public inherited sharing class PW_WaiverToSignDto {
      */
     @AuraEnabled
     public Boolean guardianSigning;
+
+    /**
+     * Set when this is the Background Check Form for one check (A38); sign it with this Id.
+     * Optional.
+     */
+    @AuraEnabled
+    public Id backgroundCheckId;
+
+    /**
+     * The check's package, such as Driving Record (A38). At most 80 characters. Optional.
+     */
+    @AuraEnabled
+    public String checkPackage;
 }

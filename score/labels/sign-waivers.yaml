@@ -350,3 +350,27 @@ signWaivers.error.sign:
   es: No pudimos firmar la exención. Revisa tu conexión y pulsa Firmar otra vez.
   es_review: true
   description: Signing failed for a reason the page cannot name.
+
+signWaivers.checkForm.name:
+  en: 'Background check form: {package}'
+  es: 'Formulario de verificación de antecedentes: {package}'
+  es_review: true
+  description: Name of a background check form to sign (A38, WVR-011), with the check's package, for example Driving Record.
+
+signWaivers.checkForm.noPackage:
+  en: background check
+  es: verificación de antecedentes
+  es_review: true
+  description: Stands in for the package in signWaivers.checkForm.name when the check names none.
+
+signWaivers.checkForm.note:
+  en: Signing this form lets us start this one check. Each check needs its own form.
+  es: Firmar este formulario nos deja empezar esta verificación. Cada verificación necesita su propio formulario.
+  es_review: true
+  description: One line on the open background check form, under its name.
+
+signWaivers.checkForm.notFound:
+  en: This check doesn't need your form anymore. Go back to your list to see what's left.
+  es: Esta verificación ya no necesita tu formulario. Vuelve a tu lista para ver lo que falta.
+  es_review: true
+  description: Shown on the form when signing a background check form fails because the check no longer waits for it.
