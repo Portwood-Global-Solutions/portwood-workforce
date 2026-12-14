@@ -92,7 +92,9 @@ public inherited sharing class PW_HoursRules {
      * Reads people with the hours that count toward some days, in one query.
      * @param contactIds the people
      * @param days the first and last day
-     * @param mode USER_MODE for staff, SYSTEM_MODE for a caller that already checked who may act
+     * @param mode USER_MODE for staff, SYSTEM_MODE for a caller that already checked who may act;
+     *        sharing follows the caller, so system mode reads every record only for a PW_*System
+     *        (without sharing) caller
      * @return the people with their Name, Time Entries and Assignments in those days
      */
     public static List<Contact> withHoursNear(Set<Id> contactIds, PW_DateRangeDto days, AccessLevel mode) {
