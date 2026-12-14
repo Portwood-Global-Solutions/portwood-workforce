@@ -1,7 +1,6 @@
 // Team days (GRP-005): the request list, the Make shift wizard that turns one
 // request into an event with reserved spots and a shift, and the partner report.
 import {
-  PwApiError,
   type ClosedDayFlag,
   type ConsoleClient,
   type ConvertTeamDay,
@@ -10,13 +9,18 @@ import {
   type TeamDayView,
 } from '@/api/generated';
 import { readSfdcEnv } from '@/host/sfdcEnv';
-import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import type { MessageKey } from '@/i18n';
-import type { Answers, ReviewSentence, WizardDefinition } from '@/wizard';
+import {
+  labeledErrorKey,
+  type Answers,
+  type ReviewSentence,
+  type WizardDefinition,
+  type WizardErrorTarget,
+} from '@/wizard';
 
 export const TEAM_DAYS_ROUTE = '/groups/team-days';
 export const MAKE_SHIFT_ROUTE = '/groups/team-days/make-shift';
-export const PARTNER_REPORT_ROUTE = '/groups/team-days/partner-report';
+export const PARTNER_REPORT_ROUTE = '/groups/partner-report';
 export const MAKE_SHIFT_WIZARD_ID = 'grp-make-shift';
 export const TEAM_DAYS_HELP = 'plan-a-company-team-day';
 export const TEAM_DAYS_PAGE_SIZE = 25;
@@ -111,13 +115,7 @@ export function toConvertTeamDay(a: MakeShiftAnswers): ConvertTeamDay {
   };
 }
 
-/** The catalog key for a service error, so the step shows it in plain words. */
-export function errorMessageKey(error: unknown): MessageKey {
-  const labelKey = error instanceof PwApiError ? error.labelKey : '';
-  return keyByCustomLabel[labelKey] ?? 'common.error.generic';
-}
-
-/** The step a service error belongs on. */
+/** The step a service error belongs on (score/screens/team-days.yaml). */
 export function stepForError(labelKey: string): string {
   switch (labelKey) {
     case 'PW_Error_Validation':
@@ -129,18 +127,25 @@ export function stepForError(labelKey: string): string {
   }
 }
 
+/** A failed Publish, in the service's own plain words, on the step that fixes it. */
+export function publishError(
+  error: unknown
+): WizardErrorTarget<MakeShiftAnswers> | null {
+  const key = labeledErrorKey(error);
+  if (!key) return null;
+  const labelKey =
+    typeof error === 'object' && error !== null && 'labelKey' in error
+      ? String((error as { labelKey: unknown }).labelKey)
+      : '';
+  return { key, stepId: stepForError(labelKey) };
+}
+
 export interface MakeShiftOptions {
   client: ConsoleClient;
   request: TeamDayView;
   programs: ProgramView[];
   /** The event name the wizard fills in first, in the reader's language. */
   defaultEventName: string;
-  /** Called with the answers when Publish fails, before the engine sees it. */
-  onPublishError?: (
-    error: unknown,
-    answers: MakeShiftAnswers,
-    draftId?: string
-  ) => void;
 }
 
 /** The Make shift wizard for one request. */
@@ -149,11 +154,9 @@ export function createMakeShiftWizard({
   request,
   programs,
   defaultEventName,
-  onPublishError,
 }: MakeShiftOptions): WizardDefinition<MakeShiftAnswers> {
   const help = { helpSlug: TEAM_DAYS_HELP };
   const offered = activePrograms(programs);
-  let eventId: string | null | undefined;
   return {
     id: MAKE_SHIFT_WIZARD_ID,
     titleKey: 'teamDays.wizard.title',
@@ -194,7 +197,7 @@ export function createMakeShiftWizard({
         questionKey: 'teamDays.wizard.role.question',
         hintKey: 'teamDays.wizard.role.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 3,
         fields: [
           {
             kind: 'select',
@@ -225,7 +228,7 @@ export function createMakeShiftWizard({
         questionKey: 'teamDays.wizard.when.question',
         hintKey: 'teamDays.wizard.when.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 3,
         fields: [
           {
             kind: 'date',
@@ -276,7 +279,7 @@ export function createMakeShiftWizard({
         questionKey: 'teamDays.wizard.spots.question',
         hintKey: 'teamDays.wizard.spots.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 4,
         fields: [
           {
             kind: 'number',
@@ -296,7 +299,7 @@ export function createMakeShiftWizard({
         questionKey: 'teamDays.wizard.eventName.question',
         hintKey: 'teamDays.wizard.eventName.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 4,
         fields: [
           {
             kind: 'text',
@@ -312,7 +315,7 @@ export function createMakeShiftWizard({
     ],
     review: {
       ...help,
-      helpStep: 3,
+      helpStep: 5,
       sentences: (a, i18n): ReviewSentence[] => {
         const program = offered.find(p => p.programId === a.programId);
         const role = rolesFor(offered, a.programId).find(
@@ -350,25 +353,21 @@ export function createMakeShiftWizard({
       },
     },
     draftTitle: () => request.companyName,
-    async publish(a, context) {
-      try {
-        const done = await client.groups.convertTeamDay({
-          request: toConvertTeamDay({ ...a, requestId: request.requestId }),
-        });
-        eventId = done.eventId;
-        return {
-          message: {
-            key: 'teamDays.wizard.done',
-            params: { company: done.companyName },
-          },
-          recordId: done.eventId ?? done.requestId,
-        };
-      } catch (error) {
-        onPublishError?.(error, a, context.draftId);
-        throw error;
-      }
+    async publish(a) {
+      const done = await client.groups.convertTeamDay({
+        request: toConvertTeamDay({ ...a, requestId: request.requestId }),
+      });
+      return {
+        message: {
+          key: 'teamDays.wizard.done',
+          params: { company: done.companyName },
+        },
+        ...(done.eventId ? { recordId: done.eventId } : {}),
+      };
     },
-    whatsNext: () => [
+    errorKey: (error, { phase }) =>
+      phase === 'publish' ? publishError(error) : null,
+    whatsNext: ({ recordId: eventId }) => [
       ...(eventId
         ? [
             {
