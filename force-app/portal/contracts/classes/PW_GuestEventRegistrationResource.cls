@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the EventRegistration service: POST
  * /services/apexrest/portwood/v1/event-registration/<operation> with the inputs as one JSON object,
- * plus "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs
- * the operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * plus "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -41,6 +42,7 @@ global without sharing class PW_GuestEventRegistrationResource {
      * Callers: public. Budget: 4 SOQL, 0 DML, 1000 ms CPU, 2000 rows. Errors: PW_Error_Validation.
      */
     public class ListPublicEventsCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_PublicEventQueryDto query;
 
         /**
@@ -58,6 +60,7 @@ global without sharing class PW_GuestEventRegistrationResource {
      * Callers: public. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Evt_Not_Published.
      */
     public class GetPublicEventCall implements PW_ContractSupport.Call {
+        public String session;
         public Id eventId;
 
         /**
@@ -73,13 +76,15 @@ global without sharing class PW_GuestEventRegistrationResource {
      * The JSON body of EventRegistration.registerPublic: book an event with only an email address;
      * the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest
      * joined the waitlist), and the answer is the same for known and unknown emails. Limited per
-     * email and per internet address (setting formsPerHour).
+     * email and per internet address (setting formsPerHour). With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
+     * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Sold_Out,
      * PW_Error_Validation.
      */
     public class RegisterPublicCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_RegistrationRequestDto request;
 
         /**
@@ -118,7 +123,9 @@ global without sharing class PW_GuestEventRegistrationResource {
     /**
      * The JSON body of EventRegistration.cancelMyRegistration: the signed-in volunteer cancels a
      * booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person
-     * promoted gets PW_Event_Ticket.
+     * promoted gets PW_Event_Ticket. A25: it does not promote in its own transaction. It enqueues
+     * PW_EventWaitlistQueue, which runs promoteEventWaitlists for that event (a free ticket is
+     * booked, a paid one held); the hourly PW_EventHoldJob is the safety net.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found.

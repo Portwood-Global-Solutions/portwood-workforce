@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_GroupsController, ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
+@IsTest(testFor='ApexClass:PW_GroupsController, ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsDirectoryServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
 private class PW_GroupsContractTest {
 
     private static User runner() {
@@ -15,6 +15,7 @@ private class PW_GroupsContractTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', new PW_GroupsGroupsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new PW_GroupsDirectoryServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsTeamDaysService', new PW_GroupsTeamDaysServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsRequirementsService', new PW_GroupsRequirementsServiceStub());
     }
@@ -23,6 +24,7 @@ private class PW_GroupsContractTest {
     static void registryHandsOutEveryPart() {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_GroupsServices.groups(), PW_IGroupsGroupsService.class, 'The registry should hand out the Groups part');
+            Assert.isInstanceOfType(PW_GroupsServices.directory(), PW_IGroupsDirectoryService.class, 'The registry should hand out the Directory part');
             Assert.isInstanceOfType(PW_GroupsServices.teamDays(), PW_IGroupsTeamDaysService.class, 'The registry should hand out the TeamDays part');
             Assert.isInstanceOfType(PW_GroupsServices.requirements(), PW_IGroupsRequirementsService.class, 'The registry should hand out the Requirements part');
         }
@@ -63,6 +65,32 @@ private class PW_GroupsContractTest {
                 Assert.fail('saveGroup should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Groups.saveGroup', PW_ContractSupport.lastNotImplemented, 'The Groups part should answer saveGroup');
+            }
+        }
+    }
+
+    @IsTest
+    static void listGroupsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_GroupsServices.directory().listGroups(null, null);
+                Assert.fail('listGroups should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Groups.listGroups', PW_ContractSupport.lastNotImplemented, 'The Directory part should answer listGroups');
+            }
+        }
+    }
+
+    @IsTest
+    static void getGroupReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_GroupsServices.directory().getGroup(null);
+                Assert.fail('getGroup should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Groups.getGroup', PW_ContractSupport.lastNotImplemented, 'The Directory part should answer getGroup');
             }
         }
     }

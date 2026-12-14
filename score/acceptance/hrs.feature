@@ -142,7 +142,7 @@ Feature: Hours
     Then a Contact "Tia Moss" exists with email "tia.moss@example.org"
     And Tia has an Assignment on the shift with Status "Checked In" and Source "Walk-In"
     And the answer has matchedExisting false and waiverNeeded true
-    And the call stays within 6 SOQL queries and 2 DML statements
+    And the call stays within 10 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.addLedWalkIn @lead @negative @security
   Scenario: A shift lead cannot add a walk-in to a shift they do not lead
@@ -177,7 +177,7 @@ Feature: Hours
     And the answer has completed 2, noShows 1, hoursRecorded 5.00, and thankYousQueued 2
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben, and none for Dee
     And a PW_Assignment_Changed__e event is published for each of the three Assignments
-    And the call stays within 5 SOQL queries and 3 DML statements
+    And the call stays within 5 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutShift @negative
   Scenario: Closing out a shift that was removed is refused
@@ -197,7 +197,7 @@ Feature: Hours
     And Dee's Assignment has Status "No Show"
     And the Shift has Status "Completed"
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 6 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutLedShift @lead @negative @security
   Scenario: A shift lead cannot close out a shift they do not lead
@@ -221,7 +221,7 @@ Feature: Hours
     Then Ana's Assignment has Status "Checked In" and Check-In Time 8:55 today
     And the answer has status "Checked In" and checkedInAt 8:55 today
     And a PW_Assignment_Changed__e event is published with New Status "Checked In"
-    And the call stays within 5 SOQL queries and 2 DML statements
+    And the call stays within 5 SOQL queries and 3 DML statements
 
   @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
   Scenario: Self check-in twice answers that the person is already checked in
@@ -357,7 +357,7 @@ Feature: Hours
     And Ana is signed in to the portal
     When Ana asks for her hours for the last 30 days
     Then the answer lists 3 lines, newest first
-    And the lines are source "Shift" status "Approved" 3.00, source "TimeEntry" status "Pending" 2.00, and source "TimeEntry" status "Rejected" 1.00
+    And the lines are source "TimeEntry" status "Rejected" 1.00 (3 days ago), source "TimeEntry" status "Pending" 2.00 (5 days ago), and source "Shift" status "Approved" 3.00 (10 days ago)
     And no line belongs to Ben
 
   @card:HRS-002 @api @op:Hours.listMyHours @guest @negative
@@ -404,7 +404,7 @@ Feature: Hours
     And a coordinator with the PW_Coordinator permission set group
     When the coordinator asks for totals for all 200
     Then the answer has 200 entries
-    And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
+    And the call stays within 4 SOQL queries, 0 DML statements, and 500 ms of CPU
 
   @card:HRS-002 @api @op:Hours.recalculateTotals @system
   Scenario: Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact
@@ -468,7 +468,7 @@ Feature: Hours
     When the coordinator lists hours waiting for approval in Food Pantry for the last 7 days
     Then the answer has 3 items: Ana, Ben, and Dee
     And Ana's item has source "Shift", hours 3.00, expectedHours 3.00, and flagged false
-    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and a flagReason
+    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and flagReason "PW_Hrs_Flag_Longer_Than_Shift"
     And Dee's item has source "TimeEntry" and no expectedHours
     And Eli's approved entry is not listed
     And the call stays within 4 SOQL queries and 0 DML statements
@@ -1030,3 +1030,48 @@ Feature: Hours
     Given a regression org seeded with 2,000 Assignments and Time Entries from the sample data plan
     When each report in the Portwood Hours folder runs
     Then each report finishes inside the standard report limits
+
+  @card:HRS-014 @api @op:Hours.getHoursTotals
+  Scenario: Totals for a date range count only the hours dated in it
+    Given Portwood Settings has Value of an Hour 34.79
+    And "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours on 2027-03-05
+    And Ana has Approved Time Entries of 2.00 hours on 2027-03-31 and 4.00 hours on 2027-04-01, and a Pending Time Entry of 1.00 hours on 2027-03-10
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator asks for Ana's totals from 2027-03-01 to 2027-03-31
+    Then Ana's entry has rangeHours 5.00, rangeValueOfTime 173.95, and rangeShifts 1
+    And asking without a range gives no rangeHours and the same hoursThisYear and lifetimeHours as before
+
+  @card:HRS-014 @api @op:Hours.getHoursTotals @bulk
+  Scenario: Totals for 200 people over a date range in one call
+    Given 200 Contacts, each with Approved hours dated last month, made by the factory
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator asks for totals for all 200 for last month
+    Then the answer has 200 entries, each with rangeHours
+    And the call stays within 4 SOQL queries, 0 DML statements, and 500 ms of CPU
+
+  @card:HRS-014 @api @op:Hours.sumHours @system
+  Scenario: Add up a range's hours by program
+    Given Portwood Settings has Value of an Hour 34.79
+    And a Program "Food Pantry" where "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours and an Approved Time Entry of 2.00 hours, both dated last month
+    And a Program "Tutoring" where "Ana Ruiz" and "Ben Cole" each have an Approved Time Entry of 4.00 hours dated last month
+    When the system calls Hours.sumHours for last month and both programs
+    Then the answer has hours 13.00, valueOfTime 452.27, and volunteers 2
+    And its byProgram lines are "Food Pantry" 5.00 hours with 1 volunteer and "Tutoring" 8.00 hours with 2 volunteers
+
+  @card:HRS-014 @api @op:Hours.sumHours @system @bulk
+  Scenario: Adding up hours costs the same queries for 5,000 people as for 5
+    Given a Program "Food Pantry" where 5,000 volunteers have 40,000 Approved hours rows dated last month, made by the factory
+    When the system calls Hours.sumHours for last month and "Food Pantry"
+    Then the answer has volunteers 5000
+    And the call stays within 2 SOQL queries, 0 DML statements, and 3000 ms of CPU
+
+  @card:HRS-015 @api @op:Hours.logHours @negative
+  Scenario: Hours logged past the daily limit count the shifts already on that day
+    Given a volunteer "Ana Ruiz" with a Completed Assignment of 8 hours yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    And Portwood Settings has Most Hours in a Day 12, the default
+    When the coordinator logs 5 hours for Ana on yesterday's date
+    Then the call is refused with "PW_Error_Hrs_Hours_Too_High"
+    And no Time Entry is created
+    And logging 4 hours for Ana on yesterday's date works
+

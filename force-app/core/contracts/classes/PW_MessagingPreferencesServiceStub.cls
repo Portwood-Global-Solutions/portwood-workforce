@@ -39,9 +39,12 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
      * Not built yet: confirm, cancel, or unsubscribe from a single-use link in an email. The link
      * is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link
      * Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and
-     * stored as linkDigest(secret). A21: a one-click Cancel of a shift goes through
-     * Assignment.cancelAssignments as the system, so the spot goes to the waitlist
-     * (Waitlist.promoteNext) and the cancel notice is the same as any other cancel.
+     * stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first;
+     * only then does a one-click Cancel of a shift go through
+     * PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
+     * system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
+     * (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel
+     * path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
      * @param actionKey Action key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */

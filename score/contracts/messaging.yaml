@@ -176,6 +176,27 @@ types:
           The Thread Ref (PW_Message__c.PW_Thread_Ref__c) of the conversation this email answers, so the logged
           Message joins it. Used with a conversation template (A21).
       mergeValues: Map<String,String>
+      calendarInvite:
+        {
+          type: CalendarInvite,
+          optional: true,
+          description: 'A23: a calendar file to attach (invite.ics), such as an interview time'
+        }
+  CalendarInvite:
+    description: >-
+      One event for a calendar file attached to a templated email (A23). Messaging writes the ICS; the caller
+      gives the event.
+    fields:
+      eventKey:
+        {
+          type: String,
+          maxLength: 80,
+          description: 'The same for the same event, so a new time replaces the old one in the calendar (for an interview, the Screening Progress Id)'
+        }
+      title: { type: String, maxLength: 255 }
+      startsAt: Datetime
+      durationMinutes: { type: Integer, min: 1, max: 1440 }
+      place: { type: String, optional: true, maxLength: 255 }
   CalendarFeedLink:
     description: The volunteer's private calendar link.
     fields:
@@ -224,7 +245,8 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 4000 }
   stopSend:
     part: Broadcasts
-    summary: Stop a held bulk send (the red Stop sending button on Home).
+    summary: >-
+      Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View All; others only their own); its held Messages, which others may own, are then stopped in system mode.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -247,7 +269,8 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   listThreads:
     part: Inbox
-    summary: Conversations for the Messages screen.
+    summary: >-
+      Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -263,7 +286,7 @@ operations:
       A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
       A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
       conversation template, so the logged Message holds only the reply text, it is never held, and at the
-      daily limit it fails with PW_Error_Msg_Daily_Limit.
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -272,7 +295,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Msg_Daily_Limit]
     reads: [Contact, Message]
     writes: [Message]
-    budget: { soql: 3, dml: 1, cpuMs: 800 }
+    budget: { soql: 4, dml: 2, cpuMs: 800 }
   listMyMessages:
     part: Inbox
     summary: The signed-in volunteer's conversation with the org.
@@ -336,9 +359,11 @@ operations:
     summary: >-
       Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the
       Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with
-      PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21: a
-      one-click Cancel of a shift goes through Assignment.cancelAssignments as the system, so the spot goes
-      to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel.
+      PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22:
+      the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go
+      through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
+      system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
+      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -347,7 +372,7 @@ operations:
     errors: [PW_Error_Msg_Link_Used, PW_Error_Rate_Limited]
     reads: [Message, Assignment, Registration, RateLimitBucket]
     writes: [Message, Assignment, Registration, Contact, RateLimitBucket]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1000 }
   renderCalendarFeed:
     part: Preferences
     summary: The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
@@ -374,7 +399,7 @@ operations:
       get the label email.hiddenValue in their place (RT-18). Secret values live only in memory, so a send
       that carries one is never held to send later from its Message: it goes now, or its row fails (with
       PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its language
-      (blank is English).
+      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey, times in UTC) attached, and like one with a secret value it is never held: it goes now, or its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click shift invite) are secret too.
     callers: [system]
     exposure: [internal]
     inputs:

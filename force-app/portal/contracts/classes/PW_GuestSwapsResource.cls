@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Swaps service: POST /services/apexrest/portwood/v1/swaps/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -79,7 +79,7 @@ global without sharing class PW_GuestSwapsResource {
      * for approval unless the org auto-approves. The person who offered it gets PW_Swap_Claimed, or
      * both get PW_Swap_Approved.
      *
-     * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 14 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
      * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      */
