@@ -1645,6 +1645,84 @@
           "linkLabel": "Today"
         }
       ]
+    },
+    "update-your-profile": {
+      "title": "Update your profile",
+      "audience": "volunteer",
+      "module": "portal-identity",
+      "cards": [
+        "IDN-005",
+        "IDN-008"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_update_your_profile",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open your profile",
+          "instruction": "Click My profile at the top of the portal.",
+          "image": "images/update-your-profile/step-01.png",
+          "alt": "Step 1: The My profile page shows your details in a form, with the My profile tab outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 2,
+          "title": "Save your details",
+          "instruction": "Change what you need and click Save.",
+          "image": "images/update-your-profile/step-02.png",
+          "alt": "Step 2: The form says your profile is saved, with the Save button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 3,
+          "title": "Ask for a new email",
+          "instruction": "Type your new email in Email and click Save.",
+          "image": "images/update-your-profile/step-03.png",
+          "alt": "Step 3: A note asks you to check your old email and open the link we sent there.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 4,
+          "title": "Say yes from your old email",
+          "instruction": "Open the email we sent to your old email and click the link in it.",
+          "image": "images/update-your-profile/step-04.png",
+          "alt": "Step 4: The Your new email page thanks you and asks you to check your new email.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 5,
+          "title": "Open the link in your new email",
+          "instruction": "Open the email we sent to your new email, click the link, and then click Sign in.",
+          "image": "images/update-your-profile/step-05.png",
+          "alt": "Step 5: The Your new email page says your email is changed, with the Sign in button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 6,
+          "title": "Sign out a device you lost",
+          "instruction": "Under Devices, click Sign out next to a device you no longer use.",
+          "image": "images/update-your-profile/step-06.png",
+          "alt": "Step 6: The Devices list shows where you are signed in, with a Sign out button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 7,
+          "title": "Invite a friend",
+          "instruction": "Under Refer a friend, type your friend's name and email and click Send.",
+          "image": "images/update-your-profile/step-07.png",
+          "alt": "Step 7: The Refer a friend form is filled in, with the Send button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        }
+      ]
     }
   },
   "screens": {

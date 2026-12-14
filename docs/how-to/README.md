@@ -107,5 +107,6 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Sign up for a shift](sign-up-for-a-shift.md) | volunteer | assignment | 4 |
 | [Start a new program](start-a-new-program.md) | coordinator | scheduling | 4 |
 | [Start your day on the Console Home page](start-your-day-on-the-console-home-page.md) | coordinator | insights | 4 |
+| [Update your profile](update-your-profile.md) | volunteer | portal-identity | 7 |
 
 <!-- GENERATED:index end -->
