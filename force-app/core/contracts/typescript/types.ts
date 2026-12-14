@@ -178,6 +178,9 @@ export type NotifyChoice = 'Email' | 'None';
 /** one click action (from score/contracts/messaging.yaml). */
 export type OneClickAction = 'Confirm' | 'Cancel' | 'Unsubscribe';
 
+/** over limit choice (from score/contracts/provider-slots.yaml). */
+export type OverLimitChoice = 'Hold' | 'Send';
+
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
 
@@ -1193,11 +1196,11 @@ export interface EventView {
 export interface ExpenseClaimInput {
   /** kind */
   kind: ClaimKind;
-  /** claim date */
+  /** From January 1 of last year to today (A32, RT-22) */
   claimDate: IsoDate;
-  /** amount */
+  /** For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles (A32, RT-22) (from 0.01 to 1000) */
   amount?: number | null;
-  /** miles */
+  /** For Mileage (from 0.1 to 500) */
   miles?: number | null;
   /** description (at most 255 characters) */
   description: string;

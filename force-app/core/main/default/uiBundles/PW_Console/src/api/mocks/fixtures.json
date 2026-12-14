@@ -3134,6 +3134,17 @@
       "overYearLimit": 3,
       "status": "Draft"
     },
+    "ProviderSlots.approvePayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "overYearLimit": 3,
+      "status": "Draft"
+    },
     "ProviderSlots.exportPayoutCsv": {
       "contentVersionId": "068PW0000841015485",
       "fileName": "Sample file name",

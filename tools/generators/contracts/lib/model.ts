@@ -123,6 +123,14 @@ export interface Job {
     batchSize?: number;
 }
 
+/** A before-save trigger that refuses changes made outside Portwood code (A32). */
+export interface Guard {
+    name: string;
+    object: string;
+    error: string;
+    summary: string;
+}
+
 export interface Part {
     name: string;
     summary: string;
@@ -166,6 +174,7 @@ export interface Contract {
     errors: Record<string, string>;
     operations: Operation[];
     jobs: Job[];
+    guards: Guard[];
     providers: Provider[];
 }
 
@@ -395,6 +404,11 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         }
         return job;
     });
+    const guards: Guard[] = Object.entries(asRecord(doc.guards)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        return { name, object: text(body.object), error: text(body.error), summary: text(body.summary) };
+    });
     const providers: Provider[] = Object.entries(asRecord(doc.providers)).map(([name, spec]) => {
         const body = asRecord(spec);
         const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
@@ -452,6 +466,7 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         errors,
         operations,
         jobs,
+        guards,
         providers
     };
 }

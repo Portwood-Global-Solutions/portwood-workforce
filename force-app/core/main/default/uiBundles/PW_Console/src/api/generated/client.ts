@@ -589,7 +589,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c) through its System class and never publishes; only publishProviderRequests, run as the Automated Process user by the packaged flow PW_Provider_Request_Publish (and by the hourly PW_ProviderRequestJob for any it missed), publishes it, signed: Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event. Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -607,12 +607,12 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.configureSlot', input);
   }
 
-  /** Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML. */
+  /** Send a test request through a slot and report whether a result came back. A32 (RT-29): admins only (the caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself; publishProviderRequests sends it. */
   sendTestRequest(input: InputOf<'ProviderSlots.sendTestRequest'>): Promise<OutputOf<'ProviderSlots.sendTestRequest'>> {
     return this.transport.invoke('ProviderSlots.sendTestRequest', input);
   }
 
-  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. */
   requestBackgroundChecks(input: InputOf<'ProviderSlots.requestBackgroundChecks'>): Promise<OutputOf<'ProviderSlots.requestBackgroundChecks'>> {
     return this.transport.invoke('ProviderSlots.requestBackgroundChecks', input);
   }
@@ -622,7 +622,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.listBackgroundChecks', input);
   }
 
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
   reviewBackgroundCheck(input: InputOf<'ProviderSlots.reviewBackgroundCheck'>): Promise<OutputOf<'ProviderSlots.reviewBackgroundCheck'>> {
     return this.transport.invoke('ProviderSlots.reviewBackgroundCheck', input);
   }
@@ -632,17 +632,22 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.listExpenseClaims', input);
   }
 
-  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. */
+  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the total checked against the limit is, for the calendar year of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a payout, plus the claims approved in this call. Only an approval can need a note; a rejection never does. Status and Approved By are set only by Portwood code (PW_ExpenseClaimGuard refuses any other change). */
   decideExpenseClaims(input: InputOf<'ProviderSlots.decideExpenseClaims'>): Promise<OutputOf<'ProviderSlots.decideExpenseClaims'>> {
     return this.transport.invoke('ProviderSlots.decideExpenseClaims', input);
   }
 
-  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. */
+  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day; it is unique, so a second build of the same period, even at the same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the period's end with no payout and attended Assignments up to the period's end with no Stipend Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice; each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent until approvePayoutBatch. */
   buildPayoutBatch(input: InputOf<'ProviderSlots.buildPayoutBatch'>): Promise<OutputOf<'ProviderSlots.buildPayoutBatch'>> {
     return this.transport.invoke('ProviderSlots.buildPayoutBatch', input);
   }
 
-  /** A CSV of a payout batch for the org's accounts payable tool. */
+  /** Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change. */
+  approvePayoutBatch(input: InputOf<'ProviderSlots.approvePayoutBatch'>): Promise<OutputOf<'ProviderSlots.approvePayoutBatch'>> {
+    return this.transport.invoke('ProviderSlots.approvePayoutBatch', input);
+  }
+
+  /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
   exportPayoutCsv(input: InputOf<'ProviderSlots.exportPayoutCsv'>): Promise<OutputOf<'ProviderSlots.exportPayoutCsv'>> {
     return this.transport.invoke('ProviderSlots.exportPayoutCsv', input);
   }

@@ -307,6 +307,18 @@ export function checkContracts(set: ContractSet): Problem[] {
                 add(`job ${job.name} must call an operation of this service that the system may call`);
             }
         }
+        for (const guard of contract.guards) {
+            if (!/^PW_[A-Za-z0-9]+Guard$/.test(guard.name)) {
+                add(`guard ${guard.name} should be PW_<Object>Guard`);
+            }
+            if (!contract.objects[guard.object]) {
+                add(`guard ${guard.name}: object ${guard.object} is not listed under objects`);
+            }
+            if (!(guard.error in contract.errors) || guard.summary === '') {
+                add(`guard ${guard.name}: needs a summary and an error of this contract`);
+            }
+            usedErrors.add(guard.error);
+        }
         if (staffOps(contract).length > MAX_CONTROLLER_METHODS) {
             add(`more than ${MAX_CONTROLLER_METHODS} staff operations; split the service`);
         }

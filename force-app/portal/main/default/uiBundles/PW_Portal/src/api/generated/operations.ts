@@ -394,7 +394,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: string;
   };
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. */
   'ProviderSlots.submitMyExpenseClaim': {
     input: { claim: T.ExpenseClaimInput; };
     output: T.ExpenseClaimView;

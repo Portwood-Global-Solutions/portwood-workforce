@@ -872,7 +872,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["slot"],
-    "errors": ["PW_Error_Prv_Slot_Not_Ready"]
+    "errors": ["PW_Error_Prv_Slot_Not_Ready", "PW_Error_Not_Authorized"]
   },
   "ProviderSlots.requestBackgroundChecks": {
     "service": "ProviderSlots",
@@ -907,7 +907,8 @@
       "PW_Error_Not_Found",
       "PW_Error_Prv_Waiting_Period",
       "PW_Error_Validation",
-      "PW_Error_Not_Authorized"
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Bad_Status_Change"
     ]
   },
   "ProviderSlots.listExpenseClaims": {
@@ -935,7 +936,27 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["range"],
-    "errors": ["PW_Error_Validation", "PW_Error_Prv_Slot_Not_Ready"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Prv_Slot_Not_Ready",
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Period_Taken"
+    ]
+  },
+  "ProviderSlots.approvePayoutBatch": {
+    "service": "ProviderSlots",
+    "operation": "approvePayoutBatch",
+    "path": "/portwood/v1/console/provider-slots/approvePayoutBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId", "overLimit", "note"],
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Bad_Status_Change",
+      "PW_Error_Prv_Needs_Note",
+      "PW_Error_Prv_Slot_Not_Ready"
+    ]
   },
   "ProviderSlots.exportPayoutCsv": {
     "service": "ProviderSlots",
