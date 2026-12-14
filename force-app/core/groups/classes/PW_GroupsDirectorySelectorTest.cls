@@ -20,7 +20,10 @@ private class PW_GroupsDirectorySelectorTest {
             Assert.areEqual(1, anchor.PW_Member_Count__c, 'The anchor should bring its member count');
             Assert.areEqual(3, byName.size(), 'The first page should hold every active group');
             Assert.areEqual(groups[0].Id, largest[0].Id, 'The group with a member should be largest');
-            Assert.areEqual(1, largest[0].PW_Members__r.size(), 'The member with hours should come with it');
+            Assert.isNull(
+                largest[0].PW_Hours_This_Year__c,
+                'The group brings its own Hours This Year, not its members'
+            );
             Assert.areEqual(3, selector.byNewest(null).size(), 'Newest should list every active group');
             Assert.areEqual(2, selector.byLargest(anchor).size(), 'Two groups come after the largest');
             Assert.isNull(selector.anchorOf(busy.Id), 'An Id that is not a group finds no anchor');

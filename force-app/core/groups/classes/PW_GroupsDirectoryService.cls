@@ -4,7 +4,8 @@
  *
  * Both operations read in user mode through PW_GroupsDirectorySelector, so a group the user cannot
  * see is never listed and opens as PW_Error_Not_Found. Member counts come from the Member Count
- * roll-up. A user with no read access to groups at all is refused with PW_Error_Not_Authorized.
+ * roll-up, and hours from the group's Hours This Year, which PW_GroupHoursRollupJob fills nightly.
+ * A user with no read access to groups at all is refused with PW_Error_Not_Authorized.
  */
 public with sharing class PW_GroupsDirectoryService implements PW_IGroupsDirectoryService {
     private static final String SORT_BY_NAME = 'Name';
@@ -95,7 +96,8 @@ public with sharing class PW_GroupsDirectoryService implements PW_IGroupsDirecto
         return selector.byName(anchor);
     }
 
-    // A group at a glance: the roll-up's member count and the members' hours this year added up.
+    // A group at a glance: the roll-ups' member count and Hours This Year (A35: the nightly
+    // PW_GroupHoursRollupJob fills it, so no member hours are read here).
     private static PW_GroupViewDto groupView(PW_Volunteer_Group__c record) {
         PW_GroupViewDto view = new PW_GroupViewDto();
         view.groupId = record.Id;
@@ -104,11 +106,7 @@ public with sharing class PW_GroupsDirectoryService implements PW_IGroupsDirecto
         view.leaderName = record.PW_Leader__r?.Name;
         view.accountId = record.PW_Account__c;
         view.memberCount = record.PW_Member_Count__c == null ? 0 : record.PW_Member_Count__c.intValue();
-        view.hoursThisYear = 0;
-        for (PW_Group_Member__c member : record.PW_Members__r) {
-            Decimal hours = member.PW_Contact__r?.PW_Hours_This_Year__c;
-            view.hoursThisYear += hours == null ? 0 : hours;
-        }
+        view.hoursThisYear = record.PW_Hours_This_Year__c == null ? 0 : record.PW_Hours_This_Year__c;
         return view;
     }
 }

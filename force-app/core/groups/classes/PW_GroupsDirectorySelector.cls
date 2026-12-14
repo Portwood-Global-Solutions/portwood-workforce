@@ -30,8 +30,8 @@ public inherited sharing class PW_GroupsDirectorySelector {
     }
 
     /**
-     * Active groups A to Z by name, after an anchor. Each group brings the members whose Contact has
-     * hours this year, so the hours add up without another query.
+     * Active groups A to Z by name, after an anchor. Each group brings its own Hours This Year (A35),
+     * so the page reads no Group Member rows.
      * @param anchor the group the page continues after, or null for the first page
      * @return at most 2000 groups
      */
@@ -48,11 +48,7 @@ public inherited sharing class PW_GroupsDirectorySelector {
                 PW_Leader__r.Name,
                 PW_Account__c,
                 PW_Member_Count__c,
-                (
-                    SELECT PW_Contact__r.PW_Hours_This_Year__c
-                    FROM PW_Members__r
-                    WHERE PW_Contact__r.PW_Hours_This_Year__c > 0
-                )
+                PW_Hours_This_Year__c
             FROM PW_Volunteer_Group__c
             WHERE
                 PW_Active__c = TRUE
@@ -83,11 +79,7 @@ public inherited sharing class PW_GroupsDirectorySelector {
                 PW_Leader__r.Name,
                 PW_Account__c,
                 PW_Member_Count__c,
-                (
-                    SELECT PW_Contact__r.PW_Hours_This_Year__c
-                    FROM PW_Members__r
-                    WHERE PW_Contact__r.PW_Hours_This_Year__c > 0
-                )
+                PW_Hours_This_Year__c
             FROM PW_Volunteer_Group__c
             WHERE
                 PW_Active__c = TRUE
@@ -118,11 +110,7 @@ public inherited sharing class PW_GroupsDirectorySelector {
                 PW_Leader__r.Name,
                 PW_Account__c,
                 PW_Member_Count__c,
-                (
-                    SELECT PW_Contact__r.PW_Hours_This_Year__c
-                    FROM PW_Members__r
-                    WHERE PW_Contact__r.PW_Hours_This_Year__c > 0
-                )
+                PW_Hours_This_Year__c
             FROM PW_Volunteer_Group__c
             WHERE
                 PW_Active__c = TRUE
@@ -155,7 +143,8 @@ public inherited sharing class PW_GroupsDirectorySelector {
     }
 
     /**
-     * Reads one group with all its members and their Contacts, as the running user sees it.
+     * Reads one group, with its Hours This Year, and all its members and their Contacts, as the running
+     * user sees it.
      * @param groupId the group
      * @return the group, or null when it is gone or hidden from the user
      */
@@ -168,6 +157,7 @@ public inherited sharing class PW_GroupsDirectorySelector {
                 PW_Leader__r.Name,
                 PW_Account__c,
                 PW_Member_Count__c,
+                PW_Hours_This_Year__c,
                 (
                     SELECT
                         Id,
@@ -176,8 +166,7 @@ public inherited sharing class PW_GroupsDirectorySelector {
                         PW_Contact__r.Name,
                         PW_Contact__r.FirstName,
                         PW_Contact__r.LastName,
-                        PW_Contact__r.Birthdate,
-                        PW_Contact__r.PW_Hours_This_Year__c
+                        PW_Contact__r.Birthdate
                     FROM PW_Members__r
                     ORDER BY CreatedDate ASC, Id ASC
                 )
