@@ -32,6 +32,12 @@ public inherited sharing class PW_ShiftChangeDto {
     public Integer capacity;
 
     /**
+     * A23: make the shifts drop-ins (true) or give them a limit again (false). Optional.
+     */
+    @AuraEnabled
+    public Boolean openEnded;
+
+    /**
      * Location id. Optional.
      */
     @AuraEnabled

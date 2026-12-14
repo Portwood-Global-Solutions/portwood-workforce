@@ -608,8 +608,7 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Hrs_Not_Your_Shift",
-      "PW_Error_Too_Many",
-      "PW_Error_Hrs_Hours_Too_High"
+      "PW_Error_Too_Many"
     ]
   },
   "Matching.acceptInvite": {

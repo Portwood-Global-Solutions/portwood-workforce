@@ -5,7 +5,7 @@ templates:
     when: A coordinator uses Fill a shift to ask chosen volunteers to take an open spot.
     sentBy: [Matching.inviteCandidates]
     optOut: news
-    merge: [shift, when, place, note, link]
+    merge: [shift, when, place, note, { name: inviteLink, secret: true }]
     subject: email.shiftInvite.subject
     body: email.shiftInvite.body
   PW_Shift_Invite_Taken:

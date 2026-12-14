@@ -77,7 +77,9 @@ global with sharing class PW_ConsoleMessagingResource {
 
     /**
      * The JSON body of Messaging.stopSend: stop a held bulk send (the red Stop sending button on
-     * Home).
+     * Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one
+     * in user mode (coordinators have View All; others only their own); its held Messages, which
+     * others may own, are then stopped in system mode.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Msg_Too_Late_To_Stop.
@@ -110,7 +112,12 @@ global with sharing class PW_ConsoleMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.listThreads: conversations for the Messages screen.
+     * The JSON body of Messaging.listThreads: conversations for the Messages screen. A23: Messages
+     * are never shared (shift leads, event staff, and safety officers see only what they sent). A
+     * caller with View All on Message reads every thread. A caller who may edit Messages but has no
+     * View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode
+     * (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those
+     * Contact Ids. Anyone else gets only the threads they wrote in.
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */
@@ -133,7 +140,10 @@ global with sharing class PW_ConsoleMessagingResource {
      * template, so the logged Message holds only the reply text, it is never held, and at the daily
      * limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the
      * reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated
-     * insert, and marking the thread's unread Inbound Messages Read only when there are any).
+     * insert, and marking the thread's unread Inbound Messages Read only when there are any). A25:
+     * marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode
+     * visibility read, because Messages are never shared and a coordinator cannot edit an Inbound
+     * Message they do not own.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

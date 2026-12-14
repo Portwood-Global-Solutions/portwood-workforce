@@ -312,7 +312,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "ImpactEntryInput": {
       "metricId": "a0PPW0001894411258",
@@ -338,6 +341,7 @@
     "IncidentDraft": {
       "shiftId": "a0PPW0002889133517",
       "eventId": "a0PPW0002202439377",
+      "locationId": "a0PPW0000310819166",
       "occurredAt": "2027-03-06T15:00:00.000Z",
       "kind": "Injury",
       "severity": "Low",
@@ -537,7 +541,7 @@
       "stepName": "Sample step name",
       "stepType": "Interview",
       "status": "Not Started",
-      "actionKey": "sample.key"
+      "actionKey": "attendInterview"
     },
     "MyWaitlistPlace": {
       "assignmentId": "a0PPW0003446720685",
@@ -899,6 +903,7 @@
       "capacity": 3,
       "filled": 3,
       "openSpots": 3,
+      "openEnded": true,
       "status": "Open",
       "visibility": "Same as Role",
       "locationId": "a0PPW0001813698846",
@@ -1164,6 +1169,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",
@@ -1512,7 +1518,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "Hours.listLedHoursForApproval": [
       {
@@ -2087,7 +2096,7 @@
         "stepName": "Sample step name",
         "stepType": "Interview",
         "status": "Not Started",
-        "actionKey": "sample.key"
+        "actionKey": "attendInterview"
       }
     ],
     "Setup.getPortalBranding": {

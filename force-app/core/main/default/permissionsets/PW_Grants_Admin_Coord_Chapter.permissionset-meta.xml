@@ -833,6 +833,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Shift_Pattern__c.PW_Open_Ended__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Shift_Pattern__c.PW_Skip_Dates__c</field>
         <readable>true</readable>
     </fieldPermissions>

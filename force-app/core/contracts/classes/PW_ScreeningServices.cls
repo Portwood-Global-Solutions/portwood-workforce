@@ -8,11 +8,14 @@
  * A plan covers one program or one role, never both. Enrolling someone never starts a background
  * check: a Background Check step waits for a Safety Officer, who starts the check from the
  * Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the
- * check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance
- * counts a step as done when its Screening Progress is Passed or Waived; it never reads background
- * check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c,
- * 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c)
- * per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email
+ * check clears. Only someone who may edit Background Checks (a describe check on
+ * PW_Background_Check__c: Safety Officers and admins) can decide a Background Check step. Clearance
+ * counts a step as done when its Screening Progress is Passed or Waived, or, for a Training step,
+ * when the person has a current Passed enrollment in the step's course (A23); it never reads
+ * background check records. Staff change Screening Progress others made through the A23 shares
+ * (CHP-010). Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14).
+ * The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per
+ * internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email
  * address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a
  * role.
  *
