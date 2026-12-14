@@ -179,9 +179,12 @@ private class PW_GroupsGroupsAbuseTest {
     @IsTest
     static void aLeaderWhoIsNotAnAdultIsNotMadeAGuardian() {
         Contact pam = volunteer('Pam Young', 50);
-        Contact tess = volunteer('Tess Young', 20);
-        tess.PW_Guardian__c = pam.Id;
-        update tess;
+        Contact tess = PW_TestDataFactory.contact()
+            .withAge(20)
+            .put('FirstName', 'Tess')
+            .put('LastName', 'Young')
+            .put('PW_Guardian__c', pam.Id)
+            .insertMany(1)[0];
         familyOf(tess);
         Contact teen = volunteer('Teo Lopez', 16);
         familyOf(teen);
@@ -272,19 +275,27 @@ private class PW_GroupsGroupsAbuseTest {
         hiddenLeader.kind = 'Community Group';
         hiddenLeader.leaderContactId = maria.Id;
         PW_GroupDraftDto hiddenGroup = new PW_GroupDraftDto();
-        hiddenGroup.name = 'Rivera Family';
+        hiddenGroup.name = 'South Crew';
         hiddenGroup.kind = 'Family';
-        hiddenGroup.groupId = rivera.Id;
+        hiddenGroup.groupId = fakeId(PW_Volunteer_Group__c.SObjectType);
+        Contact sam = volunteer('Sam South', 30);
+        PW_MemberInputDto samById = newcomer('Sam', 30, null);
+        samById.contactId = sam.Id;
         List<PW_MemberInputDto> ben = new List<PW_MemberInputDto>{ newcomer('Ben', 30, null) };
         Map<String, String> answers = new Map<String, String>();
-        // A coordinator with no share to the records an admin made sees neither the group nor Maria.
+        // Contacts with no Account are private to their owner, so a coordinator sees neither Maria nor
+        // Sam; a group that is gone looks the same as one sharing hides.
         System.runAs(PW_TestDataFactory.createUser(
             'Minimum Access - Salesforce',
             new List<String>{ 'PW_Coordinator' }
         )) {
             answers.put('saveGroup hidden leader', staffRefusal(null, hiddenLeader, null));
             answers.put('saveGroup hidden group', staffRefusal(null, hiddenGroup, null));
-            answers.put('addMembers hidden group', staffRefusal(rivera.Id, null, ben));
+            answers.put('addMembers hidden group', staffRefusal(hiddenGroup.groupId, null, ben));
+            answers.put(
+                'addMembers hidden Contact',
+                staffRefusal(rivera.Id, null, new List<PW_MemberInputDto>{ samById })
+            );
         }
         for (String attempt : answers.keySet()) {
             Assert.areEqual(NOT_FOUND, answers.get(attempt), attempt);
