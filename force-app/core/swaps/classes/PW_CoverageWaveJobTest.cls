@@ -111,4 +111,43 @@ private class PW_CoverageWaveJobTest {
             Assert.areEqual(1, requestsWaved(), 'The other request stays due for the next run');
         }
     }
+
+    @IsTest
+    static void wavesStillGoOutForAShiftThePortalHides() {
+        System.runAs(coordinator()) {
+            Id hiddenProgram = PW_TestDataFactoryPrograms.program().put('PW_Show_On_Portal__c', false).insertOne().Id;
+            Id hiddenRole = PW_TestDataFactoryPrograms.role()
+                .withProgram(hiddenProgram)
+                .put('PW_Visibility__c', 'Invite Only')
+                .insertOne()
+                .Id;
+            Datetime startsAt = Datetime.now().addDays(2);
+            Id shiftId = PW_TestDataFactoryScheduling.shift()
+                .withRole(hiddenRole)
+                .withStart(startsAt)
+                .withEnd(startsAt.addHours(1))
+                .withCapacity(3)
+                .insertOne()
+                .Id;
+            PW_TestDataFactoryScheduling.coverageRequest()
+                .withShift(shiftId)
+                .put('PW_Status__c', 'Open')
+                .put('PW_Spots_Needed__c', 1)
+                .put('PW_Waves_Sent__c', 1)
+                .put('PW_Last_Wave_At__c', Datetime.now().addHours(-2))
+                .insertOne();
+            PW_TestDataFactoryPeople.contact().withVolunteerStatus('Active').insertMany(5);
+
+            Test.startTest();
+            Integer waves = new PW_SwapsCoverageService().sendCoverageWaves(Datetime.now());
+            Test.stopTest();
+
+            Assert.areEqual(
+                1,
+                waves,
+                'A coordinator asked for cover, so the wave goes even though the portal hides it'
+            );
+            Assert.areEqual(1, requestsWaved(), 'Waves Sent 2');
+        }
+    }
 }
