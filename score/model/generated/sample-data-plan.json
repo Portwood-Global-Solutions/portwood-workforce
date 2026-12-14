@@ -2600,7 +2600,7 @@
           "unique": true,
           "rule": {
             "kind": "code",
-            "length": 8
+            "length": 12
           }
         },
         {

@@ -12,7 +12,11 @@ public interface PW_IHoursEntryService {
     /**
      * Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By
      * and Approved On set), and the people's totals are brought up to date through
-     * recalculateTotals. A date in the future answers PW_Error_Validation.
+     * recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past
+     * dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries
+     * already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High;
+     * every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29,
+     * D15).
      *
      * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.

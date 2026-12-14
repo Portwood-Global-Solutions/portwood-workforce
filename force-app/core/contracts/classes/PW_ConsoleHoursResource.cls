@@ -35,9 +35,12 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.applyRosterActions: staff check people in, out, or mark no-shows on a
      * roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable
-     * after the actions commit, at most 50 shifts a call.
+     * after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the
+     * daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours
+     * already there, the Assignment is still Completed, with Hours capped at what fits and Hours
+     * Status Pending for approval (PW_HoursRules, HRS-015).
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 5 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
      */
     public class ApplyRosterActionsCall implements PW_ContractSupport.Call {
@@ -76,9 +79,11 @@ global with sharing class PW_ConsoleHoursResource {
      * The JSON body of Hours.closeOutShift: staff close out a shift - who came, who left early,
      * no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the
      * shift, in the org's Default Time Zone; any other day is refused with
-     * PW_Error_Hrs_Shift_Not_Today.
+     * PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule
+     * as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours
+     * Status is Pending for approval (D15; PW_HoursRules, HRS-015).
      *
-     * Callers: staff. Budget: 5 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 6 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      */
     public class CloseOutShiftCall implements PW_ContractSupport.Call {
@@ -96,7 +101,11 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.logHours: staff log hours for one or more people. Staff-logged hours
      * are saved Approved (Approved By and Approved On set), and the people's totals are brought up
-     * to date through recalculateTotals. A date in the future answers PW_Error_Validation.
+     * to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28:
+     * hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time
+     * Entries already on that day (PW_HoursRules), are still refused with
+     * PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline)
+     * caps them instead (A29, D15).
      *
      * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.

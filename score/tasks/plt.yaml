@@ -87,7 +87,7 @@ cards:
       read) that writes writeRequiresMasterRead, and set it on Role Requirement''s Requirement field; (5) update
       the sharing notes in score/model/README.md. Org-wide defaults, View All, and Chapter Coordinator access stay
       as they are; admins keep Modify All. Chapters.recalculateSharing and shareChapterRecords keep the groups and
-      shares in step (CHP-007). PW_StaffSharingTest sets group membership itself, so it does not wait for CHP-007.'
+      shares in step (CHP-007). PW_StaffSharingTest sets group membership itself, so it does not wait for CHP-007. A29: the Background Check and Expense Claim reasons in (2) were not added; the planner added them to score/model/provider-slots.yaml, and CHP-010 shares those records.'
     score_slices:
       - score/model/README.md
       - score/model/programs.yaml#PW_Chapter__c
@@ -301,7 +301,7 @@ cards:
       PW_ShiftTriggerHandler and PW_ShiftDomain: a shift with no code gets 8 characters from an alphabet with no
       look-alikes (no 0, O, 1, I, or L), from Crypto, checked against existing codes in one query and drawn again
       on a clash; a code someone set is kept. One place covers every way a shift is made. Bypassable through
-      PW_Trigger_Setting__c like every Portwood trigger.'
+      PW_Trigger_Setting__c like every Portwood trigger. A29: PLT-010 replaces the clash check: codes are 12 characters, the trigger reads nothing (rule D16), and the Unique field refuses a clash.'
     score_slices:
       - score/model/scheduling.yaml#PW_Shift__c
     implements: []
@@ -327,13 +327,13 @@ cards:
         - Every new shift gets a check-in code
     test_plan:
       unit:
-        - a shift inserted with no code gets 8 characters from the alphabet; a code someone set is kept
+        - a shift inserted with no code gets 12 characters from the alphabet (PLT-010); a code someone set is kept
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - inserting 200 shifts gives 200 different codes with one query
+        - inserting 200 shifts gives 200 different codes with no query (PLT-010)
       negative:
-        - a drawn code that already exists is drawn again, so the insert never fails on the unique field
+        - a code that already exists is not drawn again; the Unique field refuses it with DUPLICATE_VALUE (PLT-010)
       guest: []
       blue_button: []
       regression:
@@ -461,6 +461,59 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PLT-010
+    title: 'Shift check-in codes: no query on insert'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A29: PLT-007's PW_ShiftDomain read the existing codes in one query on every Shift insert, which put
+      copyShifts over its budget. Rule D16: a before-insert trigger on a high-volume object costs 0 SOQL. Make
+      PW_ShiftDomain do no uniqueness read: a shift with no code gets a random code of 12 characters (at least 10)
+      from Crypto, from the alphabet with no look-alikes (no 0, O, 1, I, or L), all different within the save. The
+      Unique field PW_Shift__c.PW_Check_In_Ref__c refuses the practically impossible clash (31 to the 12th power
+      codes) with DUPLICATE_VALUE, and the trigger never draws again. A code someone set is kept. The KSK follow-up
+      builder made it as 50f7ef08 on the PLT-007 branch. A follow-up of PLT-007, in its files."
+    score_slices:
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements: []
+    consumes: []
+    follows:
+      - PLT-007
+    files:
+      - force-app/core/main/default/classes/PW_ShiftDomain.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ShiftDomainTest.cls
+      - force-app/core/main/default/classes/PW_ShiftTriggerHandlerTest.cls
+      - tests/regression/api/plt/PLT-010.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_ShiftTriggerHandler.cls
+      - force-app/core/main/default/classes/PW_TriggerHandler.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-007
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - A new shift's check-in code costs no query
+        - A check-in code already in use fails the save, with no retry
+    test_plan:
+      unit:
+        - a shift saved with no code gets 12 characters from the alphabet; a code someone set is kept
+        - the Shift trigger runs no SOQL query
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - inserting 200 shifts gives 200 different 12-character codes with no query in the trigger
+      negative:
+        - a shift saved with a code another shift has fails with DUPLICATE_VALUE and is not given another code
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -485,6 +538,7 @@ cards:
       - PLT-007
       - PLT-008
       - PLT-009
+      - PLT-010
     files: []
     test_files: []
     read_only:
@@ -498,6 +552,7 @@ cards:
       - PLT-007
       - PLT-008
       - PLT-009
+      - PLT-010
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -513,6 +568,7 @@ cards:
         - 'PLT-007: tests written apart from the code (PW_ShiftTriggerHandlerTest.cls, PW_ShiftDomainTest.cls); regression scripts tests/regression/api/plt/PLT-007.spec.ts pass every scenario, with no fixme'
         - 'PLT-008: regression scripts tests/regression/api/plt/PLT-008.spec.ts pass every scenario, with no fixme'
         - 'PLT-009: tests written apart from the code (PW_PdfDocumentProviderTest.cls, PW_DocumentPageControllerTest.cls); regression scripts tests/regression/api/plt/PLT-009.spec.ts pass every scenario, with no fixme'
+        - 'PLT-010: tests written apart from the code (PW_ShiftDomainTest.cls, PW_ShiftTriggerHandlerTest.cls); regression scripts tests/regression/api/plt/PLT-010.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -521,4 +577,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3200
+      changed_lines: 3600

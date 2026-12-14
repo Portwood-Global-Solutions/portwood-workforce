@@ -24,7 +24,7 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Fixed, verified (Apex): capped at 4,800 code checks a day for the org; trade-off in note R8 |
 | RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Fixed, verified (live + Apex) |
 | RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Open |
-| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them |
+| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them. A29: MSG-013 enforces in code that only PortalIdentity sends urgent mail |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
 
@@ -329,6 +329,15 @@ address in the person's language. `npm run contracts:validate` checks each templ
 who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
 scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
 secrets reach only the email").
+
+**Follow-up (A29).** The rule that only PortalIdentity sends urgent mail was checked only in the score
+(each template's `sentBy`), so any service could still pass an urgent template to `sendTemplated` and skip
+a person's opt-out and quiet hours. Now `sendTemplated` refuses an urgent template (its row fails with
+`PW_Error_Validation`), urgent mail goes only through the static `PW_MessagingSendsService.sendUrgent`,
+and the custom Code Analyzer rule `PW_UrgentMailOnlyFromIdentity` fails a scan that finds a call to it
+outside `force-app/core/identity` (and Messaging's sends service and its tests). MSG-013 builds it, IDN-008
+sends the address-change mail through it, and the scenario "Urgent mail goes only through sendUrgent"
+checks it.
 
 ## Attacks that held
 
