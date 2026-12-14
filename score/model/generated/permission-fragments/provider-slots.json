@@ -304,6 +304,11 @@
           "editable": false
         },
         {
+          "field": "PW_Provider_Outbox__c.PW_Kind__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Provider_Outbox__c.PW_Payload_Json__c",
           "readable": true,
           "editable": false

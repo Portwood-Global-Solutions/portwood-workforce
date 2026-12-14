@@ -256,7 +256,7 @@ export interface ApplicationAnswerRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. */
+/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. A39 (as RT-21): no person, and not the site guest, has Create on it, so the application saves an Outgoing Provider Request with Kind Application Submitted and publishOutboxEvents publishes this event as the Automated Process user. */
 export interface ApplicationSubmittedEvent {
   /** Application ID. The application submitted. */
   PW_Record_Id__c: string | null;
@@ -323,7 +323,7 @@ export interface ApplicationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. */
+/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. A39: people have Read only, so a publish from a volunteer's or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface AssignmentChangedEvent {
   /** Assignment ID. The assignment that changed. */
   PW_Record_Id__c: string | null;
@@ -2277,7 +2277,15 @@ export interface ProviderAdapterMetadata {
   PW_Description__c: string | null;
 }
 
-/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. */
+/** Kind values on Outgoing Provider Request (PW_Provider_Outbox__c.PW_Kind__c). */
+export const PROVIDER_OUTBOX_KIND_VALUES = [
+  "Provider Request",
+  "Application Submitted",
+] as const;
+/** One Kind value on Outgoing Provider Request. */
+export type ProviderOutboxKind = (typeof PROVIDER_OUTBOX_KIND_VALUES)[number];
+
+/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. A39: it also carries the Portwood events no person may publish (Kind): an application saves a row with Kind Application Submitted, and publishOutboxEvents publishes PW_Application_Submitted__e from the same trigger, so one Change Data Capture entity serves both. */
 export interface ProviderOutboxRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -2285,6 +2293,8 @@ export interface ProviderOutboxRecord {
   Name: string;
   /** Owner. */
   OwnerId: SalesforceId;
+  /** Kind. What the row sends. A Provider Request goes to the slot's adapter, signed. Application Submitted publishes that event (A39). */
+  PW_Kind__c: ProviderOutboxKind | null;
   /** Slot. Background Check, Payment, Donation, or Stipend. */
   PW_Slot__c: string | null;
   /** Adapter Name. The adapter that was active for the slot when the request was saved. */
@@ -3687,7 +3697,7 @@ export interface WaiverAcceptanceRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. */
+/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. A39: people have Read only, so a publish from a volunteer's, a kiosk's, or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface WaiverAcceptedEvent {
   /** Waiver Signature ID. The waiver signature saved. */
   PW_Record_Id__c: string | null;

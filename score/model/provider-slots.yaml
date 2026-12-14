@@ -626,7 +626,10 @@ objects:
     description: >-
       A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its
       change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it
-      into a signed PW_Provider_Request__e, so no person needs Create on the event.
+      into a signed PW_Provider_Request__e, so no person needs Create on the event. A39: it also carries the
+      Portwood events no person may publish (Kind): an application saves a row with Kind Application Submitted,
+      and publishOutboxEvents publishes PW_Application_Submitted__e from the same trigger, so one Change Data
+      Capture entity serves both.
     name: { type: AutoNumber, label: Request Number, format: 'PRQ-{0000000}' }
     sharing: Private
     access:
@@ -636,6 +639,14 @@ objects:
     # No sample records: only Portwood Apex makes these, and a seeded one would be sent.
     sample: { count: 0, fixtures: 1 }
     fields:
+      PW_Kind__c:
+        type: Picklist
+        label: Kind
+        values: [Provider Request, Application Submitted]
+        default: Provider Request
+        systemManaged: true
+        help: What the row sends. A Provider Request goes to the slot's adapter, signed. Application Submitted publishes that event (A39).
+        sample: { kind: const, value: Provider Request }
       PW_Slot__c:
         type: Text(40)
         label: Slot

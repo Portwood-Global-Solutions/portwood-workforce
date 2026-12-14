@@ -35,6 +35,7 @@ parts:
   Payments: Checkout requests and payment results for paid registrations.
   Requests: Send saved provider requests, signed, from the outbox change-event trigger as the Automated Process user (A22, A32, A33).
   Stipends: Expense claims, payout batches, and payout results.
+  Outbox: Portwood events no person may publish, saved to the outbox and published from its change-event trigger as the Automated Process user (A39).
 
 objects:
   Contact: Contact
@@ -50,6 +51,7 @@ objects:
   Payout: PW_Payout__c
   ContentVersion: ContentVersion
   ProviderRequest: PW_Provider_Request__e
+  ApplicationSubmitted: PW_Application_Submitted__e
   ProviderOutbox: PW_Provider_Outbox__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
   Message: PW_Message__c
@@ -392,7 +394,7 @@ operations:
       on PW_Provider_Outbox__ChangeEvent (created and updated rows), which runs as the Automated Process user;
       a scratch-org probe showed that user may publish the event with no permission set, while a flow's
       scheduled path runs as the person who saved the row and cannot. Runs in PW_ProviderSlotsRequestsSystem.
-      Answers how many were sent.
+      Answers how many were sent. A39: it takes only rows with Kind Provider Request; the handler gives the same Ids to publishOutboxEvents, which publishes the rows of other kinds.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -413,7 +415,7 @@ operations:
       hour until the request is sent, so requests saved before an admin turns on Change Data Capture for the
       outbox go out once it is on; the fifth attempt is logged once in PW_ErrorLog for an admin, and Set up
       Portwood's ProviderRequests step reads Send Attempts to tell that Change Data Capture is off. Answers
-      how many it touched.
+      how many it touched. A39: rows of every Kind, so an Application Submitted row waiting for Change Data Capture goes out the same way.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -624,6 +626,29 @@ operations:
     reads: [Payout, PayoutBatch, ExpenseClaim, Assignment]
     writes: [Payout, PayoutBatch, ExpenseClaim, Assignment, Message]
     budget: { soql: 3, dml: 5, cpuMs: 1500 }
+
+  publishOutboxEvents:
+    part: Outbox
+    summary: >-
+      A39 (as RT-21): publish the Portwood events saved to the outbox. Each given Outgoing Provider Request with
+      Kind Application Submitted and Sent On blank becomes one PW_Application_Submitted__e (Application ID is
+      the row's Record ID; Person ID and Form ID come from its details), and Sent On is set. A row already sent
+      is skipped, so a second change event never publishes twice; a refused publish leaves its row unsent for
+      the hourly retry and is logged once in PW_ErrorLog. PW_ProviderOutboxChangeHandler calls it with the same
+      Ids it gives publishProviderRequests, from the change-event trigger that runs as the Automated Process
+      user, who may publish with no permission set; no person, and not the site guest, gets Create on the
+      event. PW_OutboxEvents.queue is the one helper that saves such rows, in system mode. Answers how many
+      were published.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      requestIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [ProviderOutbox]
+    writes: [ProviderOutbox]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 1, dml: 2, cpuMs: 1000 }
 
 jobs:
   PW_ProviderRequestJob: { schedule: 'hourly', calls: retryProviderRequests, batchSize: 200 }

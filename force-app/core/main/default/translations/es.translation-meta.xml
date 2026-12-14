@@ -222,7 +222,7 @@
         <name>PW_Email_Address_Changed_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {link} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.</label>
+        <label>Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {loginLink} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.</label>
         <name>PW_Email_Application_Approved_Body</name>
     </customLabels>
     <customLabels>
@@ -936,6 +936,14 @@
     <customLabels>
         <label>Di por qué dices que no. Lo usamos para avisarles con amabilidad.</label>
         <name>PW_Error_Int_Needs_Reason</name>
+    </customLabels>
+    <customLabels>
+        <label>Elige una dirección de envío en Portwood Settings. Así los formularios pueden decir que sí solos.</label>
+        <name>PW_Error_Int_No_Sender</name>
+    </customLabels>
+    <customLabels>
+        <label>Este formulario no dice que sí por sí solo. Lo decide el personal.</label>
+        <name>PW_Error_Int_Not_Auto_Approve</name>
     </customLabels>
     <customLabels>
         <label>Responde todas las preguntas marcadas como obligatorias.</label>

@@ -1795,3 +1795,13 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens "PB-7" and approves it using only the keyboard
     Then every control is reachable with visible focus, the list of 200 payouts stays usable, and axe finds no WCAG 2.1 AA violations
+
+  @card:PRV-019 @api @op:ProviderSlots.publishOutboxEvents @system @security
+  Scenario: A Portwood event saved to the outbox is published by the Automated Process user
+    Given Change Data Capture is on for Outgoing Provider Request (PW_Provider_Outbox__c)
+    And no Portwood permission set, and not the site guest, has Create on "Application Submitted" (PW_Application_Submitted__e)
+    When PW_OutboxEvents saves an Outgoing Provider Request with Kind "Application Submitted" for Application "APP-1"
+    Then within a minute one "Application Submitted" event for "APP-1" is published, and its CreatedById is the Automated Process user
+    And the row has Sent On set, and no Provider Request event (PW_Provider_Request__e) is published for it
+    When the row changes again
+    Then no second event is published
