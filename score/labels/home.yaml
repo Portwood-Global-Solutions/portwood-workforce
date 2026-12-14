@@ -1,0 +1,88 @@
+# Strings for the Console Home to-do list (score/screens/home.yaml). Owner: INS-004.
+
+home.todos.title:
+  en: What needs you today
+  es: Lo que te necesita hoy
+  es_review: true
+  description: Title of the to-do card on the Console Home page.
+home.todos.caption:
+  en: Things waiting for you
+  es: Cosas que te esperan
+  es_review: true
+  description: Caption of the to-do table, read by screen readers.
+home.todos.column.task:
+  en: What to do
+  es: Qué hacer
+  es_review: true
+  description: Column heading for the task name in the to-do table.
+home.todos.column.count:
+  en: How many
+  es: Cuántos
+  es_review: true
+  description: Column heading for how many items wait in each task.
+home.todos.empty:
+  en: You are all caught up.
+  es: Estás al día.
+  es_review: true
+  description: Shown when nothing is waiting on the to-do list.
+home.todos.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Which page of the to-do list is on show. {page} and {pages} are numbers.
+home.todos.previous:
+  en: Back
+  es: Atrás
+  es_review: true
+  description: Shows the previous page of the to-do list.
+home.todos.next:
+  en: More
+  es: Más
+  es_review: true
+  description: Shows the next page of the to-do list.
+
+insights.todo.applicationsToReview:
+  en: Applications to review
+  es: Solicitudes por revisar
+  es_review: true
+  description: To-do line for new applications waiting for a decision.
+insights.todo.hoursToApprove:
+  en: Hours to approve
+  es: Horas por aprobar
+  es_review: true
+  description: To-do line for hours waiting for approval.
+insights.todo.swapsToApprove:
+  en: Shift swaps to approve
+  es: Cambios de turno por aprobar
+  es_review: true
+  description: To-do line for shift swaps waiting for approval.
+insights.todo.shiftsShort:
+  en: Shifts that need people
+  es: Turnos que necesitan gente
+  es_review: true
+  description: To-do line for shifts in the next few days with open spots.
+insights.todo.incidentsOpen:
+  en: Open incidents
+  es: Incidentes abiertos
+  es_review: true
+  description: To-do line for incidents that are not closed.
+insights.todo.checksToReview:
+  en: Background checks to review
+  es: Verificaciones de antecedentes por revisar
+  es_review: true
+  description: To-do line for background checks that need a person to look.
+insights.todo.waiversExpiring:
+  en: Waivers ending soon
+  es: Exenciones que vencen pronto
+  es_review: true
+  description: To-do line for signed waivers that expire soon.
+insights.todo.heldMessages:
+  en: Messages on hold
+  es: Mensajes en espera
+  es_review: true
+  description: To-do line for bulk messages waiting to be sent.
+insights.todo.unfinishedWizards:
+  en: Tasks you did not finish
+  es: Tareas que no terminaste
+  es_review: true
+  description: To-do line for wizards you stopped and saved.

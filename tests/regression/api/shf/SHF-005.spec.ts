@@ -15,7 +15,7 @@ test.describe('SHF-005 Plan a recurring schedule', () => {
             // Given an Active program "Food Rescue" with Role "Sorter" at "Main Warehouse"
             // And a coordinator has the Console open on New Schedule
             //   """
-            //   {{org}}/lightning/n/PW_Console#/schedules/new
+            //   {{org}}/app/c__PW_Console#/schedules/new
             //   """
             // When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
             // Then the Role step offered only the roles of "Food Rescue", from the program list

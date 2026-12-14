@@ -1,0 +1,20 @@
+.pw-schedule-preview__list {
+  list-style: none;
+  padding: 0;
+  margin: var(--pw-space-3) 0;
+  display: grid;
+  gap: var(--pw-space-2);
+}
+
+.pw-schedule-preview__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-schedule-preview__pages {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+}

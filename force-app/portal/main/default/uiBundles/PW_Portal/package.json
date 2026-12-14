@@ -24,6 +24,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "jsqr": "1.4.0",
+    "lean-qr": "2.7.4",
     "lucide-react": "^0.562.0",
     "radix-ui": "^1.4.3",
     "react": "^19.2.0",

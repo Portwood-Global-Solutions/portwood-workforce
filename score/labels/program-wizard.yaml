@@ -1,0 +1,285 @@
+# Strings of the New program wizard and the Programs list (card SHF-004, screen program-wizard).
+# Format: score/labels/README.md.
+
+programs.list.title:
+  en: Programs
+  es: Programas
+  es_review: true
+  description: Heading of the Programs list.
+
+programs.list.intro:
+  en: Each program holds the roles people sign up for.
+  es: Cada programa tiene los puestos a los que se inscribe la gente.
+  es_review: true
+  description: Line under the Programs heading.
+
+programs.list.new:
+  en: New program
+  es: Nuevo programa
+  es_review: true
+  description: Blue button that starts the New program wizard.
+
+programs.list.caption:
+  en: Your programs, by name
+  es: Tus programas, por nombre
+  es_review: true
+  description: Caption of the Programs table.
+
+programs.list.empty:
+  en: You have no programs yet.
+  es: Todavía no tienes programas.
+  es_review: true
+  description: The Programs list has no rows.
+
+programs.list.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Column header for the program name.
+
+programs.list.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: Column header for the program status.
+
+programs.list.roles:
+  en: Roles
+  es: Puestos
+  es_review: true
+  description: Column header for the number of roles.
+
+programs.list.shifts:
+  en: Shifts ahead
+  es: Turnos por venir
+  es_review: true
+  description: Column header for upcoming shifts.
+
+programs.list.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where you are in the paged Programs list.
+
+programs.list.previous:
+  en: Earlier page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the page before.
+
+programs.list.next:
+  en: Later page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the page after.
+
+programs.status.draft:
+  en: Draft
+  es: Borrador
+  es_review: true
+  description: Program status Draft.
+
+programs.status.active:
+  en: Active
+  es: Activo
+  es_review: true
+  description: Program status Active.
+
+programs.status.paused:
+  en: Paused
+  es: En pausa
+  es_review: true
+  description: Program status Paused.
+
+programs.status.closed:
+  en: Closed
+  es: Cerrado
+  es_review: true
+  description: Program status Closed.
+
+programs.wizard.title:
+  en: New program
+  es: Nuevo programa
+  es_review: true
+  description: Title of the New program wizard.
+
+programs.wizard.name.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Short step name in the progress list.
+
+programs.wizard.name.question:
+  en: What is the program called?
+  es: ¿Cómo se llama el programa?
+  es_review: true
+  description: Question on the name step.
+
+programs.wizard.name.hint:
+  en: Use the name people know, like Food Rescue.
+  es: Usa el nombre que la gente conoce, como Rescate de Comida.
+  es_review: true
+  description: Hint on the name step.
+
+programs.wizard.name.field:
+  en: Program name
+  es: Nombre del programa
+  es_review: true
+  description: Label of the program name box.
+
+programs.wizard.name.taken:
+  en: You already have a program with this name. Pick another name.
+  es: Ya tienes un programa con este nombre. Elige otro nombre.
+  es_review: true
+  description: The name matches a program that exists.
+
+programs.wizard.roles.name:
+  en: Roles
+  es: Puestos
+  es_review: true
+  description: Short step name in the progress list.
+
+programs.wizard.roles.question:
+  en: What jobs can people sign up for?
+  es: ¿En qué trabajos se puede inscribir la gente?
+  es_review: true
+  description: Question on the roles step.
+
+programs.wizard.roles.hint:
+  en: Put each role on its own line, like Sorter or Driver.
+  es: Pon cada puesto en su propia línea, como Clasificador o Chofer.
+  es_review: true
+  description: Hint on the roles step.
+
+programs.wizard.roles.field:
+  en: Roles, one on each line
+  es: Puestos, uno en cada línea
+  es_review: true
+  description: Label of the roles box.
+
+programs.wizard.roles.tooLong:
+  en: Keep each role name to 80 letters or fewer.
+  es: Usa 80 letras o menos en cada nombre de puesto.
+  es_review: true
+  description: A role name is too long.
+
+programs.wizard.hours.name:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Short step name in the progress list.
+
+programs.wizard.hours.question:
+  en: Who says the hours are right?
+  es: ¿Quién confirma que las horas están bien?
+  es_review: true
+  description: Question on the hours approval step.
+
+programs.wizard.hours.hint:
+  en: Most groups keep the usual setting.
+  es: La mayoría de los grupos dejan la opción de siempre.
+  es_review: true
+  description: Hint on the hours approval step.
+
+programs.wizard.hours.field:
+  en: Who approves hours
+  es: Quién aprueba las horas
+  es_review: true
+  description: Label of the hours approval choices.
+
+programs.wizard.hours.orgDefault:
+  en: The usual setting
+  es: La opción de siempre
+  es_review: true
+  description: Hours approval follows Portwood Settings.
+
+programs.wizard.hours.orgDefaultHint:
+  en: Follow what your admin set for everyone.
+  es: Sigue lo que tu admin eligió para todos.
+  es_review: true
+  description: Hint for the usual hours setting.
+
+programs.wizard.hours.automatic:
+  en: No one, they count right away
+  es: Nadie, cuentan de inmediato
+  es_review: true
+  description: Hours are approved with no check.
+
+programs.wizard.hours.automaticHint:
+  en: Good when you trust the sign-in times.
+  es: Sirve cuando confías en las horas de entrada.
+  es_review: true
+  description: Hint for automatic hours approval.
+
+programs.wizard.hours.coordinator:
+  en: A coordinator
+  es: Un coordinador
+  es_review: true
+  description: A coordinator approves hours.
+
+programs.wizard.hours.coordinatorHint:
+  en: Staff check hours before they count.
+  es: El personal revisa las horas antes de que cuenten.
+  es_review: true
+  description: Hint for coordinator hours approval.
+
+programs.wizard.hours.lead:
+  en: The shift lead
+  es: El líder del turno
+  es_review: true
+  description: The shift lead approves hours.
+
+programs.wizard.hours.leadHint:
+  en: The lead on each shift checks the hours.
+  es: El líder de cada turno revisa las horas.
+  es_review: true
+  description: Hint for shift lead hours approval.
+
+programs.wizard.review.name:
+  en: The program is called {name}.
+  es: El programa se llama {name}.
+  es_review: true
+  description: Review sentence with the program name.
+
+programs.wizard.review.roles:
+  plural:
+    one: { en: 'It has 1 role: {roles}.', es: 'Tiene 1 puesto: {roles}.' }
+    other: { en: 'It has {count} roles: {roles}.', es: 'Tiene {count} puestos: {roles}.' }
+  es_review: true
+  description: Review sentence with the roles.
+
+programs.wizard.review.hours:
+  en: 'Hours are checked by: {who}.'
+  es: 'Revisa las horas: {who}.'
+  es_review: true
+  description: Review sentence with who approves hours.
+
+programs.wizard.done:
+  en: '{name} is ready. Now you can plan its shifts.'
+  es: '{name} está listo. Ahora puedes planear sus turnos.'
+  es_review: true
+  description: Message after the program is published.
+
+programs.wizard.next.schedule:
+  en: Plan a schedule
+  es: Planear un horario
+  es_review: true
+  description: Button after Publish that starts the schedule wizard.
+
+programs.wizard.next.list:
+  en: See all programs
+  es: Ver todos los programas
+  es_review: true
+  description: Button after Publish that opens the Programs list.
+
+programs.wizard.stopped:
+  en: Saved as a draft. You can finish it later.
+  es: Se guardó como borrador. Puedes terminarlo después.
+  es_review: true
+  description: Toast after Stop saves the program as a draft.
+
+programs.menu.new:
+  en: Start a new program
+  es: Empezar un programa nuevo
+  es_review: true
+  description: Menu and Home entry for the New program wizard.
