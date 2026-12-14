@@ -15,20 +15,31 @@ public inherited sharing class PW_GroupsGroupsPlan {
     private final List<PW_Group_Member__c> members = new List<PW_Group_Member__c>();
     private Id householdId;
     private Id guardianForNewMinors;
+    private Boolean portal = false;
 
     /**
      * Starts a plan for a group.
      * @param target the group, with its members
      */
     public PW_GroupsGroupsPlan(PW_Volunteer_Group__c target) {
+        this(target, target.PW_Members__r);
+    }
+
+    /**
+     * Starts a plan for a group whose members were read apart: only those the call needs (A46).
+     * @param target the group
+     * @param existing its members among the people the call names and their guardians
+     */
+    public PW_GroupsGroupsPlan(PW_Volunteer_Group__c target, List<PW_Group_Member__c> existing) {
         this.target = target;
-        for (PW_Group_Member__c member : target.PW_Members__r) {
+        for (PW_Group_Member__c member : existing) {
             existingByContact.put(member.PW_Contact__c, member);
         }
     }
 
     /**
      * Puts new Contacts in a household and makes someone the guardian of new minors (portal calls).
+     * In the portal an existing person with no Birthdate whose Guardian is set counts as a minor.
      * @param householdId the household Account new Contacts join, or null
      * @param guardianId the guardian new minors get, or null
      * @return this plan
@@ -36,6 +47,7 @@ public inherited sharing class PW_GroupsGroupsPlan {
     public PW_GroupsGroupsPlan forNewPeople(Id householdId, Id guardianId) {
         this.householdId = householdId;
         this.guardianForNewMinors = guardianId;
+        this.portal = true;
         return this;
     }
 
@@ -166,7 +178,10 @@ public inherited sharing class PW_GroupsGroupsPlan {
     }
 
     private Boolean isMinorAt(Integer i) {
-        return inputs[i].role == PW_GroupsGroupsRules.ROLE_MINOR || PW_GroupsGroupsRules.isMinor(people[i].Birthdate);
+        Boolean ward = portal && PW_GroupsGroupsPortalRules.isWardWithNoBirthdate(people[i]);
+        return ward ||
+            inputs[i].role == PW_GroupsGroupsRules.ROLE_MINOR ||
+            PW_GroupsGroupsRules.isMinor(people[i].Birthdate);
     }
 
     // Sets the household only when there is one, so a user mode insert never writes Account Id blank.
