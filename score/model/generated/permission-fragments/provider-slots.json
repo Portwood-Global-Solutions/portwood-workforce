@@ -194,6 +194,11 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
@@ -484,6 +489,11 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payout_Batch__c.PW_Approved_By__c",
           "readable": true,
           "editable": true
@@ -665,6 +675,11 @@
           "field": "PW_Payment__c.PW_Request_Id__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
         }
       ],
       "objectPermissions": [
@@ -790,6 +805,11 @@
         },
         {
           "field": "PW_Payment__c.PW_Request_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
           "readable": true,
           "editable": false
         },
@@ -1036,6 +1056,11 @@
         },
         {
           "field": "PW_Payment__c.PW_Request_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
           "readable": true,
           "editable": false
         },

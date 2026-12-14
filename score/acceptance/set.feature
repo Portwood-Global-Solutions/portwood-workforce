@@ -365,7 +365,7 @@ Feature: Setup
     When the admin asks for the "Frame" snippet
     Then the call is refused with "PW_Error_Set_Site_Missing"
 
-  @card:SET-002 @api @op:Setup.getSettingsSaveStatus
+  @card:SET-012 @api @op:Setup.getSettingsSaveStatus
   Scenario: A settings save says when it is saved or why it failed
     Given an admin who saved a setting change and got a deploymentId
     When the admin asks for the save's status

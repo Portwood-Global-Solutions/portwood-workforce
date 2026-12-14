@@ -20,6 +20,8 @@ global with sharing class PW_ConsoleImportResource {
         'runTrial' => RunTrialCall.class,
         'runImport' => RunImportCall.class,
         'undoImport' => UndoImportCall.class,
+        'getImportBatch' => GetImportBatchCall.class,
+        'openStagedBatch' => OpenStagedBatchCall.class,
         'detectV4s' => DetectV4sCall.class,
         'stageV4sMigration' => StageV4sMigrationCall.class
     };
@@ -34,10 +36,13 @@ global with sharing class PW_ConsoleImportResource {
 
     /**
      * The JSON body of Import.stageFile: read a spreadsheet, guess the column matches, and count
-     * likely duplicates.
+     * likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold
+     * at most 5,000 rows; a readable file with more rows is refused with
+     * PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages
+     * within this budget.
      *
      * Callers: staff. Budget: 3 SOQL, 3 DML, 9000 ms CPU, 10000 KB heap. Errors:
-     * PW_Error_Mig_Bad_File, PW_Error_Validation.
+     * PW_Error_Mig_Bad_File, PW_Error_Mig_Too_Many_Rows, PW_Error_Validation.
      */
     public class StageFileCall implements PW_ContractSupport.Call {
         public PW_ImportFileDto upload;
@@ -70,9 +75,11 @@ global with sharing class PW_ConsoleImportResource {
     }
 
     /**
-     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them.
+     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them. With
+     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
+     * here (A21).
      *
-     * Callers: staff. Budget: 8 SOQL, 6 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 12 SOQL, 8 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class RunTrialCall implements PW_ContractSupport.Call {
         public Id batchId;
@@ -122,6 +129,47 @@ global with sharing class PW_ConsoleImportResource {
          */
         public Object call() {
             return PW_ImportServices.sheets().undoImport(batchId);
+        }
+    }
+
+    /**
+     * The JSON body of Import.getImportBatch: how far one batch has got (A26): the import wizard
+     * asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the
+     * counts when the batch is Completed or Failed.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     */
+    public class GetImportBatchCall implements PW_ContractSupport.Call {
+        public Id batchId;
+
+        /**
+         * Calls Import.getImportBatch.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ImportServices.sheets().getImportBatch(batchId);
+        }
+    }
+
+    /**
+     * The JSON body of Import.openStagedBatch: open a batch that was staged and not yet run, so the
+     * import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move
+     * screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at
+     * Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that
+     * is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Mig_Already_Run.
+     */
+    public class OpenStagedBatchCall implements PW_ContractSupport.Call {
+        public Id batchId;
+
+        /**
+         * Calls Import.openStagedBatch.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ImportServices.sheets().openStagedBatch(batchId);
         }
     }
 

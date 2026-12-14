@@ -4,7 +4,7 @@
     <fullName>PW_Daily_Hours_Limit__c</fullName>
     <defaultValue>12</defaultValue>
     <fieldManageability>SubscriberControlled</fieldManageability>
-    <inlineHelpText>Hours for one person on one day above this are refused as a likely mistake.</inlineHelpText>
+    <inlineHelpText>Hours for one person on one day above this are refused as a likely mistake. A kiosk check-out keeps what fits and leaves it for approval.</inlineHelpText>
     <label>Most Hours in a Day</label>
     <precision>2</precision>
     <scale>0</scale>

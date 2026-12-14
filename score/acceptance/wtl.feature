@@ -336,7 +336,7 @@ Feature: Waitlist
     And a full Shift "Saturday Food Sort" with Ana Ruiz, Ben Cole, and Cara Diaz waitlisted at positions 1, 2, and 3
     When the coordinator opens the "Saturday Food Sort" Shift record
       """
-      {{org}}/lightning/o/PW_Shift__c/list, then the record; component pwWaitlistCard
+      {{org}}/lightning/o/PW_Shift__c/list, then the record; component pwWaitlist
       """
     Then the Waitlist card lists Ana, Ben, and Cara in that order, each with their position
 
