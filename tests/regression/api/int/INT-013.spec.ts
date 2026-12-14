@@ -37,6 +37,18 @@ test.describe('INT-013 Intake: the public form takes only document and picture f
         }
     );
     test.fixme(
+        'A question mapped to a field answers may not fill costs known and new emails the same work @card:INT-013',
+        { tag: '@api' },
+        async () => {
+            // Given the form "Volunteer With Us" has a Text question "Notes" mapped to a Contact field answers may not fill
+            // And a Contact "Ava Reed" with email "ava.reed@example.org"
+            // When the site guest applies once as Ava and once as "New Person" with email "new.person@example.org", with the same answers
+            // Then both answers are the usual thank-you
+            // And both requests make the same queries, DML statements, and DML rows
+            // And each request logged one WARNING entry for the "Notes" question, and neither copied its answer to a Contact
+        }
+    );
+    test.fixme(
         'An application that fails before the email match says it did not go through @card:INT-013',
         { tag: '@api' },
         async () => {

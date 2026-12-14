@@ -1481,6 +1481,15 @@ Feature: Application forms, applications, and review
     When the site guest answers that question with a file and no text
     Then the answer is "PW_Error_Validation", and nothing is saved
 
+  @card:INT-013 @api @op:Intake.submitApplication @public @security
+  Scenario: A question mapped to a field answers may not fill costs known and new emails the same work
+    Given the form "Volunteer With Us" has a Text question "Notes" mapped to a Contact field answers may not fill
+    And a Contact "Ava Reed" with email "ava.reed@example.org"
+    When the site guest applies once as Ava and once as "New Person" with email "new.person@example.org", with the same answers
+    Then both answers are the usual thank-you
+    And both requests make the same queries, DML statements, and DML rows
+    And each request logged one WARNING entry for the "Notes" question, and neither copied its answer to a Contact
+
   @card:INT-013 @api @op:Intake.submitApplication @public @negative @security
   Scenario: An application that fails before the email match says it did not go through
     Given the form "Volunteer With Us" is active
