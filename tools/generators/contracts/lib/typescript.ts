@@ -867,6 +867,11 @@ function sampleDatetime(field: Field): string {
     return /(end|expire|until|due|out)/i.test(field.name) ? '2027-03-06T18:00:00.000Z' : '2027-03-06T15:00:00.000Z';
 }
 
+/** A ratio declared "from 0 to 1" gets a sample in that range, so mocks never show 1,250 percent. */
+function sampleDecimal(field: Field): number {
+    return /\bfrom 0 to 1\b/i.test(field.description ?? '') ? 0.8 : 12.5;
+}
+
 /**
  * A fixed sample value. `owner` names the type (or service) the field belongs to, for stable Ids;
  * `stack` holds the types being built, so a type that contains itself gets null or an empty list.
@@ -886,7 +891,7 @@ function sampleValue(ref: TypeRef, field: Field, owner: string, set: ContractSet
                 case 'Datetime':
                     return sampleDatetime(field);
                 case 'Decimal':
-                    return 12.5;
+                    return sampleDecimal(field);
                 case 'Double':
                     return 1.5;
                 default:
