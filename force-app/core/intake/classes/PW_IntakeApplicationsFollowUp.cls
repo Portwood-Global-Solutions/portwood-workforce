@@ -1,12 +1,15 @@
 /**
  * What happens after applications are decided: approved people become Active (a Do Not Place
- * person stays as they are) and are enrolled in their program's
- * oldest active screening plan (Screening.enrollVolunteers) and get PW_Application_Approved with a
+ * person stays as they are) and are enrolled in their program's oldest active screening plan
+ * (Screening.enrollApprovedVolunteers, which runs in system mode so the same code works when
+ * auto-approve runs as the Automated Process user, A39) and get PW_Application_Approved with a
  * sign-in link from PortalIdentity.issueWelcomeLinks (Intake writes no sign-in records itself);
  * waitlisted people get PW_Application_Waitlisted and declined people PW_Application_Declined with
- * the note as the reason. Merge values: program (the program's name, else the form's), link, and
- * reason. Where the reads and Contact writes run is up to the caller's Store: a reviewer's decision
- * runs as the user (UserStore), and an auto-approval runs through the system.
+ * the note as the reason. Merge values: program (the program's name, else the form's), loginLink,
+ * and reason. loginLink is a secret merge value (RT-18): Messaging never stores it in the Message
+ * and never holds the email for quiet hours. Where the reads and Contact writes run is up to the
+ * caller's Store: a reviewer's decision runs as the user (UserStore), and an auto-approval runs
+ * through the system.
  */
 public inherited sharing class PW_IntakeApplicationsFollowUp {
     /** The Approved outcome. */
@@ -22,6 +25,8 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
     };
 
     private static final String ACTIVE = 'Active';
+    /** The secret merge value that carries the sign-in link (score/templates, RT-18). */
+    public static final String LOGIN_LINK = 'loginLink';
     /** The Volunteer Status of someone who must not be approved or placed. */
     public static final String DO_NOT_PLACE = 'Do Not Place';
     // Approval does not change these: Active already, or never to be placed.
@@ -119,8 +124,8 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
             store.programPlans(peopleByProgram.keySet())
         );
         for (Id programId : planByProgram.keySet()) {
-            PW_ScreeningServices.pipeline()
-                .enrollVolunteers(planByProgram.get(programId), new List<Id>(peopleByProgram.get(programId)));
+            PW_ScreeningServices.approval()
+                .enrollApprovedVolunteers(planByProgram.get(programId), new List<Id>(peopleByProgram.get(programId)));
         }
     }
 
@@ -149,7 +154,7 @@ public inherited sharing class PW_IntakeApplicationsFollowUp {
             send.mergeValues.put('reason', note);
         }
         if (link != null) {
-            send.mergeValues.put('link', link);
+            send.mergeValues.put(LOGIN_LINK, link);
         }
         return send;
     }

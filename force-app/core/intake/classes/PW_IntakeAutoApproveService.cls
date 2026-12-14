@@ -4,16 +4,17 @@
  * screening plan, and the welcome email with a sign-in link, all through
  * PW_IntakeApplicationsFollowUp). A Do Not Place person's application stays Submitted and sends
  * nothing; an application no longer Submitted is left alone; applications on other forms are
- * skipped. PW_ApplicationSubmittedHandler calls this as the Automated Process user, so the reads
- * and writes run through PW_IntakeAutoApproveSystem.
+ * left for a reviewer with PW_Error_Int_Not_Auto_Approve. While Sender Address is blank nothing is
+ * approved: each answers PW_Error_Int_No_Sender. PW_ApplicationSubmittedHandler calls this as the
+ * Automated Process user, so the reads and writes run through PW_IntakeAutoApproveSystem.
  */
 public with sharing class PW_IntakeAutoApproveService implements PW_IIntakeAutoApproveService {
     /**
      * Approves the applications on Auto-Approve forms.
      * @param applicationIds at most 200 applications
      * @return one result per Id, in order: success, PW_Error_Int_Do_Not_Place,
-     * PW_Error_Int_Already_Decided, PW_Error_Not_Found, or a failure with no key for an application
-     * on a form without Auto-Approve
+     * PW_Error_Int_Already_Decided, PW_Error_Int_Not_Auto_Approve, PW_Error_Int_No_Sender, or
+     * PW_Error_Not_Found
      */
     public List<PW_RecordResultDto> autoApproveApplications(List<Id> applicationIds) {
         if (applicationIds == null || applicationIds.contains(null)) {

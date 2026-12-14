@@ -2,7 +2,12 @@
  * Handles PW_Application_Submitted__e: hands the applications that just came in, from the Apply
  * page or on paper, to Intake.autoApproveApplications, at most 200 per run. It sets a resume
  * checkpoint after the last event it took, so the rest of a larger batch arrives in a new run.
- * A failure is logged and does not stop later events.
+ *
+ * A39: the events come from the outbox (PW_OutboxEvents, published by
+ * ProviderSlots.publishOutboxEvents as the Automated Process user), because no person may publish
+ * them. Each run's chunk has its own savepoint: when the approval throws part way, everything it
+ * changed is rolled back, so those applications stay Submitted for a coordinator with nothing
+ * sent, the failure is logged once in PW_ErrorLog, and later events still arrive.
  */
 public inherited sharing class PW_ApplicationSubmittedHandler extends PW_TriggerHandler {
     /** The most applications one run hands on. */
@@ -28,9 +33,11 @@ public inherited sharing class PW_ApplicationSubmittedHandler extends PW_Trigger
         if (applicationIds.isEmpty()) {
             return;
         }
+        Savepoint beforeChunk = Database.setSavepoint();
         try {
             PW_IntakeServices.autoApprove().autoApproveApplications(new List<Id>(applicationIds));
         } catch (Exception error) {
+            Database.rollback(beforeChunk);
             PW_ErrorLog.log(LOG_SOURCE, error);
         }
     }

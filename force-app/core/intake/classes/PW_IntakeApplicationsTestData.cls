@@ -224,12 +224,15 @@ public class PW_IntakeApplicationsTestData {
     }
 
     /**
-     * Swaps in the doubles for Screening, Messaging, and Portal Identity.
+     * Swaps in the doubles for Screening, Messaging, and Portal Identity, and sets a Sender Address
+     * so auto-approve may send.
      * @return what they record
      */
     public static Recorder installDoubles() {
         Recorder recorder = new Recorder();
+        PW_IntakeAutoApproveSystem.senderOverride = 'volunteers@example.org';
         PW_ServiceRegistry.setOverride('PW_ScreeningPipelineService', new ScreeningDouble(recorder));
+        PW_ServiceRegistry.setOverride('PW_ScreeningApprovalService', new ApprovalDouble(recorder));
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new MessagingDouble(recorder));
         PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new IdentityDouble(recorder));
         return recorder;
@@ -247,6 +250,34 @@ public class PW_IntakeApplicationsTestData {
         public List<Id> linksFor = new List<Id>();
         /** The emails asked for. */
         public List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
+        /** When true, enrolling approved people throws, as an unexpected failure would. */
+        public Boolean enrollThrows = false;
+    }
+
+    /**
+     * Records the enrollments of approved people (Screening.enrollApprovedVolunteers).
+     */
+    public class ApprovalDouble implements PW_IScreeningApprovalService {
+        private final Recorder recorder;
+
+        ApprovalDouble(Recorder recorder) {
+            this.recorder = recorder;
+        }
+
+        /**
+         * Records the enrollment, or throws when the recorder says so.
+         * @param planId the plan
+         * @param contactIds the people
+         * @return no results
+         */
+        public List<PW_RecordResultDto> enrollApprovedVolunteers(Id planId, List<Id> contactIds) {
+            if (recorder.enrollThrows) {
+                throw new DmlException('Screening is down');
+            }
+            recorder.enrolledPlan = planId;
+            recorder.enrolled.addAll(contactIds);
+            return new List<PW_RecordResultDto>();
+        }
     }
 
     /**

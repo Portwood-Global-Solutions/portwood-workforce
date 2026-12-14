@@ -1,7 +1,8 @@
 /**
  * Tests for the Application Submitted trigger: an application sent from the Apply page on an
- * Auto-Approve form is approved soon after with the same thank-you as any form, and a batch of
- * more than 200 events resumes after the last one handled.
+ * Auto-Approve form reaches auto-approve through the outbox (A39) and is approved soon after with
+ * the same thank-you as any form; the Apply page's user saves an outbox row and still may not
+ * publish the event; and a batch of more than 200 events resumes after the last one handled.
  */
 @IsTest(
     testFor='ApexClass:PW_ApplicationSubmittedHandler, ApexTrigger:PW_ApplicationSubmittedTrigger, ApexClass:PW_IntakeAutoApproveService'
@@ -22,16 +23,15 @@ private class PW_ApplicationSubmittedHandlerTest {
             .put('PW_Active__c', true)
             .insertOne();
         PW_IntakeApplicationsTestData.Recorder recorder = PW_IntakeApplicationsTestData.installDoubles();
+        Test.enableChangeDataCapture();
         PW_SubmitResultDto answer;
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
-            Test.startTest();
             answer = new PW_IntakeApplicationsService()
                 .submitApplication(PW_IntakeApplicationsTestData.submission('Ana Ruiz', 'ana@example.org'));
-            Test.stopTest();
         }
-        System.runAs(new User(Id = UserInfo.getUserId())) {
-            Test.getEventBus().deliver();
-        }
+        // The outbox's change event publishes Application Submitted; that event approves her.
+        Test.getEventBus().deliver();
+        Test.getEventBus().deliver();
         Assert.isTrue(answer.accepted, 'Accepted');
         Assert.areEqual(PW_IntakeApplicationsService.MESSAGE_RECEIVED, answer.messageKey, 'The same thank-you');
         PW_Application__c saved = [SELECT PW_Status__c, PW_Reviewer__c, PW_Contact__c FROM PW_Application__c];
@@ -44,7 +44,7 @@ private class PW_ApplicationSubmittedHandlerTest {
         );
         Assert.areEqual(new List<Id>{ saved.PW_Contact__c }, recorder.enrolled, 'On the screening plan');
         Assert.areEqual(1, recorder.sent.size(), 'The welcome email');
-        Assert.isNotNull(recorder.sent[0].mergeValues.get('link'), 'With a sign-in link');
+        Assert.isNotNull(recorder.sent[0].mergeValues.get('loginLink'), 'With a sign-in link');
     }
 
     @IsTest
@@ -77,11 +77,25 @@ private class PW_ApplicationSubmittedHandlerTest {
     }
 
     @IsTest
-    static void theApplyPagesUserCanRaiseTheEvent() {
+    static void theApplyPagesUserSavesAnOutboxRowAndMayNotPublishTheEvent() {
+        PW_IntakeApplicationsTestData.volunteerWithUs();
         Database.SaveResult published;
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
+            new PW_IntakeApplicationsService()
+                .submitApplication(PW_IntakeApplicationsTestData.submission('Ana Ruiz', 'ana@example.org'));
             published = EventBus.publish(new PW_Application_Submitted__e(PW_Record_Id__c = 'not an Id'));
         }
-        Assert.isTrue(published.isSuccess(), 'Published: ' + JSON.serialize(published.getErrors()));
+        PW_Provider_Outbox__c row = [
+            SELECT PW_Kind__c, PW_Record_Id__c
+            FROM PW_Provider_Outbox__c
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(PW_OutboxEvents.APPLICATION_SUBMITTED, row.PW_Kind__c, 'An Application Submitted row');
+        Assert.areEqual(
+            [SELECT Id FROM PW_Application__c WITH SYSTEM_MODE].Id,
+            row.PW_Record_Id__c,
+            'For her application'
+        );
+        Assert.isFalse(published.isSuccess(), 'The Apply page\'s user still may not publish the event');
     }
 }

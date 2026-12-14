@@ -7,10 +7,26 @@
  * is read or saved. This class approves only applications still Submitted on a form with
  * Auto-Approve checked, never a Do Not Place person, and records no reviewer. Only
  * PW_IntakeAutoApproveService calls it.
+ *
+ * A39: while Sender Address (PW_Sender_Email__c) is blank it approves nothing, because mail from
+ * the Automated Process user's own address may not arrive; each application answers
+ * PW_Error_Int_No_Sender, and PW_ErrorLog gets one entry a day about it. It reads that day's entry
+ * first, in system mode, only to avoid writing a second one.
  */
 public without sharing class PW_IntakeAutoApproveSystem {
     private static final String SUBMITTED = 'Submitted';
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
+    /** The answer for an application on a form without Auto-Approve. */
+    public static final String NOT_AUTO_APPROVE = 'PW_Error_Int_Not_Auto_Approve';
+    /** The answer while Sender Address is blank. */
+    public static final String NO_SENDER = 'PW_Error_Int_No_Sender';
+    /** Where the missing Sender Address is logged. */
+    public static final String LOG_SOURCE = 'PW_IntakeAutoApproveSystem';
+    private static final String SETTINGS_RECORD = 'Default';
+    /** Stands in for Sender Address in tests; null reads Portwood Settings. */
+    @TestVisible
+    private static String senderOverride;
+    private static Boolean loggedSender = false;
 
     /**
      * Approves each application on an Auto-Approve form that may be approved.
@@ -18,9 +34,27 @@ public without sharing class PW_IntakeAutoApproveSystem {
      * @return one result per Id, in order
      */
     public static List<PW_RecordResultDto> approve(List<Id> applicationIds) {
-        Set<Id> asked = new Set<Id>(applicationIds);
         Map<Id, PW_RecordResultDto> resultById = new Map<Id, PW_RecordResultDto>();
+        List<PW_Application__c> approving = approvable(new Set<Id>(applicationIds), resultById);
+        PW_IntakeApplicationsFollowUp followUp = new PW_IntakeApplicationsFollowUp(
+            PW_IntakeApplicationsFollowUp.APPROVED,
+            null,
+            new SystemStore()
+        );
+        followUp.run(saveDecisions(approving, followUp, resultById));
+        List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
+        for (Id applicationId : applicationIds) {
+            PW_RecordResultDto found = resultById.get(applicationId);
+            results.add(found == null ? result(applicationId, false, NOT_FOUND) : found);
+        }
+        return results;
+    }
+
+    // Reads and locks the applications; answers each one that must wait and returns the rest.
+    private static List<PW_Application__c> approvable(Set<Id> asked, Map<Id, PW_RecordResultDto> resultById) {
         List<PW_Application__c> approving = new List<PW_Application__c>();
+        Boolean hasSender = String.isNotBlank(senderAddress());
+        Boolean waitedForSender = false;
         for (PW_Application__c application : [
             SELECT
                 Id,
@@ -36,18 +70,26 @@ public without sharing class PW_IntakeAutoApproveSystem {
             WITH SYSTEM_MODE
             FOR UPDATE
         ]) {
-            String refusal = refusalFor(application);
+            String refusal = refusalFor(application, hasSender);
+            waitedForSender = waitedForSender || refusal == NO_SENDER;
             if (refusal == null) {
                 approving.add(application);
             } else {
                 resultById.put(application.Id, result(application.Id, false, refusal));
             }
         }
-        PW_IntakeApplicationsFollowUp followUp = new PW_IntakeApplicationsFollowUp(
-            PW_IntakeApplicationsFollowUp.APPROVED,
-            null,
-            new SystemStore()
-        );
+        if (waitedForSender) {
+            logMissingSender();
+        }
+        return approving;
+    }
+
+    // Saves the approvals; returns the applications whose approval was saved.
+    private static List<PW_Application__c> saveDecisions(
+        List<PW_Application__c> approving,
+        PW_IntakeApplicationsFollowUp followUp,
+        Map<Id, PW_RecordResultDto> resultById
+    ) {
         List<PW_Application__c> changes = new List<PW_Application__c>();
         for (PW_Application__c application : approving) {
             changes.add(followUp.decided(application));
@@ -61,24 +103,43 @@ public without sharing class PW_IntakeAutoApproveSystem {
                 approved.add(approving[i]);
             }
         }
-        followUp.run(approved);
-        List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
-        for (Id applicationId : applicationIds) {
-            PW_RecordResultDto found = resultById.get(applicationId);
-            results.add(found == null ? result(applicationId, false, NOT_FOUND) : found);
-        }
-        return results;
+        return approved;
     }
 
-    // An application on a form without Auto-Approve is skipped: it fails with no key and waits
-    // for a reviewer.
-    private static String refusalFor(PW_Application__c application) {
+    // Why an application waits for a reviewer, or null when it may be approved now.
+    private static String refusalFor(PW_Application__c application, Boolean hasSender) {
         if (application.PW_Status__c != SUBMITTED) {
             return PW_IntakeApplicationsDecisionChecks.ALREADY_DECIDED;
         }
-        return application.PW_Intake_Form__r?.PW_Auto_Approve__c == true
+        if (application.PW_Intake_Form__r?.PW_Auto_Approve__c != true) {
+            return NOT_AUTO_APPROVE;
+        }
+        return hasSender
             ? PW_IntakeApplicationsDecisionChecks.refusalFor(application, PW_IntakeApplicationsFollowUp.APPROVED)
-            : '';
+            : NO_SENDER;
+    }
+
+    private static String senderAddress() {
+        return senderOverride ?? PW_Settings__mdt.getInstance(SETTINGS_RECORD)?.PW_Sender_Email__c;
+    }
+
+    // One entry a day, so a busy Apply page does not fill the log.
+    private static void logMissingSender() {
+        Integer today = [
+            SELECT COUNT()
+            FROM PW_Error_Log__c
+            WHERE PW_Source__c = :LOG_SOURCE AND CreatedDate = TODAY
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        if (today == 0 && !loggedSender) {
+            loggedSender = true;
+            PW_ErrorLog.log(
+                LOG_SOURCE,
+                'Forms with Auto-Approve wait for a reviewer until Sender Address is set in Portwood Settings.',
+                PW_ErrorLog.SEVERITY_WARNING
+            );
+        }
     }
 
     private static PW_RecordResultDto result(Id recordId, Boolean success, String errorKey) {

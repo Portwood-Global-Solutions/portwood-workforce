@@ -1,7 +1,8 @@
 /**
  * One filled-in form on its way in: checks the fields and answers against the contract and the
  * form, then saves the applicant (when new), the application, its files, and its answers, and
- * publishes Application Submitted.
+ * one outbox row (PW_OutboxEvents, Kind Application Submitted) that the Automated Process user
+ * publishes as PW_Application_Submitted__e; nothing publishes in the person's transaction (A39).
  *
  * A new Contact starts with Volunteer Status Applicant, and its mapped answers fill its Contact
  * fields. An existing Contact is never changed by an application, so no one can rewrite another
@@ -149,12 +150,12 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             }
         }
         writer.insertAll(answers);
-        EventBus.publish(
-            new PW_Application_Submitted__e(
-                PW_Record_Id__c = application.Id,
-                PW_Contact_Id__c = applicant.Id,
-                PW_Intake_Form_Id__c = form.Id
-            )
+        // No person may publish Application Submitted (A39, RT-21): the outbox row is published by
+        // the Automated Process user from the outbox's change-event trigger.
+        PW_OutboxEvents.queue(
+            PW_OutboxEvents.APPLICATION_SUBMITTED,
+            application.Id,
+            new Map<String, Object>{ PW_OutboxEvents.PERSON_ID => applicant.Id, PW_OutboxEvents.FORM_ID => form.Id }
         );
         return application.Id;
     }

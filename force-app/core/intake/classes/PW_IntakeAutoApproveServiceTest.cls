@@ -67,7 +67,7 @@ private class PW_IntakeAutoApproveServiceTest {
         Assert.areEqual('PW_Error_Int_Do_Not_Place', results[1].errorKey, 'Kim is left for review');
         Assert.areEqual('PW_Error_Int_Already_Decided', results[2].errorKey, 'Already decided');
         Assert.isFalse(results[3].success, 'Another form is skipped');
-        Assert.isNull(results[3].errorKey, 'A skip has no error');
+        Assert.areEqual('PW_Error_Int_Not_Auto_Approve', results[3].errorKey, 'And says why');
         Assert.areEqual('PW_Error_Not_Found', results[4].errorKey, 'Not an application');
         PW_Application__c approved = [
             SELECT PW_Status__c, PW_Reviewer__c
@@ -101,7 +101,7 @@ private class PW_IntakeAutoApproveServiceTest {
         Assert.areEqual(1, recorder.sent.size(), 'Only Ana gets an email');
         Assert.areEqual(ana, recorder.sent[0].contactId, 'To Ana');
         Assert.areEqual('PW_Application_Approved', recorder.sent[0].templateKey, 'The welcome template');
-        Assert.isNotNull(recorder.sent[0].mergeValues.get('link'), 'With a sign-in link');
+        Assert.isNotNull(recorder.sent[0].mergeValues.get('loginLink'), 'With a sign-in link');
     }
 
     @IsTest

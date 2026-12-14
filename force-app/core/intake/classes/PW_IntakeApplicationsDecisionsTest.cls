@@ -62,7 +62,7 @@ private class PW_IntakeApplicationsDecisionsTest {
         Assert.areEqual('PW_Application_Approved', recorder.sent[0].templateKey, 'The welcome template');
         Assert.areEqual(
             'https://portal.example/#key-' + recorder.sent[0].contactId,
-            recorder.sent[0].mergeValues.get('link'),
+            recorder.sent[0].mergeValues.get('loginLink'),
             'The link'
         );
         Assert.areEqual('Food Bank', recorder.sent[0].mergeValues.get('program'), 'The program');
