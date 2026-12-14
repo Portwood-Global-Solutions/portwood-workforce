@@ -844,6 +844,155 @@ cards:
       ci_attempts: 3
       changed_lines: 160
 
+  - id: PLT-020
+    title: "The job catalog test leaves the org's own scheduled jobs alone"
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A49, from MSG-015 in pwv-preview. PW_JobCatalogTest reads the org's real CronTriggers, which Apex tests see: with Portwood: PW_ChapterSharingJob scheduled, schedulesOnceAndUnschedules failed (One Portwood job is stopped: Expected 1, Actual 2), and findsCatalogJobsWithoutAList fails in any org that has scheduled the identity clean-up job, as every installed org will. The tests must not depend on what the org has scheduled, and must never stop a job they did not schedule. Give PW_JobCatalog a @TestVisible way to run under a job-name prefix of the test's own (for example 'Portwood test: '), so a test's jobs neither collide with, nor see, nor stop real 'Portwood: ' jobs; schedule, entries, and unscheduleAll keep their behavior and their public signatures. Keep every assertion as strict as now: scheduling twice keeps the same CronTrigger, the catalog shows it with a next run, unscheduleAll stops exactly 1, and nothing is scheduled after. Do not branch on Test.isRunningTest()."
+    score_slices:
+      - score/acceptance/plt.feature
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_JobCatalogTest.cls
+      - tests/regression/api/plt/PLT-020.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_JobFinalizer.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJob.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - "The job catalog's tests pass whatever Portwood jobs the org already runs"
+    test_plan:
+      unit:
+        - "with the test prefix set, schedule, entries, and unscheduleAll see only the test's own jobs: scheduling twice keeps the same CronTrigger, the catalog shows it with a next run, unscheduleAll answers exactly 1, and nothing is scheduled after"
+        - 'findsCatalogJobsWithoutAList still finds PW_IdentityCleanupJob with its prefixed name and its own cron expression, and reads Nothing is scheduled yet under the test prefix'
+        - 'a CronTrigger the test makes before it sets the test prefix, named with the real Portwood: prefix and a name no catalog job uses, is still there, same Id and same next run, after every catalog call'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk: []
+      negative:
+        - 'no test calls System.abortJob or unscheduleAll on a CronTrigger it did not make, and none asserts how many jobs the org had before it ran'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-020.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: PLT-021
+    title: 'One runner schedules every Portwood job, so a scheduled job holds no other code'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A50, from IDN-014's deploy to pwv-preview: a scheduled PW_ChapterSharingJob stopped a deploy of PW_IdentitySystem (This schedulable class has jobs pending or in progress), because Salesforce will not deploy a class that a scheduled class depends on at compile time, directly or through other classes. In a customer org that would stop every Portwood upgrade while the nightly jobs are scheduled. Build the rule in docs/build/job-catalog.md. (1) PW_ScheduledJob, an interface with cronExpression() and start(), naming nothing. (2) PW_ScheduledWork, the one Schedulable: built with a job class name, its only state; execute() finds the class with Type.forName and calls start() when it is a PW_ScheduledJob. Until CON-005, a catalog job not yet converted (still Schedulable) is run by calling its execute() with the runner's context, through the platform's Schedulable type, never by name. Any other name, or one that is not PW_*Job, aborts the runner's own CronTrigger and throws an exception naming the class. It names no Portwood class, object, field, or label but PW_ScheduledJob, and never changes after the first release. (3) PW_JobCatalog (a follow-up of PLT-020) finds PW_*Job classes that implement PW_ScheduledJob or, until CON-005, PW_JobCatalog.ScheduledJob, and schedules every one as new PW_ScheduledWork(className) under the same Portwood: name, keeping PLT-020's test prefix. (4) Convert PW_IdentityCleanupJob as the worked example: PW_ScheduledJob and Database.Batchable, not Schedulable; start() starts its first batch. Each area's catch-up converts the rest."
+    score_slices:
+      - docs/build/job-catalog.md
+    implements: []
+    consumes: []
+    follows:
+      - PLT-020
+    files:
+      - force-app/core/main/default/classes/PW_ScheduledJob.cls
+      - force-app/core/main/default/classes/PW_ScheduledWork.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJob.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ScheduledWorkTest.cls
+      - force-app/core/main/default/classes/PW_JobCatalogTest.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJobTest.cls
+      - tests/regression/api/plt/PLT-021.spec.ts
+    read_only:
+      - docs/build/job-catalog.md
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-020
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A deploy goes through while Portwood jobs are scheduled'
+        - 'A scheduled job whose class is gone stops itself'
+    test_plan:
+      unit:
+        - 'PW_ScheduledWork for PW_IdentityCleanupJob calls its start() once, which starts one PW_IdentityCleanupJob batch; the scheduled instance holds only the class name'
+        - "until CON-005, PW_ScheduledWork for a catalog job that is still Schedulable runs that job's execute() with its own context"
+        - 'a name that is not a PW_*Job, or that is neither a PW_ScheduledJob nor Schedulable (PW_NoSuchJob, PW_JobCatalog, PW_MagicLinkEmailJob), aborts its own CronTrigger and throws an exception naming the class'
+        - "PW_JobCatalog.schedule schedules every catalog job, converted or not, as PW_ScheduledWork under Portwood: <class> with the job's own cron expression; entries and unscheduleAll keep their answers, and PLT-020's test prefix still holds"
+        - 'PW_IdentityCleanupJob implements PW_ScheduledJob and Database.Batchable and no longer Schedulable; its stages, batch size, and retention are unchanged'
+        - 'PW_ScheduledWork and PW_ScheduledJob name no Portwood class, object, field, or label but PW_ScheduledJob, outside comments and strings'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk: []
+      negative:
+        - 'a CronTrigger for a removed job runs once, fails naming the class, and never runs again; no other job is stopped'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-021.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
+  - id: PLT-022
+    title: 'Scan: no Schedulable class but the job runner'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A50: npm run scan holds the rule in docs/build/job-catalog.md. Add a Portwood check to tools/code-analyzer, in Node and run by scan.ts after the engines, so code-analyzer.yml does not change. It fails when, in force-app outside @IsTest classes: (1) a class or inner class implements Schedulable, other than PW_ScheduledWork; (2) PW_ScheduledWork or PW_ScheduledJob names any PW_ identifier but PW_ScheduledJob, outside comments and string literals; (3) code other than PW_JobCatalog calls System.schedule or System.scheduleBatch. The jobs that were Schedulable at A50 pass (1) and (3) until CON-005, through a fixed list in tools/code-analyzer/lib.ts that nothing is ever added to: PW_AutoFillJob, PW_ChapterSharingJob, PW_CoverageWaveJob, PW_CredentialExpiryJob, PW_DonorFlagJob, PW_EventHoldJob, PW_GroupHoursRollupJob, PW_HeldSendJob, PW_HoursRollupJob, PW_HouseholdJob, PW_LifecycleJob, PW_MetricSnapshotJob, PW_PlacementReminderJob, PW_ProviderRequestJob, PW_RecognitionJob, PW_ReminderJob, PW_RetentionPurgeJob, PW_RetentionScoringJob, PW_ShiftGenerationJob, PW_SurveyInviteJob, PW_SwapExpiryJob, PW_WaiverExpiryJob. Each scan prints which of them still implement Schedulable. Each failure names the class and docs/build/job-catalog.md. Bad and good samples, proved by npm run scan:test-rules, and a row in the README's table of Portwood's own rules. A follow-up of MSG-013 and PLT-013, which own the scan files, and of PLT-021, which builds the runner."
+    score_slices:
+      - docs/build/job-catalog.md
+    implements: []
+    consumes: []
+    follows:
+      - MSG-013
+      - PLT-013
+    files:
+      - tools/code-analyzer/scheduled-jobs.ts
+      - tools/code-analyzer/lib.ts
+      - tools/code-analyzer/scan.ts
+      - tools/code-analyzer/README.md
+      - tools/code-analyzer/fixtures/bad/PW_BadNightlyJob.cls
+      - tools/code-analyzer/fixtures/bad/scheduled/PW_ScheduledWork.cls
+      - tools/code-analyzer/fixtures/good/PW_GoodNightlyJob.cls
+      - tools/code-analyzer/fixtures/good/scheduled/PW_ScheduledWork.cls
+    test_files:
+      - tools/code-analyzer/test-custom-rules.ts
+      - tests/regression/api/plt/PLT-022.spec.ts
+    read_only:
+      - docs/build/job-catalog.md
+      - code-analyzer.yml
+      - score/acceptance/plt.feature
+    depends_on:
+      - MSG-013
+      - PLT-013
+      - PLT-021
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A scheduled class that names other Portwood code fails the scan'
+    test_plan:
+      unit:
+        - 'the bad samples fail, each naming its class, the broken part of the rule, and docs/build/job-catalog.md; the good samples pass'
+        - 'an @IsTest class that implements Schedulable, and System.schedule in a test, pass'
+        - 'a class on the A50 list passes (1) and (3) whether or not it is converted; the scan prints the ones still Schedulable'
+        - 'PW_ScheduledWork that names a PW_ identifier only inside a comment or a string passes'
+      bulk:
+        - 'the check reads every Apex class in force-app in under 5 seconds'
+      negative:
+        - 'a new PW_*Job that implements Schedulable, or a class outside PW_JobCatalog that calls System.scheduleBatch, fails the scan; the A50 list cannot grow without failing scan:test-rules'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-022.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -876,6 +1025,9 @@ cards:
       - PLT-017
       - PLT-018
       - PLT-019
+      - PLT-020
+      - PLT-021
+      - PLT-022
     files: []
     test_files: []
     read_only:
@@ -897,6 +1049,9 @@ cards:
       - PLT-017
       - PLT-018
       - PLT-019
+      - PLT-020
+      - PLT-021
+      - PLT-022
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -920,6 +1075,9 @@ cards:
         - 'PLT-017: tests written apart from the code (PW_ContractStandInsTest.cls); regression scripts tests/regression/api/plt/PLT-017.spec.ts pass every scenario, with no fixme'
         - 'PLT-018: regression scripts tests/regression/ui/plt/PLT-018.spec.ts and tests/regression/api/plt/PLT-018.spec.ts pass every scenario, with no fixme'
         - 'PLT-019: tests written apart from the code (PW_ReadableRecordsTest.cls); regression scripts tests/regression/api/plt/PLT-019.spec.ts pass every scenario, with no fixme'
+        - 'PLT-020: tests written apart from the code (PW_JobCatalogTest.cls), run in an org with Portwood jobs already scheduled; regression scripts tests/regression/api/plt/PLT-020.spec.ts pass every scenario, with no fixme'
+        - 'PLT-021: tests written apart from the code (PW_ScheduledWorkTest.cls, PW_JobCatalogTest.cls, PW_IdentityCleanupJobTest.cls); regression scripts tests/regression/api/plt/PLT-021.spec.ts pass every scenario, with no fixme'
+        - 'PLT-022: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-022.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
