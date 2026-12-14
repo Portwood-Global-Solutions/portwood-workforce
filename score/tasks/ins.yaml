@@ -559,6 +559,7 @@ cards:
       - INS-005
       - INS-006
       - INS-008
+      - PLT-021
     acceptance:
       feature: score/acceptance/ins.feature
       scenarios: []
@@ -571,6 +572,7 @@ cards:
         - 'INS-005: tests written apart from the code (InsightsScreen.test.tsx); regression scripts tests/regression/ui/ins/INS-005.spec.ts and tests/regression/api/ins/INS-005.spec.ts pass every scenario, with no fixme; the article read-your-volunteer-numbers with a screenshot of every step'
         - 'INS-006: tests written apart from the code; regression scripts tests/regression/ui/ins/INS-006.spec.ts and tests/regression/api/ins/INS-006.spec.ts pass every scenario, with no fixme; the article watch-volunteer-engagement-on-a-dashboard with a screenshot of every step'
         - 'INS-008: tests written apart from the code (PW_InsightsHomeServiceTest.cls); regression scripts tests/regression/api/ins/INS-008.spec.ts pass every scenario, with no fixme'
+        - 'A50: move PW_MetricSnapshotJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

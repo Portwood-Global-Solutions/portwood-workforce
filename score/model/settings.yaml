@@ -1,6 +1,9 @@
 # Settings: org-wide Portwood settings and the eligibility check catalog. Scheduled jobs need no list here
-# (A21): PW_JobCatalog finds every PW_*Job class that implements PW_JobCatalog.ScheduledJob, and each job
-# says its own schedule, so PW_HouseholdJob and PW_IdentityCleanupJob join by implementing it.
+# (A21): PW_JobCatalog finds every PW_*Job class that implements the job interface, and each job says its
+# own schedule, so PW_HouseholdJob and PW_IdentityCleanupJob join by implementing it. A50: that interface
+# is PW_ScheduledJob, and no PW_*Job is Schedulable. The catalog schedules PW_ScheduledWork, the one
+# Schedulable class, which starts the job by name and names no other Portwood code, so a scheduled job
+# never blocks a deploy or a package upgrade (docs/build/job-catalog.md).
 # All custom metadata, so settings deploy with the package and move between orgs.
 area: settings
 label: Settings

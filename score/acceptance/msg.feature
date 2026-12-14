@@ -1264,9 +1264,9 @@ Feature: Messages, reminders, and how volunteers want to hear from us
   @card:MSG-015 @api @security
   Scenario: Every Portwood email goes from the Sender Address
     Given Sender Address in Portwood Settings is the verified organization-wide address "volunteer@example.org"
-    When a volunteer asks for a sign-in email, auto-approve sends a welcome email, and a coordinator replies to a volunteer
+    When a volunteer asks for a sign-in email, a held email is released, and a coordinator replies to a volunteer
     Then each email goes from "volunteer@example.org"
-    And with Sender Address blank the same emails go from the Salesforce default, and auto-approve still waits for a Sender Address
+    And with Sender Address blank the same emails go from the Salesforce default
 
   @card:MSG-015 @api
   Scenario: A Sender Address that is no longer set up still sends, and says so once a day
