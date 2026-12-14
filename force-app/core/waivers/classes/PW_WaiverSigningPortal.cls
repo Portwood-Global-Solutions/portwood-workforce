@@ -21,20 +21,29 @@ public inherited sharing class PW_WaiverSigningPortal {
     }
 
     /**
-     * The upcoming bookings of the volunteer and the minors they sign for, or of one of them.
+     * The volunteer and the minors they sign for, or the one of them a call names, each with their
+     * Background Checks waiting for a signed form.
      * @param selfId the signed-in volunteer
      * @param forContactId one of them, or null for all
-     * @return the bookings
+     * @return the people to list for, by Id
      */
-    public static List<PW_Assignment__c> bookingsOf(Id selfId, Id forContactId) {
-        Set<Id> mayList = new Set<Id>{ selfId };
+    public static Map<Id, Contact> listedPeople(Id selfId, Id forContactId) {
+        Map<Id, Contact> mayList = new Map<Id, Contact>{ selfId => new Contact(Id = selfId) };
         for (Contact person : PW_WaiverSigningSystem.selfAndMinors(selfId).values()) {
-            if (person.PW_Guardian__c == selfId && PW_WaiverSigningViews.isMinor(person)) {
-                mayList.add(person.Id);
+            if (person.Id == selfId || (person.PW_Guardian__c == selfId && PW_WaiverSigningViews.isMinor(person))) {
+                mayList.put(person.Id, person);
             }
         }
-        refuseIf(forContactId != null && !mayList.contains(forContactId), notFound());
-        Set<Id> listed = forContactId == null ? mayList : new Set<Id>{ forContactId };
+        refuseIf(forContactId != null && !mayList.containsKey(forContactId), notFound());
+        return forContactId == null ? mayList : new Map<Id, Contact>{ forContactId => mayList.get(forContactId) };
+    }
+
+    /**
+     * The upcoming bookings of these people.
+     * @param listed the people, from listedPeople
+     * @return the bookings
+     */
+    public static List<PW_Assignment__c> bookingsOf(Set<Id> listed) {
         return PW_WaiverSigningSystem.bookings(listed, PW_WaiverSigningViews.startOfToday(null), FAR_FUTURE);
     }
 
@@ -127,11 +136,57 @@ public inherited sharing class PW_WaiverSigningPortal {
             entry.forContactId = need.person.Id;
             entry.forContactName = need.person.LastName;
             entry.guardianSigning = need.template.PW_Requires_Guardian__c && PW_WaiverSigningViews.isMinor(need.person);
+            entry.backgroundCheckId = need.check?.Id;
+            entry.checkPackage = need.check?.PW_Package_Name__c;
             List<PW_WaiverToSignDto> target = need.person.Id == selfId ? selfFirst : others;
             target.add(entry);
         }
         selfFirst.addAll(others);
         return selfFirst;
+    }
+
+    /**
+     * Checks a signing against the Background Check Form before anything is saved (A38): a kiosk
+     * never signs the form; a named check needs the Active form and must be the covered person's
+     * and still wait for it.
+     * @param request the signing
+     * @param template the waiver version being signed
+     * @param coveredId the person the signature covers, or null at a kiosk
+     * @return what to record once the signature is saved, or null when no check is named
+     */
+    public static PW_CheckConsentDto checkConsent(
+        PW_SignWaiverRequestDto request,
+        PW_Waiver_Template__c template,
+        Id coveredId
+    ) {
+        Boolean isForm = template.PW_Series__c == PW_WaiverSigningNeeds.checkFormSeries();
+        refuseIf(coveredId == null && isForm, notFound());
+        if (request.backgroundCheckId == null) {
+            return null;
+        }
+        refuseIf(coveredId == null || !isForm || template.PW_Status__c != 'Active', notFound());
+        refuseIf(PW_WaiverSigningSystem.waitingCheck(request.backgroundCheckId, coveredId) == null, notFound());
+        PW_CheckConsentDto consent = new PW_CheckConsentDto();
+        consent.checkId = request.backgroundCheckId;
+        consent.contactId = coveredId;
+        return consent;
+    }
+
+    /**
+     * Records a saved Background Check Form on its check through ProviderSlots, in the same
+     * transaction; a refusal there undoes the signing.
+     * @param consent from checkConsent, or null
+     * @param saved the saved signature
+     */
+    public static void recordConsent(PW_CheckConsentDto consent, PW_SignWaiverResultDto saved) {
+        if (consent == null) {
+            return;
+        }
+        consent.acceptanceId = saved.acceptanceId;
+        consent.signedOn = Datetime.now();
+        List<PW_RecordResultDto> results = PW_ProviderSlotsServices.consent()
+            .recordCheckConsent(new List<PW_CheckConsentDto>{ consent });
+        refuseIf(results.isEmpty() || results[0].success != true, notFound());
     }
 
     private static PW_Exception kskNotHere() {

@@ -7,7 +7,7 @@
  * identity first and passes only its Contact or its kiosk device; every read here is limited to that
  * Contact and the minors whose Guardian it is, or to the one person a kiosk names who is booked today
  * at the kiosk's place, and the only portal write is one signature (with its image and PDF) for such a
- * person. recordExternalAcceptances is a system Flow action and expireAcceptances a nightly system
+ * person. Background Checks (A38) are read only for those same people, and only their Id and package. recordExternalAcceptances is a system Flow action and expireAcceptances a nightly system
  * job; both must reach every person's signatures, whoever owns them. The pure helpers at the end
  * touch no data.
  */
@@ -28,6 +28,8 @@ public without sharing class PW_WaiverSigningSystem {
     public static final String LABEL_KSK_NOT_HERE = 'PW_Error_Ksk_Not_Here';
     /** Assignment statuses that put someone on a shift. */
     private static final Set<String> BOOKED = new Set<String>{ 'Confirmed', 'Checked In', 'Completed' };
+    /** A Background Check still waiting for its signed form. */
+    private static final String CONSENT_NEEDED = 'Consent Needed';
 
     private static final String WAIVER = 'Waiver';
     @TestVisible
@@ -38,14 +40,27 @@ public without sharing class PW_WaiverSigningSystem {
     // Portal reads ----------------------------------------------------------------------------
 
     /**
-     * The signed-in volunteer and the people whose Guardian they are.
+     * The signed-in volunteer and the people whose Guardian they are, each with their Background
+     * Checks that wait for a signed form (A38: at Consent Needed with no Authorization Form; only the
+     * check Id and package are read).
      * @param contactId the signed-in volunteer
      * @return the people by Id
      */
     public static Map<Id, Contact> selfAndMinors(Id contactId) {
         return new Map<Id, Contact>(
             [
-                SELECT Id, Name, Birthdate, PW_Guardian__c
+                SELECT
+                    Id,
+                    Name,
+                    Birthdate,
+                    PW_Guardian__c,
+                    (
+                        SELECT Id, PW_Package_Name__c
+                        FROM PW_Background_Checks__r
+                        WHERE PW_Status__c = :CONSENT_NEEDED AND PW_Consent_Waiver__c = NULL
+                        ORDER BY CreatedDate, Id
+                        LIMIT :MAX_PEOPLE
+                    )
                 FROM Contact
                 WHERE Id = :contactId OR PW_Guardian__c = :contactId
                 WITH SYSTEM_MODE
@@ -159,6 +174,27 @@ public without sharing class PW_WaiverSigningSystem {
     }
 
     /**
+     * One check of one person, if it still waits for its signed form.
+     * @param checkId the check
+     * @param contactId the person it must be for
+     * @return the check, or null
+     */
+    public static PW_Background_Check__c waitingCheck(Id checkId, Id contactId) {
+        List<PW_Background_Check__c> found = [
+            SELECT Id, PW_Contact__c
+            FROM PW_Background_Check__c
+            WHERE
+                Id = :checkId
+                AND PW_Contact__c = :contactId
+                AND PW_Status__c = :CONSENT_NEEDED
+                AND PW_Consent_Waiver__c = NULL
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        return found.isEmpty() ? null : found[0];
+    }
+
+    /**
      * One waiver version, with its text.
      * @param templateId the version
      * @return the version, or null
@@ -173,7 +209,8 @@ public without sharing class PW_WaiverSigningSystem {
                 PW_Body__c,
                 PW_Body_Digest__c,
                 PW_Requires_Guardian__c,
-                PW_Validity_Months__c
+                PW_Validity_Months__c,
+                PW_Series__c
             FROM PW_Waiver_Template__c
             WHERE Id = :templateId
             WITH SYSTEM_MODE

@@ -10,6 +10,13 @@ public inherited sharing class PW_WaiverSigningNeeds {
     private final Map<Id, Set<String>> seriesOfRole = new Map<Id, Set<String>>();
     private final Map<String, PW_Waiver_Template__c> activeOf = new Map<String, PW_Waiver_Template__c>();
     private final Map<String, PW_Waiver_Acceptance__c> bestOf = new Map<String, PW_Waiver_Acceptance__c>();
+    private final List<Contact> checkPeople = new List<Contact>();
+    /** The Series Code of the Background Check Form when its setting is blank (A38). */
+    public static final String DEFAULT_CHECK_FORM = 'background-check-authorization';
+    /** Portwood Settings, which a test may set in memory (custom metadata cannot be inserted). */
+    @TestVisible
+    private static PW_Settings__mdt settingsInUse;
+    private String checkFormSeries;
 
     /**
      * Starts from bookings, soonest first.
@@ -83,6 +90,33 @@ public inherited sharing class PW_WaiverSigningNeeds {
     }
 
     /**
+     * The Series Code of the Background Check Form: the setting, else the default.
+     * @return the series
+     */
+    public static String checkFormSeries() {
+        PW_Settings__mdt settings = settingsInUse ?? PW_Settings__mdt.getInstance('Default');
+        String configured = settings?.PW_Check_Form_Series__c;
+        return String.isBlank(configured) ? DEFAULT_CHECK_FORM : configured.trim();
+    }
+
+    /**
+     * Adds the Background Checks that wait for their own signed form (A38): each needs the Active
+     * version of the Background Check Form series.
+     * @param people the people listed, each with their waiting checks
+     * @param formSeries the Background Check Form setting's Series Code
+     * @return the form's series when any check waits, else an empty set
+     */
+    public Set<String> addChecks(List<Contact> people, String formSeries) {
+        checkFormSeries = formSeries;
+        for (Contact person : people) {
+            if (person.PW_Background_Checks__r?.isEmpty() == false) {
+                checkPeople.add(person);
+            }
+        }
+        return checkPeople.isEmpty() ? new Set<String>() : new Set<String>{ formSeries };
+    }
+
+    /**
      * Adds the Active version of each series.
      * @param templates the versions
      */
@@ -128,6 +162,25 @@ public inherited sharing class PW_WaiverSigningNeeds {
                 }
             }
         }
+        needs.addAll(checkNeeds());
+        return needs;
+    }
+
+    /**
+     * One need per waiting check, for the Active form; none when the form has no Active version.
+     * @return the needs
+     */
+    private List<Need> checkNeeds() {
+        List<Need> needs = new List<Need>();
+        PW_Waiver_Template__c form = checkFormSeries == null ? null : activeOf.get(checkFormSeries);
+        for (Contact listed : form == null ? new List<Contact>() : checkPeople) {
+            Contact person = new Contact(Id = listed.Id, LastName = listed.Name, Birthdate = listed.Birthdate);
+            for (PW_Background_Check__c check : listed.PW_Background_Checks__r) {
+                Need need = new Need(person, form, null);
+                need.check = check;
+                needs.add(need);
+            }
+        }
         return needs;
     }
 
@@ -139,6 +192,8 @@ public inherited sharing class PW_WaiverSigningNeeds {
         public final PW_Waiver_Template__c template;
         /** Their best signature of the waiver's series, or null. */
         public PW_Waiver_Acceptance__c signature;
+        /** The Background Check this form is for (A38), or null for a role's waiver. */
+        public PW_Background_Check__c check;
         /** The start of their next booked shift. */
         public final Datetime nextStart;
 

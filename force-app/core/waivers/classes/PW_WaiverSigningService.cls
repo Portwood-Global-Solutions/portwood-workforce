@@ -61,8 +61,9 @@ public with sharing class PW_WaiverSigningService implements PW_IWaiverSigningSe
     }
 
     /**
-     * The waivers the signed-in volunteer, or the minors they sign for, must sign now; at a kiosk,
-     * those of one person booked there today.
+     * The waivers the signed-in volunteer, or the minors they sign for, must sign now, and one
+     * Background Check Form per check of theirs waiting for it; at a kiosk, the waivers of one person
+     * booked there today.
      * @param identity the resolved portal identity
      * @param forContactId one person to list for, or null for the volunteer and their minors
      * @return one entry per person and waiver, the volunteer first
@@ -70,24 +71,34 @@ public with sharing class PW_WaiverSigningService implements PW_IWaiverSigningSe
     public List<PW_WaiverToSignDto> listWaiversToSign(PW_Identity identity, Id forContactId) {
         Boolean kiosk = PW_WaiverSigningPortal.isKiosk(identity);
         Id selfId = kiosk ? null : identity.contactId;
+        Map<Id, Contact> listed = kiosk ? null : PW_WaiverSigningPortal.listedPeople(selfId, forContactId);
         List<PW_Assignment__c> bookings = kiosk
             ? PW_WaiverSigningPortal.kioskBookings(identity, forContactId)
-            : PW_WaiverSigningPortal.bookingsOf(selfId, forContactId);
+            : PW_WaiverSigningPortal.bookingsOf(listed.keySet());
         PW_WaiverSigningNeeds needs = new PW_WaiverSigningNeeds(bookings);
         Set<String> series = needs.roleIds().isEmpty()
             ? new Set<String>()
             : needs.addRequirements(PW_WaiverSigningSystem.waiverRequirements(needs.roleIds()), null);
-        if (series.isEmpty()) {
+        // A38: one Background Check Form per check waiting for it; never at a kiosk.
+        Set<String> wanted = needs.addChecks(
+            kiosk ? new List<Contact>() : listed.values(),
+            PW_WaiverSigningNeeds.checkFormSeries()
+        );
+        wanted.addAll(series);
+        if (wanted.isEmpty()) {
             return new List<PW_WaiverToSignDto>();
         }
-        needs.addTemplates(PW_WaiverSigningSystem.activeTemplates(series));
-        needs.addSignatures(PW_WaiverSigningSystem.currentSignatures(needs.contactIds(), series, Date.today()));
+        needs.addTemplates(PW_WaiverSigningSystem.activeTemplates(wanted));
+        if (!series.isEmpty()) {
+            needs.addSignatures(PW_WaiverSigningSystem.currentSignatures(needs.contactIds(), series, Date.today()));
+        }
         return PW_WaiverSigningPortal.toSign(needs.each(), selfId);
     }
 
     /**
      * Stores a signature with its audit fields, drawn mark, and signed PDF: for the signed-in
      * volunteer, for a minor whose Guardian they are, or, at a kiosk, for a person booked there today.
+     * With backgroundCheckId it signs that check's Background Check Form and records it on the check.
      * @param identity the resolved portal identity
      * @param request the waiver, the person, and the evidence
      * @return the stored signature
@@ -100,9 +111,17 @@ public with sharing class PW_WaiverSigningService implements PW_IWaiverSigningSe
             : PW_WaiverSigningPortal.personSigner(identity.contactId, request.forContactId);
         PW_Waiver_Template__c template = PW_WaiverSigningSystem.template(request.templateId);
         PW_WaiverSigningPortal.checkTemplate(template, request, signer);
-        return PW_WaiverSigningSystem.sign(
+        PW_CheckConsentDto consent = PW_WaiverSigningPortal.checkConsent(
+            request,
+            template,
+            kiosk ? null : signer[0].Id
+        );
+        PW_SignWaiverResultDto saved = PW_WaiverSigningSystem.sign(
             new PW_WaiverSigningEvidence(template, signer, request).at(kiosk ? 'Kiosk' : 'Portal').withInk(ink)
         );
+        // A38: the signed Background Check Form goes on its check in the same transaction.
+        PW_WaiverSigningPortal.recordConsent(consent, saved);
+        return saved;
     }
 
     /**
