@@ -55,7 +55,14 @@ function program(overrides: Partial<ProgramView> = {}): ProgramView {
     programId: FOOD_BANK,
     name: 'Food Bank',
     status: 'Active',
-    roles: [{ roleId: SORTER, name: 'Sorter', visibility: 'Same as Program' }],
+    roles: [
+      {
+        roleId: SORTER,
+        name: 'Sorter',
+        visibility: 'Same as Program',
+        kind: 'Shift',
+      },
+    ],
     ...overrides,
   }) as ProgramView;
 }
@@ -306,11 +313,13 @@ describe('Make shift wizard (GRP-005)', () => {
               roleId: 'a0PPW0000000000302',
               name: 'Litter Picker',
               visibility: 'Same as Program',
+              kind: 'Shift',
             },
             {
               roleId: 'a0PPW0000000000303',
               name: 'Trail Crew',
               visibility: 'Same as Program',
+              kind: 'Shift',
             },
           ],
         }),

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import type { OpenShiftView, PortalClient } from '@/api/generated';
 import { usePortalClient, useSessionStore } from '@/api/ApiProvider';
 import { SIGN_IN_PATH, useSession } from '@/portal/session';
@@ -26,6 +26,12 @@ import {
   sortShifts,
   type SortOrder,
 } from './shiftList';
+import {
+  forgetStoredLink,
+  readShiftLink,
+  storedLink,
+  type ShiftLink,
+} from './shiftLink';
 import './sign-up.css';
 
 export type { GroupMember } from './ShiftDetails';
@@ -42,6 +48,8 @@ export interface SignUpForShiftsProps {
   /** People a group leader or household manager may sign up; empty for everyone else. */
   members?: readonly GroupMember[];
   pageSize?: number;
+  /** The shift an email link names (#/shifts?shift=…&on=…); null shows the page as usual. */
+  link?: ShiftLink | null;
 }
 
 type List =
@@ -83,6 +91,11 @@ function PortalSignUpForShifts(overrides: SignUpForShiftsScreenProps) {
   const store = useSessionStore();
   const session = useSession(store);
   const navigate = useNavigate();
+  const [search] = useSearchParams();
+  const [link] = useState(
+    () => readShiftLink(search.get('shift'), search.get('on')) ?? storedLink()
+  );
+  useEffect(() => forgetStoredLink(), []);
   const goToSignIn = useCallback(
     () => void navigate(SIGN_IN_PATH, { replace: true }),
     [navigate]
@@ -94,6 +107,7 @@ function PortalSignUpForShifts(overrides: SignUpForShiftsScreenProps) {
     <SignUpForShifts
       {...overrides}
       client={overrides.client ?? portalClient}
+      link={overrides.link !== undefined ? overrides.link : link}
       signedIn={overrides.signedIn ?? session !== null}
       onSignIn={overrides.onSignIn ?? goToSignIn}
       onSessionExpired={overrides.onSessionExpired ?? forgetSession}
@@ -109,6 +123,7 @@ export function SignUpForShifts({
   onSessionExpired,
   members = NO_MEMBERS,
   pageSize = PAGE_SIZE,
+  link: emailLink = null,
 }: SignUpForShiftsProps) {
   const { t, plural, locale } = useI18n();
   const [list, setList] = useState<List>({ state: 'loading' });
@@ -117,6 +132,9 @@ export function SignUpForShifts({
   const [open, setOpen] = useState<OpenShiftView | null>(null);
   const [signedOut, setSignedOut] = useState(!signedIn);
   const [reload, setReload] = useState(0);
+  const [link, setLink] = useState(emailLink);
+  const [gone, setGone] = useState<string | null>(null);
+  const [fromLink, setFromLink] = useState(false);
   const returnFocus = useRef<string | null>(null);
   const firstRender = useRef(true);
 
@@ -134,10 +152,24 @@ export function SignUpForShifts({
     let live = true;
     client.shiftGeneration
       .listOpenShifts({
-        query: { range: null, programIds: [], chapterIds: [] },
+        query: {
+          range: link ? { startDate: link.day, endDate: link.day } : null,
+          programIds: [],
+          chapterIds: [],
+        },
       })
       .then(shifts => {
-        if (live) setList({ state: 'ready', shifts });
+        if (!live) return;
+        setList({ state: 'ready', shifts });
+        if (!link) return;
+        // A full shift counts as gone: the email asked for a free spot.
+        const named = shifts.find(shift => shift.shiftId === link.shiftId);
+        if (named && !(named.spotsLeft != null && named.spotsLeft <= 0)) {
+          setFromLink(true);
+          setOpen(named);
+        } else {
+          setGone(link.shiftId);
+        }
       })
       .catch((caught: unknown) => {
         if (!live) return;
@@ -147,7 +179,7 @@ export function SignUpForShifts({
     return () => {
       live = false;
     };
-  }, [client, signedIn, endSession, reload]);
+  }, [client, signedIn, endSession, reload, link]);
 
   // Keyboard users land on the title of the shift they opened, then back on
   // its row. Nothing moves when the page first opens.
@@ -165,8 +197,14 @@ export function SignUpForShifts({
   }, [open]);
 
   const sorted = useMemo(
-    () => (list.state === 'ready' ? sortShifts(list.shifts, order) : []),
-    [list, order]
+    () =>
+      list.state === 'ready'
+        ? sortShifts(
+            list.shifts.filter(shift => shift.shiftId !== gone),
+            order
+          )
+        : [],
+    [list, order, gone]
   );
   const pages = pageCount(sorted.length, pageSize);
   const current = Math.min(page, pages);
@@ -174,6 +212,13 @@ export function SignUpForShifts({
   const again = () => {
     setList({ state: 'loading' });
     setReload(count => count + 1);
+  };
+  const seeAll = () => {
+    setLink(null);
+    setGone(null);
+    setFromLink(false);
+    setPage(1);
+    setList({ state: 'loading' });
   };
 
   if (signedOut) {
@@ -219,7 +264,10 @@ export function SignUpForShifts({
               action="back"
               icon="back"
               label={t('signUp.details.back')}
-              onClick={() => setOpen(null)}
+              onClick={() => {
+                setFromLink(false);
+                setOpen(null);
+              }}
             />
           </div>
           <ShiftDetails
@@ -227,6 +275,7 @@ export function SignUpForShifts({
             shift={open}
             members={members}
             onSignedOut={endSession}
+            focusSignUp={fromLink}
           />
         </Page>
       </div>
@@ -290,6 +339,28 @@ export function SignUpForShifts({
         icon="calendar"
         intro={t('signUp.intro')}
       >
+        {link && (
+          <Notice
+            tone={gone ? 'warning' : 'info'}
+            role={gone ? 'alert' : undefined}
+          >
+            <span className="pw-signup__day">
+              <span>
+                {gone
+                  ? t('signUp.link.gone')
+                  : t('signUp.link.day', {
+                      day: shiftDay(`${link.day}T12:00:00`, locale),
+                    })}
+              </span>
+              <LinkButton
+                icon="next"
+                iconPosition="end"
+                label={t('signUp.link.all')}
+                onClick={seeAll}
+              />
+            </span>
+          </Notice>
+        )}
         <HowItWorks
           title={t('signUp.guide.title')}
           steps={[

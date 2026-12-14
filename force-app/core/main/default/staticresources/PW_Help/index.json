@@ -1141,6 +1141,40 @@
         }
       ]
     },
+    "open-a-shift-from-an-email": {
+      "title": "Open a shift from an email",
+      "audience": "volunteer",
+      "module": "assignment",
+      "cards": [
+        "ASG-015"
+      ],
+      "prerequisites": [
+        "sign-up-for-a-shift"
+      ],
+      "next": "index",
+      "resource": "PW_Help_open_a_shift_from_an_email",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Click the link in the email",
+          "instruction": "Click the link in the email that asks you to cover or take a shift.",
+          "image": "images/open-a-shift-from-an-email/step-01.png",
+          "alt": "Step 1: An email about a shift that still has room, with its link outlined.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 2,
+          "title": "Check the shift and sign up",
+          "instruction": "Check the time and place, then click Sign up.",
+          "image": "images/open-a-shift-from-an-email/step-02.png",
+          "alt": "Step 2: The shift from the email is open on the sign-up page, with its button ready to click.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        }
+      ]
+    },
     "pay-stipends-and-expenses": {
       "title": "Pay stipends and expenses",
       "audience": "admin",

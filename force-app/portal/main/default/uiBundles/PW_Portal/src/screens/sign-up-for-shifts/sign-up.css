@@ -70,3 +70,11 @@
     margin-block-start: var(--pw-space-3);
   }
 }
+
+/* The note an email link adds above the list: its words, then See all. */
+.pw-signup__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pw-space-2) var(--pw-space-4);
+}
