@@ -1,16 +1,19 @@
-// Tests for the generated test data factory's parents (apex.ts). Run: npm run test:model
+// Tests for the generated test data factory's parents and guards (apex.ts). Run: npm run test:model
 
 import assert from 'node:assert/strict';
-import { dirname, resolve } from 'node:path';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { apexFiles, ownParentFields } from './apex.ts';
+import { apexFiles, guardedObjects, ownParentFields, presentGuards } from './apex.ts';
 import type { Model, ObjectDef } from './model.ts';
 import { loadModel } from './model.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const ENGINE = 'force-app/core/main/default/classes/PW_TestDataFactoryEngine.cls';
 const PEOPLE = 'force-app/core/main/default/classes/PW_TestDataFactoryPeople.cls';
+const PROVIDERS = 'force-app/core/main/default/classes/PW_TestDataFactoryProviderSlots.cls';
 
 /** The model with one object's sample.unique replaced, as a join object like Chapter Staff declares it. */
 function withUnique(model: Model, apiName: string, unique: readonly string[]): Model {
@@ -53,5 +56,72 @@ describe('a join object whose unique pair is a parent and a shared value (A39)',
         assert.match(engine, /public PW_TestDataFactoryEngine byOwnParent\(String field, String builderType\)/);
         assert.equal(engine.match(/putOwnParents\(records, given\);/g)?.length, 2);
         assert.match(engine, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);
+    });
+});
+
+describe('objects with a Portwood guard (A40)', () => {
+    const model = loadModel(ROOT);
+    const guarded = guardedObjects(ROOT);
+    const builder = (file: string, name: string): string => {
+        const start = file.indexOf(`public class ${name} `);
+        return start === -1 ? '' : file.slice(start, file.indexOf('\n    }\n', start));
+    };
+
+    it('reads the guards: entries of score/contracts', () => {
+        assert.equal(guarded.get('PW_Background_Check__c'), 'PW_ProviderSlotsGuard');
+        assert.equal(guarded.get('PW_Expense_Claim__c'), 'PW_ProviderSlotsGuard');
+    });
+
+    it('names a guard only once its class is in the repository', () => {
+        const root = mkdtempSync(join(tmpdir(), 'pw-guards-'));
+        try {
+            assert.equal(presentGuards(root, guarded).size, 0);
+            const classes = join(root, 'force-app/core/providers/classes');
+            mkdirSync(classes, { recursive: true });
+            writeFileSync(join(classes, 'PW_ProviderSlotsGuard.cls'), 'public class PW_ProviderSlotsGuard {}\n');
+            assert.deepEqual([...presentGuards(root, guarded).keys()].sort(), [
+                'PW_Background_Check__c',
+                'PW_Expense_Claim__c'
+            ]);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    it('turns the guard on around the inserts of a guarded object only', () => {
+        const providers = apexFiles(model, guarded).get(PROVIDERS) ?? '';
+        assert.match(builder(providers, 'BackgroundCheckBuilder'), /\.byGuard\(new ProviderSlotsGuardSwitch\(\)\)/);
+        assert.match(builder(providers, 'ExpenseClaimBuilder'), /\.byGuard\(new ProviderSlotsGuardSwitch\(\)\)/);
+        assert.doesNotMatch(builder(providers, 'ProviderOutboxBuilder'), /byGuard/);
+        assert.match(providers, /private class ProviderSlotsGuardSwitch implements PW_TestDataFactoryEngine\.Guard/);
+        assert.match(providers, /PW_ProviderSlotsGuard\.turnOn\(\);/);
+        assert.match(providers, /PW_ProviderSlotsGuard\.turnOff\(\);/);
+    });
+
+    it('names no guard class when none is in the repository', () => {
+        for (const [file, body] of apexFiles(model)) {
+            assert.doesNotMatch(body, /PW_ProviderSlotsGuard|byGuard\(new/, file);
+        }
+    });
+
+    it('turns the guard off even when the insert fails, in test-only classes', () => {
+        const files = apexFiles(model, guarded);
+        const engine = files.get(ENGINE) ?? '';
+        assert.match(engine, /public interface Guard \{/);
+        assert.match(engine, /public PW_TestDataFactoryEngine byGuard\(Guard guard\)/);
+        assert.match(
+            engine,
+            /guard\.turnOn\(\);\s+try \{\s+return save\(records\);\s+\} finally \{\s+guard\.turnOff\(\);/
+        );
+        assert.equal(engine.match(/return saveGuarded\(records\);/g)?.length, 2);
+        for (const [file, body] of files) {
+            if (file.endsWith('.cls') && !file.endsWith('PW_TestDataFactoryTest.cls')) {
+                assert.match(
+                    body,
+                    /^@IsTest\(critical=true\)$/m,
+                    `${file} must be test-only, so the guard switch is no public hook`
+                );
+            }
+        }
     });
 });
