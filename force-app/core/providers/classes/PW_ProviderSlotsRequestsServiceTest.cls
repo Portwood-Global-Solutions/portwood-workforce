@@ -4,7 +4,7 @@
  * when it still waits for that request; 200 mixed requests stay within the budget.
  */
 @IsTest(
-    testFor='ApexClass:PW_ProviderSlotsRequestsService, ApexClass:PW_ProviderSlotsRequestsSystem, ApexClass:PW_ProviderSlotsRequestsSelector'
+    testFor='ApexClass:PW_ProviderSlotsRequestsService, ApexClass:PW_ProviderSlotsRequestsSystem, ApexClass:PW_ProviderSlotsRequestsSelector, ApexClass:PW_ProviderSlotsRequestsServiceStub'
 )
 private class PW_ProviderSlotsRequestsServiceTest {
     private static final PW_IProviderSlotsRequestsService SERVICE = new PW_ProviderSlotsRequestsService();
@@ -86,6 +86,33 @@ private class PW_ProviderSlotsRequestsServiceTest {
                 )
                 .keySet()
         );
+    }
+
+    @IsTest
+    static void theRegistryHandsOutTheRequestsPartAndItsStubSaysNotBuilt() {
+        System.runAs(runner()) {
+            Assert.isInstanceOfType(
+                PW_ProviderSlotsServices.requests(),
+                PW_ProviderSlotsRequestsService.class,
+                'The built Requests part'
+            );
+            PW_ServiceRegistry.setOverride(
+                'PW_ProviderSlotsRequestsService',
+                new PW_ProviderSlotsRequestsServiceStub()
+            );
+            Integer refused = 0;
+            try {
+                PW_ProviderSlotsServices.requests().publishProviderRequests(new List<Id>());
+            } catch (PW_Exception notBuilt) {
+                refused++;
+            }
+            try {
+                PW_ProviderSlotsServices.requests().retryProviderRequests(15);
+            } catch (PW_Exception notBuilt) {
+                refused++;
+            }
+            Assert.areEqual(2, refused, 'The stub answers each operation with the not-built-yet error');
+        }
     }
 
     @IsTest

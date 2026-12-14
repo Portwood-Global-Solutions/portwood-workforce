@@ -51,23 +51,39 @@ public inherited sharing class PW_ProviderRequestOutbox {
     }
 
     /**
-     * The name of the adapter that fills a slot: its Flow or class, else its adapter name, else
-     * its kind. Manual when no adapter is active.
+     * The name of the adapter that fills a slot, picked as Set up Portwood shows it: an active
+     * plugged-in adapter wins over the shipped Manual one, which stays active beside it. Its Flow or
+     * class, else its adapter name, else its kind. Manual when no adapter is active.
      * @param slot the slot
      * @return the adapter name
      */
     public static String adapterFor(String slot) {
+        return adapterFrom(slot, PW_Provider_Adapter__mdt.getAll().values());
+    }
+
+    @TestVisible
+    private static String adapterFrom(String slot, List<PW_Provider_Adapter__mdt> adapters) {
         PW_Provider_Adapter__mdt active;
-        for (PW_Provider_Adapter__mdt adapter : PW_Provider_Adapter__mdt.getAll().values()) {
-            Boolean matches = adapter.PW_Active__c && adapter.PW_Slot__c == slot;
-            Boolean first = active == null || adapter.DeveloperName < active.DeveloperName;
-            if (matches && first) {
+        for (PW_Provider_Adapter__mdt adapter : adapters) {
+            if (adapter.PW_Active__c && adapter.PW_Slot__c == slot && better(adapter, active)) {
                 active = adapter;
             }
         }
         String handler = active?.PW_Handler_Class__c?.trim();
         String kind = String.isBlank(active?.PW_Kind__c) ? KIND_MANUAL : active.PW_Kind__c;
         return String.isNotBlank(handler) ? handler : (active?.PW_Adapter_Name__c ?? kind);
+    }
+
+    // A plugged-in adapter beats Manual; between two of the same sort, the first by name wins.
+    private static Boolean better(PW_Provider_Adapter__mdt candidate, PW_Provider_Adapter__mdt current) {
+        if (current == null) {
+            return true;
+        }
+        Boolean pluggedIn = candidate.PW_Kind__c != KIND_MANUAL;
+        if (pluggedIn != (current.PW_Kind__c != KIND_MANUAL)) {
+            return pluggedIn;
+        }
+        return candidate.DeveloperName < current.DeveloperName;
     }
 
     /** One request to save. */
