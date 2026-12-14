@@ -103,7 +103,7 @@ test.describe('TRN-002 Training service: credentials', () => {
         // When the coordinator verifies all 200 in one call
         // Then all 200 Credentials have Status "Valid"
         // And 200 "Credential approved" emails (PW_Proof_Approved) are queued
-        // And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+        // And the call stays within 3 SOQL queries, 2 DML statements, and 1000 ms of CPU
     });
 
     test.fixme(
@@ -131,13 +131,13 @@ test.describe('TRN-002 Training service: credentials', () => {
     );
 
     test.fixme(
-        'Upload credential is refused: That file is too big. Pick one under 3 MB @card:TRN-002',
+        'Upload credential is refused: That file is too big. Pick one under 2 MB @card:TRN-002',
         { tag: '@api' },
         async () => {
             // Tags: @card:TRN-002 @api @op:Training.uploadCredential @guest @negative
             // Given a volunteer "Ana Ruiz"
             // And Ana is signed in to the portal
-            // When Ana uploads a 3.5 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
+            // When Ana uploads a 2.5 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
             // Then the call is refused with "PW_Error_Trn_File_Too_Big" with status 400
             // And no Credential and no ContentVersion is saved
         }
@@ -251,9 +251,9 @@ test.describe('TRN-002 Training service: credentials', () => {
             // Tags: @card:TRN-002 @api @op:Training.uploadCredential @guest @bulk
             // Given a volunteer "Ana Ruiz"
             // And Ana is signed in to the portal
-            // When Ana uploads a 2.9 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
+            // When Ana uploads a 1.9 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
             // Then Ana has a Pending Credential with a proof file
-            // And the call stays within 2 SOQL queries, 3 DML statements, 1500 ms of CPU, and 8000 KB of heap
+            // And the call stays within 2 SOQL queries, 3 DML statements, 1500 ms of CPU, and 6000 KB of heap
         }
     );
 });

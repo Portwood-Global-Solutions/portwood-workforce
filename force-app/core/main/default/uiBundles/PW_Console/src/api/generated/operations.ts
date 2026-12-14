@@ -14,7 +14,7 @@ export type OperationMap = {
     input: { request: T.AssignRequest; };
     output: T.AssignmentResult[];
   };
-  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   'Assignment.cancelAssignments': {
     input: { request: T.CancelRequest; };
     output: T.AssignmentResult[];
@@ -39,7 +39,7 @@ export type OperationMap = {
     input: { draft: T.ChapterDraft; };
     output: T.ChapterView;
   };
-  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. */
+  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013). */
   'Chapters.listChapters': {
     input: { range: T.DateRange; };
     output: T.ChapterView[];
@@ -54,7 +54,7 @@ export type OperationMap = {
     input: { statuses: T.DataRequestStatus[]; };
     output: T.DataRequestView[];
   };
-  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. */
+  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. A23: Data Requests are never shared. decideDataRequests checks the caller may edit Data Requests (a describe check: coordinators and admins), reads the requests in user mode (coordinators have View All, so requests made in the portal are found), then updates them through PW_DataRequestsRequestsSystem; anyone else gets PW_Error_Not_Authorized. */
   'DataRequests.decideDataRequests': {
     input: { decision: T.DataRequestDecision; };
     output: T.RecordResult[];
@@ -99,12 +99,12 @@ export type OperationMap = {
     input: { eventId: T.RecordId; ticketCode: string; };
     output: T.ScanResult;
   };
-  /** Staff register someone at the door. */
+  /** Staff register someone at the door. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerWalkUp': {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
   };
-  /** Save a group or household. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. */
   'Groups.saveGroup': {
     input: { draft: T.GroupDraft; };
     output: T.GroupView;
@@ -113,6 +113,16 @@ export type OperationMap = {
   'Groups.addMembers': {
     input: { groupId: T.RecordId; members: T.MemberInput[]; };
     output: T.GroupMemberView[];
+  };
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. */
+  'Groups.listGroups': {
+    input: { sortBy: T.GroupSort; afterGroupId?: T.RecordId | null; };
+    output: T.GroupView[];
+  };
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. */
+  'Groups.getGroup': {
+    input: { groupId: T.RecordId; };
+    output: T.GroupDetail;
   };
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
   'Groups.listTeamDayRequests': {
@@ -139,29 +149,29 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
   };
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   'Hours.applyRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. */
+  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   'Hours.closeOutShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
   };
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
   'Hours.logHours': {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
   };
-  /** Totals for people (Volunteer 360 header, volunteer summary card). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   'Hours.getHoursTotals': {
-    input: { contactIds: T.RecordId[]; };
+    input: { contactIds: T.RecordId[]; range?: T.DateRange | null; };
     output: T.HoursTotals[];
   };
   /** Hours waiting for staff approval, with lines that look wrong flagged. */
@@ -189,7 +199,7 @@ export type OperationMap = {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
   };
-  /** The funder impact report for a period, programs, or a grant. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   'Impact.getImpactReport': {
     input: { query: T.ImpactReportQuery; };
     output: T.ImpactReport;
@@ -204,7 +214,7 @@ export type OperationMap = {
     input: { query: T.ImpactReportQuery; format: T.ExportFormat; };
     output: T.FileLink;
   };
-  /** Read a spreadsheet, guess the column matches, and count likely duplicates. */
+  /** Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget. */
   'Import.stageFile': {
     input: { upload: T.ImportFile; };
     output: T.ImportPreview;
@@ -214,7 +224,7 @@ export type OperationMap = {
     input: { mapping: T.MappingInput; };
     output: T.ImportPreview;
   };
-  /** Import the first 10 rows so the admin can check them. */
+  /** Import the first 10 rows so the admin can check them. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Import.runTrial': {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
@@ -229,17 +239,27 @@ export type OperationMap = {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
   };
+  /** How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is Completed or Failed. */
+  'Import.getImportBatch': {
+    input: { batchId: T.RecordId; };
+    output: T.ImportProgress;
+  };
+  /** Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run. */
+  'Import.openStagedBatch': {
+    input: { batchId: T.RecordId; };
+    output: T.ImportPreview;
+  };
   /** Check whether Volunteers for Salesforce is installed and count its records, with describe checks only. */
   'Import.detectV4s': {
     input: Record<string, never>;
     output: T.V4sDetection;
   };
-  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. */
+  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged. */
   'Import.stageV4sMigration': {
     input: Record<string, never>;
     output: T.ImportPreview;
   };
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
   'Incidents.reportIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -249,22 +269,27 @@ export type OperationMap = {
     input: { filter: T.IncidentFilter; };
     output: T.IncidentView[];
   };
-  /** The safety officer records follow-up and moves an incident toward closed. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
   'Incidents.updateIncident': {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
   };
-  /** Average ratings per program or lead, small groups hidden. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
   'Incidents.getSatisfaction': {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
+  };
+  /** A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts that are off. Any Console user may call it; it answers only the switches, never other settings (Setup.getSettings stays admin-only). */
+  'Insights.getFeatureSwitches': {
+    input: Record<string, never>;
+    output: T.FeatureSwitchView[];
   };
   /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
   'Insights.getHomeTodos': {
     input: Record<string, never>;
     output: T.HomeTodo[];
   };
-  /** Tiles and trends for the Insights page, read from snapshots for past days. */
+  /** Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query). */
   'Insights.getInsights': {
     input: { query: T.InsightsQuery; };
     output: T.InsightsResult;
@@ -279,7 +304,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.QuestionItem[];
   };
-  /** Answer one question for a range and programs. */
+  /** Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report. */
   'Insights.answerQuestion': {
     input: { questionKey: T.QuestionKey; query: T.InsightsQuery; };
     output: T.AnswerResult;
@@ -289,7 +314,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;
@@ -334,7 +359,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.KioskDeviceView[];
   };
-  /** Turn a kiosk off and revoke its sessions. */
+  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. */
   'Kiosk.retireDevice': {
     input: { deviceId: T.RecordId; };
     output: T.KioskDeviceView;
@@ -359,12 +384,12 @@ export type OperationMap = {
     input: { query: T.AudienceQuery; };
     output: T.AudiencePreview;
   };
-  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation. */
   'Messaging.sendMessage': {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
   };
-  /** Stop a held bulk send (the red Stop sending button on Home). */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View All; others only their own); its held Messages, which others may own, are then stopped in system mode. */
   'Messaging.stopSend': {
     input: { batchId: T.RecordId; };
     output: number;
@@ -374,15 +399,20 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PendingSend[];
   };
-  /** Conversations for the Messages screen. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
   'Messaging.listThreads': {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
   };
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
+  };
+  /** A31: active Standard users (internal staff, never portal, guest, or integration users) whose name starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal user can already see. */
+  'People.findStaffUsers': {
+    input: { searchText: string; };
+    output: T.StaffPick[];
   };
   /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
   'People.listPeople': {
@@ -424,12 +454,12 @@ export type OperationMap = {
     input: { input: T.SlotConfigInput; };
     output: T.SlotStatus;
   };
-  /** Send a test request through a slot and report whether a result came back. */
+  /** Send a test request through a slot and report whether a result came back. A32 (RT-29): admins only (the caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself; publishProviderRequests sends it. */
   'ProviderSlots.sendTestRequest': {
     input: { slot: T.ProviderSlot; };
     output: T.SlotStatus;
   };
-  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. */
   'ProviderSlots.requestBackgroundChecks': {
     input: { request: T.BackgroundCheckRequest; };
     output: T.ProviderRequestResult[];
@@ -439,7 +469,7 @@ export type OperationMap = {
     input: { statuses: T.BackgroundCheckStatus[]; };
     output: T.BackgroundCheckView[];
   };
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
   'ProviderSlots.reviewBackgroundCheck': {
     input: { review: T.CheckReview; };
     output: T.BackgroundCheckView;
@@ -449,17 +479,22 @@ export type OperationMap = {
     input: { statuses: T.ClaimStatus[]; };
     output: T.ExpenseClaimView[];
   };
-  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. */
+  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the total checked against the limit is, for the calendar year of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a payout, plus the claims approved in this call. Only an approval can need a note; a rejection never does. Status and Approved By are set only by Portwood code (PW_ExpenseClaimGuard refuses any other change). */
   'ProviderSlots.decideExpenseClaims': {
     input: { claimIds: T.RecordId[]; outcome: T.Decision; note?: string | null; };
     output: T.RecordResult[];
   };
-  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. */
+  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day; it is unique, so a second build of the same period, even at the same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the period's end with no payout and attended Assignments up to the period's end with no Stipend Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice; each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent until approvePayoutBatch. */
   'ProviderSlots.buildPayoutBatch': {
     input: { range: T.DateRange; };
     output: T.PayoutBatchView;
   };
-  /** A CSV of a payout batch for the org's accounts payable tool. */
+  /** Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change. */
+  'ProviderSlots.approvePayoutBatch': {
+    input: { batchId: T.RecordId; overLimit: T.OverLimitChoice; note?: string | null; };
+    output: T.PayoutBatchView;
+  };
+  /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
   'ProviderSlots.exportPayoutCsv': {
     input: { batchId: T.RecordId; };
     output: T.FileLink;
@@ -544,17 +579,17 @@ export type OperationMap = {
     input: { planId: T.RecordId; };
     output: T.ScreeningBoardColumn[];
   };
-  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. */
+  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. A23: each person gets their own RecordResult and the call never fails as a whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation. Each new Screening Progress links Application to the person's newest Approved application for the plan's program (for a role plan, the role's program); there is no role field on applications. */
   'Screening.enrollVolunteers': {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
   };
-  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). */
+  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are saved, and requestReferences itself sends nothing. */
   'Screening.requestReferences': {
     input: { requests: T.ReferenceRequest[]; };
     output: T.RecordResult[];
@@ -564,12 +599,12 @@ export type OperationMap = {
     input: { request: T.InterviewRequest; };
     output: T.ScreeningCard;
   };
-  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). */
+  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment in its course (A23). */
   'Screening.getClearance': {
     input: { contactIds: T.RecordId[]; roleIds: T.RecordId[]; };
     output: T.ClearanceView[];
   };
-  /** Where Set up Portwood stands. */
+  /** Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. */
   'Setup.getSetupStatus': {
     input: Record<string, never>;
     output: T.SetupStatus;
@@ -584,20 +619,30 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SettingsView;
   };
-  /** Change settings (deployed in the background, since they are custom metadata). */
+  /** Change settings (deployed in the background, since they are custom metadata). In a subscriber org, deploying from Apex needs Customize Application or the org setting Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses the deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is done. */
   'Setup.saveSettings': {
     input: { changes: T.SettingChange[]; };
     output: T.SettingsSaveResult;
+  };
+  /** Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings answered. The deployment's callback writes one Portwood Error Log entry whose Context ID is the deployment Id: INFO when it saved, ERROR with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops asking after two minutes and says the save is taking longer than usual. */
+  'Setup.getSettingsSaveStatus': {
+    input: { jobId: string; };
+    output: T.SettingsSaveStatus;
   };
   /** Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins. */
   'Setup.setFeatures': {
     input: { toggles: T.FeatureToggle[]; };
     output: T.SettingsSaveResult;
   };
-  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. */
+  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use. */
   'Setup.verifySetupStep': {
     input: { stepKey: T.SetupStepKey; };
     output: T.SetupCheckResult;
+  };
+  /** The active Standard users (internal staff, never portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set groups they have, for the Your team step. */
+  'Setup.listStaffUsers': {
+    input: Record<string, never>;
+    output: T.StaffUserView[];
   };
   /** Give users Portwood permission set groups. A user who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save. */
   'Setup.assignPermissions': {
@@ -624,7 +669,7 @@ export type OperationMap = {
     input: { size: T.SampleSize; };
     output: number;
   };
-  /** Write the website sign-up snippet the admin pastes into their own site. */
+  /** Write the website sign-up snippet the admin pastes into their own site: one frame of the portal site's open-shifts page. No script, so nothing needs serving and no code from the org runs on the admin's site. */
   'Setup.buildEmbedSnippet': {
     input: { kind: T.EmbedKind; };
     output: string;
@@ -639,7 +684,7 @@ export type OperationMap = {
     input: { programId: T.RecordId; };
     output: T.ProgramView;
   };
-  /** Programs with their staffing at a glance (Programs list, wizards' first step). */
+  /** Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see ProgramView). */
   'ShiftGeneration.listPrograms': {
     input: { chapterId?: T.RecordId | null; };
     output: T.ProgramView[];
@@ -649,12 +694,12 @@ export type OperationMap = {
     input: { draft: T.ShiftPatternDraft; };
     output: T.ShiftPreview[];
   };
-  /** Save a schedule and generate its shifts for the weeks ahead. */
+  /** Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to every shift it makes. */
   'ShiftGeneration.publishPattern': {
     input: { draft: T.ShiftPatternDraft; };
     output: T.GenerationResult;
   };
-  /** Make one shift by hand. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
   'ShiftGeneration.createShift': {
     input: { draft: T.ShiftDraft; };
     output: T.ShiftView;
@@ -664,7 +709,7 @@ export type OperationMap = {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];
@@ -699,7 +744,7 @@ export type OperationMap = {
     input: { decision: T.SwapDecision; };
     output: T.RecordResult[];
   };
-  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   'Swaps.requestCoverage': {
     input: { request: T.CoverageRequestInput; };
     output: T.CoverageView;
@@ -719,6 +764,11 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CourseView[];
   };
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  'Training.listCourseRoster': {
+    input: { courseId: T.RecordId; };
+    output: T.CourseEnrollmentView[];
+  };
   /** Enroll volunteers in a course and email them the link. */
   'Training.enrollInCourse': {
     input: { courseId: T.RecordId; contactIds: T.RecordId[]; };
@@ -734,7 +784,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CredentialView[];
   };
-  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new status at once. */
+  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note, which needs a third query for the portal address it links to. Eligibility sees the new status at once. */
   'Training.decideCredentials': {
     input: { decision: T.CredentialDecision; };
     output: T.RecordResult[];
@@ -759,17 +809,17 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; orderedAssignmentIds: T.RecordId[]; };
     output: T.WaitlistEntry[];
   };
-  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). */
+  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21). */
   'Waiver.saveTemplateDraft': {
     input: { draft: T.WaiverDraft; };
     output: T.WaiverTemplateView;
   };
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21). */
   'Waiver.activateTemplate': {
     input: { templateId: T.RecordId; };
     output: T.WaiverTemplateView;
   };
-  /** List waivers and their versions for the Waiver Editor. */
+  /** List waivers and their versions for the Waiver Editor, with the roles each one is required for. */
   'Waiver.listTemplates': {
     input: Record<string, never>;
     output: T.WaiverTemplateView[];
@@ -784,7 +834,7 @@ export type OperationMap = {
     input: { query: T.WaiverRosterQuery; };
     output: T.WaiverRosterRow[];
   };
-  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction). */
   'Waiver.sendWaiverRequests': {
     input: { contactIds: T.RecordId[]; templateId: T.RecordId; };
     output: T.RecordResult[];

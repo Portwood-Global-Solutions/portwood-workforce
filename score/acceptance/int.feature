@@ -501,7 +501,7 @@ Feature: Application forms, applications, and review
     And 200 Contacts with similar names and phones
     And Intake Form "Volunteer With Us" has 100 Form Questions
     When the visitor posts to portwood/v1/intake/submitApplication with 100 answers
-    Then the call uses at most 8 SOQL queries, 5 DML statements, 2000 ms of CPU, and 6000 KB of heap
+    Then the call uses at most 12 SOQL queries, 7 DML statements, 2000 ms of CPU, and 6000 KB of heap
 
   @card:INT-002 @api @op:Intake.submitPaperApplication
   Scenario: Staff type in a paper application; same matching rules, but staff see the duplicates
@@ -1324,3 +1324,20 @@ Feature: Application forms, applications, and review
     When "Casey Coordinator" opens the Application
     Then the "Open in Console" link points at "#/applications" for that Application
     And the card is usable by keyboard only and the sa11y check finds no violations
+
+  @card:INT-002 @api @negative @security
+  Scenario: A question can map only to the Contact fields Portwood fills
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And an Intake Form "Volunteer With Us" with:
+      | field                              | value                 |
+      | Purpose (PW_Purpose__c)            | Volunteer Application |
+      | Program (PW_Program__c)            | Food Bank             |
+      | Public URL Slug (PW_Url_Slug__c)   | volunteer-with-us     |
+      | Active (PW_Active__c)              | true                  |
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+    When "Andy Admin" saves a Form Question on "Volunteer With Us" straight to the record with Maps To Contact Field "OwnerId"
+    Then the save is refused with INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST
+    And Intake Form "Volunteer With Us" has no Form Questions
+    When "Andy Admin" saves a Form Question on "Volunteer With Us" straight to the record with Maps To Contact Field "MobilePhone"
+    Then the Form Question is saved

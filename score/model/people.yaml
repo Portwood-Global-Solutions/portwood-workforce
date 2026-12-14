@@ -54,11 +54,18 @@ objects:
         help: Best phone number.
         sample: { kind: phone, blank: 0.2 }
         sensitive: { level: Confidential, compliance: [PII] }
+      MobilePhone:
+        type: Phone
+        label: Mobile
+        help: Mobile phone number. Coordinators read it to match a walk-in to the right person.
+        sample: { kind: phone, blank: 0.5 }
+        access: { '*': none, admin: edit, coordinator: read, chapterCoordinator: read }
+        sensitive: { level: Confidential, compliance: [PII] }
       Birthdate:
         type: Date
         label: Birthdate
         help: Date of birth. Used for minimum ages and the minor check.
-        sample: { kind: date, days: [-27000, -4800] }
+        sample: { kind: date, days: [-27000, -6600] }
         access: { shiftLead: none, eventStaff: none }
         sensitive: { level: Restricted, compliance: [PII, COPPA] }
       MailingCity:
@@ -75,10 +82,12 @@ objects:
         type: Lookup(Account)
         label: Account ID
         help: The household or company account.
+        access: { '*': read, admin: edit }
         sample:
           kind: household
-          share: 0.1
+          share: 0.2
           size: [2, 4]
+          solo: true
           accountName: '{LastName} Household'
           accountFlag: PW_Is_Household__c
           managerFlag: PW_Manages_Household__c
@@ -252,6 +261,11 @@ objects:
         label: First Reminder (Hours Before)
         help: Hours before a shift for this person's first reminder. Blank uses Portwood Settings.
         sample: { kind: blank }
+      PW_Max_Distance_Km__c:
+        type: Number(5,0)
+        label: Max Travel Distance (km)
+        help: How far, in kilometers, this person will travel to a shift. Blank means any distance.
+        sample: { kind: blank }
       PW_Preferred_Language__c:
         type: Picklist
         label: Preferred Language
@@ -367,6 +381,7 @@ objects:
     description: A family, company team, or school group that signs up together. The leader books spots and names members.
     name: { type: Text, label: Group Name }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -423,6 +438,12 @@ objects:
         rollup: { op: count, child: PW_Group_Member__c }
         help: How many members are on the group's list.
         sample: { kind: derived, by: rollup }
+      PW_Hours_This_Year__c:
+        type: Number(10,2)
+        label: Hours This Year
+        systemManaged: true
+        help: The Hours This Year of everyone now in the group, added together. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 300, scale: 1 } }
       PW_Active__c:
         type: Checkbox
         label: Active
@@ -546,6 +567,7 @@ objects:
     description: A skill, language, or interest a volunteer has.
     name: { type: AutoNumber, label: Volunteer Skill Number, format: 'VS-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRED
@@ -589,6 +611,7 @@ objects:
     description: A weekly window when a volunteer can serve.
     name: { type: AutoNumber, label: Availability Number, format: 'AV-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRED

@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsGroupsService {
     /**
-     * Not built yet: save a group or household.
+     * Not built yet: save a group or household. A22, A35: the leader is optional. With a leader,
+     * the leader is added as a Leader member; with none, the group is saved with no members and a
+     * blank leader name.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -36,7 +38,8 @@ public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsG
     }
 
     /**
-     * Not built yet: a group leader or household manager adds members.
+     * Not built yet: a group leader or household manager adds members. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return never returns; throws PW_Error_Not_Implemented

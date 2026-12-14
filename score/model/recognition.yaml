@@ -10,6 +10,7 @@ objects:
     description: A goal such as 100 hours or 5 years. Reaching it can send a thank-you email with an award PDF.
     name: { type: Text, label: Milestone Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CRED
       chapterCoordinator: R
@@ -64,6 +65,7 @@ objects:
     description: A milestone a person has reached.
     name: { type: AutoNumber, label: Number, format: 'VM-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -157,6 +159,7 @@ objects:
     description: A badge a person has earned.
     name: { type: AutoNumber, label: Number, format: 'VB-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

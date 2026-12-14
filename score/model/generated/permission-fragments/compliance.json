@@ -217,6 +217,11 @@
           "editable": true
         },
         {
+          "field": "PW_Waiver_Template__c.PW_Scope_Json__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Waiver_Template__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
@@ -466,6 +471,11 @@
         },
         {
           "field": "PW_Waiver_Template__c.PW_Requires_Guardian__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Waiver_Template__c.PW_Scope_Json__c",
           "readable": true,
           "editable": true
         },
@@ -848,6 +858,11 @@
           "editable": false
         },
         {
+          "field": "PW_Waiver_Template__c.PW_Scope_Json__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Waiver_Template__c.PW_Validity_Months__c",
           "readable": true,
           "editable": false
@@ -1083,6 +1098,11 @@
         },
         {
           "field": "PW_Waiver_Template__c.PW_Requires_Guardian__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Waiver_Template__c.PW_Scope_Json__c",
           "readable": true,
           "editable": false
         },

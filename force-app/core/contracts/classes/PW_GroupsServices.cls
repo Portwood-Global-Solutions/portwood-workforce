@@ -28,6 +28,22 @@ public inherited sharing class PW_GroupsServices {
     }
 
     /**
+     * The Directory part: staff list groups and open one with its members (A22).
+     * @return PW_GroupsDirectoryService once it is built, else its generated stub
+     */
+    public static PW_IGroupsDirectoryService directory() {
+        return (PW_IGroupsDirectoryService) PW_ServiceRegistry.resolve('PW_GroupsDirectoryService', PW_GroupsDirectoryServiceStub.class);
+    }
+
+    /**
+     * The Rollup part: the nightly group hours roll-up (A35).
+     * @return PW_GroupsRollupService once it is built, else its generated stub
+     */
+    public static PW_IGroupsRollupService rollup() {
+        return (PW_IGroupsRollupService) PW_ServiceRegistry.resolve('PW_GroupsRollupService', PW_GroupsRollupServiceStub.class);
+    }
+
+    /**
      * The TeamDays part: corporate team day requests and partner reports.
      * @return PW_GroupsTeamDaysService once it is built, else its generated stub
      */

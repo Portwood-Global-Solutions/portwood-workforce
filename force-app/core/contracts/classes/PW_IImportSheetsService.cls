@@ -11,10 +11,13 @@
  */
 public interface PW_IImportSheetsService {
     /**
-     * Read a spreadsheet, guess the column matches, and count likely duplicates.
+     * Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a
+     * FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file
+     * with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB
+     * file of 5,000 rows stages within this budget.
      *
      * Callers: staff. Budget: 3 SOQL, 3 DML, 9000 ms CPU, 10000 KB heap. Errors:
-     * PW_Error_Mig_Bad_File, PW_Error_Validation.
+     * PW_Error_Mig_Bad_File, PW_Error_Mig_Too_Many_Rows, PW_Error_Validation.
      * @param upload Upload.
      * @return what the import will do, before it runs.
      */
@@ -31,9 +34,10 @@ public interface PW_IImportSheetsService {
     PW_ImportPreviewDto saveMapping(PW_MappingInputDto mapping);
 
     /**
-     * Import the first 10 rows so the admin can check them.
+     * Import the first 10 rows so the admin can check them. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: staff. Budget: 8 SOQL, 6 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 12 SOQL, 8 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
      * @param batchId Batch id.
      * @return what a trial or a full run did.
      */
@@ -52,9 +56,10 @@ public interface PW_IImportSheetsService {
     /**
      * Import one chunk of rows (the batch job's work). Before updating an existing record, it saves
      * the fields it changes in the row's Values Before; one bad row is marked Problem and the rest
-     * go on.
+     * go on. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2
+     * DML, counted here (A21).
      *
-     * Callers: system. Budget: 10 SOQL, 8 DML, 9000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 14 SOQL, 10 DML, 9000 ms CPU. Errors: PW_Error_Too_Many.
      * @param batchId Batch id.
      * @param rowIds Row ids. At most 200 items.
      * @return what a trial or a full run did.
@@ -71,4 +76,28 @@ public interface PW_IImportSheetsService {
      * @return what a trial or a full run did.
      */
     PW_ImportRunResultDto undoImport(Id batchId);
+
+    /**
+     * How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob
+     * runs and shows rows done of the total, then the counts when the batch is Completed or Failed.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * @param batchId Batch id.
+     * @return how far a batch has got, for the import wizard to show while PW_ImportJob runs (A26).
+     */
+    PW_ImportProgressDto getImportBatch(Id batchId);
+
+    /**
+     * Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a
+     * Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin
+     * left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped
+     * batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or
+     * Undone is refused with PW_Error_Mig_Already_Run.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Mig_Already_Run.
+     * @param batchId Batch id.
+     * @return what the import will do, before it runs.
+     */
+    PW_ImportPreviewDto openStagedBatch(Id batchId);
 }

@@ -34,7 +34,7 @@ public interface PW_IWaiverSigningService {
      * The waivers the signed-in volunteer (or the minors they sign for) must sign now.
      *
      * Callers: guestToken, kioskToken. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors:
-     * PW_Error_Not_Authorized.
+     * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Ksk_Not_Here.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param forContactId For contact id. Optional.
      * @return one entry per item: a waiver someone must sign now, with the exact text and its
@@ -48,7 +48,8 @@ public interface PW_IWaiverSigningService {
      *
      * Callers: guestToken, kioskToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing,
-     * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required.
+     * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required, PW_Error_Not_Found,
+     * PW_Error_Ksk_Not_Here.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return the stored acceptance.
@@ -67,8 +68,10 @@ public interface PW_IWaiverSigningService {
     /**
      * Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel
      * and provider. A row with an unknown Contact or a waiver that is not Active fails alone.
+     * Admins and coordinators, who may already create acceptances, get class access to the action
+     * so a Flow they run can call it (A31); publishing WaiverAccepted is the second DML statement.
      *
-     * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      * @param acceptances Acceptances. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail

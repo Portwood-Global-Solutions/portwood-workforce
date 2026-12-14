@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Swaps service: POST /services/apexrest/portwood/v1/swaps/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -79,9 +79,9 @@ global without sharing class PW_GuestSwapsResource {
      * for approval unless the org auto-approves. The person who offered it gets PW_Swap_Claimed, or
      * both get PW_Swap_Approved.
      *
-     * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 14 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
-     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
+     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      */
     public class ClaimSwapCall implements PW_ContractSupport.Call {
         public String session;
@@ -119,9 +119,12 @@ global without sharing class PW_GuestSwapsResource {
     /**
      * The JSON body of Swaps.requestLedCoverage: a shift lead flags a gap on a shift they lead. A
      * shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the
-     * session itself failed.
+     * session itself failed. A31: claimLink and bookLink are the portal address
+     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
+     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
+     * which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: leadToken. Budget: 11 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 13 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
      */
     public class RequestLedCoverageCall implements PW_ContractSupport.Call {

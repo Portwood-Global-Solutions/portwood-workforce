@@ -7,6 +7,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -23,6 +28,11 @@
         },
         {
           "field": "Contact.MailingAddress",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.MobilePhone",
           "readable": true,
           "editable": true
         },
@@ -123,6 +133,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -287,6 +302,11 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Volunteer_Group__c.PW_Leader__c",
           "readable": true,
           "editable": true
@@ -384,6 +404,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -402,6 +427,11 @@
           "field": "Contact.MailingAddress",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "Contact.PW_Anonymized_On__c",
@@ -500,6 +530,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -642,6 +677,11 @@
           "field": "PW_Volunteer_Group__c.PW_Group_Type__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Volunteer_Group__c.PW_Leader__c",
@@ -731,6 +771,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Email",
           "readable": true,
           "editable": true
@@ -842,6 +887,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -982,6 +1032,11 @@
         },
         {
           "field": "PW_Volunteer_Group__c.PW_Group_Type__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
           "readable": true,
           "editable": false
         },
@@ -1073,6 +1128,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Email",
           "readable": true,
           "editable": true
@@ -1169,6 +1229,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -1293,6 +1358,11 @@
           "editable": false
         },
         {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Volunteer_Group__c.PW_Leader__c",
           "readable": true,
           "editable": false
@@ -1352,6 +1422,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -1370,6 +1445,11 @@
           "field": "Contact.MailingAddress",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "Contact.PW_Anonymized_On__c",
@@ -1468,6 +1548,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -1612,6 +1697,11 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Volunteer_Group__c.PW_Leader__c",
           "readable": true,
           "editable": true
@@ -1698,6 +1788,11 @@
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [
+        {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
         {
           "field": "Contact.Birthdate",
           "readable": true,
@@ -1815,6 +1910,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": false
         },
@@ -1935,6 +2035,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -2026,6 +2131,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -2153,6 +2263,11 @@
           "field": "PW_Volunteer_Group__c.PW_Group_Type__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Group__c.PW_Hours_This_Year__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Volunteer_Group__c.PW_Leader__c",

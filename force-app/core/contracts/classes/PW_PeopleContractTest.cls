@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_PeopleServices, ApexClass:PW_PeopleDirectoryServiceStub, ApexClass:PW_PeopleHouseholdsServiceStub')
+@IsTest(testFor='ApexClass:PW_PeopleServices, ApexClass:PW_PeopleDirectoryServiceStub, ApexClass:PW_PeopleHouseholdsServiceStub, ApexClass:PW_PeopleHouseholdCleanupServiceStub')
 private class PW_PeopleContractTest {
 
     private static User runner() {
@@ -16,6 +16,7 @@ private class PW_PeopleContractTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_PeopleDirectoryService', new PW_PeopleDirectoryServiceStub());
         PW_ServiceRegistry.setOverride('PW_PeopleHouseholdsService', new PW_PeopleHouseholdsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PeopleHouseholdCleanupService', new PW_PeopleHouseholdCleanupServiceStub());
     }
 
     @IsTest
@@ -23,6 +24,20 @@ private class PW_PeopleContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_PeopleServices.directory(), PW_IPeopleDirectoryService.class, 'The registry should hand out the Directory part');
             Assert.isInstanceOfType(PW_PeopleServices.households(), PW_IPeopleHouseholdsService.class, 'The registry should hand out the Households part');
+            Assert.isInstanceOfType(PW_PeopleServices.householdCleanup(), PW_IPeopleHouseholdCleanupService.class, 'The registry should hand out the HouseholdCleanup part');
+        }
+    }
+
+    @IsTest
+    static void findStaffUsersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PeopleServices.directory().findStaffUsers(null);
+                Assert.fail('findStaffUsers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('People.findStaffUsers', PW_ContractSupport.lastNotImplemented, 'The Directory part should answer findStaffUsers');
+            }
         }
     }
 
@@ -48,6 +63,19 @@ private class PW_PeopleContractTest {
                 Assert.fail('assignHouseholds should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('People.assignHouseholds', PW_ContractSupport.lastNotImplemented, 'The Households part should answer assignHouseholds');
+            }
+        }
+    }
+
+    @IsTest
+    static void removeEmptyHouseholdsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PeopleServices.householdCleanup().removeEmptyHouseholds(null);
+                Assert.fail('removeEmptyHouseholds should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('People.removeEmptyHouseholds', PW_ContractSupport.lastNotImplemented, 'The HouseholdCleanup part should answer removeEmptyHouseholds');
             }
         }
     }

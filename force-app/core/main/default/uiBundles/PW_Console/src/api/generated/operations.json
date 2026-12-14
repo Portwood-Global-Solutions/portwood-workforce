@@ -214,6 +214,24 @@
     "inputs": ["groupId", "members"],
     "errors": ["PW_Error_Validation", "PW_Error_Grp_Minor_Needs_Guardian"]
   },
+  "Groups.listGroups": {
+    "service": "Groups",
+    "operation": "listGroups",
+    "path": "/portwood/v1/console/groups/listGroups",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["sortBy", "afterGroupId"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Groups.getGroup": {
+    "service": "Groups",
+    "operation": "getGroup",
+    "path": "/portwood/v1/console/groups/getGroup",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["groupId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
   "Groups.listTeamDayRequests": {
     "service": "Groups",
     "operation": "listTeamDayRequests",
@@ -292,7 +310,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Not_Found",
+      "PW_Error_Hrs_Shift_Not_Today"
+    ]
   },
   "Hours.logHours": {
     "service": "Hours",
@@ -313,7 +335,7 @@
     "path": "/portwood/v1/console/hours/getHoursTotals",
     "audience": "staff",
     "cacheable": true,
-    "inputs": ["contactIds"],
+    "inputs": ["contactIds", "range"],
     "errors": ["PW_Error_Too_Many"]
   },
   "Hours.listHoursForApproval": {
@@ -403,7 +425,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["upload"],
-    "errors": ["PW_Error_Mig_Bad_File", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Mig_Bad_File",
+      "PW_Error_Mig_Too_Many_Rows",
+      "PW_Error_Validation"
+    ]
   },
   "Import.saveMapping": {
     "service": "Import",
@@ -441,6 +467,24 @@
     "inputs": ["batchId"],
     "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Undo_Expired"]
   },
+  "Import.getImportBatch": {
+    "service": "Import",
+    "operation": "getImportBatch",
+    "path": "/portwood/v1/console/import/getImportBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Import.openStagedBatch": {
+    "service": "Import",
+    "operation": "openStagedBatch",
+    "path": "/portwood/v1/console/import/openStagedBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Already_Run"]
+  },
   "Import.detectV4s": {
     "service": "Import",
     "operation": "detectV4s",
@@ -457,7 +501,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": [],
-    "errors": ["PW_Error_Mig_No_V4s"]
+    "errors": ["PW_Error_Mig_No_V4s", "PW_Error_Too_Many"]
   },
   "Incidents.reportIncident": {
     "service": "Incidents",
@@ -498,7 +542,16 @@
     "audience": "staff",
     "cacheable": true,
     "inputs": ["query"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Authorized"]
+  },
+  "Insights.getFeatureSwitches": {
+    "service": "Insights",
+    "operation": "getFeatureSwitches",
+    "path": "/portwood/v1/console/insights/getFeatureSwitches",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
   },
   "Insights.getHomeTodos": {
     "service": "Insights",
@@ -745,6 +798,15 @@
     "inputs": ["reply"],
     "errors": ["PW_Error_Validation", "PW_Error_Msg_Daily_Limit"]
   },
+  "People.findStaffUsers": {
+    "service": "People",
+    "operation": "findStaffUsers",
+    "path": "/portwood/v1/console/people/findStaffUsers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["searchText"],
+    "errors": ["PW_Error_Validation"]
+  },
   "People.listPeople": {
     "service": "People",
     "operation": "listPeople",
@@ -828,7 +890,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["slot"],
-    "errors": ["PW_Error_Prv_Slot_Not_Ready"]
+    "errors": ["PW_Error_Prv_Slot_Not_Ready", "PW_Error_Not_Authorized"]
   },
   "ProviderSlots.requestBackgroundChecks": {
     "service": "ProviderSlots",
@@ -863,7 +925,8 @@
       "PW_Error_Not_Found",
       "PW_Error_Prv_Waiting_Period",
       "PW_Error_Validation",
-      "PW_Error_Not_Authorized"
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Bad_Status_Change"
     ]
   },
   "ProviderSlots.listExpenseClaims": {
@@ -891,7 +954,27 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["range"],
-    "errors": ["PW_Error_Validation", "PW_Error_Prv_Slot_Not_Ready"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Prv_Slot_Not_Ready",
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Period_Taken"
+    ]
+  },
+  "ProviderSlots.approvePayoutBatch": {
+    "service": "ProviderSlots",
+    "operation": "approvePayoutBatch",
+    "path": "/portwood/v1/console/provider-slots/approvePayoutBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId", "overLimit", "note"],
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Not_Authorized",
+      "PW_Error_Prv_Bad_Status_Change",
+      "PW_Error_Prv_Needs_Note",
+      "PW_Error_Prv_Slot_Not_Ready"
+    ]
   },
   "ProviderSlots.exportPayoutCsv": {
     "service": "ProviderSlots",
@@ -1061,7 +1144,12 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["planId", "contactIds"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Scr_Already_Enrolled"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Scr_Already_Enrolled",
+      "PW_Error_Not_Found",
+      "PW_Error_Validation"
+    ]
   },
   "Screening.decideSteps": {
     "service": "Screening",
@@ -1140,8 +1228,18 @@
     "errors": [
       "PW_Error_Set_Not_Admin",
       "PW_Error_Set_Unknown_Setting",
-      "PW_Error_Set_Bad_Value"
+      "PW_Error_Set_Bad_Value",
+      "PW_Error_Set_Save_Failed"
     ]
+  },
+  "Setup.getSettingsSaveStatus": {
+    "service": "Setup",
+    "operation": "getSettingsSaveStatus",
+    "path": "/portwood/v1/console/setup/getSettingsSaveStatus",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["jobId"],
+    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Validation"]
   },
   "Setup.setFeatures": {
     "service": "Setup",
@@ -1160,6 +1258,15 @@
     "cacheable": false,
     "inputs": ["stepKey"],
     "errors": ["PW_Error_Validation"]
+  },
+  "Setup.listStaffUsers": {
+    "service": "Setup",
+    "operation": "listStaffUsers",
+    "path": "/portwood/v1/console/setup/listStaffUsers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Set_Not_Admin"]
   },
   "Setup.assignPermissions": {
     "service": "Setup",
@@ -1396,6 +1503,15 @@
     "cacheable": true,
     "inputs": [],
     "errors": []
+  },
+  "Training.listCourseRoster": {
+    "service": "Training",
+    "operation": "listCourseRoster",
+    "path": "/portwood/v1/console/training/listCourseRoster",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["courseId"],
+    "errors": ["PW_Error_Not_Found"]
   },
   "Training.enrollInCourse": {
     "service": "Training",

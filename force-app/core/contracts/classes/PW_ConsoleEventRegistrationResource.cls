@@ -110,9 +110,11 @@ global with sharing class PW_ConsoleEventRegistrationResource {
     }
 
     /**
-     * The JSON body of EventRegistration.registerWalkUp: staff register someone at the door.
+     * The JSON body of EventRegistration.registerWalkUp: staff register someone at the door. With
+     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
+     * here (A21).
      *
-     * Callers: staff. Budget: 6 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 5 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Evt_Sold_Out.
      */
     public class RegisterWalkUpCall implements PW_ContractSupport.Call {

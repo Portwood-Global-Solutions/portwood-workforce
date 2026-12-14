@@ -56,7 +56,12 @@ types:
       blocking: Boolean
       requirementId: Id?
       messageKey: String
-      actionKey: String?
+      actionKey:
+        {
+          type: String,
+          optional: true,
+          description: 'The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it)'
+        }
       actionUrl: String?
   EligibilityResult:
     description: One person against one shift (or role).
@@ -75,7 +80,12 @@ types:
       state: RequirementState
       blocking: Boolean
       expiresOn: Date?
-      actionKey: String?
+      actionKey:
+        {
+          type: String,
+          optional: true,
+          description: 'The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it)'
+        }
   ComplianceSummary:
     description: The green, amber, or red badge on a person, with each requirement behind it.
     fields:
@@ -145,7 +155,8 @@ operations:
     budget: { soql: 8, dml: 0, cpuMs: 1500 }
   checkMyEligibility:
     part: Checks
-    summary: Tell the signed-in person which of these shifts they can take, and what to do about the rest.
+    summary: >-
+      Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance.
     callers: [guestToken]
     exposure: [rest]
     inputs:

@@ -4,7 +4,7 @@ templates:
     audience: volunteer
     when: A held bulk message from the Message volunteers wizard goes out after its wait.
     sentBy: [Messaging.sendMessage, Messaging.releaseHeldSends]
-    optOut: news
+    optOut: operational
     merge: [subject, message]
     subject: email.bulkMessage.subject
     body: email.bulkMessage.body
@@ -13,6 +13,7 @@ templates:
     when: A coordinator answers a volunteer from the Messages screen.
     sentBy: [Messaging.replyToVolunteer]
     optOut: transactional
+    conversation: true
     merge: [message, link]
     subject: email.staffReply.subject
     body: email.staffReply.body
@@ -21,7 +22,7 @@ templates:
     when: A shift's first or second reminder time comes.
     sentBy: [Messaging.sendReminders]
     optOut: reminder
-    merge: [shift, when, place, link]
+    merge: [shift, when, place, link, { name: confirmLink, secret: true }, { name: cancelLink, secret: true }]
     subject: email.shiftReminder.subject
     body: email.shiftReminder.body
   PW_Event_Reminder:
@@ -29,6 +30,6 @@ templates:
     when: An event's first or second reminder time comes for someone who registered.
     sentBy: [Messaging.sendReminders]
     optOut: reminder
-    merge: [event, when, place, link]
+    merge: [event, when, place, link, { name: confirmLink, secret: true }, { name: cancelLink, secret: true }]
     subject: email.eventReminder.subject
     body: email.eventReminder.body

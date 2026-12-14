@@ -12,20 +12,27 @@
 public interface PW_IPeopleHouseholdsService {
     /**
      * Give each given Contact that has a Volunteer Status and no Account a household Account of its
-     * own: named "{LastName} Household", Household (PW_Is_Household__c) checked, and Manages
-     * Household checked on the Contact. Never one shared Account for everyone: over 10,000 Contacts
-     * on one Account lock and slow every save. The owner is the user named by the Household Owner
-     * setting, who must be active and have a role (portal users need an Account owner with a role);
-     * blank means the running user, unless that is the site guest, which answers 0 and logs
-     * PW_Error_Validation. Skipped, answering 0, when Make Households is off, when the org has
-     * Person Accounts, or when NPSP's household account model is on (found through describe and a
-     * dynamic query, never a type reference): those orgs give Contacts their own Accounts. Runs in
-     * system mode in PW_PeopleHouseholdsSystem, because portal sign-ups create Contacts as the site
-     * guest. The Contact trigger calls it after insert and when a Volunteer Status is set, and the
-     * nightly PW_HouseholdJob gives an Account to any volunteer still without one. Answers the
-     * number of Contacts given an Account.
+     * own: named by the label PW_Household_Name ("{LastName} Household"; in Spanish "Hogar
+     * {LastName}", in the org's default language), Household (PW_Is_Household__c) checked, and
+     * Manages Household checked on the Contact. Never one shared Account for everyone: over 10,000
+     * Contacts on one Account lock and slow every save. The owner is the user named by the
+     * Household Owner setting, who must be active and have a role (portal users need an Account
+     * owner with a role); blank means the running user, unless that is the site guest, which
+     * answers 0 and logs PW_Error_Validation. Orgs with Person Accounts get the same household
+     * Accounts for plain volunteer Contacts with no Account (Portwood inserts plain Contacts, which
+     * stay Account-less there), each with a business record type set explicitly: the default
+     * Account record type when it is a business one, otherwise the first active business type by
+     * DeveloperName (RecordType.IsPersonType false, read with a dynamic query, because the field
+     * exists only in Person Account orgs). A Contact that is already a person account has an
+     * Account and is left alone. Skipped, answering 0, when Make Households is off, or when NPSP's
+     * household account model is on (found through describe and a dynamic query, never a type
+     * reference), because NPSP gives Contacts their own households. Runs in system mode in
+     * PW_PeopleHouseholdsSystem, because portal sign-ups create Contacts as the site guest. The
+     * Contact trigger calls it after insert and when a Volunteer Status is set, and the nightly
+     * PW_HouseholdJob gives an Account to any volunteer still without one. Answers the number of
+     * Contacts given an Account.
      *
-     * Callers: system. Budget: 3 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return the integer result
      */

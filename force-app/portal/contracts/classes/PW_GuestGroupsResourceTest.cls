@@ -16,6 +16,8 @@ private class PW_GuestGroupsResourceTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', new PW_GroupsGroupsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new PW_GroupsDirectoryServiceStub());
+        PW_ServiceRegistry.setOverride('PW_GroupsRollupService', new PW_GroupsRollupServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsTeamDaysService', new PW_GroupsTeamDaysServiceStub());
         PW_ServiceRegistry.setOverride('PW_GroupsRequirementsService', new PW_GroupsRequirementsServiceStub());
     }

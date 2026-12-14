@@ -51,7 +51,7 @@ public inherited sharing class PW_ChapterViewDto {
 
     /**
      * Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the
-     * range.
+     * range, from 0 to 1 (0.80 is 80 percent).
      */
     @AuraEnabled
     public Decimal fillRate;
