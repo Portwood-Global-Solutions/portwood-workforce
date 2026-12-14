@@ -16,6 +16,7 @@ public inherited sharing class PW_HoursRules {
     private static final Decimal DEFAULT_DAILY_LIMIT = 12;
     private static final String SETTINGS_RECORD = 'Default';
     private static final Integer MAX_ROWS = 2000;
+    private static final Long MILLIS_PER_HOUR = 3600000L;
     private static final String PEOPLE_WITH_HOURS =
         'SELECT Id, Name,' +
         ' (SELECT PW_Date__c, PW_Hours__c FROM PW_Time_Entries__r' +
@@ -45,6 +46,46 @@ public inherited sharing class PW_HoursRules {
      */
     public static Decimal dailyLimit() {
         return PW_Settings__mdt.getInstance(SETTINGS_RECORD)?.PW_Daily_Hours_Limit__c ?? DEFAULT_DAILY_LIMIT;
+    }
+
+    /**
+     * Hours between two times, to two places, never below 0. Not capped: a check-out is capped by
+     * HoursByDay.recordCheckOut, which knows the rest of the person's day.
+     * @param startAt when the person started
+     * @param endAt when the person left
+     * @return the hours
+     */
+    public static Decimal hoursBetween(Datetime startAt, Datetime endAt) {
+        return Decimal.valueOf(Math.max(0L, endAt.getTime() - startAt.getTime()))
+            .divide(MILLIS_PER_HOUR, 2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * The hours the people on some bookings already have on the bookings' days, in one query, not
+     * counting what those bookings hold now, so each can be counted again as it is checked out.
+     * Reads nothing when no booking has a person.
+     * @param bookings Assignments read with PW_Contact__c, PW_Hours__c, PW_Hours_Status__c and
+     *        PW_Shift__r.PW_Start__c, before any change
+     * @param mode USER_MODE for staff, SYSTEM_MODE for a caller that already checked who may act
+     * @return hours by person and day
+     */
+    public static HoursByDay aroundBookings(List<PW_Assignment__c> bookings, AccessLevel mode) {
+        Set<Id> contactIds = new Set<Id>();
+        List<Date> days = new List<Date>();
+        for (PW_Assignment__c booking : bookings) {
+            if (booking.PW_Contact__c != null) {
+                contactIds.add(booking.PW_Contact__c);
+                days.add(booking.PW_Shift__r.PW_Start__c.date());
+            }
+        }
+        if (contactIds.isEmpty()) {
+            return new HoursByDay();
+        }
+        days.sort();
+        PW_DateRangeDto range = new PW_DateRangeDto();
+        range.startDate = days[0];
+        range.endDate = days[days.size() - 1];
+        return hoursByPersonDay(contactIds, range, mode).leaveOut(bookings);
     }
 
     /**
@@ -101,6 +142,7 @@ public inherited sharing class PW_HoursRules {
      */
     public class HoursByDay {
         private final Map<String, Decimal> hours = new Map<String, Decimal>();
+        private final Map<Id, Decimal> counted = new Map<Id, Decimal>();
         private final Decimal dailyLimit = PW_HoursRules.dailyLimit();
 
         /**
@@ -135,6 +177,45 @@ public inherited sharing class PW_HoursRules {
         public void add(Id contactId, Date day, Decimal more) {
             String key = dayKey(contactId, day);
             hours.put(key, (hours.get(key) ?? 0) + (more ?? 0));
+        }
+
+        /**
+         * Sets a check-out's hours and Hours Status: as many hours as fit in the person's day, with
+         * the status given, or, when they had to be cut, Pending for a coordinator to review.
+         * @param booking the Assignment checked out, with PW_Contact__c and PW_Shift__r.PW_Start__c
+         * @param worked the hours between check-in and check-out
+         * @param status the Hours Status from hoursStatus
+         */
+        public void recordCheckOut(PW_Assignment__c booking, Decimal worked, String status) {
+            Date day = booking.PW_Shift__r.PW_Start__c.date();
+            Decimal fit = hoursThatFit(booking.PW_Contact__c, day, worked);
+            booking.PW_Hours__c = fit;
+            booking.PW_Hours_Status__c = fit < (worked ?? 0) ? PENDING : status;
+            add(booking.PW_Contact__c, day, fit);
+            counted.put(booking.Id, (counted.get(booking.Id) ?? 0) + fit);
+        }
+
+        /**
+         * Stops counting what some bookings hold now, so recordCheckOut can count them again.
+         * @param bookings Assignments as read, before any change
+         * @return this, to chain
+         */
+        public HoursByDay leaveOut(List<PW_Assignment__c> bookings) {
+            for (PW_Assignment__c booking : bookings) {
+                if (booking.PW_Contact__c != null && booking.PW_Hours_Status__c != REJECTED) {
+                    add(booking.PW_Contact__c, booking.PW_Shift__r.PW_Start__c.date(), -(booking.PW_Hours__c ?? 0));
+                }
+            }
+            return this;
+        }
+
+        /**
+         * Takes back the hours recordCheckOut counted for a booking, when its check-out is undone.
+         * @param booking the Assignment
+         */
+        public void takeBack(PW_Assignment__c booking) {
+            Decimal hoursCounted = counted.remove(booking.Id) ?? 0;
+            add(booking.PW_Contact__c, booking.PW_Shift__r.PW_Start__c.date(), -hoursCounted);
         }
 
         private String dayKey(Id contactId, Date day) {
