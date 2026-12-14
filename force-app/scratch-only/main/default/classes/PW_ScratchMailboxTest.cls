@@ -6,7 +6,7 @@
 @IsTest(testFor='ApexClass:PW_ScratchMailbox')
 private class PW_ScratchMailboxTest {
     private static final Integer MANY = 200;
-    private static final String AVA = 'ava.reed@example.com';
+    private static final String AVA_ADDRESS = 'ava.reed@example.com';
 
     /**
      * The test's own user.
@@ -106,7 +106,7 @@ private class PW_ScratchMailboxTest {
 
     @IsTest
     static void keepsMailSentToAContactUnderTheContactsAddress() {
-        Contact ava = PW_TestDataFactory.contact().put('Email', AVA).insertOne();
+        Contact ava = PW_TestDataFactory.contact().put('Email', AVA_ADDRESS).insertOne();
         Messaging.SingleEmailMessage message = new Messaging.SingleEmailMessage();
         message.setTargetObjectId(ava.Id);
         message.setSubject('A reply');
@@ -116,7 +116,7 @@ private class PW_ScratchMailboxTest {
         }
         Assert.areEqual(
             1,
-            [SELECT COUNT() FROM PW_Scratch_Mail__c WHERE PW_To__c = :AVA WITH SYSTEM_MODE],
+            [SELECT COUNT() FROM PW_Scratch_Mail__c WHERE PW_To__c = :AVA_ADDRESS WITH SYSTEM_MODE],
             'The mail is kept under the Contact address'
         );
     }
@@ -128,11 +128,12 @@ private class PW_ScratchMailboxTest {
         Integer missing;
         Integer blank;
         System.runAs(admin()) {
-            new PW_ScratchMailbox().keep(new List<Messaging.SingleEmailMessage>{ email(AVA, 'Code 1234 5678') });
+            new PW_ScratchMailbox()
+                .keep(new List<Messaging.SingleEmailMessage>{ email(AVA_ADDRESS, 'Code 1234 5678') });
             Test.startTest();
             status = call('DELETE', null, new Map<String, String>{ 'to' => 'Ava.Reed@example.com' });
             body = answer();
-            missing = call('DELETE', null, new Map<String, String>{ 'to' => AVA });
+            missing = call('DELETE', null, new Map<String, String>{ 'to' => AVA_ADDRESS });
             blank = call('DELETE', null, null);
             Test.stopTest();
         }
@@ -147,14 +148,14 @@ private class PW_ScratchMailboxTest {
     static void aUserWithoutModifyAllDataGets403() {
         User staff = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(admin()) {
-            new PW_ScratchMailbox().keep(new List<Messaging.SingleEmailMessage>{ email(AVA, 'Hello') });
+            new PW_ScratchMailbox().keep(new List<Messaging.SingleEmailMessage>{ email(AVA_ADDRESS, 'Hello') });
         }
         Integer switchStatus;
         Integer takeStatus;
         Test.startTest();
         System.runAs(staff) {
             switchStatus = call('POST', '{"on": true}', null);
-            takeStatus = call('DELETE', null, new Map<String, String>{ 'to' => AVA });
+            takeStatus = call('DELETE', null, new Map<String, String>{ 'to' => AVA_ADDRESS });
         }
         Test.stopTest();
         Assert.areEqual(403, switchStatus, 'No Modify All Data, no switch');
@@ -172,11 +173,11 @@ private class PW_ScratchMailboxTest {
             call('POST', '{"on": true}', null);
             Test.startTest();
             PW_EmailOutlet.scratchOrg = false;
-            PW_EmailOutlet.send(new List<Messaging.SingleEmailMessage>{ email(AVA, 'Hello') });
+            PW_EmailOutlet.send(new List<Messaging.SingleEmailMessage>{ email(AVA_ADDRESS, 'Hello') });
             sentInProduction = Limits.getEmailInvocations();
             keptInProduction = kept();
             PW_EmailOutlet.scratchOrg = true;
-            PW_EmailOutlet.send(new List<Messaging.SingleEmailMessage>{ email(AVA, 'Hello') });
+            PW_EmailOutlet.send(new List<Messaging.SingleEmailMessage>{ email(AVA_ADDRESS, 'Hello') });
             sentInScratch = Limits.getEmailInvocations() - sentInProduction;
             Test.stopTest();
         }
