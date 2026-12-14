@@ -14,27 +14,59 @@ private class PW_GroupMembersCardTest {
         Id groupId;
         List<PW_MemberInputDto> members;
 
+        /**
+         * Not used by the card.
+         * @param draft unused
+         * @return never returns
+         */
         public PW_GroupViewDto saveGroup(PW_GroupDraftDto draft) {
             throw new IllegalArgumentException('saveGroup is not part of the members card');
         }
 
+        /**
+         * Keeps what the controller passed.
+         * @param groupId the group
+         * @param members the members, as Aura read them
+         * @return an empty list
+         */
         public List<PW_GroupMemberViewDto> addMembers(Id groupId, List<PW_MemberInputDto> members) {
             this.groupId = groupId;
             this.members = members;
             return new List<PW_GroupMemberViewDto>();
         }
 
+        /**
+         * Not used by the card.
+         * @param identity unused
+         * @return never returns
+         */
         public PW_MyGroupDto getMyGroup(PW_Identity identity) {
             throw new IllegalArgumentException('getMyGroup is not part of the members card');
         }
 
+        /**
+         * Not used by the card.
+         * @param identity unused
+         * @param members unused
+         * @return never returns
+         */
         public List<PW_GroupMemberViewDto> addMyGroupMembers(PW_Identity identity, List<PW_MemberInputDto> members) {
             throw new IllegalArgumentException('addMyGroupMembers is not part of the members card');
         }
 
+        /**
+         * Not used by the card.
+         * @param identity unused
+         * @param memberId unused
+         * @return never returns
+         */
         public PW_MyGroupDto removeMyGroupMember(PW_Identity identity, Id memberId) {
             throw new IllegalArgumentException('removeMyGroupMember is not part of the members card');
         }
+    }
+
+    private static User runner() {
+        return new User(Id = UserInfo.getUserId());
     }
 
     private static Id fakeId(SObjectType objectType, Integer serial) {
@@ -42,7 +74,11 @@ private class PW_GroupMembersCardTest {
         return Id.valueOf(prefix + String.valueOf(serial).leftPad(12, '0'));
     }
 
-    /** The members part of the card's payload, as the Jest test pins it. */
+    /**
+     * The members part of the card's payload, as the Jest test pins it.
+     * @param contactIds the people picked
+     * @return the JSON the card sends as members
+     */
     private static String payloadFor(List<Id> contactIds) {
         List<Map<String, Object>> picks = new List<Map<String, Object>>();
         for (Id contactId : contactIds) {
@@ -57,46 +93,52 @@ private class PW_GroupMembersCardTest {
 
     @IsTest
     static void theCardPayloadFillsBothFields() {
-        Id contactId = fakeId(Contact.SObjectType, 1);
-        List<PW_MemberInputDto> members = readAsAura(payloadFor(new List<Id>{ contactId }));
+        System.runAs(runner()) {
+            Id contactId = fakeId(Contact.SObjectType, 1);
+            List<PW_MemberInputDto> members = readAsAura(payloadFor(new List<Id>{ contactId }));
 
-        Assert.areEqual(1, members.size(), 'One pick should give one member');
-        Assert.areEqual(contactId, members[0].contactId, 'The contact Id should land in the DTO');
-        Assert.areEqual(ROLE_MEMBER, members[0].role, 'The role should land in the DTO');
-        Assert.isNull(members[0].firstName, 'The card sends no first name for an existing person');
+            Assert.areEqual(1, members.size(), 'One pick should give one member');
+            Assert.areEqual(contactId, members[0].contactId, 'The contact Id should land in the DTO');
+            Assert.areEqual(ROLE_MEMBER, members[0].role, 'The role should land in the DTO');
+            Assert.isNull(members[0].firstName, 'The card sends no first name for an existing person');
+        }
     }
 
     @IsTest
     static void theControllerHandsBothFieldsToTheService() {
-        CapturingGroups groups = new CapturingGroups();
-        PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', groups);
-        Id groupId = fakeId(PW_Volunteer_Group__c.SObjectType, 1);
-        Id contactId = fakeId(Contact.SObjectType, 2);
+        System.runAs(runner()) {
+            CapturingGroups groups = new CapturingGroups();
+            PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', groups);
+            Id groupId = fakeId(PW_Volunteer_Group__c.SObjectType, 1);
+            Id contactId = fakeId(Contact.SObjectType, 2);
 
-        Test.startTest();
-        PW_GroupsController.addMembers(groupId, readAsAura(payloadFor(new List<Id>{ contactId })));
-        Test.stopTest();
+            Test.startTest();
+            PW_GroupsController.addMembers(groupId, readAsAura(payloadFor(new List<Id>{ contactId })));
+            Test.stopTest();
 
-        Assert.areEqual(groupId, groups.groupId, 'The group Id should reach the service');
-        Assert.areEqual(contactId, groups.members[0].contactId, 'The contact Id should reach the service');
-        Assert.areEqual(ROLE_MEMBER, groups.members[0].role, 'The role should reach the service');
+            Assert.areEqual(groupId, groups.groupId, 'The group Id should reach the service');
+            Assert.areEqual(contactId, groups.members[0].contactId, 'The contact Id should reach the service');
+            Assert.areEqual(ROLE_MEMBER, groups.members[0].role, 'The role should reach the service');
+        }
     }
 
     @IsTest
     static void twoHundredPicksAllKeepTheirFields() {
-        List<Id> contactIds = new List<Id>();
-        for (Integer serial = 1; serial <= BULK_SIZE; serial++) {
-            contactIds.add(fakeId(Contact.SObjectType, serial));
-        }
+        System.runAs(runner()) {
+            List<Id> contactIds = new List<Id>();
+            for (Integer serial = 1; serial <= BULK_SIZE; serial++) {
+                contactIds.add(fakeId(Contact.SObjectType, serial));
+            }
 
-        Test.startTest();
-        List<PW_MemberInputDto> members = readAsAura(payloadFor(contactIds));
-        Test.stopTest();
+            Test.startTest();
+            List<PW_MemberInputDto> members = readAsAura(payloadFor(contactIds));
+            Test.stopTest();
 
-        Assert.areEqual(BULK_SIZE, members.size(), 'Every pick should become a member');
-        for (Integer index = 0; index < BULK_SIZE; index++) {
-            Assert.areEqual(contactIds[index], members[index].contactId, 'Each contact Id should land in order');
-            Assert.areEqual(ROLE_MEMBER, members[index].role, 'Each role should land');
+            Assert.areEqual(BULK_SIZE, members.size(), 'Every pick should become a member');
+            for (Integer index = 0; index < BULK_SIZE; index++) {
+                Assert.areEqual(contactIds[index], members[index].contactId, 'Each contact Id should land in order');
+                Assert.areEqual(ROLE_MEMBER, members[index].role, 'Each role should land');
+            }
         }
     }
 }
