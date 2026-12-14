@@ -4,6 +4,21 @@ label: Intake
 description: Application forms built in the Console form builder, and every submission with its answers.
 
 objects:
+  PW_Intake_Setting__c:
+    kind: setting
+    settingType: Hierarchy
+    visibility: Protected
+    label: Portwood Intake Setting
+    description: Holds the form stamp key, a random value Portwood makes on first use to sign each public form's formStamp (INT-016). No permission set reads it; only Portwood Apex does, in system mode.
+    access:
+      # A48: no permission set, not even Portwood Admin, may read the form stamp key (as RT-04 for the pepper).
+      admin: none
+    fields:
+      PW_Form_Stamp_Key__c:
+        type: Text(64)
+        label: Form Stamp Key
+        help: Random value made by Portwood on first use. Do not copy or change it; changing it only makes forms that are open right now ask to be sent again.
+
   PW_Intake_Form__c:
     label: Intake Form
     plural: Intake Forms
@@ -194,7 +209,7 @@ objects:
     description: One submission of an intake form, tied to the Contact it matched or created.
     name: { type: AutoNumber, label: Application Number, format: 'APP-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREV
       chapterCoordinator: CRE

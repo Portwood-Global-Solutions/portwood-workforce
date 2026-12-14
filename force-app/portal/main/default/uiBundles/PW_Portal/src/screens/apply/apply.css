@@ -1,0 +1,17 @@
+/* Apply: the form's fields stack, with room between them, and fit a 320 px screen. */
+.pw-apply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-4);
+  max-inline-size: 100%;
+}
+
+.pw-apply__choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pw-apply__choices legend {
+  font-weight: var(--pw-font-weight-semibold);
+}

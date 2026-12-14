@@ -5,6 +5,10 @@
         <apexClass>PW_ConsolePortalIdentityResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>PW_Manage_Payouts</name>
+    </customPermissions>
     <description>Grants shared by Admin, Coordinator. Part of their permission set groups; assign a group, not this set.</description>
     <fieldPermissions>
         <editable>true</editable>
@@ -29,6 +33,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PW_Badge__c.PW_Show_On_Portal__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Chapter_Staff__c.PW_User__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -175,13 +184,19 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <field>PW_Payout_Batch__c.PW_Approval_Note__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Payout_Batch__c.PW_Approved_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout_Batch__c.PW_Approved_On__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Payout_Batch__c.PW_Covered_Period__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -189,12 +204,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout_Batch__c.PW_Provider_Ref__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout_Batch__c.PW_Provider__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -203,7 +216,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout__c.PW_Hours__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -212,12 +224,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout__c.PW_Paid_On__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Payout__c.PW_Provider_Ref__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -290,6 +300,13 @@
         <allowRead>true</allowRead>
         <object>PW_Broadcast__c</object>
         <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter_Staff__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
@@ -398,17 +415,11 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Payout_Batch__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Payout__c</object>
     </objectPermissions>

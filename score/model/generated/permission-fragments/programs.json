@@ -12,6 +12,16 @@
           "editable": true
         },
         {
+          "field": "PW_Chapter_Staff__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Chapter_Staff__c.PW_User__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Chapter__c.PW_Active__c",
           "readable": true,
           "editable": true
@@ -313,6 +323,15 @@
           "modifyAllRecords": true
         },
         {
+          "object": "PW_Chapter_Staff__c",
+          "allowCreate": true,
+          "allowRead": true,
+          "allowEdit": true,
+          "allowDelete": true,
+          "viewAllRecords": true,
+          "modifyAllRecords": true
+        },
+        {
           "object": "PW_Chapter__c",
           "allowCreate": true,
           "allowRead": true,
@@ -381,6 +400,11 @@
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [
+        {
+          "field": "PW_Chapter_Staff__c.PW_User__c",
+          "readable": true,
+          "editable": true
+        },
         {
           "field": "PW_Chapter__c.PW_Active__c",
           "readable": true,
@@ -640,6 +664,15 @@
       "objectPermissions": [
         {
           "object": "PW_Chapter_Follow__c",
+          "allowCreate": true,
+          "allowRead": true,
+          "allowEdit": true,
+          "allowDelete": true,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Chapter_Staff__c",
           "allowCreate": true,
           "allowRead": true,
           "allowEdit": true,
@@ -1330,6 +1363,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "PW_Chapter_Staff__c.PW_User__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Chapter__c.PW_Active__c",
           "readable": true,
           "editable": false
@@ -1588,6 +1626,15 @@
       "objectPermissions": [
         {
           "object": "PW_Chapter_Follow__c",
+          "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Chapter_Staff__c",
           "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,

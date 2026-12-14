@@ -1,16 +1,19 @@
 /**
  * M0 red team findings against magic-link sign-in requests and codes (RT-01, RT-07, RT-08,
  * RT-10, from the first re-test RT-11 and RT-12, and from the second RT-13 in
- * docs/security/m0-red-team.md). Each rt method asserts the secure behavior, so it FAILS until its
+ * docs/security/m0-red-team.md). Codes are 8 digits since IDN-009, whose guess-rate and code-length
+ * checks are in PW_SignInLimitsTest. Each rt method asserts the secure behavior, so it FAILS until its
  * finding is fixed; after that it stays as a regression test (move it into the owning package
- * with the fix). The r2 method is a guard for re-test note R2: an attack that was tried and held.
+ * with the fix). The r2 and r3 methods are guards for re-test notes R2 and R3: attacks that were
+ * tried and held.
  *
  * Needs the platform identity classes from m0/platform. Records come from PW_TestDataFactory.
  */
 @IsTest(testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_RateLimiter')
 private class PW_RedTeamSignInTest {
     private static final String SOURCE_IP = '203.0.113.5';
-    private static final String LOCKED_CODE = '777777';
+    private static final String LOCKED_CODE = '77777777';
+    private static final User ADMIN = new User(Id = UserInfo.getUserId());
     // Portal Address values an admin might type or be tricked into: {0} is one of the org's site
     // hosts, {1} its first label, {2} the shared domain after it.
     private static final List<String> ATTEMPTED_PORTAL_ADDRESSES = new List<String>{
@@ -27,10 +30,6 @@ private class PW_RedTeamSignInTest {
         'https://{0}/volunteer\nhttps://evil.example/'
     };
 
-    private static User admin() {
-        return new User(Id = UserInfo.getUserId());
-    }
-
     private static Contact volunteer(String email) {
         return PW_TestDataFactory.createContacts(
             new List<Map<Schema.SObjectField, Object>>{ new Map<Schema.SObjectField, Object>{ Contact.Email => email } }
@@ -40,7 +39,7 @@ private class PW_RedTeamSignInTest {
     /**
      * Saves an open challenge whose code the test knows, stored the way requestLink stores one.
      * @param person the volunteer
-     * @param code the 6-digit code
+     * @param code the 8-digit code
      */
     private static void openChallenge(Contact person, String code) {
         String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
@@ -86,7 +85,7 @@ private class PW_RedTeamSignInTest {
         // The fix reads the source IP from RestContext.request.remoteAddress (not a parameter), so
         // every check below comes from SOURCE_IP the way the platform reports it.
         Integer evaluated = 0;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             RestContext.request = new RestRequest();
             RestContext.request.remoteAddress = SOURCE_IP;
             Test.startTest();
@@ -95,7 +94,7 @@ private class PW_RedTeamSignInTest {
                     try {
                         PW_MagicLinkService.exchangeCode(
                             'nobody' + address + '@example.org',
-                            String.valueOf(100000 + i),
+                            String.valueOf(10000000 + i),
                             null
                         );
                         evaluated++;
@@ -115,10 +114,10 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt01ANewRequestRetiresOlderChallenges() {
         Contact person;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             person = volunteer('retire@example.org');
         }
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             PW_MagicLinkService.requestLink(person.Email, SOURCE_IP);
             PW_MagicLinkService.requestLink(person.Email, SOURCE_IP);
@@ -137,16 +136,16 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt01WrongCodesAreCappedAcrossWindows() {
         Contact person;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             person = volunteer('capped@example.org');
         }
         Boolean signedIn;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             for (Integer window = 0; window < 3; window++) {
-                openChallenge(person, String.valueOf(900000 + window));
+                openChallenge(person, String.valueOf(90000000 + window));
                 for (Integer i = 0; i < PW_MagicLinkService.CODE_CHECKS_PER_WINDOW; i++) {
-                    signsIn(person.Email, String.valueOf(100000 + window * 100 + i));
+                    signsIn(person.Email, String.valueOf(10000000 + window * 100 + i));
                 }
                 ageRateLimitWindows();
             }
@@ -160,12 +159,12 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt07AVolunteerGetsAtMostTenSignInEmailsADay() {
         Contact person;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             person = volunteer('flooded@example.org');
         }
         // No Test.startTest/stopTest: the queued email jobs must not run, or a scratch org's small
         // daily email allowance (15) is used up before the assertion. That alone shows the risk.
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             for (Integer window = 0; window < 4; window++) {
                 for (Integer i = 0; i < PW_MagicLinkService.EMAIL_REQUESTS_PER_WINDOW; i++) {
                     requested(person.Email, '203.0.113.' + (window * 10 + i));
@@ -180,7 +179,7 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt08TheSignInLinkOpensThePortal() {
         String link;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             link = PW_MagicLinkService.signInUrl(PW_Digest.randomUrlValue());
             Test.stopTest();
@@ -193,7 +192,7 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt10RequestsWithNoSourceIpAreStillLimited() {
         Integer accepted = 0;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             for (Integer i = 0; i <= PW_MagicLinkService.IP_REQUESTS_PER_WINDOW; i++) {
                 accepted += requested('blank.ip' + i + '@example.org', null) ? 1 : 0;
@@ -209,7 +208,7 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt10OneIpv6NetworkSharesOneLimit() {
         Integer accepted = 0;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             for (Integer i = 0; i <= PW_MagicLinkService.IP_REQUESTS_PER_WINDOW; i++) {
                 accepted += requested('v6.' + i + '@example.org', '2001:db8:0:1::' + (i + 1)) ? 1 : 0;
@@ -247,7 +246,7 @@ private class PW_RedTeamSignInTest {
         // 80 wrong codes in one window from 8 networks, each for its own address: every
         // per-address and per-network limit stays unused, so only an org-wide ceiling stops them.
         Integer evaluated = 0;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             RestContext.request = new RestRequest();
             for (Integer network = 1; network <= 4; network++) {
                 evaluated += guessFrom(network, 10);
@@ -269,7 +268,7 @@ private class PW_RedTeamSignInTest {
     @IsTest
     static void rt12RequestsForUnknownAddressesDoNotEachQueueAJob() {
         Integer queued;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             Test.startTest();
             for (Integer i = 0; i < 20; i++) {
                 requested('nobody' + i + '@example.org', SOURCE_IP);
@@ -303,14 +302,14 @@ private class PW_RedTeamSignInTest {
     static void rt13KnownAndUnknownAddressesDoTheSameDatabaseWork() {
         Contact person;
         Contact earlier;
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             person = volunteer('known.work@example.org');
             earlier = volunteer('earlier.work@example.org');
         }
         String known;
         String unknown;
         // No Test.startTest/stopTest, so the queued email jobs never run.
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             // An earlier sign-in today, so the org's daily email count already exists, as it does
             // after the first sign-in of any day.
             requested(earlier.Email, '203.0.113.20');
@@ -325,6 +324,49 @@ private class PW_RedTeamSignInTest {
     }
 
     @IsTest
+    static void r3ARequestItsNetworkRefusesKeepsTheAddresssFirstEmail() {
+        Contact person;
+        String flooded = '203.0.113.30';
+        System.runAs(ADMIN) {
+            person = volunteer('first.today@example.org');
+            // Past 80% of the org's daily emails, only each address's first email of the day goes out.
+            // The volunteer's first try comes from a busy shared network that is over its limit.
+            Integer cap = PW_SignInLimits.dailyEmailCap();
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex(
+                            PW_SignInLimits.ORG_EMAILS_KEY
+                        ),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => cap - cap * PW_SignInLimits.FIRST_EMAILS_PERCENT / 100
+                    },
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex(
+                            'request:ip:' + PW_SourceNetwork.subject(flooded)
+                        ),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => PW_MagicLinkService.IP_REQUESTS_PER_WINDOW
+                    }
+                }
+            );
+        }
+        Boolean fromFlooded;
+        // No Test.startTest/stopTest, so the queued email job never runs.
+        System.runAs(ADMIN) {
+            fromFlooded = requested(person.Email, flooded);
+            requested(person.Email, '203.0.113.31');
+        }
+        Integer emailed = [SELECT COUNT() FROM PW_Login_Challenge__c WHERE PW_Contact__c = :person.Id WITH SYSTEM_MODE];
+        Assert.isFalse(fromFlooded, 'The flooded network is over its limit');
+        Assert.areEqual(
+            1,
+            emailed,
+            'A request its network refused used up the volunteer\'s first email of the day, so the next try, from another network, sent nothing'
+        );
+    }
+
+    @IsTest
     static void r2PortalAddressStaysOnTheOrgsOwnSiteHosts() {
         Set<String> hosts = PW_IdentitySystem.siteHosts();
         Assert.isFalse(hosts.isEmpty(), 'This org has no site domains to check Portal Address against');
@@ -332,7 +374,7 @@ private class PW_RedTeamSignInTest {
         String host = new List<String>(hosts)[0];
         List<Object> parts = new List<Object>{ host, host.substringBefore('.'), host.substringAfter('.') };
         Map<String, Boolean> acceptedByAddress = new Map<String, Boolean>();
-        System.runAs(admin()) {
+        System.runAs(ADMIN) {
             for (String form : ATTEMPTED_PORTAL_ADDRESSES) {
                 String address = String.format(form, parts);
                 acceptedByAddress.put(address, PW_PortalAddress.isOrgSiteAddress(address));

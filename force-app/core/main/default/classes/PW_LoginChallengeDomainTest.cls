@@ -13,7 +13,7 @@ private class PW_LoginChallengeDomainTest {
             String emailDigest = PW_Digest.sha256Hex('someone@example.org');
             PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(null, emailDigest);
             Assert.isTrue(PW_Digest.isUrlValue(issued.linkValue), 'A link value is made');
-            Assert.isTrue(Pattern.matches('[0-9]{6}', issued.code), 'A 6-digit code is made');
+            Assert.isTrue(Pattern.matches('[0-9]{8}', issued.code), 'An 8-digit code is made');
             Assert.areEqual(
                 PW_Digest.sha256Hex(issued.linkValue),
                 issued.challenge.PW_Link_Digest__c,
@@ -38,7 +38,15 @@ private class PW_LoginChallengeDomainTest {
         System.runAs(runner()) {
             List<PW_Login_Challenge__c> challenges = new List<PW_Login_Challenge__c>();
             for (Integer i = 0; i < 200; i++) {
-                challenges.add(PW_LoginChallengeDomain.issue(null, PW_Digest.sha256Hex('e' + i)).challenge);
+                PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(
+                    null,
+                    PW_Digest.sha256Hex('e' + i)
+                );
+                Assert.isTrue(
+                    Pattern.matches('[0-9]{4} [0-9]{4}', PW_LoginChallengeDomain.readableCode(issued.code)),
+                    'Each of 200 codes is 8 digits, emailed in two groups of 4: ' + issued.code
+                );
+                challenges.add(issued.challenge);
             }
             PW_Login_Challenge__c target = challenges[150];
             Assert.areEqual(
@@ -90,14 +98,14 @@ private class PW_LoginChallengeDomainTest {
     static void codeDigestIsKeyedWithTheOrgPepper() {
         System.runAs(runner()) {
             String emailDigest = PW_Digest.sha256Hex('someone@example.org');
-            String digest = PW_LoginChallengeDomain.codeDigest(emailDigest, '123456');
+            String digest = PW_LoginChallengeDomain.codeDigest(emailDigest, '12345678');
             Assert.areNotEqual(
-                PW_Digest.sha256Hex(emailDigest + ':123456'),
+                PW_Digest.sha256Hex(emailDigest + ':12345678'),
                 digest,
-                'A plain digest of the code could be reversed by trying a million codes'
+                'A plain digest of the code could be reversed by trying every code'
             );
             Assert.areEqual(
-                PW_Digest.hmacSha256Hex(emailDigest + ':123456', PW_IdentitySystem.pepper()),
+                PW_Digest.hmacSha256Hex(emailDigest + ':12345678', PW_IdentitySystem.pepper()),
                 digest,
                 'The code is keyed with the pepper'
             );
@@ -166,6 +174,15 @@ private class PW_LoginChallengeDomainTest {
                 'No Contact does not'
             );
             Assert.isFalse(PW_LoginChallengeDomain.matchesContactEmail(null), 'Null does not');
+        }
+    }
+
+    @IsTest
+    static void readableCodeSplitsOnlyAnEightDigitCode() {
+        System.runAs(runner()) {
+            Assert.areEqual('0042 0007', PW_LoginChallengeDomain.readableCode('00420007'), 'Leading zeros stay');
+            Assert.areEqual('123456', PW_LoginChallengeDomain.readableCode('123456'), 'Another length is left as is');
+            Assert.isNull(PW_LoginChallengeDomain.readableCode(null), 'Null stays null');
         }
     }
 }

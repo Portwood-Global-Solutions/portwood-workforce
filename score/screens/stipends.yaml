@@ -1,4 +1,4 @@
-# Screen: Stipends and expenses (card PRV-007).
+# Screen: Stipends and expenses (card PRV-007; the batch list and Approve batch, card PRV-018).
 # Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/
 key: stipends
 card: PRV-007
@@ -30,10 +30,27 @@ routes:
       PW_Error_Validation: range
       PW_Error_Prv_Slot_Not_Ready: review
     whats_next: [/stipends/batch/<id>, /stipends]
+  - path: /stipends/batches
+    title: stipendsScreen.batches.title
+    kind: list
+    calls: [ProviderSlots.listPayoutBatches]
+    shows: >-
+      A45 (PRV-018): payout batches, newest first, the ones not sent yet by default (Show picks all), with
+      the dates, payouts, total, how many go over the yearly limit, and the status in words and with an
+      icon. Each batch's dates open it.
   - path: /stipends/batch/:batchId
     title: stipendsScreen.batch.title
     kind: detail
-    calls: [ProviderSlots.exportPayoutCsv]
-    shows: Download CSV makes the batch's CSV for the payment tool and links to the file.
+    calls: [ProviderSlots.getPayoutBatch, ProviderSlots.approvePayoutBatch, ProviderSlots.exportPayoutCsv]
+    shows: >-
+      The batch's status in words and with an icon, who approved it and the note, the payouts over the
+      yearly limit first (filter Over Limit), then every payout 200 at a time (Show more payouts loads the
+      next page). A Draft batch shows Approve and send when the user holds PW_Manage_Payouts (canManage):
+      the held payouts stay held unless Send the held ones too is checked with a note; the blue button asks
+      once, in words, then approves. Download CSV makes the batch's CSV for the payment tool and links to the
+      file.
     errors:
       PW_Error_Not_Found: detail
+      PW_Error_Prv_Needs_Note: note
+      PW_Error_Prv_Bad_Status_Change: detail
+      PW_Error_Not_Authorized: detail

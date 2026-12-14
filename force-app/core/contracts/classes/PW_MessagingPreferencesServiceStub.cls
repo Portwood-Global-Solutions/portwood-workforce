@@ -27,12 +27,40 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
     }
 
     /**
-     * Not built yet: the signed-in volunteer's private calendar link, made on first ask.
+     * Not built yet: whether the signed-in volunteer's private calendar link is on, and the day it
+     * was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null,
+     * because the key is never stored and so cannot be shown again.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity) {
         throw PW_ContractSupport.notImplemented('Messaging.getMyCalendarFeed');
+    }
+
+    /**
+     * Not built yet: make the signed-in volunteer a new private calendar link, and show it this
+     * once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with
+     * no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and
+     * today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl.
+     * The old link stops at once (renderCalendarFeed answers 404 for it). A53: feedUrl starts with
+     * PW_PortalAddress.baseUrl (2 SOQL, read once a transaction), so the budget is 1 SOQL plus
+     * those 2, as Screening counts it.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_CalendarFeedLinkDto newMyCalendarFeed(PW_Identity identity) {
+        throw PW_ContractSupport.notImplemented('Messaging.newMyCalendarFeed');
+    }
+
+    /**
+     * Not built yet: turn off the signed-in volunteer's private calendar link. A47: it clears
+     * Calendar Feed Digest and Calendar Feed Made On, so the link answers 404, and answers feedOn
+     * false. Turning off a link that is already off changes nothing and saves nothing.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_CalendarFeedLinkDto turnOffMyCalendarFeed(PW_Identity identity) {
+        throw PW_ContractSupport.notImplemented('Messaging.turnOffMyCalendarFeed');
     }
 
     /**
@@ -54,7 +82,14 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
 
     /**
      * Not built yet: the ICS text of one volunteer's upcoming shifts, served to calendar apps by
-     * feed key.
+     * feed key. A47: after the .ics ending is removed, a key that is not exactly 43 base64url
+     * characters answers 404 without looking anyone up. A key whose SHA-256 matches no Contact, or
+     * matches an Inactive or Do Not Place volunteer, answers the same 404. Every 404 counts toward
+     * feed:miss:ip (20 an hour from one network, then PW_Error_Rate_Limited); a found key counts
+     * toward feed:key (60 an hour). The ICS holds only that volunteer's own Requested or Confirmed
+     * shifts that have not ended and are not cancelled, and for each only a UID, the start and end
+     * times in UTC, the shift's name, and its location's name: no notes, people, or Ids beyond the
+     * UID.
      * @param feedKey Feed key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */

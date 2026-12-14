@@ -210,8 +210,10 @@ export interface ContactRecord {
   PW_Referred_By__c: SalesforceId | null;
   /** Chapter. The volunteer's home chapter. Chapter coordinators see the volunteers in their chapter. */
   PW_Chapter__c: SalesforceId | null;
-  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed link. The link itself is never stored. */
+  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored. */
   PW_Calendar_Feed_Digest__c: string | null;
+  /** Calendar Feed Made On. The day the volunteer made their current private calendar link. Blank when the link is off. */
+  PW_Calendar_Feed_Made_On__c: string | null;
   /** Photo File ID. ContentVersion ID of the photo printed on the volunteer badge. */
   PW_Photo_File_Id__c: string | null;
   /** Show on Leaderboard. Checked when the volunteer agreed to appear on the portal leaderboard. */
@@ -256,7 +258,7 @@ export interface ApplicationAnswerRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. */
+/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. A39 (as RT-21): no person, and not the site guest, has Create on it, so the application saves an Outgoing Provider Request with Kind Application Submitted and publishOutboxEvents publishes this event as the Automated Process user. */
 export interface ApplicationSubmittedEvent {
   /** Application ID. The application submitted. */
   PW_Record_Id__c: string | null;
@@ -323,7 +325,7 @@ export interface ApplicationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. */
+/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. A39: people have Read only, so a publish from a volunteer's or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface AssignmentChangedEvent {
   /** Assignment ID. The assignment that changed. */
   PW_Record_Id__c: string | null;
@@ -431,6 +433,8 @@ export interface AssignmentRecord {
   PW_Survey_Sent_On__c: string | null;
   /** Offline Actions Applied. The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice. */
   PW_Offline_Refs__c: string | null;
+  /** Stipend Paid In. The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again. */
+  PW_Payout__c: SalesforceId | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
 }
@@ -510,7 +514,7 @@ export const BACKGROUND_CHECK_STATUS_VALUES = [
 /** One Status value on Background Check. */
 export type BackgroundCheckStatus = (typeof BACKGROUND_CHECK_STATUS_VALUES)[number];
 
-/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. */
+/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. A38: Authorization Form and Authorized On are set only by recordCheckConsent, when the person signs the Background Check Form for this check on the portal. */
 export interface BackgroundCheckRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -526,9 +530,9 @@ export interface BackgroundCheckRecord {
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this check. */
   PW_Provider_Ref__c: string | null;
-  /** Check Package. The kind of check ordered, such as Basic or Driving Record. */
+  /** Check Package. The kind of check ordered, such as Basic or Driving Record. The person's consent is for this package only. */
   PW_Package_Name__c: string | null;
-  /** Authorized On. When the person agreed to the check. */
+  /** Authorized On. When the person agreed to the check. Consent counts for 30 days, and only for this check and its package. */
   PW_Consent_Given_On__c: string | null;
   /** Authorization Form. The signed consent form for the check. */
   PW_Consent_Waiver__c: SalesforceId | null;
@@ -646,6 +650,20 @@ export interface ChapterFollowRecord {
   PW_Seed_Ref__c: string | null;
 }
 
+/** Chapter Staff (PW_Chapter_Staff__c). A staff member who works in a chapter. Portwood adds them to the chapter's public group, so they can change the chapter's programs, shifts, and sign-ups as far as their own access allows. */
+export interface ChapterStaffRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** Chapter Staff Number */
+  Name: string;
+  /** Chapter. The chapter this person works in. */
+  PW_Chapter__c: SalesforceId;
+  /** Staff Member. The staff member. They can change this chapter's programs, shifts, and sign-ups. */
+  PW_User__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
+}
+
 /** Chapter (PW_Chapter__c). A branch, site, or affiliate. Programs, people, and records carry a Chapter field so chapter sharing rules can follow it. */
 export interface ChapterRecord {
   /** Record Id. */
@@ -660,7 +678,7 @@ export interface ChapterRecord {
   PW_Region__c: string | null;
   /** Chapter Coordinator. The staff member who runs this chapter. Portwood shares the chapter's programs, volunteers, and hours with this person. */
   PW_Coordinator__c: SalesforceId | null;
-  /** Sharing Group ID. The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator. */
+  /** Sharing Group ID. The public group Portwood keeps for this chapter. Records in the chapter are shared with it. Its members are the Chapter Coordinator and the chapter's staff. */
   PW_Sharing_Group_Id__c: string | null;
   /** Chapter Email. Where chapter questions should go. */
   PW_Email__c: string | null;
@@ -1130,7 +1148,7 @@ export const EXPENSE_CLAIM_STATUS_VALUES = [
 /** One Status value on Expense Claim. */
 export type ExpenseClaimStatus = (typeof EXPENSE_CLAIM_STATUS_VALUES)[number];
 
-/** Expense Claim (PW_Expense_Claim__c). Money a person spent or miles they drove, sent in for repayment with a receipt. */
+/** Expense Claim (PW_Expense_Claim__c). Money a person spent or miles they drove, sent in for repayment with a receipt. A32 (RT-19): Status, Person, and Date change only through Portwood code (the trigger PW_ExpenseClaimGuard, PRV-016); Amount, the receipt, Approved By, and Payout are system-managed. */
 export interface ExpenseClaimRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1160,7 +1178,7 @@ export interface ExpenseClaimRecord {
   PW_Approved_By__c: SalesforceId | null;
   /** Decision Note. Why the claim was rejected, or approved when it puts the person over the Yearly Stipend Limit. */
   PW_Decision_Note__c: string | null;
-  /** Payout. The payout that repaid this claim. */
+  /** Payout. The payout that repaid this claim. Cleared by Portwood when that payout fails, so the next batch pays it. */
   PW_Payout__c: SalesforceId | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
@@ -1594,6 +1612,16 @@ export interface IntakeFormRecord {
   PW_Seed_Ref__c: string | null;
 }
 
+/** Portwood Intake Setting (PW_Intake_Setting__c). Holds the form stamp key, a random value Portwood makes on first use to sign each public form's formStamp (INT-016). No permission set reads it; only Portwood Apex does, in system mode. */
+export interface IntakeSettingRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** The org, profile, or user the setting applies to. */
+  SetupOwnerId: SalesforceId;
+  /** Form Stamp Key. Random value made by Portwood on first use. Do not copy or change it; changing it only makes forms that are open right now ask to be sent again. */
+  PW_Form_Stamp_Key__c: string | null;
+}
+
 /** Invite (PW_Invite__c). Names a person or group invited to an Invite Only program, role, shift, or event. */
 export interface InviteRecord {
   /** Record Id. */
@@ -1950,7 +1978,9 @@ export interface PaymentRecord {
   PW_Purpose__c: PaymentPurpose;
   /** Amount. The amount paid. */
   PW_Amount__c: number;
-  /** Refunded Amount. How much was refunded, if any. */
+  /** Amount Received. What the payment app says it took. A Paid result must match Amount, and Amount itself never changes. */
+  PW_Paid_Amount__c: number | null;
+  /** Refunded Amount. How much was refunded, if any. Never more than Amount Received. */
   PW_Refunded_Amount__c: number | null;
   /** Status. Set by the payment provider's result. */
   PW_Status__c: PaymentStatus;
@@ -1999,8 +2029,12 @@ export interface PayoutBatchRecord {
   PW_Payout_Count__c: number | null;
   /** Approved By. The staff member who approved the batch. */
   PW_Approved_By__c: SalesforceId | null;
-  /** Approved On. When the batch was approved. */
+  /** Approved On. When the batch was approved. Nothing is sent before this. */
   PW_Approved_On__c: string | null;
+  /** Approval Note. Why payouts over the Yearly Stipend Limit were sent with the batch, when they were. */
+  PW_Approval_Note__c: string | null;
+  /** Covered Period. The period's first and last day, such as 2026-11-01/2026-11-30. Unique, so one period is never built twice. */
+  PW_Covered_Period__c: string | null;
   /** Provider. The adapter that sends the money, such as Manual. */
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this batch. */
@@ -2255,7 +2289,45 @@ export interface ProviderAdapterMetadata {
   PW_Description__c: string | null;
 }
 
-/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. */
+/** Kind values on Outgoing Provider Request (PW_Provider_Outbox__c.PW_Kind__c). */
+export const PROVIDER_OUTBOX_KIND_VALUES = [
+  "Provider Request",
+  "Application Submitted",
+] as const;
+/** One Kind value on Outgoing Provider Request. */
+export type ProviderOutboxKind = (typeof PROVIDER_OUTBOX_KIND_VALUES)[number];
+
+/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. A39: it also carries the Portwood events no person may publish (Kind): an application saves a row with Kind Application Submitted, and publishOutboxEvents publishes PW_Application_Submitted__e from the same trigger, so one Change Data Capture entity serves both. */
+export interface ProviderOutboxRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** Request Number */
+  Name: string;
+  /** Owner. */
+  OwnerId: SalesforceId;
+  /** Kind. What the row sends. A Provider Request goes to the slot's adapter, signed. Application Submitted publishes that event (A39). */
+  PW_Kind__c: ProviderOutboxKind | null;
+  /** Slot. Background Check, Payment, Donation, or Stipend. */
+  PW_Slot__c: string | null;
+  /** Adapter Name. The adapter that was active for the slot when the request was saved. */
+  PW_Adapter_Name__c: string | null;
+  /** Action. What is asked, such as Order, Checkout, Send, or Test. */
+  PW_Action__c: string | null;
+  /** Record ID. The Portwood record the request is about. Blank for a test request. */
+  PW_Record_Id__c: string | null;
+  /** Correlation ID. The ID the adapter must send back with its result. The record keeps it as its Request ID. */
+  PW_Correlation_Id__c: string | null;
+  /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
+  PW_Payload_Json__c: string | null;
+  /** Send Attempts. How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object. */
+  PW_Attempts__c: number | null;
+  /** Sent On. When the signed request was published. Blank means it has not gone yet. */
+  PW_Sent_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
+}
+
+/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. A32 (RT-21), A33: published only by publishProviderRequests, from the Outgoing Provider Request change-event trigger as the Automated Process user, and signed. */
 export interface ProviderRequestEvent {
   /** Slot. Background Check, Payment, Donation, or Stipend. */
   PW_Slot__c: string | null;
@@ -2269,6 +2341,8 @@ export interface ProviderRequestEvent {
   PW_Correlation_Id__c: string | null;
   /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
   PW_Payload_Json__c: string | null;
+  /** Signature. HMAC-SHA256, in hex, of the slot, adapter name, action, record ID, Correlation ID, and details, joined by new lines, keyed from the org's sign-in pepper. An Apex adapter checks it with PW_ProviderRequestSigner.isValid before it acts. */
+  PW_Signature__c: string | null;
 }
 
 /** Type values on Credential (PW_Qualification__c.PW_Qualification_Type__c). */
@@ -2915,6 +2989,8 @@ export interface SettingsMetadata {
   PW_Stipend_Year_Limit__c: number | null;
   /** Days to Wait After Notice. Days between a pre-adverse notice and a final background check decision. Check your local rules. */
   PW_Adverse_Wait_Days__c: number | null;
+  /** Background Check Form. The Series Code of the waiver people sign to allow a background check. Each check asks for its own signature. */
+  PW_Check_Form_Series__c: string | null;
   /** Nightly Auto-Fill On. Each night, emails the best-fit volunteers about open shifts that start soon. */
   PW_Auto_Fill_Enabled__c: boolean;
   /** Auto-Fill Window (Hours). The nightly auto-fill looks at open shifts that start within this many hours. */
@@ -3447,6 +3523,8 @@ export interface VolunteerGroupRecord {
   PW_Account__c: SalesforceId | null;
   /** Members. How many members are on the group's list. */
   PW_Member_Count__c: number | null;
+  /** Hours This Year. The Hours This Year of everyone now in the group, added together. Added up each night. */
+  PW_Hours_This_Year__c: number | null;
   /** Active. Clear this when the group stops signing up together. */
   PW_Active__c: boolean;
   /** Description. Anything staff should know about the group. */
@@ -3633,7 +3711,7 @@ export interface WaiverAcceptanceRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. */
+/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. A39: people have Read only, so a publish from a volunteer's, a kiosk's, or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface WaiverAcceptedEvent {
   /** Waiver Signature ID. The waiver signature saved. */
   PW_Record_Id__c: string | null;
@@ -3730,6 +3808,7 @@ export const OBJECT_API_NAMES = {
   badge: "PW_Badge__c",
   broadcast: "PW_Broadcast__c",
   chapterFollow: "PW_Chapter_Follow__c",
+  chapterStaff: "PW_Chapter_Staff__c",
   chapter: "PW_Chapter__c",
   closedDate: "PW_Closed_Date__c",
   courseEnrollment: "PW_Course_Enrollment__c",
@@ -3754,6 +3833,7 @@ export const OBJECT_API_NAMES = {
   importRow: "PW_Import_Row__c",
   incident: "PW_Incident__c",
   intakeForm: "PW_Intake_Form__c",
+  intakeSetting: "PW_Intake_Setting__c",
   invite: "PW_Invite__c",
   kioskDevice: "PW_Kiosk_Device__c",
   location: "PW_Location__c",
@@ -3768,6 +3848,7 @@ export const OBJECT_API_NAMES = {
   portalSession: "PW_Portal_Session__c",
   program: "PW_Program__c",
   providerAdapter: "PW_Provider_Adapter__mdt",
+  providerOutbox: "PW_Provider_Outbox__c",
   providerRequest: "PW_Provider_Request__e",
   qualification: "PW_Qualification__c",
   quizQuestion: "PW_Quiz_Question__c",

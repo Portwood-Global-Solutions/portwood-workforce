@@ -78,11 +78,13 @@ objects:
     description: A company asking for a group volunteering day, from a portal form. Staff turn it into an event with reserved spots.
     name: { type: AutoNumber, label: Request Number, format: 'TDR-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      eventStaff: RE
+      # A42: no eventStaff. A share (All Staff, or Chapter Member) would let them read and edit every request it names, other events' too (staff-reach.test.ts).
+      # A46: the maintainer chose "Only their own" (event staff see team day requests for their own events). Events do not name
+      # their staff yet, so no own-event share exists and event staff keep no access. That share waits until Events name their staff.
       portal: CR
     sample: { count: 8, fixtures: 2 }
     fields:

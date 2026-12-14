@@ -11,12 +11,30 @@
 public interface PW_IIntakeApplicationsService {
     /**
      * Take a public application; match or create the Contact (a new one gets Volunteer Status
-     * Applicant); the answer is the same for known and unknown emails, and for spam caught by the
+     * Applicant; A44: it matches by email only, and a name and phone match only flags Possible
+     * Duplicate); the answer is the same for known and unknown emails, and for spam caught by the
      * honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds
      * the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
-     * Person when the email matched a Contact already in the org.
+     * Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes
+     * nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish
+     * was refused; instead it saves one Outgoing Provider Request per application with Kind
+     * Application Submitted (Record ID the application; details the Person ID and Form ID) through
+     * PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process
+     * user. A41 (INT-010 red team): the new Contact is saved past the org's Alert duplicate rules
+     * (DuplicateRuleHeader.allowSave) and the application flagged Possible Duplicate; when a Block
+     * rule still refuses, the application goes to the oldest Contact the rule matched, flagged, and
+     * that Contact is never changed; any other save failure is logged and answered with the usual
+     * thank-you (INT-012). The email match is its own query (INT-012). Only document and picture
+     * files are taken, by their first bytes, and only on File questions (INT-013). Known and
+     * unknown emails do the same queries and the same DML (INT-014). The per-network limit is
+     * counted first and the per-email limit (plus-addressing removed) only for a submission that
+     * passes the form checks (INT-015). Fastest Human Form is timed from formStamp, never from
+     * startedAt (INT-016). A45: the DML budget is 8, as measured in pwv-preview: the new Contact's
+     * insert counts 3 (the insert and the household step's 2), the application, its answers, its
+     * files, and the outbox row 1 each, and INT-012's savepoint 1 (Database.setSavepoint counts as
+     * a DML statement).
      *
-     * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
+     * Callers: public. Budget: 13 SOQL, 8 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      * @param submission Submission.
@@ -26,12 +44,24 @@ public interface PW_IIntakeApplicationsService {
     PW_SubmitResultDto submitApplication(PW_ApplicationSubmissionDto submission);
 
     /**
-     * Staff type in a paper application; same matching rules, but staff see the duplicates. With
+     * Staff type in a paper application; same matching rules (A44: email only links; name and phone
+     * only flag), but staff see the duplicates. A45: the DML budget is 8, as submitApplication's:
+     * it saves the same rows (a new Contact counts 3 with the household step, then the application,
+     * answers, files, and outbox row) through the same save, which takes INT-012's savepoint. The
+     * old 6 was short by the files row before the savepoint; this is counted, not measured. With
      * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
      * here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in
-     * the org.
+     * the org. A36: the match runs in system mode, as the public form's does, so a paper
+     * application never makes a second Contact for someone the staff member cannot open; what comes
+     * back is read in user mode: such a Contact answers contactHidden true with a blank
+     * contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it
+     * publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so
+     * a publish was refused; instead it saves one Outgoing Provider Request per application with
+     * Kind Application Submitted (Record ID the application; details the Person ID and Form ID)
+     * through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated
+     * Process user.
      *
-     * Callers: staff. Budget: 12 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
+     * Callers: staff. Budget: 13 SOQL, 8 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      * @param submission Submission.
      * @return everything a reviewer sees on the right side of Application Review.
@@ -61,10 +91,17 @@ public interface PW_IIntakeApplicationsService {
      * the person in the program's screening plan (Screening.enrollVolunteers), and sends the
      * welcome email (template PW_Application_Approved) with a sign-in link from
      * PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined;
-     * waitlisting sends PW_Application_Waitlisted.
+     * waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status
+     * is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was
+     * and sends nothing, while the rest go on. mergeIntoContactId works with exactly one
+     * application; with more, the call is refused with PW_Error_Validation. A39: the follow-up
+     * enrolls through Screening.enrollApprovedVolunteers (system mode, so the same code works when
+     * auto-approve runs as the Automated Process user), and the sign-in link goes in the secret
+     * merge value loginLink, so it is never stored in the Message or held for quiet hours (RT-18).
      *
      * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason.
+     * PW_Error_Validation, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason,
+     * PW_Error_Int_Do_Not_Place.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

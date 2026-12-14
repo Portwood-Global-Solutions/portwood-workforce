@@ -1,0 +1,135 @@
+# Words for the Shift record page component pwShiftRoster, card ASG-006.
+# Format: score/labels/README.md.
+
+shiftRosterCard.title:
+  customLabel: PW_Shift_Roster_Title
+  en: Roster
+  es: Lista del turno
+  es_review: true
+  description: Title of the roster card on a Shift record page.
+
+shiftRosterCard.spotsLeft:
+  customLabel: PW_Shift_Roster_Spots_Left
+  en: '{0} of {1} spots left'
+  es: 'Quedan {0} de {1} lugares'
+  es_review: true
+  description: Open spots and capacity on the roster card.
+
+shiftRosterCard.empty:
+  customLabel: PW_Shift_Roster_Empty
+  en: No one is on this shift yet.
+  es: Nadie está en este turno todavía.
+  es_review: true
+  description: Shown when the shift has no one on it.
+
+shiftRosterCard.loading:
+  customLabel: PW_Shift_Roster_Loading
+  en: Loading the roster...
+  es: Cargando la lista...
+  es_review: true
+  description: Shown while the roster loads.
+
+shiftRosterCard.column.name:
+  customLabel: PW_Shift_Roster_Column_Name
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Roster table column with the person's name.
+
+shiftRosterCard.column.status:
+  customLabel: PW_Shift_Roster_Column_Status
+  en: Status
+  es: Estado
+  es_review: true
+  description: Roster table column with the booking status.
+
+shiftRosterCard.column.actions:
+  customLabel: PW_Shift_Roster_Column_Actions
+  en: Actions
+  es: Acciones
+  es_review: true
+  description: Roster table column with the Cancel button.
+
+shiftRosterCard.add.person:
+  customLabel: PW_Shift_Roster_Add_Person
+  en: Person to add
+  es: Persona para agregar
+  es_review: true
+  description: Label of the person picker in the quick add.
+
+shiftRosterCard.add.action:
+  customLabel: PW_Shift_Roster_Add
+  en: Add
+  es: Agregar
+  es_review: true
+  description: Button that adds the picked person to the shift.
+
+shiftRosterCard.add.placed:
+  customLabel: PW_Shift_Roster_Added
+  en: Added. The person is on the shift.
+  es: Listo. La persona está en el turno.
+  es_review: true
+  description: Shown after a person is added to the shift.
+
+shiftRosterCard.add.waitlisted:
+  customLabel: PW_Shift_Roster_Waitlisted
+  en: The shift is full. The person is on the waitlist.
+  es: El turno está lleno. La persona está en la lista de espera.
+  es_review: true
+  description: Shown when the added person went to the waitlist.
+
+shiftRosterCard.add.notPlaced:
+  customLabel: PW_Shift_Roster_Not_Placed
+  en: This person cannot take this shift. Open in Console to see why.
+  es: Esta persona no puede tomar este turno. Abre la consola para ver por qué.
+  es_review: true
+  description: Shown when the added person was not placed.
+
+shiftRosterCard.cancel.action:
+  customLabel: PW_Shift_Roster_Cancel
+  en: Cancel
+  es: Cancelar
+  es_review: true
+  description: Button on a roster row that cancels that person.
+
+shiftRosterCard.cancel.actionFor:
+  customLabel: PW_Shift_Roster_Cancel_For
+  en: Cancel {0}
+  es: Cancelar a {0}
+  es_review: true
+  description: Screen reader name of a row's Cancel button.
+
+shiftRosterCard.cancel.done:
+  customLabel: PW_Shift_Roster_Cancelled
+  en: '{0} is off the shift. The spot is open.'
+  es: '{0} ya no está en el turno. El lugar está libre.'
+  es_review: true
+  description: Shown after a person is cancelled from the shift.
+
+shiftRosterCard.page.previous:
+  customLabel: PW_Shift_Roster_Previous
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the previous page of the roster.
+
+shiftRosterCard.page.next:
+  customLabel: PW_Shift_Roster_Next
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the next page of the roster.
+
+shiftRosterCard.page.status:
+  customLabel: PW_Shift_Roster_Page_Status
+  en: Page {0} of {1}
+  es: Página {0} de {1}
+  es_review: true
+  description: Where the person is in the roster pages.
+
+shiftRosterCard.openInConsole:
+  customLabel: PW_Shift_Roster_Open_In_Console
+  en: Open in Console
+  es: Abrir en la consola
+  es_review: true
+  description: Link that opens the full roster in the Portwood Console.

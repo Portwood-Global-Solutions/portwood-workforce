@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   AssignmentResult,
   EligibilityReason,
@@ -31,6 +31,8 @@ export interface ShiftDetailsProps {
   members: readonly GroupMember[];
   /** Called when an operation answers that the session is gone. */
   onSignedOut: () => void;
+  /** Moves focus to Sign up once it shows (a shift opened from an email link). */
+  focusSignUp?: boolean;
 }
 
 type Check =
@@ -80,6 +82,7 @@ export function ShiftDetails({
   shift,
   members,
   onSignedOut,
+  focusSignUp = false,
 }: ShiftDetailsProps) {
   const { t, plural, locale } = useI18n();
   const [check, setCheck] = useState<Check>({ state: 'checking' });
@@ -90,6 +93,8 @@ export function ShiftDetails({
   const [groupError, setGroupError] = useState<MessageKey | null>(null);
   const [groupBusy, setGroupBusy] = useState(false);
   const [groupResults, setGroupResults] = useState<AssignmentResult[]>([]);
+  const go = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
 
   const fail = (caught: unknown): MessageKey => {
     if (isSignedOut(caught)) onSignedOut();
@@ -191,6 +196,15 @@ export function ShiftDetails({
   const nameOf = (contactId: string) =>
     members.find(member => member.contactId === contactId)?.name ?? '';
 
+  useEffect(() => {
+    if (!focusSignUp || !canAct || focused.current) return;
+    const button = go.current?.querySelector<HTMLElement>('button');
+    if (!button) return;
+    focused.current = true;
+    button.focus();
+    button.scrollIntoView?.({ block: 'center' });
+  }, [focusSignUp, canAct]);
+
   return (
     <Card title={t('signUp.details.heading')} level={2} icon="calendar">
       <dl className="pw-signup__facts">
@@ -265,18 +279,20 @@ export function ShiftDetails({
       )}
 
       {canAct && (
-        <Button
-          variant="go"
-          icon={full ? 'people' : 'check'}
-          label={t(
-            full ? 'signUp.action.joinWaitlist' : 'signUp.action.signUp'
-          )}
-          busy={busy}
-          busyLabel={t(
-            full ? 'signUp.action.joining' : 'signUp.action.signingUp'
-          )}
-          onClick={() => void signUp()}
-        />
+        <div ref={go} className="pw-signup__go">
+          <Button
+            variant="go"
+            icon={full ? 'people' : 'check'}
+            label={t(
+              full ? 'signUp.action.joinWaitlist' : 'signUp.action.signUp'
+            )}
+            busy={busy}
+            busyLabel={t(
+              full ? 'signUp.action.joining' : 'signUp.action.signingUp'
+            )}
+            onClick={() => void signUp()}
+          />
+        </div>
       )}
 
       {canAct && members.length > 0 && (

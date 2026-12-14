@@ -10,12 +10,27 @@
  * Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot
  * ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
  * only its status, dates, and the provider's reference, never a report or its summary. Background
- * checks belong to safety officers and admins; coordinators do not see them. Requests are published
- * from each part's System class, so a guest checkout publishes too, and carry only data scoped to
- * the resolved Contact. Results come in through the System classes: the Correlation ID must match
- * an open request, only allowed status changes are taken, and every invocable result action needs
- * the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who
- * holds it).
+ * checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no
+ * permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider
+ * Request (PW_Provider_Outbox__c) through its System class and never publishes; only
+ * publishProviderRequests publishes it, signed. A33: it runs from the change-event trigger
+ * PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (Change Data Capture, about 16
+ * seconds after the save), which runs as the Automated Process user, so no person publishes and
+ * none needs Create on the event; the hourly PW_ProviderRequestJob only touches requests still
+ * unsent after 15 minutes so their change event fires again, and never publishes itself. Change
+ * Data Capture on the outbox uses one of the org's selected entities (5 by default). A34: the
+ * package does not select it, because an org with every entity in use would fail the install; the
+ * admin adds Outgoing Provider Request in Setup, Change Data Capture, through Set up Portwood's
+ * ProviderRequests step, and until then requests wait, unsent, and no person publishes them.
+ * Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and
+ * details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request:
+ * an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record,
+ * whose Request ID must equal the Correlation ID and whose status must still ask for that action,
+ * and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one
+ * from the event. Requests carry only data scoped to the resolved Contact. Results come in through
+ * the System classes: the Correlation ID must match an open request, only allowed status changes
+ * are taken, and every invocable result action needs the custom permission PW_Provider_Intake
+ * (Admin has it; an adapter's Flow must run as a user who holds it).
  *
  * Each part is built by one task card as a class in force-app/core/providers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -48,12 +63,12 @@ public inherited sharing class PW_ProviderSlotsServices {
     }
 
     /**
-     * The Checkout part: send saved checkout requests to the payment app, as the Automated Process
-     * user (A22).
-     * @return PW_ProviderSlotsCheckoutService once it is built, else its generated stub
+     * The Requests part: send saved provider requests, signed, from the outbox change-event trigger
+     * as the Automated Process user (A22, A32, A33).
+     * @return PW_ProviderSlotsRequestsService once it is built, else its generated stub
      */
-    public static PW_IProviderSlotsCheckoutService checkout() {
-        return (PW_IProviderSlotsCheckoutService) PW_ServiceRegistry.resolve('PW_ProviderSlotsCheckoutService', PW_ProviderSlotsCheckoutServiceStub.class);
+    public static PW_IProviderSlotsRequestsService requests() {
+        return (PW_IProviderSlotsRequestsService) PW_ServiceRegistry.resolve('PW_ProviderSlotsRequestsService', PW_ProviderSlotsRequestsServiceStub.class);
     }
 
     /**
@@ -62,5 +77,31 @@ public inherited sharing class PW_ProviderSlotsServices {
      */
     public static PW_IProviderSlotsStipendsService stipends() {
         return (PW_IProviderSlotsStipendsService) PW_ServiceRegistry.resolve('PW_ProviderSlotsStipendsService', PW_ProviderSlotsStipendsServiceStub.class);
+    }
+
+    /**
+     * The Consent part: record a signed background check form on its own check (A38).
+     * @return PW_ProviderSlotsConsentService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsConsentService consent() {
+        return (PW_IProviderSlotsConsentService) PW_ServiceRegistry.resolve('PW_ProviderSlotsConsentService', PW_ProviderSlotsConsentServiceStub.class);
+    }
+
+    /**
+     * The Outbox part: portwood events no person may publish, saved to the outbox and published
+     * from its change-event trigger as the Automated Process user (A39).
+     * @return PW_ProviderSlotsOutboxService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsOutboxService outbox() {
+        return (PW_IProviderSlotsOutboxService) PW_ServiceRegistry.resolve('PW_ProviderSlotsOutboxService', PW_ProviderSlotsOutboxServiceStub.class);
+    }
+
+    /**
+     * The Batches part: find payout batches and read their payouts, for the Console (A45). A part
+     * of its own so the live Stipends service needs no new methods.
+     * @return PW_ProviderSlotsBatchesService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsBatchesService batches() {
+        return (PW_IProviderSlotsBatchesService) PW_ServiceRegistry.resolve('PW_ProviderSlotsBatchesService', PW_ProviderSlotsBatchesServiceStub.class);
     }
 }

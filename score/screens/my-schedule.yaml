@@ -1,0 +1,43 @@
+# The My schedule page in the volunteer portal. Owner: ASG-005.
+# Built in force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-schedule/.
+key: my-schedule
+card: ASG-005
+app: portal
+route: schedule # src/screens/my-schedule/route.tsx (POR-001 shell), signed in, menu entry mySchedule.menu
+deep_link: '{{site}}/#/schedule'
+title: mySchedule.title
+help: see-and-change-your-schedule
+kind: page # one shift cancelled or one link changed at a time, in one or two clicks: not a wizard
+signed_in: true # with no session the page sends the person to Sign in and calls nothing
+loads:
+  - Assignment.listMySchedule # on open: today through 60 days ahead
+  - Eligibility.getMyComplianceSummary # on open, for the to-dos
+  - Messaging.getMyCalendarFeed # on open: whether the calendar link is on, and the day it was made (A47)
+actions:
+  - Assignment.cancelMyAssignment # Cancel on a shift, after the Cancel box, with an optional reason
+  - Messaging.newMyCalendarFeed # Add to my calendar when off; Get a new link when on, after a confirm (A47)
+  - Messaging.turnOffMyCalendarFeed # Turn off, after a confirm (A47)
+regions:
+  shifts:
+    page_size: 20
+    rules:
+      - Upcoming shifts, soonest first, with when, where, and status, and a Cancel button on each that can be cancelled.
+      - A cancelled shift leaves the list and the page says so.
+  todos:
+    rules:
+      - What the person must still do before a shift (a waiver to sign, a training to finish), each with a link to do it.
+  calendar:
+    rules:
+      - Off says the link is off and offers Add to my calendar, which makes the link and shows it this once to copy or open, with a note that it is shown only once.
+      - On says the day the link was made and offers Get a new link (after a confirm that the old link stops working) and Turn off (after a confirm).
+      - The link appears only in newMyCalendarFeed's answer, only while the page is open; it is never stored in the browser.
+      - Only an https link is shown; anything else shows the unexpected-error words.
+  session:
+    rules:
+      - A 401 (PW_Error_Not_Authorized) clears the stored session and shows Sign in.
+      - The session goes only in the POST body, never in a URL or a log line.
+errors:
+  - PW_Error_Not_Authorized
+  - PW_Error_Validation
+  - PW_Error_Not_Found
+  - PW_Error_Asg_Too_Late_To_Cancel

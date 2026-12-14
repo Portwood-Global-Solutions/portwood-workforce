@@ -774,7 +774,7 @@ cards:
       gives them to the next in line. Add PW_EventHoldJob, an hourly Schedulable that runs promoteEventWaitlists
       for events with an expired hold, registered in the job catalog. A paid result from the payment slot
       confirms the seat as for any paid booking. A follow-up of EVT-003 and EVT-010, in the online service
-      files. A25: cancelMyRegistration no longer promotes in its own transaction. It enqueues PW_EventWaitlistQueue for that event (check Limits.getQueueableJobs() first; with none left the hourly job fills the spot), which runs promoteEventWaitlists: a free ticket is booked, a paid one held. PW_EventHoldJob also finds events with a free spot and someone waiting, as the safety net. In a scratch org, check that the guest-token path enqueues it, and record the answer in the pull request. EVT-003's cancel scenario now checks Cara once the queued run finishes, so update its regression script (EVT-003.spec.ts, in your files) to wait for the run."
+      files. A25: cancelMyRegistration no longer promotes in its own transaction. It enqueues PW_EventWaitlistQueue for that event (check Limits.getQueueableJobs() first; with none left the hourly job fills the spot), which runs promoteEventWaitlists: a free ticket is booked, a paid one held. PW_EventHoldJob also finds events with a free spot and someone waiting, as the safety net. In a scratch org, check that the guest-token path enqueues it, and record the answer in the pull request. EVT-003's cancel scenario now checks Cara once the queued run finishes, so update its regression script (EVT-003.spec.ts, in your files) to wait for the run. A31: PW_EventHoldJob must be scheduled; the setup assistant schedules it with the other jobs (PW_JobCatalog)."
     score_slices:
       - score/contracts/event-registration.yaml#promoteEventWaitlists
       - score/model/events.yaml#PW_Registration__c
@@ -793,12 +793,14 @@ cards:
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
       - force-app/core/events/classes/PW_EventHoldJob.cls
       - force-app/core/events/classes/PW_EventWaitlistQueue.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineHolds.cls
     test_files:
       - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
       - force-app/core/events/classes/PW_EventHoldJobTest.cls
       - force-app/core/events/classes/PW_EventWaitlistQueueTest.cls
       - tests/regression/api/evt/EVT-011.spec.ts
       - tests/regression/api/evt/EVT-003.spec.ts
+      - force-app/core/events/classes/PW_EventRegistrationOnlineHoldsTest.cls
     read_only:
       - score/contracts/event-registration.yaml
       - force-app/core/contracts/classes/
@@ -870,6 +872,7 @@ cards:
     read_only:
       - score/acceptance/evt.feature
     depends_on:
+      - PLT-012
       - EVT-001
       - EVT-002
       - EVT-003
@@ -880,6 +883,8 @@ cards:
       - EVT-009
       - EVT-010
       - EVT-011
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/evt.feature
       scenarios: []
@@ -895,6 +900,9 @@ cards:
         - 'EVT-009: tests written apart from the code (PW_EventRegistrationSetupServiceTest.cls, PW_EventRegistrationSetupSelectorTest.cls); regression scripts tests/regression/api/evt/EVT-009.spec.ts pass every scenario, with no fixme'
         - 'EVT-010: tests written apart from the code (PW_EventRegistrationOnlineServiceTest.cls); regression scripts tests/regression/api/evt/EVT-010.spec.ts pass every scenario, with no fixme; a red team pass over the sold-out answer of registerPublic'
         - 'EVT-011: tests written apart from the code (PW_EventRegistrationOnlineServiceTest.cls, PW_EventHoldJobTest.cls); regression scripts tests/regression/api/evt/EVT-011.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): ScanResult.partyName, the registrant's name (EventRegistration.scanTicket; PW_EventRegistrationDoorSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): CPD finds copied code in two places. (1) PW_Attendance_By_Event, PW_Event_Payments, and PW_Registrations_By_Event share a 15-line block of report XML; handle it as HRS-013's scan line says. (2) The Console's eventWizard.ts lines 51 to 63 repeat programWizard.ts lines 46 to 58 (SHF-004's Programs wizard): move the shared step logic into one module both wizards import, and switch both files, with their tests still passing"
+        - 'A50: move PW_EventHoldJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

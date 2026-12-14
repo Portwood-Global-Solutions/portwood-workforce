@@ -14,8 +14,9 @@ private class PW_RetentionContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_RetentionScoresService', new PW_RetentionScoresServiceStub());
-        PW_ServiceRegistry.setOverride('PW_RetentionNotesService', new PW_RetentionNotesServiceStub());
+        for (String part : new List<String>{ 'Scores', 'Notes' }) {
+            PW_ServiceRegistry.setOverride('PW_Retention' + part + 'Service', Type.forName('PW_Retention' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

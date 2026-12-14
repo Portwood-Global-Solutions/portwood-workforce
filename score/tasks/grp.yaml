@@ -63,11 +63,11 @@ cards:
     test_plan:
       unit:
         - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
-        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
-          ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 8 SOQL, 4 DML, 1500
+          ms CPU, the household step for new people included (A36)'
         - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
           DML, 500 ms CPU'
-        - 'addMyGroupMembers: A group leader or household manager adds members; budget 9 SOQL, 5 DML, 1000 ms
+        - 'addMyGroupMembers: A group leader or household manager adds members; budget 12 SOQL, 7 DML, 1000 ms
           CPU'
         - 'removeMyGroupMember: A group leader takes someone out of their group (their Contact stays); budget
           4 SOQL, 1 DML, 500 ms CPU'
@@ -473,7 +473,7 @@ cards:
         - manage-groups-and-families
       next: track-required-service-hours
       steps:
-        - do: Open Groups and click Team days.
+        - do: Open Events and click Team days.
           screen: The Team day requests list
           link: '{{org}}/app/c__PW_Console#/groups/team-days'
         - do: Click a request and pick a shift time.
@@ -631,6 +631,7 @@ cards:
         - shows the PW_Error_Grp_Too_Young message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "shows the PW_Error_Grp_Email_Taken message next to the new person's email when addMyGroupMembers fails with it, from the generated catalog, never the sign-in email message (A53)"
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
@@ -758,21 +759,25 @@ cards:
     user_facing: true
     screens:
       - group-members-card
-    goal: A Group or Account record component to add members and open the partner report.
+    goal: 'A Group or Account record component to add members and open the partner report. A31: each card with a record-page component owns its record page (ASG-006 owns PW_Shift_Record_Page); this card owns PW_Volunteer_Group_Record_Page, with the component placed and the page left for the admin to activate. A36: Aura fills custom Apex parameters only through property setters, so the generator now writes { get; set; } on every DTO an LWC or Flow screen sends (PW_MemberInputDto among them; PLT-014 deploys and checks them). This card owns PW_GroupMembersCardTest, which reads the card payload into PW_MemberInputDto through the controller. The card lists everyone in the group from Groups.getGroup when it opens and again after each save, not only the people just added. Taking members out is GRP-015.'
     score_slices:
       - score/contracts/groups.yaml#addMembers
       - score/contracts/groups.yaml#getPartnerReport
+      - score/contracts/groups.yaml#getGroup
       - score/labels/group-members-card.yaml
     implements: []
     consumes:
       - Groups.addMembers
       - Groups.getPartnerReport
+      - Groups.getGroup
     files:
       - force-app/core/main/default/lwc/pwGroupMembers/
       - score/labels/group-members-card.yaml
       - docs/how-to/add-members-from-a-group-record.md
       - docs/how-to/images/add-members-from-a-group-record/
+      - force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml
     test_files:
+      - force-app/core/main/default/classes/PW_GroupMembersCardTest.cls
       - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
       - tests/regression/ui/grp/GRP-009.spec.ts
       - tests/regression/api/grp/GRP-009.spec.ts
@@ -791,12 +796,15 @@ cards:
         - A coordinator adds two members
         - The partner report opens for the company
         - A member already in the group is not added twice
+        - The members card lists everyone in the group, before and after a save
     test_plan:
       unit:
         - pwGroupMembers renders from mocked Apex (addMembers, getPartnerReport) with data from the shared
           fixtures
         - every string comes from a custom label; the component has design properties for App Builder
         - the Open in Console link points at the right Console route
+        - 'PW_GroupMembersCardTest: the card payload reaches Groups.addMembers through the controller with every PW_MemberInputDto value'
+        - 'after a save the card reads Groups.getGroup again and lists every member, old and new'
       bulk:
         - a list of 200 rows from addMembers renders and pages
       negative:
@@ -885,6 +893,590 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: GRP-012
+    title: 'Groups service: a group hours roll-up the group list reads'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A35: listGroups (GRP-011) added up hoursThisYear from a member subquery, and its 2001-row budget does not count those member rows; 2000 groups of 25 would pass 50,000. So a group keeps its own total. Build PW_GroupsRollupService, implementing PW_IGroupsRollupService from score/contracts/groups.yaml: recalculateGroupHours sets each group's Hours This Year (PW_Volunteer_Group__c.PW_Hours_This_Year__c) to the sum of its current members' Hours This Year with one aggregate query in PW_GroupsRollupSelector, saves only the groups whose total changed, and refuses more than 200 Ids with PW_Error_Too_Many. Build the nightly 02:00 job PW_GroupHoursRollupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which runs after PW_HoursRollupJob (HRS-002, 01:00) over active groups in batches of 200, in system mode with a header comment saying why (a system-managed field). Then change GRP-011's PW_GroupsDirectoryService and PW_GroupsDirectorySelector so listGroups and getGroup read the field and query no member hours; listGroups keeps 2 SOQL and 2001 rows. getMyGroup and saveGroup (GRP-001) may keep adding up the members they already load for one group."
+    score_slices:
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/groups.yaml#listGroups
+      - score/contracts/groups.yaml#getGroup
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.recalculateGroupHours
+    consumes: []
+    follows:
+      - GRP-011
+    files:
+      - force-app/core/groups/classes/PW_GroupsRollupService.cls
+      - force-app/core/groups/classes/PW_GroupsRollupSelector.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJob.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryService.cls
+      - force-app/core/groups/classes/PW_GroupsDirectorySelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRollupServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJobTest.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryServiceTest.cls
+      - tests/regression/api/grp/GRP-012.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-011
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - "Each night, add up each group's hours from its members"
+        - "The group list reads each group's hours without reading its members"
+        - 'Add up hours for 200 groups in one call'
+        - 'The group roll-up refuses more than 200 groups'
+    test_plan:
+      unit:
+        - "recalculateGroupHours: sums members' Hours This Year (blank counts as 0), a group with no members gets 0, and only changed groups are saved; budget 2 SOQL, 1 DML, 2000 ms CPU, 10000 rows"
+        - 'PW_GroupHoursRollupJob is found by PW_JobCatalog, schedules at 02:00, and runs batches of 200 active groups'
+        - 'listGroups and getGroup answer hoursThisYear from the field and run no member subquery'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'recalculateGroupHours with 200 groups of 5 members in one call stays within its budget'
+        - 'listGroups over 200 groups of 25 members reads no Group Member rows'
+      negative:
+        - 'recalculateGroupHours refuses 201 Ids with PW_Error_Too_Many and changes nothing'
+        - 'a member who left the group no longer counts at the next run'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+  - id: GRP-013
+    title: 'Groups service: save a group without a leader'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A22 made GroupDraft.leaderContactId optional, but GRP-001's saveGroup still refuses a draft with no leader, and its test asserts that. Change PW_GroupsGroupsRules so a missing leader is allowed (a leader that is not a Contact Id is still refused), and PW_GroupsGroupsPlan so a group with no leader is saved with no Group Member records, a blank leader name, and memberCount 0. Naming a leader on a later save adds them as a Leader member, as today. Change the assertion in PW_GroupsGroupsServiceTest to the new rule. A follow-up of GRP-001."
+    score_slices:
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#GroupDraft
+    implements: []
+    consumes: []
+    follows:
+      - GRP-001
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - tests/regression/api/grp/GRP-013.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'Save a group without a leader'
+    test_plan:
+      unit:
+        - 'saveGroup with no leaderContactId saves the group with no Group Member, leaderName blank, memberCount 0; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'a later saveGroup that names a leader adds them as a Leader member'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 groups saved with no leader, one call each in one test, each stay within the saveGroup budget'
+      negative:
+        - 'a leaderContactId that is not a Contact Id is still refused with PW_Error_Validation'
+        - 'a blank name is still refused with PW_Error_Validation'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 80
+  - id: GRP-014
+    title: 'Groups service: take members out of a group'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A36: the group members card (GRP-009) can add people but not take a saved member out. Build PW_GroupsRosterService, implementing PW_IGroupsRosterService from score/contracts/groups.yaml: removeMembers deletes the Group Member records in user mode (the Contacts stay), clears the group's Leader when its Leader member is taken out, refuses with PW_Error_Grp_Minor_Needs_Guardian, for that member only, taking out the last adult of a group that still has a Minor, and answers PW_Error_Not_Found for a member that is gone or hidden; one RecordResult per member, and the call never fails as a whole for one of them. Queries go in PW_GroupsRosterSelector with bind variables and WITH USER_MODE."
+    score_slices:
+      - score/contracts/groups.yaml#removeMembers
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.removeMembers
+    consumes: []
+    files:
+      - force-app/core/groups/classes/PW_GroupsRosterService.cls
+      - force-app/core/groups/classes/PW_GroupsRosterSelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRosterServiceTest.cls
+      - tests/regression/api/grp/GRP-014.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'Staff take members out of a group from its record'
+        - 'Taking out the last adult of a group with a minor is refused for that member'
+        - 'Take 200 members out of groups in one call'
+    test_plan:
+      unit:
+        - 'removeMembers: deletes the members, keeps their Contacts, clears the Leader when the Leader is taken out; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'removeMembers with 200 member Ids in one call stays within its budget'
+      negative:
+        - 'removeMembers refuses 201 Ids with PW_Error_Too_Many'
+        - 'the last adult of a group with a Minor is refused with PW_Error_Grp_Minor_Needs_Guardian while the others are taken out'
+        - 'a member the user cannot see answers PW_Error_Not_Found'
+        - 'runs in user mode: a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets takes no one out'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+  - id: GRP-015
+    title: 'Take members out from a group record'
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - group-members-card
+    goal: "A36: add Take out to each member row of the group members card (GRP-009's pwGroupMembers): it asks to confirm, calls Groups.removeMembers, shows each refusal in plain words beside its row, and lists the group again from Groups.getGroup. A follow-up of GRP-009: it changes that card's component, labels, and Jest test after GRP-009 merges."
+    score_slices:
+      - score/contracts/groups.yaml#removeMembers
+      - score/contracts/groups.yaml#getGroup
+      - score/labels/group-members-card.yaml
+    implements: []
+    consumes:
+      - Groups.removeMembers
+      - Groups.getGroup
+    follows:
+      - GRP-009
+    files:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/labels/group-members-card.yaml
+      - docs/how-to/take-members-out-of-a-group.md
+      - docs/how-to/images/take-members-out-of-a-group/
+    test_files:
+      - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
+      - tests/regression/ui/grp/GRP-015.spec.ts
+      - tests/regression/api/grp/GRP-015.spec.ts
+      - tests/journeys/docs/take-members-out-of-a-group.docs.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-009
+      - GRP-014
+      - PLT-004
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A coordinator takes a member out from the group record'
+    test_plan:
+      unit:
+        - 'pwGroupMembers renders Take out on each row from mocked Apex (getGroup, removeMembers) with data from the shared fixtures'
+        - 'every string comes from a custom label'
+      bulk:
+        - 'a group of 200 members renders and pages, each row with Take out'
+      negative:
+        - 'shows the PW_Error_Grp_Minor_Needs_Guardian message beside the member it kept'
+        - 'Jest accessibility check (sa11y) finds no violations; keyboard-only use works, and the confirm step traps focus'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-015.spec.ts
+        api: tests/regression/api/grp/GRP-015.spec.ts
+    article:
+      slug: take-members-out-of-a-group
+      title: Take members out of a group
+      audience: coordinator
+      module: groups
+      prerequisites:
+        - add-members-from-a-group-record
+      next: index
+      steps:
+        - do: 'Open a Group record.'
+          screen: 'The Members card'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+        - do: 'Click Take out beside a member, then Yes, take them out.'
+          screen: 'The confirm box'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+        - do: 'Check the list. Their person record stays in Portwood.'
+          screen: 'The Members card without them'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 180
+  - id: GRP-016
+    title: 'Group members card: start each pick fresh, say what the card does, and ship its Spanish'
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - group-members-card
+    goal: "A40, from GRP-015 (live). (1) After Save, the Person picker still holds the last person, so the next Add to list repeats them: clear the picker (lightning-record-picker clearSelection) and set Part back to Member after a save that worked; after a save that failed, keep the picks so the coordinator can try again. (2) The card's intro line (groupMembersCard.intro, PW_Group_Members_Intro) speaks only of adding: say both, in plain words at grade 6 or lower, for example Pick a person and their part, press Add to list, then Save. Use Take out to remove someone. Update the Spanish too. (3) GRP-015's 8 new labels have Spanish in score/labels/group-members-card.yaml (es_review: true), generated into force-app/core/main/default/translations/es.translation-meta.xml, but no card deployed that file with them. Deploy the generated CustomLabels and Spanish translation with pwGroupMembers to the preview org, and check the card as a user whose language is Spanish. es_review stays true until a fluent reviewer checks the words. Retake the article pictures that show the intro line. A follow-up of GRP-009 and GRP-015. Its article is add-several-members-to-a-group, a short one on adding people one after another."
+    score_slices:
+      - score/labels/group-members-card.yaml
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes:
+      - Groups.addMembers
+    follows:
+      - GRP-009
+      - GRP-015
+    files:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/labels/group-members-card.yaml
+      - docs/how-to/add-several-members-to-a-group.md
+      - docs/how-to/images/add-several-members-to-a-group/
+      - docs/how-to/images/add-members-from-a-group-record/
+      - docs/how-to/images/take-members-out-of-a-group/
+    test_files:
+      - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
+      - tests/regression/ui/grp/GRP-016.spec.ts
+      - tests/regression/api/grp/GRP-016.spec.ts
+      - tests/journeys/docs/add-several-members-to-a-group.docs.ts
+    read_only:
+      - force-app/core/main/default/labels/CustomLabels.labels-meta.xml
+      - force-app/core/main/default/translations/es.translation-meta.xml
+      - tests/journeys/docs/add-members-from-a-group-record.docs.ts
+      - tests/journeys/docs/take-members-out-of-a-group.docs.ts
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-009
+      - GRP-015
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'After a save the Person picker starts empty'
+        - 'The members card speaks Spanish to a Spanish speaker'
+    test_plan:
+      unit:
+        - 'after a save that worked, the picker is cleared, Part is Member, and the pick list is empty (Jest, mocked Apex, data from the shared fixtures)'
+        - 'the intro label names both Add to list and Take out and reads at grade 6 or lower'
+        - 'every string comes from a custom label'
+      bulk:
+        - 'a save of 50 picks clears all of them and lists the group again once'
+      negative:
+        - 'after a save that failed, the picks stay and the error shows in plain words beside them'
+        - 'Jest accessibility check (sa11y) finds no violations; focus goes back to the Person picker after a save'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-016.spec.ts
+        api: tests/regression/api/grp/GRP-016.spec.ts
+    article:
+      slug: add-several-members-to-a-group
+      title: Add several members to a group
+      audience: coordinator
+      module: groups
+      prerequisites:
+        - add-members-from-a-group-record
+      next: take-members-out-of-a-group
+      steps:
+        - do: 'Open a Group record.'
+          screen: 'The Group members card, with its first line saying how to add and take out people'
+          link: '{{org}}/app/c__PW_Console#/groups'
+        - do: 'Pick a person and their part, then press Add to list.'
+          screen: 'The list of people to save'
+          link: '{{org}}/app/c__PW_Console#/groups'
+        - do: 'Press Save, then pick the next person.'
+          screen: 'The members list with the new people, and an empty Person box'
+          link: '{{org}}/app/c__PW_Console#/groups'
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: GRP-017
+    title: 'Groups service: portal leaders cannot take an email, make a minor a guardian, or tell which Ids exist'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A46, from the GRP-010 catch-up red team (docs/security/m0-red-team.md RT-39 to RT-41; tests/security/apex/main/default/classes/PW_RedTeamGroupsTest.cls: rtALeaderCannotTakeOverAnotherVolunteersEmail, rtAMinorLeaderIsNotMadeAGuardian, rtAnOutsideContactIdAnswersNotFound, rtAnotherGroupsMemberLooksTheSameAsAMissingOne). Fix them in GRP-001's files. (1) RT-39: addMyGroupMembers refuses a new person whose email any Contact already uses, compared after PW_Digest.normalizeEmail and read in system mode in one query, the leader's own email included, and two new people with one email in the same call, with PW_Error_Idn_Email_Taken before anything is saved. As saveMyProfile does, those answers count through PW_RateLimiter per leader Contact (a key of its own), 5 a day; past that, every call that names a new person's email answers PW_Error_Rate_Limited for the rest of the day, so a used and an unused email look the same. A child who shares a parent's email is added with no email. (2) RT-40: new minors get the leader as Guardian only when the leader is an adult: no Birthdate under Age Needing a Guardian and no Guardian of their own (read PW_Leader__r.PW_Guardian__c with the group). A leader with no Birthdate on file still counts as an adult, as the rest of the rules treat a blank Birthdate. Otherwise the call answers PW_Error_Grp_Minor_Needs_Guardian and saves nothing. (3) RT-41: an Id outside the leader's reach answers PW_Error_Not_Found (404), never PW_Error_Not_Authorized (401, which signs the leader out): a Contact Id outside their group and household in addMyGroupMembers, and a Group Member of another group in removeMyGroupMember, answered exactly as one that is gone, with no query to tell them apart. Staff paths do the same (A21): in saveGroup a leader or group the user cannot see, and in addMembers a group or Contact they cannot see, answer PW_Error_Not_Found instead of PW_Error_Validation. Move the four rt methods into PW_GroupsGroupsAbuseTest with the fix; GRP-010 keeps the guard methods. requestVerificationLetter is GRP-019's; sign-in's choice between two Contacts with one email is IDN-014's; the age, role, and limit rules are GRP-018's."
+    score_slices:
+      - score/contracts/groups.yaml#addMyGroupMembers
+      - score/contracts/groups.yaml#removeMyGroupMember
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes: []
+    follows:
+      - GRP-001
+      - GRP-013
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsService.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsAbuseTest.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - tests/security/apex/main/default/classes/PW_RedTeamGroupsTest.cls
+      - tests/regression/api/grp/GRP-017.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+      - GRP-013
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A group leader cannot add a new person with an email another volunteer uses'
+        - 'Asking about emails through Add member stops after 5 a day'
+        - 'A group leader who is a minor is not made the guardian of a child they add'
+        - 'A parent with no birthdate on file is still made the guardian of a child they add'
+        - "Another family's Ids look the same as missing ones and keep the leader signed in"
+        - 'Staff get Not Found for a group or person they cannot see'
+    test_plan:
+      unit:
+        - 'the four GRP-RT-01 to GRP-RT-03 rt methods pass, moved into PW_GroupsGroupsAbuseTest'
+        - 'a new person whose email matches another Contact in a different case or with spaces around it is refused with PW_Error_Idn_Email_Taken, and no Contact or Group Member is saved'
+        - "two new people with one email in a call, and a new person with the leader's own email, are refused the same way"
+        - 'the sixth PW_Error_Idn_Email_Taken answer in a day is PW_Error_Rate_Limited, and so is a call with an unused email after it'
+        - 'a leader whose Guardian is set is not made a guardian; a leader with no Birthdate and no Guardian is'
+        - "removeMyGroupMember answers the same label, status, message, and query count for another group's member and a deleted one"
+        - 'saveGroup with a leader or group the user cannot see, and addMembers with a group or Contact they cannot see, answer PW_Error_Not_Found'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'with 200 Contacts in the org, a leader adds 20 new people with unused emails in one call: one query reads only the 20 emails, within the addMyGroupMembers budget'
+      negative:
+        - 'a refused call saves no Contact, Group Member, or Guardian, and leaves the session working'
+      guest:
+        - 'every portal path runs as a user with no object access, with the identity PW_IdentityResolver resolves, as PW_RedTeamGroupsTest does'
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-017.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
+  - id: GRP-018
+    title: "Groups service: portal age and role rules, limits, and the leader's member type"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A46 decisions from the GRP-010 red team (docs/security/m0-red-team.md RT-42 to RT-44) and one functional finding, in GRP-001's files after GRP-017. (1) RT-43: in the portal every new person needs a birthdate; addMyGroupMembers refuses one without with PW_Error_Grp_Birthdate_Needed, so the under-13 and guardian rules always apply. An existing person with no Birthdate whose Guardian is set counts as a minor. Staff addMembers is unchanged: staff may add an adult with no birthdate. (2) RT-44: portal leaders add people as Member or Minor only; role Leader answers PW_Error_Validation. Only staff name a group's leader, through saveGroup. (3) RT-42: each addMyGroupMembers call that makes new Contacts counts through PW_RateLimiter per leader Contact, 10 a day (at most 200 new people), then PW_Error_Rate_Limited, counted only after every other check passes. getMyGroup, removeMyGroupMember, and addMyGroupMembers never read a whole group: the answer holds at most 200 members, the leader first, then by name, with details.memberCount counting them all, and addMyGroupMembers reads existing members only for the Contacts it names. (4) Functional: saveGroup naming a leader who is already a member leaves their Member Type Member (PW_GroupsGroupsRules.leaderMember skips existing Contacts). Give that member Member Type Leader, and make the member who led before a Member, in the same save (still 3 SOQL and 2 DML). The GRP-007 page offers Member and Minor only. A52, from this card's builder: (1) addMyGroupMembers answers PW_Error_Grp_Email_Taken, a label of its own ('Someone already uses that email. Leave a child's email blank, or use a different email.'), instead of PW_Error_Idn_Email_Taken: one constant in PW_GroupsGroupsPortalRules, plus the GRP-017 tests and regression script that expect the old key. (2) getMyGroup's details.hoursThisYear is the group's Hours This Year field (PW_Volunteer_Group__c.PW_Hours_This_Year__c, filled nightly by PW_GroupHoursRollupJob), as listGroups and getGroup answer it, not a sum of the 200 members answered; read it with the group in PW_GroupsGroupsSystem."
+    score_slices:
+      - score/contracts/groups.yaml#addMyGroupMembers
+      - score/contracts/groups.yaml#getMyGroup
+      - score/contracts/groups.yaml#removeMyGroupMember
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#MemberInput
+      - score/contracts/groups.yaml#MyGroup
+    implements: []
+    consumes: []
+    follows:
+      - GRP-001
+      - GRP-013
+      - GRP-017
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsService.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsViews.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPortalRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPortalReads.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsPortalRulesTest.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - tests/regression/api/grp/GRP-018.spec.ts
+      - tests/regression/api/grp/GRP-017.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/grp.feature
+      - score/labels/errors-groups.yaml
+    depends_on:
+      - GRP-001
+      - GRP-013
+      - GRP-017
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A group leader must give a birthdate for each new person'
+        - 'A group leader cannot add someone as a Leader'
+        - 'A group leader who makes new people more than 10 times a day is told to wait'
+        - 'A group of 250 answers its first 200 members and counts them all'
+        - "Picking a member as the group's leader makes them the Leader member"
+    test_plan:
+      unit:
+        - 'an existing person with no Birthdate whose Guardian is the leader is added as a Minor'
+        - 'staff addMembers still adds an adult with no birthdate'
+        - 'a call refused for any other reason, or one that adds only existing people, does not count toward the 10'
+        - "saveGroup naming an existing Member as leader: their Member Type becomes Leader and the former leader's becomes Member; 3 SOQL, 2 DML"
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+        - 'a new person whose email another Contact uses is refused with PW_Error_Grp_Email_Taken (not PW_Error_Idn_Email_Taken), and the rate limit after 5 such answers is unchanged'
+        - "getMyGroup for a group of 250 answers details.hoursThisYear equal to the group's Hours This Year field, not the sum of the 200 members answered, within 4 SOQL"
+      bulk:
+        - 'a group of 250 members: getMyGroup answers 200 members and memberCount 250 within 4 SOQL; removeMyGroupMember and addMyGroupMembers stay within their budgets'
+      negative:
+        - 'a new person with no birthdate, a role Leader, and an 11th call in a day that makes new people answer PW_Error_Grp_Birthdate_Needed, PW_Error_Validation, and PW_Error_Rate_Limited, and save nothing'
+      guest:
+        - 'the portal paths run as a user with no object access, with the identity PW_IdentityResolver resolves'
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-018.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+
+  - id: GRP-019
+    title: "Groups service: someone else's requirement is Not Found, and a finished one shows as Met"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A46. (1) RT-41: requestVerificationLetter answers PW_Error_Not_Found (404) for a requirement that belongs to someone else, exactly as for one that does not exist. Today PW_GroupsRequirementsService answers PW_Error_Not_Authorized (401), which signs the volunteer out and tells them the Id exists. (2) Functional, GRP-006: the scenario 'A finished requirement shows as met' expects status Met once approved hours reach the target; the contract's enum has Met; the code answers the saved status, which turns Met only when the letter is made. Ruling: every answer that carries a ServiceRequirementView works the status out in PW_GroupsRequirementsViews: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue when its due date has passed short of the target; otherwise Active. pace stays blank unless the status is Active. The letter still saves Met. The GRP-006 screen and the GRP-008 page show the status as it comes."
+    score_slices:
+      - score/contracts/groups.yaml#requestVerificationLetter
+      - score/contracts/groups.yaml#listServiceRequirements
+      - score/contracts/groups.yaml#listMyServiceRequirements
+      - score/contracts/groups.yaml#ServiceRequirementView
+    implements: []
+    consumes: []
+    follows:
+      - GRP-003
+    files:
+      - force-app/core/groups/classes/PW_GroupsRequirementsService.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsViews.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRequirementsViewsTest.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsServiceTest.cls
+      - tests/regression/api/grp/GRP-019.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-003
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A requirement whose approved hours reach its target answers Met'
+        - 'A requirement past its due date short of its target answers Overdue'
+        - "Someone else's requirement looks the same as a missing one and keeps the volunteer signed in"
+    test_plan:
+      unit:
+        - 'the status for each saved status, hours, and due date: Closed stays Closed, Met stays Met, hours at the target answer Met, a past due date short of the target answers Overdue, otherwise Active'
+        - 'pace is blank for Met, Overdue, and Closed'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'listServiceRequirements for 200 people works each status out with no extra query, within its budget'
+      negative:
+        - "someone else's requirement and a deleted one answer the same label, status, message, and query count, and no ContentVersion is made"
+      guest:
+        - 'requestVerificationLetter runs as a user with no object access, with the identity PW_IdentityResolver resolves'
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-019.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 140
+
+  - id: GRP-020
+    title: 'Ship the group record page and a company page with the group members card'
+    section: lwc
+    effort: high
+    user_facing: true
+    goal: "A46: GRP-009 lists force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml, but no branch made it, so no record page places c-pw-group-members, and the partner view the card shows on a company Account has no page either. Make PW_Volunteer_Group_Record_Page (Volunteer Group: highlights, the Portwood Group Members card, details, related lists) and PW_Partner_Account_Record_Page (Account: highlights, the Portwood Group Members card, which shows this year's partner hours and match on a company, details, related lists). Leave both for the admin to activate (A31): a package cannot make itself the org default for Account, and admins choose where record pages apply. The article shows how: the Volunteer Group page as the org default, and the company page for the apps or record types where companies are kept. Deploy both to a scratch org and check the card renders on each."
+    score_slices:
+      - score/screens/groups.yaml
+    implements: []
+    consumes: []
+    follows:
+      - GRP-009
+    files:
+      - force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml
+      - force-app/core/main/default/flexipages/PW_Partner_Account_Record_Page.flexipage-meta.xml
+      - docs/how-to/put-group-members-on-record-pages.md
+      - docs/how-to/images/put-group-members-on-record-pages/
+    test_files:
+      - tests/regression/ui/grp/GRP-020.spec.ts
+      - tests/regression/api/grp/GRP-020.spec.ts
+      - tests/journeys/docs/put-group-members-on-record-pages.docs.ts
+    read_only:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-009
+      - GRP-016
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A group record shows the Members card once its page is active'
+        - 'A company record shows partner hours on the Members card'
+    test_plan:
+      unit:
+        - 'both pages deploy with the package to a scratch org and name c-pw-group-members (the API script reads them back through the Metadata API)'
+      bulk: []
+      negative:
+        - 'a volunteer portal user opening a group record gets no page: the flexipages grant nothing, and the portal never shows Console record pages'
+      guest: []
+      blue_button:
+        - 'the article ends on a group record with the Members card, and on a company with its partner hours'
+      regression:
+        ui: tests/regression/ui/grp/GRP-020.spec.ts
+        api: tests/regression/api/grp/GRP-020.spec.ts
+    article:
+      slug: put-group-members-on-record-pages
+      title: Put the group members card on group and company pages
+      audience: admin
+      module: groups
+      prerequisites:
+        - add-members-from-a-group-record
+      next: index
+      steps:
+        - do: 'In Setup, open Object Manager, click Volunteer Group, then Lightning Record Pages.'
+          screen: 'The Volunteer Group record pages, with Portwood Volunteer Group'
+          link: '{{org}}/lightning/setup/ObjectManager/home'
+        - do: 'Open Portwood Volunteer Group, click Activation, and make it the org default.'
+          screen: 'The activation box with Org Default picked'
+          link: '{{org}}/lightning/setup/ObjectManager/home'
+        - do: 'For Account, open Portwood Company and assign it to the apps or record types where companies are kept.'
+          screen: 'The Account page assignment'
+          link: '{{org}}/lightning/setup/ObjectManager/home'
+        - do: 'Open a group and a company to check the card.'
+          screen: 'A group record with the Members card'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: GRP-010
     title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -907,11 +1499,21 @@ cards:
       - GRP-008
       - GRP-009
       - GRP-011
+      - GRP-012
+      - GRP-013
+      - GRP-014
+      - GRP-015
+      - GRP-016
+      - GRP-017
+      - GRP-018
+      - GRP-019
+      - GRP-020
     files: []
     test_files: []
     read_only:
       - score/acceptance/grp.feature
     depends_on:
+      - PLT-012
       - GRP-001
       - GRP-002
       - GRP-003
@@ -923,6 +1525,17 @@ cards:
       - GRP-009
       - GRP-011
       - PLT-009
+      - GRP-012
+      - GRP-013
+      - GRP-014
+      - GRP-015
+      - GRP-016
+      - GRP-017
+      - GRP-018
+      - GRP-019
+      - GRP-020
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -939,6 +1552,17 @@ cards:
         - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
         - 'GRP-011: tests written apart from the code (PW_GroupsDirectoryServiceTest.cls, PW_GroupsDirectorySelectorTest.cls); regression scripts tests/regression/api/grp/GRP-011.spec.ts pass every scenario, with no fixme'
         - 'GRP-003: once PLT-009 is done, replace the System.Callable letter provider with PW_DocumentProviders.resolve(), as REC-005 does (A29)'
+        - 'GRP-012: tests written apart from the code (PW_GroupsRollupServiceTest.cls, PW_GroupHoursRollupJobTest.cls, PW_GroupsDirectoryServiceTest.cls); regression scripts tests/regression/api/grp/GRP-012.spec.ts pass every scenario, with no fixme'
+        - 'GRP-013: tests written apart from the code (PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-013.spec.ts pass every scenario, with no fixme'
+        - 'GRP-014: tests written apart from the code (PW_GroupsRosterServiceTest.cls); regression scripts tests/regression/api/grp/GRP-014.spec.ts pass every scenario, with no fixme'
+        - 'GRP-015: regression scripts tests/regression/ui/grp/GRP-015.spec.ts and tests/regression/api/grp/GRP-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/take-members-out-of-a-group.md with a screenshot of every step'
+        - 'GRP-016: regression scripts tests/regression/ui/grp/GRP-016.spec.ts and tests/regression/api/grp/GRP-016.spec.ts pass every scenario, with no fixme'
+        - 'GRP-017: tests written apart from the code (PW_GroupsGroupsAbuseTest.cls, PW_GroupsGroupsServiceTest.cls, PW_RedTeamGroupsTest.cls); regression scripts tests/regression/api/grp/GRP-017.spec.ts pass every scenario, with no fixme'
+        - 'GRP-018: tests written apart from the code (PW_GroupsGroupsPortalRulesTest.cls, PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-018.spec.ts pass every scenario, with no fixme'
+        - 'GRP-019: tests written apart from the code (PW_GroupsRequirementsViewsTest.cls, PW_GroupsRequirementsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-019.spec.ts pass every scenario, with no fixme'
+        - 'GRP-020: regression scripts tests/regression/ui/grp/GRP-020.spec.ts and tests/regression/api/grp/GRP-020.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/put-group-members-on-record-pages.md with a screenshot of every step'
+        - "RT-45 (A46): GroupView.leaderName and GroupMemberView.name (Groups.listGroups, getGroup, saveGroup, addMembers; PW_GroupsDirectorySelector, PW_GroupsGroupsSelector), ServiceRequirementView.contactName (listServiceRequirements, saveServiceRequirement; PW_GroupsRequirementsSelector), and PartnerReportRow.companyName (getPartnerReport, the company Account) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_GroupHoursRollupJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -947,4 +1571,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4000
+      changed_lines: 7600

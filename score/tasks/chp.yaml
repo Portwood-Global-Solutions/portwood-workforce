@@ -366,7 +366,7 @@ cards:
       PW_ChapterSharingJob. Writes shares and groups through PW_ChaptersSharingSystem (without sharing, with a
       header comment: a coordinator who moves a record cannot share it with another chapter's group in user
       mode). Queries go in PW_ChaptersSharingSelector with bind variables. Setup objects (Group,
-      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller. A27: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_ChapterMembersJob, which writes group members in a transaction of its own, and PW_ChaptersSharingPlan; both are this card's files."
+      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller. A27: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_ChapterMembersJob, which writes group members in a transaction of its own, and PW_ChaptersSharingPlan; both are this card's files. A31: recalculateSharing with Chapters off is refused with PW_Error_Feature_Off and changes nothing."
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/model/programs.yaml#PW_Chapter__c
@@ -437,6 +437,7 @@ cards:
         - shareChapterRecords refuses with PW_Error_Chp_Wrong_Object for a record with no Chapter field
         - shares written by people or other apps (row causes other than PW_Chapter_Member__c, and Manual
           ContactShares to other groups) are never removed
+        - 'recalculateSharing refuses with PW_Error_Feature_Off while Chapters is off'
       guest: []
       blue_button: []
       regression:
@@ -1020,6 +1021,7 @@ cards:
     read_only:
       - score/acceptance/chp.feature
     depends_on:
+      - PLT-012
       - CHP-001
       - CHP-002
       - CHP-003
@@ -1032,6 +1034,7 @@ cards:
       - CHP-011
       - CHP-012
       - CHP-013
+      - PLT-021
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios: []
@@ -1049,6 +1052,7 @@ cards:
         - 'CHP-011: tests written apart from the code (PW_ChaptersSharingMoreTest.cls); regression scripts tests/regression/api/chp/CHP-011.spec.ts pass every scenario, with no fixme'
         - 'CHP-012: tests written apart from the code (PW_ChaptersSharingSetupTest.cls); regression scripts tests/regression/api/chp/CHP-012.spec.ts pass every scenario, with no fixme'
         - 'CHP-013: tests written apart from the code (PW_ChaptersCoreServiceTest.cls); regression scripts tests/regression/api/chp/CHP-013.spec.ts pass every scenario, with no fixme'
+        - 'A50: move PW_ChapterSharingJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

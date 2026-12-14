@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Portwood Shift Roster</masterLabel>
+    <description>The people on a shift, with spots left, a quick add, and Cancel.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>PW_Shift__c</object>
+            </objects>
+            <property
+                name="pageSize"
+                type="Integer"
+                label="Rows per page"
+                description="How many people show on one page of the roster."
+                default="20"
+                min="5"
+                max="50"
+            />
+            <property
+                name="notifyPeople"
+                type="Boolean"
+                label="Email people when added or cancelled"
+                description="Sends the shift confirmation or cancel email."
+                default="true"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

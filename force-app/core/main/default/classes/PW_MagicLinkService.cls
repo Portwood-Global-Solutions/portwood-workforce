@@ -1,7 +1,7 @@
 /**
  * Magic-link sign-in for small org mode.
  *
- * 1. `requestLink(email, ip)`: makes a one-time link value and a 6-digit code, stores only their
+ * 1. `requestLink(email, ip)`: makes a one-time link value and an 8-digit code, stores only their
  *    digests in a `PW_Login_Challenge__c` that expires in 15 minutes, retires any older open
  *    challenge for the address, and queues the email. Known and unknown addresses get the same
  *    answer in the same time, with the same database work: an unknown address gets a challenge
@@ -12,16 +12,19 @@
  * 2. `exchangeLink(linkValue, device)` or `exchangeCode(email, code, device)`: turns an open
  *    challenge into a 30-day `PW_Portal_Session__c` and returns the session value once. Only its
  *    digest is stored. A code is checked only against the address's newest challenge; a wrong code
- *    counts against it and five wrong codes lock it. The session is bound to the Contact and its
- *    email address, so it stops working if either changes.
+ *    counts against it and five wrong codes lock it. A code that is not 8 digits is a wrong code,
+ *    counted the same way and answered the same (IDN-009). The session is bound to the Contact
+ *    and its email address, so it stops working if either changes.
  * 3. `signOut(sessionValue)`, `revokeSessions(ids)`, `revokeForContacts(ids)`: end sessions.
  *
- * Rate limits (red team RT-01, RT-07, RT-10, RT-11; counted by `PW_SignInLimits`): sign-in
- * requests per address (5 per 15 minutes, 10 a day) and per network (30 per 15 minutes); code
- * checks per address (10 per 15 minutes, 30 a day) and per network (30 per 15 minutes); and, for
- * the whole org, Sign-In Emails per Day and Wrong Codes per 15 Minutes from Portwood Settings.
+ * Rate limits (red team RT-01, RT-07, RT-10, RT-11, RT-14, RT-15, RT-17; counted by `PW_SignInLimits`):
+ * sign-in requests per address (5 per 15 minutes, 10 a day) and per network (30 per 15 minutes);
+ * code checks per address (10 per 15 minutes, 30 a day) and per network (30 per 15 minutes); and,
+ * for the whole org, Sign-In Emails per Day and Wrong Codes per 15 Minutes from Portwood Settings.
  * Past the wrong-code limit, codes are off for everyone until the window ends while links keep
- * working. The network is the caller's IP address as the platform reports it
+ * working. The org's two limits are counted late, the emails as the request's last step and a
+ * wrong code just before the code is compared, so sign-in requests across the org do not wait for
+ * each other, and every code compared is counted. The network is the caller's IP address as the platform reports it
  * (`RestContext.request.remoteAddress`), an IPv6 address counted per /64, and a request with no
  * address shares one count with every other such request.
  *
@@ -35,7 +38,7 @@ public inherited sharing class PW_MagicLinkService {
     /** Days a portal session stays valid. */
     public static final Integer SESSION_DAYS = 30;
     /** Digits in the sign-in code. */
-    public static final Integer CODE_DIGITS = 6;
+    public static final Integer CODE_DIGITS = 8;
     /** Wrong codes allowed before a challenge locks. */
     public static final Integer MAX_CODE_ATTEMPTS = 5;
     /** Sign-in requests allowed per email address per window. */
@@ -62,6 +65,7 @@ public inherited sharing class PW_MagicLinkService {
     private static final Integer MAX_EMAIL_LENGTH = 254;
     private static final Integer MAX_DEVICE_LABEL_LENGTH = 80;
     private static final String EMAIL_FORMAT = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+';
+    private static final String CODE_FORMAT = '[0-9]{' + CODE_DIGITS + '}';
 
     // Queuing the email job, with saving it when the request commits, adds about 18 ms to the
     // answer, measured end to end through the site (red team RT-13: 120 known and 120 unknown
@@ -91,18 +95,18 @@ public inherited sharing class PW_MagicLinkService {
         }
         String emailDigest = PW_Digest.sha256Hex(normalized);
         Id contactId = PW_IdentitySystem.contactIdsByEmail(new Set<String>{ normalized }).get(normalized);
-        // Past the org's daily emails nothing changes: the codes and links already sent stay open.
-        if (PW_SignInLimits.countRequest(emailDigest, sourceIp, contactId)) {
-            startChallenge(contactId, emailDigest);
-        } else {
-            waitAsLongAsAnEmail();
-        }
+        PW_SharedLimit orgEmails = PW_SignInLimits.countRequest(emailDigest, sourceIp, contactId);
+        startChallenge(contactId, emailDigest);
+        // The org's daily emails are counted last, so the org's rows are locked only as the request
+        // ends (red team RT-15). Past them, everything since countRequest is undone: no challenge
+        // and no email, and the codes and links already sent stay open.
+        PW_SignInLimits.countOrgEmail(orgEmails);
         return new RequestResult();
     }
 
-    // Every request within the org's daily emails does the same database work. An unknown
-    // address gets a challenge with no Contact, which can never sign in, and no email; it waits
-    // about as long as queuing the email takes instead.
+    // Every request does the same database work here. An unknown address gets a challenge with no
+    // Contact, which can never sign in, and no email; it waits about as long as queuing the email
+    // takes instead.
     private static void startChallenge(Id contactId, String emailDigest) {
         List<PW_Login_Challenge__c> changed = PW_LoginChallengeDomain.retire(
             PW_IdentitySystem.openChallengesByEmailDigest(new Set<String>{ emailDigest })
@@ -142,13 +146,16 @@ public inherited sharing class PW_MagicLinkService {
     }
 
     /**
-     * Signs in with the email address and the 6-digit code from the email. The code is checked
+     * Signs in with the email address and the 8-digit code from the email. The code is checked
      * only against the address's newest open challenge, and a wrong code counts against that
-     * challenge; the result must be returned, not thrown, so that count is saved. Checks are
-     * limited per address and per network, the network read from the request by
-     * `PW_SourceNetwork` (never from a value the client sends).
+     * challenge. A code that is not 8 digits (another length, a letter, blank) is a wrong code:
+     * it is counted against the address, the network, the org, and the challenge, and gets the
+     * same answer, so its format tells a caller nothing more (IDN-009). The result must be
+     * returned, not thrown, so that count is saved. Checks are limited per address and per
+     * network, the network read from the request by `PW_SourceNetwork` (never from a value the
+     * client sends).
      * @param email the address the code was sent to
-     * @param code the 6-digit code
+     * @param code the 8-digit code
      * @param deviceLabel a short description of the device
      * @return a successful SessionResult with the session value, or an unsuccessful one
      * @throws PW_Exception.RateLimitedException when the address or network checked too many codes,
@@ -156,13 +163,30 @@ public inherited sharing class PW_MagicLinkService {
      */
     public static SessionResult exchangeCode(String email, String code, String deviceLabel) {
         String normalized = PW_Digest.normalizeEmail(email);
-        if (!isEmail(normalized) || code == null || !Pattern.matches('[0-9]{' + CODE_DIGITS + '}', code)) {
+        if (!isEmail(normalized)) {
             return new SessionResult();
         }
         String emailDigest = PW_Digest.sha256Hex(normalized);
-        // Every check counts against the org-wide wrong-code limit; a right code is given back.
-        PW_RateLimiter.Rule orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
+        // Past the org's wrong codes, the check is refused here, before its code is looked at.
+        PW_SharedLimit orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
+        return consume(checkCode(orgWrongCodes, emailDigest, code), deviceLabel);
+    }
 
+    /**
+     * Checks a code against the address's newest open challenge, once `countCodeCheck` let the
+     * check through. The check counts as a wrong code across the org just before the code is
+     * compared, so as the org's limit fills, a check it refuses never has its code compared, and
+     * every code compared is counted (red team RT-17). The org's rows are locked only from then
+     * on (RT-15). A wrong code counts against the challenge; a right code takes the org's count
+     * back, before the session is made.
+     * @param orgWrongCodes what `countCodeCheck` returned
+     * @param emailDigest the digest of the normalized address
+     * @param code the code as typed; one that is not 8 digits matches nothing
+     * @return the challenge the code opens, or null
+     * @throws PW_Exception.RateLimitedException when the whole org sent too many wrong codes
+     */
+    @TestVisible
+    private static PW_Login_Challenge__c checkCode(PW_SharedLimit orgWrongCodes, String emailDigest, String code) {
         List<PW_Login_Challenge__c> open = PW_IdentitySystem.openChallengesByEmailDigest(
             new Set<String>{ emailDigest }
         );
@@ -170,18 +194,17 @@ public inherited sharing class PW_MagicLinkService {
         List<PW_Login_Challenge__c> answered = newest == null
             ? new List<PW_Login_Challenge__c>()
             : new List<PW_Login_Challenge__c>{ newest };
-        PW_Login_Challenge__c match = PW_LoginChallengeDomain.matchCode(
-            answered,
-            PW_LoginChallengeDomain.codeDigest(emailDigest, code)
-        );
+        PW_SignInLimits.countWrongCode(orgWrongCodes);
+        PW_Login_Challenge__c match = code != null && Pattern.matches(CODE_FORMAT, code)
+            ? PW_LoginChallengeDomain.matchCode(answered, PW_LoginChallengeDomain.codeDigest(emailDigest, code))
+            : null;
         if (match == null) {
             PW_IdentitySystem.updateChallenges(PW_LoginChallengeDomain.countWrongCode(answered));
+            PW_SignInLimits.codeWasWrong(orgWrongCodes);
+        } else {
+            PW_SignInLimits.codeWasRight(orgWrongCodes);
         }
-        SessionResult result = consume(match, deviceLabel);
-        if (result.success) {
-            PW_RateLimiter.refund(orgWrongCodes);
-        }
-        return result;
+        return match;
     }
 
     /**

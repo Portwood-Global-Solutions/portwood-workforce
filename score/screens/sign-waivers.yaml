@@ -1,0 +1,35 @@
+# Portal page: Waivers (sign a waiver). Card WVR-005.
+key: sign-waivers
+app: portal
+title: signWaivers.title
+route: '#/waivers'
+link: '{{site}}/#/waivers'
+audience: volunteer
+signed_in: true
+labels: score/labels/sign-waivers.yaml
+article: sign-a-waiver
+code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/
+operations:
+  - Waiver.listWaiversToSign
+  - Waiver.signWaiver
+  - Waiver.listMySignedWaivers
+views:
+  - id: to-sign
+    what: Waivers to sign from listWaiversToSign (blank forContactId, so the volunteer's own and the minors'
+      they sign for), 25 to a page, sorted by waiver name, then person. Each row shows the waiver, who it is
+      for, and who signs (you, or a parent or guardian). The waiver name is a button that opens it.
+  - id: sign
+    what: One waiver. The text shows as plain paragraphs (never as HTML); it counts as read once its end
+      comes into view as the reader scrolls the page. Then a box to agree to sign online, the signer's typed full name (a parent's own name when
+      guardianSigning), and an optional drawn mark (a PNG). The blue Sign button calls signWaiver with the
+      digest shown. A missing step shows the service's own words on the page. Text Changed reloads the list
+      and shows the new version to read again.
+  - id: done
+    what: signWaiver answered. Says the waiver is signed, when it ends, and links to the signed PDF (a path on
+      this site only). The waiver leaves the To sign list.
+  - id: signed
+    what: Waivers the volunteer signed from listMySignedWaivers, newest first, 25 to a page, with the date
+      signed, when it ends (and Ends soon), the status, and a Download link to the signed PDF.
+session:
+  no_session: Sends the person to Sign in and calls nothing.
+  not_authorized: The portal clears the stored session and shows Sign in.

@@ -13,6 +13,8 @@
 //   - names a next article or prerequisite that does not exist
 //   - reads above grade 6 (Flesch-Kincaid, computed offline)
 // It also fails when a user-facing task card in score/tasks/*.yaml names no article slug.
+// It never checks what a picture shows: the pictures leave out the Salesforce header and app bar, so a
+// step whose action happens there (search at the top of Salesforce) shows the step's result instead (A40).
 // Runs offline, with no network access.
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';

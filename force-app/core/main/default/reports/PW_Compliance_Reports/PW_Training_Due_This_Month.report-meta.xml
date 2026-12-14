@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>PW_Course_Enrollment__c$PW_Contact__c</field>
+    </columns>
+    <columns>
+        <field>PW_Course_Enrollment__c$PW_Status__c</field>
+    </columns>
+    <columns>
+        <field>PW_Course_Enrollment__c$PW_Completed_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Course_Enrollment__c$PW_Expires_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Course_Enrollment__c$Name</field>
+    </columns>
+    <description>Course enrollments that run out this month, and courses people started but have not finished, by course.</description>
+    <filter>
+        <booleanFilter>1 OR 2</booleanFilter>
+        <criteriaItems>
+            <column>PW_Course_Enrollment__c$PW_Expires_On__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>THIS_MONTH</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>PW_Course_Enrollment__c$PW_Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Enrolled,In Progress</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>PW_Course_Enrollment__c$PW_Course__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Training Due This Month</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>PW_Course_Enrollments__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

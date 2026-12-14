@@ -14,9 +14,9 @@ private class PW_InsightsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_InsightsHomeService', new PW_InsightsHomeServiceStub());
-        PW_ServiceRegistry.setOverride('PW_InsightsMetricsService', new PW_InsightsMetricsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_InsightsSnapshotsService', new PW_InsightsSnapshotsServiceStub());
+        for (String part : new List<String>{ 'Home', 'Metrics', 'Snapshots' }) {
+            PW_ServiceRegistry.setOverride('PW_Insights' + part + 'Service', Type.forName('PW_Insights' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -25,6 +25,19 @@ private class PW_InsightsContractTest {
             Assert.isInstanceOfType(PW_InsightsServices.home(), PW_IInsightsHomeService.class, 'The registry should hand out the Home part');
             Assert.isInstanceOfType(PW_InsightsServices.metrics(), PW_IInsightsMetricsService.class, 'The registry should hand out the Metrics part');
             Assert.isInstanceOfType(PW_InsightsServices.snapshots(), PW_IInsightsSnapshotsService.class, 'The registry should hand out the Snapshots part');
+        }
+    }
+
+    @IsTest
+    static void getFeatureSwitchesReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_InsightsServices.home().getFeatureSwitches();
+                Assert.fail('getFeatureSwitches should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Insights.getFeatureSwitches', PW_ContractSupport.lastNotImplemented, 'The Home part should answer getFeatureSwitches');
+            }
         }
     }
 

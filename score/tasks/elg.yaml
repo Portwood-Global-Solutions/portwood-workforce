@@ -358,6 +358,7 @@ cards:
     read_only:
       - score/acceptance/elg.feature
     depends_on:
+      - PLT-012
       - ELG-001
       - ELG-002
       - ELG-003

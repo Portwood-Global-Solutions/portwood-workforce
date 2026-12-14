@@ -352,7 +352,7 @@ describe('Build a payout wizard (PRV-007)', () => {
     });
     expect(
       await screen.findByText(
-        '3 payouts are ready, for 60.50 in all. Download the CSV next.'
+        '3 payouts are ready, for 60.50 in all. Nothing is sent until you approve them.'
       )
     ).toBeInTheDocument();
     expect(

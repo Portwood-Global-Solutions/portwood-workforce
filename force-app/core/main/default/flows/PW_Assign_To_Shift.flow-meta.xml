@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <description>
+        Assign to a shift: pick a person (or start from their Contact), pick a shift they can take,
+        and press Assign. The shift picker checks eligibility and books through the Assignment service, so
+        the flow passes it nothing and reads nothing back. Card ASG-008.
+    </description>
+    <environments>Default</environments>
+    <interviewLabel>Assign to a shift {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Assign to a Shift</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>Flow</processType>
+    <runInMode>DefaultMode</runInMode>
+    <screens>
+        <name>Done</name>
+        <description>Says the person is on the shift.</description>
+        <label>Done</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Done_Text</name>
+            <description>The done message.</description>
+            <fieldText>
+                &lt; p &gt; {!$Label.PW_Assign_Flow_Done} &lt; /p &gt;
+            </fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <screens>
+        <name>Pick_Shift</name>
+        <description>
+            Picks the person and a shift they can take, then assigns them. The shift picker owns
+            the step's one blue button, so the footer is hidden.
+        </description>
+        <label>Pick a shift</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Done</targetReference>
+        </connector>
+        <fields>
+            <name>Shift_Picker</name>
+            <description>
+                Checks the person against each open shift, picks one they can take, and assigns them.
+            </description>
+            <extensionName>c:pwShiftPicker</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+        </fields>
+        <showFooter>false</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Pick_Shift</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

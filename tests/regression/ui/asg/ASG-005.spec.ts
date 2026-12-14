@@ -4,7 +4,34 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { test } from '../../lib/fixtures.ts';
+//
+// A47's calendar link on the portal page. The runner's admin makes Ana and her portal session (see
+// ../../api/asg/ASG-005.portal.ts); the page gets the session the way Sign in leaves it, in this tab's
+// sessionStorage, and sends it only in POST bodies.
+
+import type { Page } from '@playwright/test';
+import { expect, test } from '../../lib/fixtures.ts';
+import { feedStatus, portalSite, signedInVolunteer } from '../../api/asg/ASG-005.portal.ts';
+
+const SESSION_STORAGE_KEY = 'pw.portal.session';
+const ON_TEXT = /Your calendar link is on\. You made it on .+\./;
+
+/** Opens My Schedule as a signed-in Ana. */
+async function openMySchedule(page: Page, site: string, session: string): Promise<void> {
+    await page.addInitScript(([key, value]) => window.sessionStorage.setItem(key, value), [
+        SESSION_STORAGE_KEY,
+        session
+    ] as const);
+    await page.goto(`${site}/#/schedule`);
+    await expect(page.getByRole('heading', { level: 1, name: 'My schedule' })).toBeVisible();
+}
+
+/** The link the page shows, read from its code box. */
+async function shownLink(page: Page): Promise<string> {
+    const link = page.getByRole('link', { name: 'Open in my calendar' });
+    await expect(link).toBeVisible();
+    return (await link.getAttribute('href')) ?? '';
+}
 
 test.describe('ASG-005 See and change your schedule', () => {
     test.fixme('A volunteer cancels a shift and the spot opens @card:ASG-005', { tag: '@ui' }, async () => {
@@ -17,16 +44,44 @@ test.describe('ASG-005 See and change your schedule', () => {
         // And the shift shows 1 Open Spot
     });
 
-    test.fixme('A volunteer adds their schedule to their phone calendar @card:ASG-005', { tag: '@ui' }, async () => {
-        // Tags: @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @guest
-        // Given a volunteer "Ana Ruiz" with two Confirmed Assignments, signed in to the portal
-        // When Ana opens My Schedule and presses Add to my calendar
-        // Then the page shows her private calendar link to copy or open
-        // And Ana's Contact now has a Calendar Feed Digest
-        //   """
-        //   Calendar Feed Digest = Contact.PW_Calendar_Feed_Digest__c (SHA-256 hex, never the link key itself)
-        //   """
-    });
+    test(
+        'A volunteer adds their schedule to their phone calendar @card:ASG-005',
+        { tag: '@ui' },
+        async ({ page, orgApi }) => {
+            // Tags: @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @guest
+            // Given a volunteer "Ana Ruiz" with no calendar link, signed in to the portal
+            const { session } = await signedInVolunteer(orgApi);
+            const site = await portalSite(orgApi);
+
+            // When Ana opens My Schedule and presses Add to my calendar
+            await openMySchedule(page, site, session);
+            await expect(page.getByText('Your calendar link is off.')).toBeVisible();
+            await page.getByRole('button', { name: 'Add to my calendar' }).click();
+
+            // Then the page shows her private calendar link once, to copy or open, and says it is shown only once
+            const link = await shownLink(page);
+            expect(link).toMatch(/^https:\/\/.+\.ics$/);
+            await expect(page.getByText(link)).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Copy link' })).toBeVisible();
+            await expect(page.getByText('Copy this link now. We show it only once.')).toBeVisible();
+            await expect(page.getByText(ON_TEXT)).toBeVisible();
+            // (Her Contact's digest and Made On are checked in the API script.)
+            expect(
+                await page.evaluate(() => JSON.stringify({ ...window.localStorage, ...window.sessionStorage }))
+            ).not.toContain(link);
+
+            // When Ana leaves My Schedule and comes back
+            await page.goto(`${site}/#/`);
+            await page.goto(`${site}/#/schedule`);
+
+            // Then the page says her calendar link is on, made today, with Get a new link and Turn off, and does not show the link
+            await expect(page.getByText(ON_TEXT)).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Get a new link' })).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Turn off' })).toBeVisible();
+            await expect(page.getByText(link)).toHaveCount(0);
+            await expect(page.getByRole('link', { name: 'Open in my calendar' })).toHaveCount(0);
+        }
+    );
 
     test.fixme('A to-do shows a waiver to sign @card:ASG-005', { tag: '@ui' }, async () => {
         // Tags: @card:ASG-005 @api @ui @op:Eligibility.getMyComplianceSummary @guest
@@ -76,4 +131,47 @@ test.describe('ASG-005 See and change your schedule', () => {
         // Then the list is paged and in date order
         // And every shift can be reached by keyboard
     });
+
+    test(
+        'A volunteer replaces or turns off their calendar link @card:ASG-005',
+        { tag: '@ui' },
+        async ({ page, orgApi }) => {
+            // Tags: @card:ASG-005 @api @ui @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @guest @security
+            // Given a volunteer "Ana Ruiz" with a calendar link, signed in to the portal
+            const { session } = await signedInVolunteer(orgApi);
+            const site = await portalSite(orgApi);
+            await openMySchedule(page, site, session);
+            await page.getByRole('button', { name: 'Add to my calendar' }).click();
+            const old = await shownLink(page);
+
+            // When Ana opens My Schedule, presses Get a new link, and confirms that the old link will stop working
+            await page.reload();
+            await page.getByRole('button', { name: 'Get a new link' }).click();
+            const confirmNew = page.getByRole('dialog', { name: 'Get a new calendar link?' });
+            await expect(confirmNew).toContainText('Your old link will stop working');
+            await confirmNew.getByRole('button', { name: 'Get a new link' }).click();
+            await expect(confirmNew).toBeHidden();
+
+            // Then the page shows the new link once, and the old link answers 404
+            const replaced = await shownLink(page);
+            expect(replaced).not.toBe(old);
+            await expect(page.getByText('Copy this link now. We show it only once.')).toBeVisible();
+            expect(await feedStatus(orgApi, old)).toBe(404);
+            expect(await feedStatus(orgApi, replaced)).toBe(200);
+
+            // When Ana presses Turn off and confirms
+            await page.getByRole('button', { name: 'Turn off' }).click();
+            const confirmOff = page.getByRole('dialog', { name: 'Turn off your calendar link?' });
+            await expect(confirmOff).toContainText('Calendars that use your link will stop updating.');
+            await confirmOff.getByRole('button', { name: 'Turn off' }).click();
+
+            // Then the page says her calendar link is off and shows Add to my calendar
+            await expect(page.getByText('Your calendar link is off.')).toBeVisible();
+            await expect(page.getByRole('button', { name: 'Add to my calendar' })).toBeVisible();
+            await expect(page.getByText(replaced)).toHaveCount(0);
+
+            // And the new link answers 404
+            expect(await feedStatus(orgApi, replaced)).toBe(404);
+        }
+    );
 });

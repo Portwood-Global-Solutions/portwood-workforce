@@ -51,7 +51,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -69,7 +70,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]
@@ -91,7 +92,8 @@
         }
       ],
       "honeypot": "Sample honeypot",
-      "startedAt": "2027-03-06T15:00:00.000Z"
+      "startedAt": "2027-03-06T15:00:00.000Z",
+      "formStamp": "Sample form stamp"
     },
     "ApplicationSummary": {
       "applicationId": "a0PPW0002464562514",
@@ -102,7 +104,8 @@
       "submittedOn": "2027-03-06T15:00:00.000Z",
       "possibleDuplicates": 3,
       "matchedExisting": true,
-      "reviewerName": "Sample reviewer name"
+      "reviewerName": "Sample reviewer name",
+      "contactHidden": true
     },
     "AssignRequest": {
       "shiftId": "a0PPW0003645593286",
@@ -431,7 +434,7 @@
       "contactId": "003PW0002478937960",
       "name": "Sample name",
       "email": "pat.lee@example.org",
-      "matchReason": "Sample match reason",
+      "matchReason": "email",
       "score": 3
     },
     "EarlyLeave": {
@@ -543,6 +546,10 @@
       "claimDate": "2027-03-06",
       "amount": 12.5,
       "status": "Submitted"
+    },
+    "FeatureSwitchView": {
+      "featureKey": "sample.key",
+      "enabled": true
     },
     "FeatureToggle": {
       "featureKey": "sample.key",
@@ -909,7 +916,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "InterviewRequest": {
       "volunteerScreeningId": "a0PPW0001429531050",
@@ -1067,6 +1075,34 @@
       "matchingRate": 12.5,
       "matchingAmount": 12.5
     },
+    "PayoutBatchDetail": {
+      "batch": {
+        "batchId": "a0PPW0001321536739",
+        "range": {
+          "startDate": "2027-03-06",
+          "endDate": "2027-03-31"
+        },
+        "payouts": 3,
+        "total": 12.5,
+        "overYearLimit": 3,
+        "status": "Draft"
+      },
+      "approvalNote": "Sample approval note",
+      "approvedByName": "Sample approved by name",
+      "approvedOn": "2027-03-06T15:00:00.000Z",
+      "canManage": true,
+      "payouts": [
+        {
+          "payoutId": "a0PPW0001251712718",
+          "contactName": "Sample contact name",
+          "amount": 12.5,
+          "hours": 12.5,
+          "status": "Pending",
+          "overYearLimit": true
+        }
+      ],
+      "nextPayoutId": "a0PPW0002721853264"
+    },
     "PayoutBatchView": {
       "batchId": "a0PPW0001321536739",
       "range": {
@@ -1077,6 +1113,14 @@
       "total": 12.5,
       "overYearLimit": 3,
       "status": "Draft"
+    },
+    "PayoutLine": {
+      "payoutId": "a0PPW0001251712718",
+      "contactName": "Sample contact name",
+      "amount": 12.5,
+      "hours": 12.5,
+      "status": "Pending",
+      "overYearLimit": true
     },
     "PendingSend": {
       "batchId": "a0PPW0001878664641",
@@ -1177,7 +1221,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -1341,7 +1386,8 @@
     "RoleSummary": {
       "roleId": "a0PPW0002861553522",
       "name": "Sample name",
-      "visibility": "Same as Program"
+      "visibility": "Same as Program",
+      "kind": "Shift"
     },
     "RosterAction": {
       "assignmentId": "a0PPW0000221000106",
@@ -1676,6 +1722,10 @@
       "authorName": "Sample author name",
       "createdAt": "2027-03-06T15:00:00.000Z"
     },
+    "StaffPick": {
+      "userId": "005PW0001126162580",
+      "name": "Sample name"
+    },
     "StaffReply": {
       "contactId": "003PW0000731892156",
       "inReplyToId": "a0PPW0000946421564",
@@ -1868,7 +1918,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "WalkInRequest": {
       "shiftId": "a0PPW0002814938575",
@@ -2233,6 +2284,13 @@
         }
       ]
     },
+    "Groups.removeMembers": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
     "Groups.listTeamDayRequests": [
       {
         "requestId": "a0PPW0004075901385",
@@ -2653,6 +2711,12 @@
         ]
       }
     ],
+    "Insights.getFeatureSwitches": [
+      {
+        "featureKey": "sample.key",
+        "enabled": true
+      }
+    ],
     "Insights.getHomeTodos": [
       {
         "kind": "ApplicationsToReview",
@@ -2727,7 +2791,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -2745,7 +2810,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]
@@ -2769,7 +2834,8 @@
             "options": ["Sample options"],
             "mapsToField": "Email"
           }
-        ]
+        ],
+        "formStamp": "Sample form stamp"
       }
     ],
     "Intake.saveFormDraft": {
@@ -2790,7 +2856,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.publishForm": {
       "formId": "a0PPW0001223513087",
@@ -2810,7 +2877,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.listReviewQueue": [
       {
@@ -2822,7 +2890,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       }
     ],
     "Intake.getApplicationDetail": {
@@ -2835,7 +2904,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -2853,7 +2923,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]
@@ -2983,6 +3053,12 @@
       "sentAt": "2027-03-06T15:00:00.000Z",
       "relatedRecordId": "a0PPW0002541596332"
     },
+    "People.findStaffUsers": [
+      {
+        "userId": "005PW0001126162580",
+        "name": "Sample name"
+      }
+    ],
     "People.listPeople": {
       "people": [
         {
@@ -3133,6 +3209,58 @@
       "total": 12.5,
       "overYearLimit": 3,
       "status": "Draft"
+    },
+    "ProviderSlots.approvePayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "overYearLimit": 3,
+      "status": "Draft"
+    },
+    "ProviderSlots.listPayoutBatches": [
+      {
+        "batchId": "a0PPW0001321536739",
+        "range": {
+          "startDate": "2027-03-06",
+          "endDate": "2027-03-31"
+        },
+        "payouts": 3,
+        "total": 12.5,
+        "overYearLimit": 3,
+        "status": "Draft"
+      }
+    ],
+    "ProviderSlots.getPayoutBatch": {
+      "batch": {
+        "batchId": "a0PPW0001321536739",
+        "range": {
+          "startDate": "2027-03-06",
+          "endDate": "2027-03-31"
+        },
+        "payouts": 3,
+        "total": 12.5,
+        "overYearLimit": 3,
+        "status": "Draft"
+      },
+      "approvalNote": "Sample approval note",
+      "approvedByName": "Sample approved by name",
+      "approvedOn": "2027-03-06T15:00:00.000Z",
+      "canManage": true,
+      "payouts": [
+        {
+          "payoutId": "a0PPW0001251712718",
+          "contactName": "Sample contact name",
+          "amount": 12.5,
+          "hours": 12.5,
+          "status": "Pending",
+          "overYearLimit": true
+        }
+      ],
+      "nextPayoutId": "a0PPW0002721853264"
     },
     "ProviderSlots.exportPayoutCsv": {
       "contentVersionId": "068PW0000841015485",
@@ -3482,7 +3610,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -3498,7 +3627,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -3515,7 +3645,8 @@
           {
             "roleId": "a0PPW0002861553522",
             "name": "Sample name",
-            "visibility": "Same as Program"
+            "visibility": "Same as Program",
+            "kind": "Shift"
           }
         ]
       }
@@ -3790,7 +3921,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "Waiver.activateTemplate": {
       "templateId": "a0PPW0000097059587",
@@ -3802,7 +3934,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "Waiver.listTemplates": [
       {
@@ -3815,7 +3948,8 @@
         "guardianForMinors": true,
         "activeSince": "2027-03-06",
         "acceptedCount": 3,
-        "roleIds": ["a0PPW0003027683110"]
+        "roleIds": ["a0PPW0003027683110"],
+        "programIds": ["a0PPW0003201214314"]
       }
     ],
     "Waiver.listSignedWaivers": [

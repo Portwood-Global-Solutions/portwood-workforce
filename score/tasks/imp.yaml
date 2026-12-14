@@ -545,6 +545,7 @@ cards:
     read_only:
       - score/acceptance/imp.feature
     depends_on:
+      - PLT-012
       - IMP-001
       - IMP-002
       - IMP-003
@@ -552,6 +553,7 @@ cards:
       - IMP-005
       - IMP-007
       - IMP-008
+      - PLT-019
     acceptance:
       feature: score/acceptance/imp.feature
       scenarios: []
@@ -564,6 +566,8 @@ cards:
         - 'IMP-005: tests written apart from the code; regression scripts tests/regression/ui/imp/IMP-005.spec.ts and tests/regression/api/imp/IMP-005.spec.ts pass every scenario, with no fixme; the article report-on-outcomes with a screenshot of every step'
         - 'IMP-007: regression scripts tests/regression/api/imp/IMP-007.spec.ts pass every scenario, with no fixme'
         - 'IMP-008: tests written apart from the code (PW_ImpactReportHoursTest.cls); regression scripts tests/regression/api/imp/IMP-008.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): ImpactMetricView.programName (Impact.listMetrics, saveMetric; PW_ImpactOutcomesSelector) and ImpactRow.programName and the people named in Impact.getImpactReport (PW_ImpactReportSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): CPD pairs PW_Impact_Dashboard with PW_Hours_Dashboard (header lines 1 to 16 and two component blocks). Work it out with HRS-013's builder (see HRS-013's scan line): remove what is copied by choice, and report any block that is only the shape dashboard metadata requires to the conductor"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

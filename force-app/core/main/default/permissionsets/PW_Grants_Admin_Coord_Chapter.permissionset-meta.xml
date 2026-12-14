@@ -188,6 +188,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Chapter_Staff__c.PW_User__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PW_Closed_Date__c.PW_Location__c</field>
         <readable>true</readable>
@@ -263,13 +267,27 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Approved_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Booking__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Decision_Note__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Description__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Expense_Claim__c.PW_Miles__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -959,6 +977,56 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Chapter__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Contact__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Earliest_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Event__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Interests__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Latest_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Program__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Requester_Email__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Team_Day_Request__c.PW_Requester_Name__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Time_Entry__c.PW_Approved_By__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1040,6 +1108,14 @@
         <object>PW_Broadcast__c</object>
     </objectPermissions>
     <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter_Staff__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter__c</object>
+    </objectPermissions>
+    <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
@@ -1069,6 +1145,12 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Event__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>PW_Expense_Claim__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>
@@ -1229,6 +1311,11 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Tag__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>PW_Team_Day_Request__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowEdit>true</allowEdit>

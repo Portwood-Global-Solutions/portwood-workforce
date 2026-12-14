@@ -11,17 +11,17 @@ public inherited sharing class PW_CancelRequestDto {
      * Assignment ids. At most 200 items.
      */
     @AuraEnabled
-    public List<Id> assignmentIds;
+    public List<Id> assignmentIds { get; set; }
 
     /**
      * Reason. At most 255 characters. Optional.
      */
     @AuraEnabled
-    public String reason;
+    public String reason { get; set; }
 
     /**
      * Notify. One of: Email, None.
      */
     @AuraEnabled
-    public String notify;
+    public String notify { get; set; }
 }

@@ -1,0 +1,356 @@
+# Words for the portal page My schedule ({{site}}/#/schedule), card ASG-005.
+# Format: score/labels/README.md.
+
+mySchedule.title:
+  en: My schedule
+  es: Mi horario
+  es_review: true
+  description: Heading of the portal page that lists your shifts.
+
+mySchedule.menu:
+  en: My schedule
+  es: Mi horario
+  es_review: true
+  description: The portal menu entry that opens My schedule.
+
+mySchedule.intro:
+  en: Your shifts for the next 60 days. Cancel one if you can't make it.
+  es: Tus turnos de los próximos 60 días. Cancela uno si no puedes ir.
+  es_review: true
+  description: One line under the page heading.
+
+mySchedule.list.caption:
+  en: Your shifts
+  es: Tus turnos
+  es_review: true
+  description: Caption of the table of the person's shifts.
+
+mySchedule.list.empty:
+  en: You have no shifts coming up. Find a shift to sign up.
+  es: No tienes turnos próximos. Busca un turno para inscribirte.
+  es_review: true
+  description: Shown when the person has no upcoming shift.
+
+mySchedule.column.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  description: Table column with the role name.
+
+mySchedule.column.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Table column with the date and time.
+
+mySchedule.column.where:
+  en: Where
+  es: Dónde
+  es_review: true
+  description: Table column with the place.
+
+mySchedule.column.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: Table column with the booking status.
+
+mySchedule.column.actions:
+  en: Actions
+  es: Acciones
+  es_review: true
+  description: Table column with the Cancel button.
+
+mySchedule.place.none:
+  en: Place to be set
+  es: Lugar por definir
+  es_review: true
+  description: Shown when a shift has no place yet.
+
+mySchedule.status.requested:
+  en: Requested
+  es: Solicitado
+  es_review: true
+  description: Status of a booking a coordinator has not confirmed yet.
+
+mySchedule.status.confirmed:
+  en: Confirmed
+  es: Confirmado
+  es_review: true
+  description: Status of a confirmed booking.
+
+mySchedule.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  description: Status of a booking on the waitlist.
+
+mySchedule.status.other:
+  en: Done
+  es: Hecho
+  es_review: true
+  description: Status of a booking that is over, such as one already worked.
+
+mySchedule.missing:
+  en: Finish your to-dos first
+  es: Termina tus pendientes primero
+  es_review: true
+  description: Shown on a shift when a to-do blocks the person from serving.
+
+mySchedule.page.status:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where the person is in the list.
+
+mySchedule.page.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the next page of shifts.
+
+mySchedule.page.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the previous page of shifts.
+
+mySchedule.page.label:
+  en: Pages of your shifts
+  es: Páginas de tus turnos
+  es_review: true
+  description: Name of the paging controls for screen readers.
+
+mySchedule.cancel.action:
+  en: Cancel
+  es: Cancelar
+  es_review: true
+  description: Button on a row that opens the Cancel box for that shift.
+
+mySchedule.cancel.actionFor:
+  en: Cancel {shift}
+  es: Cancelar {shift}
+  es_review: true
+  description: Name of a row's Cancel button for screen readers.
+
+mySchedule.cancel.title:
+  en: Cancel this shift?
+  es: ¿Cancelar este turno?
+  es_review: true
+  description: Heading of the Cancel box.
+
+mySchedule.cancel.body:
+  en: 'You will give up your spot on {shift}, {when}. Someone else can take it.'
+  es: 'Dejarás tu lugar en {shift}, {when}. Otra persona podrá tomarlo.'
+  es_review: true
+  description: What cancelling does, in the Cancel box.
+
+mySchedule.cancel.reason:
+  en: Why can't you make it?
+  es: ¿Por qué no puedes ir?
+  es_review: true
+  description: Label of the reason box in the Cancel box.
+
+mySchedule.cancel.reasonHint:
+  en: The coordinator sees this.
+  es: El coordinador ve esto.
+  es_review: true
+  description: Hint under the reason box.
+
+mySchedule.cancel.confirm:
+  en: Cancel my shift
+  es: Cancelar mi turno
+  es_review: true
+  description: Button that cancels the shift.
+
+mySchedule.cancel.working:
+  en: Cancelling...
+  es: Cancelando...
+  es_review: true
+  description: Shown on the button while the shift is being cancelled.
+
+mySchedule.cancel.keep:
+  en: Keep my shift
+  es: Mantener mi turno
+  es_review: true
+  description: Button that closes the Cancel box and changes nothing.
+
+mySchedule.cancel.done:
+  en: 'You cancelled {shift}. We sent you an email.'
+  es: 'Cancelaste {shift}. Te enviamos un correo.'
+  es_review: true
+  description: Shown after a shift is cancelled.
+
+mySchedule.todo.title:
+  en: To-dos
+  es: Pendientes
+  es_review: true
+  description: Heading of the list of things to finish before a shift.
+
+mySchedule.todo.loading:
+  en: Checking your to-dos...
+  es: Revisando tus pendientes...
+  es_review: true
+  description: Shown while the to-dos load.
+
+mySchedule.todo.none:
+  en: You're all set. Nothing to do.
+  es: Todo listo. No tienes pendientes.
+  es_review: true
+  description: Shown when the person has no to-dos.
+
+mySchedule.todo.missing:
+  en: '{name}: not done yet'
+  es: '{name}: aún no está hecho'
+  es_review: true
+  description: A to-do for a requirement the person has not met.
+
+mySchedule.todo.expired:
+  en: '{name}: expired'
+  es: '{name}: venció'
+  es_review: true
+  description: A to-do for a requirement that has run out.
+
+mySchedule.todo.expiring:
+  en: '{name}: expires on {date}'
+  es: '{name}: vence el {date}'
+  es_review: true
+  description: A to-do for a requirement that runs out soon.
+
+mySchedule.todo.signWaiver:
+  en: Sign the waiver
+  es: Firmar la exención
+  es_review: true
+  description: Link that opens the waiver page.
+
+mySchedule.todo.takeCourse:
+  en: Take the training
+  es: Tomar la capacitación
+  es_review: true
+  description: Link that opens the training page.
+
+mySchedule.todo.askCoordinator:
+  en: Ask your coordinator what to do.
+  es: Pregunta a tu coordinador qué hacer.
+  es_review: true
+  description: Shown on a to-do the person cannot finish on the portal.
+
+mySchedule.calendar.action:
+  en: Add to my calendar
+  es: Agregar a mi calendario
+  es_review: true
+  description: Button that shows the private calendar link.
+
+mySchedule.calendar.working:
+  en: Getting your link...
+  es: Obteniendo tu enlace...
+  es_review: true
+  description: Shown while the calendar link loads.
+
+mySchedule.calendar.title:
+  en: Your calendar link
+  es: Tu enlace de calendario
+  es_review: true
+  description: Heading of the calendar link box.
+
+mySchedule.calendar.hint:
+  en: Add this link to your phone or email calendar. Your shifts show up there. Keep it private.
+  es: Agrega este enlace al calendario de tu teléfono o correo. Ahí verás tus turnos. No lo compartas.
+  es_review: true
+  description: What to do with the calendar link.
+
+mySchedule.calendar.link:
+  en: Calendar link
+  es: Enlace del calendario
+  es_review: true
+  description: Label of the box that holds the calendar link.
+
+mySchedule.calendar.open:
+  en: Open in my calendar
+  es: Abrir en mi calendario
+  es_review: true
+  description: Link that opens the calendar link in the person's calendar app.
+
+mySchedule.calendar.copy:
+  en: Copy link
+  es: Copiar enlace
+  es_review: true
+  description: Button that copies the calendar link.
+
+mySchedule.calendar.copied:
+  en: Copied.
+  es: Copiado.
+  es_review: true
+  description: Shown after the calendar link is copied.
+
+mySchedule.calendar.shownOnce:
+  en: Copy this link now. We show it only once.
+  es: Copia este enlace ahora. Solo lo mostramos una vez.
+  es_review: true
+  description: A47. Shown with a new calendar link, which the portal cannot show again.
+
+mySchedule.calendar.on:
+  en: Your calendar link is on. You made it on {date}.
+  es: Tu enlace de calendario está activo. Lo creaste el {date}.
+  es_review: true
+  description: A47. Shown when the person has a calendar link; {date} is the day it was made.
+
+mySchedule.calendar.off:
+  en: Your calendar link is off.
+  es: Tu enlace de calendario está desactivado.
+  es_review: true
+  description: A47. Shown when the person has no calendar link.
+
+mySchedule.calendar.newLink:
+  en: Get a new link
+  es: Obtener un enlace nuevo
+  es_review: true
+  description: A47. Button that replaces the calendar link with a new one, after a confirm.
+
+mySchedule.calendar.newLinkTitle:
+  en: Get a new calendar link?
+  es: ¿Obtener un enlace de calendario nuevo?
+  es_review: true
+  description: A47. Heading of the box that confirms a new calendar link.
+
+mySchedule.calendar.newLinkConfirm:
+  en: Your old link will stop working, and calendars that use it will stop updating.
+  es: Tu enlace anterior dejará de funcionar y los calendarios que lo usan dejarán de actualizarse.
+  es_review: true
+  description: A47. What a new calendar link does to the old one.
+
+mySchedule.calendar.turnOff:
+  en: Turn off
+  es: Desactivar
+  es_review: true
+  description: A47. Button that turns the calendar link off, after a confirm.
+
+mySchedule.calendar.turnOffTitle:
+  en: Turn off your calendar link?
+  es: ¿Desactivar tu enlace de calendario?
+  es_review: true
+  description: A47. Heading of the box that confirms turning the calendar link off.
+
+mySchedule.calendar.turnOffConfirm:
+  en: Calendars that use your link will stop updating.
+  es: Los calendarios que usan tu enlace dejarán de actualizarse.
+  es_review: true
+  description: A47. What turning off the calendar link does.
+
+mySchedule.calendar.back:
+  en: Go back
+  es: Volver
+  es_review: true
+  description: A47. Closes a calendar link confirm without changing anything.
+
+mySchedule.signIn.needed:
+  en: Sign in to see your schedule.
+  es: Inicia sesión para ver tu horario.
+  es_review: true
+  description: Shown when the person is not signed in.
+
+mySchedule.signIn.action:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  description: Button that opens the Sign in page.

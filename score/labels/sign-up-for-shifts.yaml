@@ -434,3 +434,23 @@ signUp.reasonAction.other:
   es: Ver qué hacer
   es_review: true
   description: Link to fix any other reason.
+
+# ASG-015: a coverage or open-shift email links to {{site}}/#/shifts?shift=<Id>&on=<YYYY-MM-DD>.
+
+signUp.link.day:
+  en: 'Shifts on {day}'
+  es: 'Turnos del {day}'
+  es_review: true
+  description: Note above the list when an email link opened one day of shifts. {day} is the day, such as "Mon, Mar 1".
+
+signUp.link.gone:
+  en: This shift is no longer open. Here are the other shifts that day.
+  es: Este turno ya no está abierto. Aquí están los otros turnos de ese día.
+  es_review: true
+  description: Note when an email link points to a shift that is full, cancelled, or no longer on the portal.
+
+signUp.link.all:
+  en: See all open shifts
+  es: Ver todos los turnos abiertos
+  es_review: true
+  description: Link that leaves the one day an email link opened and lists every open shift.

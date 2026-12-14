@@ -48,8 +48,18 @@ const programs: ProgramView[] = [
     name: 'Food Rescue',
     status: 'Active',
     roles: [
-      { roleId: SORTER, name: 'Sorter', visibility: 'Same as Program' },
-      { roleId: DRIVER, name: 'Driver', visibility: 'Same as Program' },
+      {
+        roleId: SORTER,
+        name: 'Sorter',
+        visibility: 'Same as Program',
+        kind: 'Shift',
+      },
+      {
+        roleId: DRIVER,
+        name: 'Driver',
+        visibility: 'Same as Program',
+        kind: 'Shift',
+      },
     ],
   }) as ProgramView,
   sample('ProgramView', {
@@ -57,7 +67,12 @@ const programs: ProgramView[] = [
     name: 'Garden Days',
     status: 'Active',
     roles: [
-      { roleId: 'a0QPW0000000000009', name: 'Weeder', visibility: 'Public' },
+      {
+        roleId: 'a0QPW0000000000009',
+        name: 'Weeder',
+        visibility: 'Public',
+        kind: 'Shift',
+      },
     ],
   }) as ProgramView,
   sample('ProgramView', {

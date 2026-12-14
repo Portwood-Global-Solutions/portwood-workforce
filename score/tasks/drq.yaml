@@ -369,6 +369,57 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: DRQ-006
+    title: 'Data requests: finish anonymizing, and labels for every word shown'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A31 follow-up of DRQ-001 (gaps its builder found). (1) Labels for myData.request.received and for the Anonymized and Person placeholders, in English and Spanish. (2) Anonymizing a person also renames their household Account (it kept the last name), clears the requester email on their other data requests, and removes the waiver ink image and signed PDF Ids it left. (3) The message export takes all of a person's Messages, not the first 500 (in steps if needed, within the export's budget). (4) Responses already carry Cache-Control no-store (PW_RestSupport.serve sets it for every generated resource); if a hand-built download path exists, add it there too."
+    score_slices:
+      - score/contracts/data-requests.yaml
+    implements: []
+    consumes: []
+    follows:
+      - DRQ-001
+      - DRQ-003
+    files:
+      - force-app/core/datarequests/classes/PW_DataRequestsAnonymizeSystem.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsMyDataSystem.cls
+      - score/labels/data-requests.yaml
+    test_files:
+      - force-app/core/datarequests/classes/PW_DataRequestsAnonymizeSystemTest.cls
+      - tests/regression/api/drq/DRQ-006.spec.ts
+    read_only:
+      - score/contracts/data-requests.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/drq.feature
+    depends_on:
+      - DRQ-001
+      - DRQ-003
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios:
+        - 'Anonymizing a person leaves no name, email, or signature behind'
+        - "A person's data export includes all their messages"
+    test_plan:
+      unit:
+        - "after anonymizing, the household Account name, other requests' requester email, and waiver ink and PDF Ids hold nothing of the person"
+        - 'every word on the my-data pages comes from a label'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'an export for a person with 1,200 Messages includes all of them within its budget'
+      negative:
+        - 'anonymizing someone twice changes nothing the second time'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/drq/DRQ-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: DRQ-005
     title: 'Catch up the DRQ cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -385,15 +436,20 @@ cards:
       - DRQ-002
       - DRQ-003
       - DRQ-004
+      - DRQ-006
     files: []
     test_files: []
     read_only:
       - score/acceptance/drq.feature
     depends_on:
+      - PLT-012
       - DRQ-001
       - DRQ-002
       - DRQ-003
       - DRQ-004
+      - DRQ-006
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/drq.feature
       scenarios: []
@@ -403,6 +459,9 @@ cards:
         - 'DRQ-002: tests written apart from the code (PW_DataRequestsCareServiceTest.cls, PW_DataRequestsCareSelectorTest.cls, PW_RetentionPurgeJobTest.cls); regression scripts tests/regression/api/drq/DRQ-002.spec.ts pass every scenario, with no fixme'
         - 'DRQ-003: tests written apart from the code (DataRequestsScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-003.spec.ts and tests/regression/api/drq/DRQ-003.spec.ts pass every scenario, with no fixme; the article handle-a-data-request with a screenshot of every step'
         - 'DRQ-004: tests written apart from the code (MyDataScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-004.spec.ts and tests/regression/api/drq/DRQ-004.spec.ts pass every scenario, with no fixme; the article get-or-delete-your-data with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'DRQ-006: tests written apart from the code (PW_DataRequestsAnonymizeSystemTest.cls); regression scripts tests/regression/api/drq/DRQ-006.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): DataRequestView.contactName (DataRequests.listDataRequests; PW_DataRequestsRequestsSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_RetentionPurgeJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -411,4 +470,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2000

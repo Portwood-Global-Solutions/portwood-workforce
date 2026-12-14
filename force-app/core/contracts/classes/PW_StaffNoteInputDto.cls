@@ -11,11 +11,11 @@ public inherited sharing class PW_StaffNoteInputDto {
      * Contact id.
      */
     @AuraEnabled
-    public Id contactId;
+    public Id contactId { get; set; }
 
     /**
      * Body. At most 32768 characters.
      */
     @AuraEnabled
-    public String body;
+    public String body { get; set; }
 }

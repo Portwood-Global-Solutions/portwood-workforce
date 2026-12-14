@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>PW_Time_Entry__c$Name</field>
+    </columns>
+    <columns>
+        <field>PW_Time_Entry__c$PW_Contact__c</field>
+    </columns>
+    <columns>
+        <field>PW_Time_Entry__c$PW_Date__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>PW_Time_Entry__c$PW_Hours__c</field>
+    </columns>
+    <description>Approved hours logged outside a shift this year, such as remote work, by program.</description>
+    <filter>
+        <criteriaItems>
+            <column>PW_Time_Entry__c$PW_Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Approved</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>PW_Time_Entry__c$PW_Program__c.Name</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Time Entry Hours by Program</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>PW_Time_Entries_With_Shifts__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>PW_Time_Entry__c$PW_Date__c</dateColumn>
+        <interval>INTERVAL_CURY</interval>
+    </timeFrameFilter>
+</Report>

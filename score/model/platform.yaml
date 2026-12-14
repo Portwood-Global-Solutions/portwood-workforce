@@ -52,6 +52,10 @@ objects:
     description: Published by PW_ErrorLog.log the moment an error happens, so the log survives a rollback. A subscriber writes PW_Error_Log__c.
     publishBehavior: PublishImmediately
     access:
+      # The one event people publish themselves (RT-05): PW_ErrorLog runs as whoever hit the error, so every
+      # staff set and the portal set need Create. An entry holds only a message and a source, and the A40
+      # test in tools/generators/model/events.test.ts allows Create on no other event.
+      admin: CR
       coordinator: CR
       chapterCoordinator: CR
       shiftLead: CR
@@ -359,7 +363,7 @@ objects:
       PW_State_Json__c:
         type: LongText(131072)
         label: Answers
-        apexOnly: true
+        staffOnly: true
         help: The answers so far, as JSON.
         sample: { kind: const, value: '{}' }
       PW_Record_Id__c:
@@ -384,9 +388,14 @@ objects:
     kind: event
     label: Assignment Changed
     plural: Assignment Changed Events
-    description: Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling.
+    description: >-
+      Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and
+      waitlist logic react without polling. A39: people have Read only, so a publish from a volunteer's or a staff
+      user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes
+      to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       chapterCoordinator: R
       shiftLead: R
@@ -421,9 +430,13 @@ objects:
     kind: event
     label: Application Submitted
     plural: Application Submitted Events
-    description: Published after an application comes in, so screening and notices start without polling.
+    description: >-
+      Published after an application comes in, so screening and notices start without polling. A39 (as RT-21):
+      no person, and not the site guest, has Create on it, so the application saves an Outgoing Provider Request
+      with Kind Application Submitted and publishOutboxEvents publishes this event as the Automated Process user.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       chapterCoordinator: R
     fields:
@@ -444,9 +457,14 @@ objects:
     kind: event
     label: Waiver Signed
     plural: Waiver Signed Events
-    description: Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save.
+    description: >-
+      Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. A39: people
+      have Read only, so a publish from a volunteer's, a kiosk's, or a staff user's transaction is refused and
+      dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it
+      must first send it through the outbox, as Application Submitted does.
     publishBehavior: PublishAfterCommit
     access:
+      admin: R
       coordinator: R
       safetyOfficer: R
     fields:

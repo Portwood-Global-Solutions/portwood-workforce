@@ -17,7 +17,12 @@ public interface PW_IPortalIdentitySignInService {
      * work, the rate-limit counts and one Login Challenge insert; for an unknown email the
      * challenge has no Contact, so it can never be traded for a session. The email goes through the
      * core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day
-     * (RT-12), not through Messaging.sendTemplated.
+     * (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the
+     * link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014).
+     * A49: the first call in an org that has no sign-in pepper yet makes it and saves it in
+     * PW_Identity_Setting__c in system mode (1 more DML, once per org, for known and unknown emails
+     * alike). Every later call makes none, so the budget counts those; a budget test calls once to
+     * make the pepper, then measures the next call.
      *
      * Callers: public. Budget: 4 SOQL, 6 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Validation.
@@ -102,7 +107,9 @@ public interface PW_IPortalIdentitySignInService {
     /**
      * Make one Login Challenge per person, so a welcome email can carry a link that signs them in
      * once. The link works for welcomeLinkDays (default 7). People with no email, or not Active,
-     * get no link and are left out of the answer.
+     * get no link and are left out of the answer. A39: it is system-only, so it reads Contacts in
+     * system mode: Intake's auto-approve calls it as the Automated Process user, who cannot read
+     * Contacts in user mode.
      *
      * Callers: system. Budget: 2 SOQL, 1 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.

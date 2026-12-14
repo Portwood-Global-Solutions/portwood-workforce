@@ -81,6 +81,11 @@ export interface FieldDef {
     readonly referenceTo?: string;
     readonly relationshipName?: string;
     readonly relationshipLabel?: string;
+    /**
+     * Master-detail only: `Read` lets anyone who can read the master and edit this object save a
+     * child (writeRequiresMasterRead); `ReadWrite`, the default, needs edit access to the master.
+     */
+    readonly masterSharing?: 'Read' | 'ReadWrite';
     readonly formula?: string;
     readonly blankAs?: 'zero' | 'blank';
     readonly rollup?: RollupSpec;
@@ -196,10 +201,32 @@ export interface PermissionSetDef {
     readonly networkMember: boolean;
 }
 
+/** A custom permission the score defines (score/model/permission-sets.yaml, customPermissions). */
+export interface CustomPermissionDef {
+    readonly name: string;
+    readonly label: string;
+    readonly description: string;
+}
+
+/**
+ * A restriction rule the score defines (A46): users who hold `customPermission` see only the records
+ * of `object` that match `recordFilter`, whatever sharing gives them.
+ */
+export interface RestrictionRuleDef {
+    readonly name: string;
+    readonly object: string;
+    readonly label: string;
+    readonly description: string;
+    readonly customPermission: string;
+    readonly recordFilter: string;
+}
+
 export interface Model {
     readonly areas: readonly AreaDef[];
     readonly objects: readonly ObjectDef[];
     readonly permissionSets: readonly PermissionSetDef[];
+    readonly customPermissions: readonly CustomPermissionDef[];
+    readonly restrictionRules: readonly RestrictionRuleDef[];
     readonly valueSets: readonly ValueSetDef[];
     readonly byName: ReadonlyMap<string, ObjectDef>;
 }
@@ -417,6 +444,21 @@ function sensitivity(value: unknown, where: string): Sensitivity | undefined {
     };
 }
 
+/** A master-detail field's sharing: `Read` or `ReadWrite`, and only on master-detail fields. */
+function fieldSharing(value: unknown, type: FieldType, where: string): 'Read' | 'ReadWrite' | undefined {
+    const text = optStr(value, where);
+    if (text === undefined) {
+        return undefined;
+    }
+    if (type !== 'MasterDetail') {
+        throw new ScoreError(`${where}: only master-detail fields take sharing`);
+    }
+    if (text !== 'Read' && text !== 'ReadWrite') {
+        throw new ScoreError(`${where}: "${text}" is not Read or ReadWrite`);
+    }
+    return text;
+}
+
 function readField(objectApiName: string, apiName: string, value: unknown, standard: boolean, where: string): FieldDef {
     const raw = record(value, where);
     const parsed = parseType(str(raw['type'], `${where}.type`), `${where}.type`);
@@ -480,6 +522,11 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
     };
     const sens = sensitivity(raw['sensitive'], `${where}.sensitive`);
     const sample = sampleRule(raw['sample'], `${where}.sample`);
+    const masterSharing = fieldSharing(raw['sharing'], parsed.type, `${where}.sharing`);
+    if (parsed.type === 'Lookup' && referenceTo === 'User' && optBool(raw['required'], `${where}.required`)) {
+        // Salesforce needs restrict or cascade delete on a required lookup and allows neither to User.
+        throw new ScoreError(`${where}.required: a lookup to User cannot be required; check it in Apex instead`);
+    }
     return {
         apiName,
         objectApiName,
@@ -500,6 +547,7 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
         apexOnly: optBool(raw['apexOnly'], `${where}.apexOnly`),
         factoryCreate: optBool(raw['factoryCreate'], `${where}.factoryCreate`),
         ...optional,
+        ...(masterSharing === undefined ? {} : { masterSharing }),
         ...(sens === undefined ? {} : { sensitive: sens }),
         ...(sample === undefined ? {} : { sample })
     };
@@ -512,6 +560,8 @@ function objectAccess(value: unknown, kind: ObjectKind, where: string): Map<stri
         const set = new Set<AccessLetter>();
         // `none` gives the set no access at all, for objects only system-mode Apex may touch (such as a
         // setting that holds a secret). Admin otherwise gets the default access for the object kind.
+        // A40: an event gives admin nothing by default; the score names admin's access (admin: R) like
+        // anyone else's, so no permission set gets Create on an event the score did not grant.
         if (text === 'none') {
             result.set(alias, set);
             continue;
@@ -526,7 +576,7 @@ function objectAccess(value: unknown, kind: ObjectKind, where: string): Map<stri
     }
     if (!result.has('admin') && kind !== 'standard') {
         const defaults: Record<string, readonly AccessLetter[]> = {
-            event: ['C', 'R'],
+            event: [],
             metadata: ['R'],
             setting: ['R']
         };
@@ -671,6 +721,37 @@ function readPermissionSets(root: string): PermissionSetDef[] {
     });
 }
 
+function readCustomPermissions(root: string): CustomPermissionDef[] {
+    const file = `${SCORE_DIR}/${PERMISSION_SET_FILE}`;
+    const raw = record(parse(readFileSync(join(root, file), 'utf8')), file);
+    return Object.entries(optRecord(raw['customPermissions'], `${file}: customPermissions`)).map(([name, value]) => {
+        const where = `${file}: customPermissions.${name}`;
+        const item = record(value, where);
+        return {
+            name,
+            label: str(item['label'], `${where}.label`),
+            description: str(item['description'], `${where}.description`)
+        };
+    });
+}
+
+function readRestrictionRules(root: string): RestrictionRuleDef[] {
+    const file = `${SCORE_DIR}/${PERMISSION_SET_FILE}`;
+    const raw = record(parse(readFileSync(join(root, file), 'utf8')), file);
+    return Object.entries(optRecord(raw['restrictionRules'], `${file}: restrictionRules`)).map(([name, value]) => {
+        const where = `${file}: restrictionRules.${name}`;
+        const item = record(value, where);
+        return {
+            name,
+            object: str(item['object'], `${where}.object`),
+            label: str(item['label'], `${where}.label`),
+            description: str(item['description'], `${where}.description`),
+            customPermission: str(item['customPermission'], `${where}.customPermission`),
+            recordFilter: str(item['recordFilter'], `${where}.recordFilter`)
+        };
+    });
+}
+
 /** Reads every area file under score/model and returns the model, objects sorted by API name. */
 export function loadModel(root: string): Model {
     const files = readdirSync(join(root, SCORE_DIR))
@@ -711,7 +792,15 @@ export function loadModel(root: string): Model {
         }
         byName.set(object.apiName, object);
     }
-    return { areas, objects, permissionSets: readPermissionSets(root), valueSets, byName };
+    return {
+        areas,
+        objects,
+        permissionSets: readPermissionSets(root),
+        customPermissions: readCustomPermissions(root),
+        restrictionRules: readRestrictionRules(root),
+        valueSets,
+        byName
+    };
 }
 
 function readValueSets(root: string): ValueSetDef[] {

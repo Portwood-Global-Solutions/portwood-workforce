@@ -42,11 +42,24 @@ objects:
   IntakeForm: PW_Intake_Form__c
   WaiverTemplate: PW_Waiver_Template__c
   ProviderAdapter: PW_Provider_Adapter__mdt
+  ProviderOutbox: PW_Provider_Outbox__c
 
 enums:
   IdentityMode: [Small, Large, Both]
   SetupStepKey:
-    [Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal, Permissions, SampleData, Documents]
+    [
+      Organization,
+      SignIn,
+      Features,
+      Sender,
+      FirstProgram,
+      FirstWaiver,
+      Portal,
+      Permissions,
+      SampleData,
+      Documents,
+      ProviderRequests
+    ]
   HoursApprovalMode: [Automatic, Coordinator, Shift Lead]
   SampleSize: [Small, Medium, Large]
   # A21: a frame only. A script snippet would need a file the portal site serves and CORS for the admin's
@@ -198,15 +211,17 @@ errors:
 operations:
   getSetupStatus:
     part: Wizard
-    summary: Where Set up Portwood stands.
+    summary: >-
+      Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most.
     callers: [staff]
     exposure: [aura]
     inputs: {}
     output: SetupStatus
     errors: [PW_Error_Set_Not_Admin]
-    reads: [Settings, Network, Program, IntakeForm, WaiverTemplate, PermissionSetAssignment]
+    reads:
+      [Settings, Network, Program, IntakeForm, WaiverTemplate, PermissionSetAssignment, ProviderAdapter, ProviderOutbox]
     writes: []
-    budget: { soql: 7, dml: 0, cpuMs: 1000 }
+    budget: { soql: 8, dml: 0, cpuMs: 1000 }
   saveOrgProfile:
     part: Wizard
     summary: Save the organization, logo, sign-in mode, sender, and time zone.
@@ -278,16 +293,17 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 1000 }
   verifySetupStep:
     part: Wizard
-    summary: Check that a Salesforce click (for example turning on Digital Experiences) worked.
+    summary: >-
+      Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use.
     callers: [staff]
     exposure: [aura]
     inputs:
       stepKey: SetupStepKey
     output: SetupCheckResult
     errors: [PW_Error_Validation]
-    reads: [Network, OrgWideEmailAddress, PermissionSetAssignment]
+    reads: [Network, OrgWideEmailAddress, PermissionSetAssignment, ProviderAdapter, ProviderOutbox]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 500 }
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
   listStaffUsers:
     part: Wizard
     summary: >-

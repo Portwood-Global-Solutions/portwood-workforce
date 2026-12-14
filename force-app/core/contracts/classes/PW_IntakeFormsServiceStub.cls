@@ -8,7 +8,12 @@
  */
 public inherited sharing class PW_IntakeFormsServiceStub implements PW_IIntakeFormsService {
     /**
-     * Not built yet: read an active form by its web address, for the public Apply page.
+     * Not built yet: read an active form by its web address, for the public Apply page. A41: it
+     * also answers formStamp, the time it served the form with a keyed check only Portwood code can
+     * make, which the page sends back (INT-016). A49: the first call in an org makes the form stamp
+     * key and saves it in PW_Intake_Setting__c in system mode, as the sign-in pepper is made (1
+     * DML, once per org). Every later call makes none, so the budget stays at 0 DML; a budget test
+     * calls once to make the key, then measures the next call.
      * @param slug Slug. At most 60 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */

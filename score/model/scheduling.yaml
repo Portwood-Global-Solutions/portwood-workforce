@@ -450,6 +450,15 @@ objects:
         systemManaged: true
         help: The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice.
         sample: { kind: blank }
+      PW_Payout__c:
+        type: Lookup(PW_Payout__c)
+        label: Stipend Paid In
+        relationshipName: PW_Paid_Assignments
+        relationshipLabel: Paid Assignments
+        systemManaged: true
+        help: The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again.
+        description: A32 (RT-20). Set by buildPayoutBatch and cleared by Portwood only when that payout fails.
+        sample: { kind: blank }
 
   PW_Time_Entry__c:
     label: Time Entry
@@ -457,7 +466,7 @@ objects:
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
     name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -699,10 +708,14 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff, PW_Supervisor__c: Supervisor }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
+      # A42, A43, A46: the maintainer chose "Only their own". shiftLead gets R (never V) together with the
+      # custom permission PW_Supervised_Placements_Only and the restriction rule PW_Placement_Supervised_Only
+      # (score/model/permission-sets.yaml), so an All Staff or Chapter Member share still shows a lead only the
+      # Placements they supervise (staff-reach.test.ts).
       shiftLead: R
       portal: R
     sample: { count: 15, fixtures: 2 }

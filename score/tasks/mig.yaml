@@ -377,6 +377,7 @@ cards:
       - Import.openStagedBatch
     consumes: []
     follows:
+      - PLT-017
       - MIG-001
     files:
       - force-app/core/import/classes/PW_ImportSheetsService.cls
@@ -393,6 +394,7 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/mig.feature
     depends_on:
+      - PLT-017
       - MIG-001
     acceptance:
       feature: score/acceptance/mig.feature
@@ -564,6 +566,7 @@ cards:
     read_only:
       - score/acceptance/mig.feature
     depends_on:
+      - PLT-012
       - MIG-001
       - MIG-002
       - MIG-003
