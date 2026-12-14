@@ -688,10 +688,10 @@ guards:
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status and Person change only through Portwood code, and a check made outside Portwood code starts at
-      Consent Needed. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged.
+      Consent Needed. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged. A40: in Apex tests, the generated test data factory also turns it on around its own inserts of this object (its classes are @IsTest, so only tests can run them), so a test can start a record at any status.
   PW_ExpenseClaimGuard:
     object: ExpenseClaim
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status, Person, and Date change only through Portwood code, and a claim made outside Portwood code
-      starts Submitted. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged.
+      starts Submitted. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged. A40: in Apex tests, the generated test data factory also turns it on around its own inserts of this object (its classes are @IsTest, so only tests can run them), so a test can start a record at any status.

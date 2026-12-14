@@ -16,6 +16,7 @@ public without sharing class PW_TestDataFactoryEngine {
     private final Map<String, String> parents = new Map<String, String>();
     private final Set<String> ownParents = new Set<String>();
     private final Map<String, Object> overrides = new Map<String, Object>();
+    private Guard guard;
 
     /**
      * @description A typed builder that exposes its engine, so the engine can make parent records.
@@ -26,6 +27,22 @@ public without sharing class PW_TestDataFactoryEngine {
          * @return The engine.
          */
         PW_TestDataFactoryEngine engine();
+    }
+
+    /**
+     * @description A Portwood guard the engine turns on around its inserts (A40): an object with a
+     * guards: entry in score/contracts, whose trigger refuses a record saved past its first status
+     * outside Portwood code.
+     */
+    public interface Guard {
+        /**
+         * @description Turns the guard on.
+         */
+        void turnOn();
+        /**
+         * @description Turns the guard off.
+         */
+        void turnOff();
     }
 
     /**
@@ -66,6 +83,16 @@ public without sharing class PW_TestDataFactoryEngine {
      */
     public PW_TestDataFactoryEngine bySequence(String field) {
         sequences.add(field);
+        return this;
+    }
+
+    /**
+     * @description Turns a Portwood guard on around every insert of this engine (A40).
+     * @param guard The guard switch.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine byGuard(Guard guard) {
+        this.guard = guard;
         return this;
     }
 
@@ -131,7 +158,7 @@ public without sharing class PW_TestDataFactoryEngine {
             putAll(record, parentIds);
         }
         putOwnParents(records, given);
-        return save(records);
+        return saveGuarded(records);
     }
 
     /**
@@ -156,7 +183,7 @@ public without sharing class PW_TestDataFactoryEngine {
             }
         }
         putOwnParents(records, given);
-        return save(records);
+        return saveGuarded(records);
     }
 
     /**
@@ -224,6 +251,18 @@ public without sharing class PW_TestDataFactoryEngine {
     private static void putAll(SObject record, Map<String, Object> values) {
         for (String field : values.keySet()) {
             record.put(field, values.get(field));
+        }
+    }
+
+    private List<SObject> saveGuarded(List<SObject> records) {
+        if (guard == null) {
+            return save(records);
+        }
+        guard.turnOn();
+        try {
+            return save(records);
+        } finally {
+            guard.turnOff();
         }
     }
 
