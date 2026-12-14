@@ -213,7 +213,28 @@ function isPortal(op: Operation): boolean {
     return op.audience === 'portal';
 }
 
-function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
+/**
+ * Types an LWC or a Flow screen sends to an @AuraEnabled method, with every type nested in them.
+ * Aura fills a custom Apex parameter through property setters and skips plain fields, so these DTOs
+ * get `{ get; set; }` properties (GRP-009: the members card reached Apex as `[{}]`).
+ */
+export function auraInputTypes(set: ContractSet): Set<string> {
+    const found = new Set<string>();
+    const visit = (ref: TypeRef): void => {
+        if (ref.kind === 'list' || ref.kind === 'map') {
+            visit(ref.of);
+        } else if (ref.kind === 'type' && !found.has(ref.name)) {
+            found.add(ref.name);
+            set.types.get(ref.name)?.fields.forEach((field) => visit(field.type));
+        }
+    };
+    for (const contract of set.contracts) {
+        auraOps(contract).forEach((op) => op.inputs.forEach((field) => visit(field.type)));
+    }
+    return found;
+}
+
+function emitDto(def: TypeDef, set: ContractSet, usedBy: string[], auraInput = false): string {
     const lines = [
         ...docComment('', [
             header(def.source),
@@ -229,7 +250,7 @@ function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
         lines.push(
             ...docComment(MEMBER, [describeField(field, set)]),
             `${MEMBER}@AuraEnabled`,
-            `${MEMBER}public ${apexType(field.type)} ${field.name};`
+            `${MEMBER}public ${apexType(field.type)} ${field.name}${auraInput ? ' { get; set; }' : ';'}`
         );
     });
     lines.push('}');
@@ -1743,8 +1764,10 @@ export function emitApex(set: ContractSet): Map<string, string> {
             }
         }
     }
+    const auraInputs = auraInputTypes(set);
     for (const def of [...set.types.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-        add(CORE_DIR, dtoName(def.name), emitDto(def, set, usedBy.get(def.name) ?? []), def.source);
+        const dto = emitDto(def, set, usedBy.get(def.name) ?? [], auraInputs.has(def.name));
+        add(CORE_DIR, dtoName(def.name), dto, def.source);
     }
     for (const contract of set.contracts) {
         for (const provider of contract.providers) {

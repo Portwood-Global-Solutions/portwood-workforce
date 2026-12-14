@@ -11,23 +11,23 @@ public inherited sharing class PW_ReviewDecisionDto {
      * Application ids. At most 200 items.
      */
     @AuraEnabled
-    public List<Id> applicationIds;
+    public List<Id> applicationIds { get; set; }
 
     /**
      * Outcome. One of: Approved, Waitlisted, Declined.
      */
     @AuraEnabled
-    public String outcome;
+    public String outcome { get; set; }
 
     /**
      * Saved as Decision Note. Needed to decline. At most 1000 characters. Optional.
      */
     @AuraEnabled
-    public String note;
+    public String note { get; set; }
 
     /**
      * Merge into contact id. Optional.
      */
     @AuraEnabled
-    public Id mergeIntoContactId;
+    public Id mergeIntoContactId { get; set; }
 }

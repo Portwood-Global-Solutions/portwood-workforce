@@ -122,6 +122,22 @@ describe('c-pw-group-members', () => {
         expect(element.shadowRoot.querySelector('h3')).toBeNull();
     });
 
+    it('sends addMembers exactly { groupId, members: [{ contactId, role }] } and nothing else', async () => {
+        addMembers.mockResolvedValue([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
+        const element = mount();
+        await pick(element, ANA, 'Ana Ruiz');
+        button(element, 'Save 1').click();
+        await settle();
+        expect(addMembers).toHaveBeenCalledTimes(1);
+        const [params] = addMembers.mock.calls[0];
+        // PW_GroupMembersCardTest reads this same shape into PW_MemberInputDto, as Aura does.
+        expect(JSON.stringify(params)).toBe(
+            JSON.stringify({ groupId: GROUP_ID, members: [{ contactId: ANA, role: 'Member' }] })
+        );
+        expect(Object.keys(params.members[0])).toEqual(['contactId', 'role']);
+        expect(typeof params.members[0].contactId).toBe('string');
+    });
+
     it('never lists a person twice', async () => {
         addMembers.mockResolvedValue([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
         const element = mount();
