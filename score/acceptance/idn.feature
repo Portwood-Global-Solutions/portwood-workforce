@@ -791,3 +791,11 @@ Feature: Portal identity
     When two visitors on different networks call the probe through the site
     Then PW_SourceNetwork gives them different keys, each from their own address
     And a visitor who adds an X-Forwarded-For header of their own keeps their own key
+
+  @card:IDN-014 @api @op:PortalIdentity.requestSignIn @op:PortalIdentity.exchangeLink @public @security
+  Scenario: Two Contacts with one email: the link signs in to the one made first
+    Given a volunteer "Ana Ruiz" with email "ana.ruiz@example.org"
+    And a second Contact "Ana R" with email "ANA.RUIZ@example.org", made later and changed after Ana's
+    When Ana asks for a sign-in link for "ana.ruiz@example.org" and trades it for a session
+    Then the session is for Ana's first Contact
+    And the answer to the sign-in request is the same as for any other email

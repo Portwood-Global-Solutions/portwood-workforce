@@ -690,13 +690,28 @@ function testAnnotation(classes: string[]): string {
     return `@IsTest(testFor='${classes.map((name) => `ApexClass:${name}`).join(', ')}')`;
 }
 
+/**
+ * Puts the stubs of the parts a test class calls in the registry with one loop, so the test classes of
+ * a contract (its part tests and its guest test) share no copied block of setOverride lines (CPD).
+ */
+function stubLoop(contract: Contract, parts: readonly { name: string }[]): string[] {
+    const prefix = `PW_${contract.service}`;
+    const names = parts.map((part) => `'${part.name}'`).join(', ');
+    return [
+        `${BODY}for (String part : new List<String>{ ${names} }) {`,
+        `${BODY}${INDENT}PW_ServiceRegistry.setOverride('${prefix}' + part + 'Service', Type.forName('${prefix}' + part + 'ServiceStub').newInstance());`,
+        `${BODY}}`
+    ];
+}
+
 /** The generated classes a contract's staff test exercises. */
 function testPreamble(
     contract: Contract,
     className: string,
     purpose: string,
     targets: string[],
-    extra: string[] = []
+    extra: string[] = [],
+    stubbed: readonly { name: string }[] = contract.parts
 ): string[] {
     return [
         ...docComment('', [header(contract.file), purpose]),
@@ -707,10 +722,7 @@ function testPreamble(
         ...RUNNER,
         '',
         `${MEMBER}private static void useStub() {`,
-        ...contract.parts.map(
-            (part) =>
-                `${BODY}PW_ServiceRegistry.setOverride('${partImplName(contract, part.name)}', new ${partStubName(contract, part.name)}());`
-        ),
+        ...stubLoop(contract, stubbed),
         `${MEMBER}}`
     ];
 }
@@ -761,7 +773,9 @@ function emitStaffTest(contract: Contract, className: string, partNames: readonl
             ...(aura.length > 0 ? [staffControllerName(contract)] : []),
             servicesName(contract),
             ...parts.map((part) => partStubName(contract, part.name))
-        ]
+        ],
+        [],
+        parts
     );
     lines.push(
         ...testMethod(
@@ -1814,6 +1828,11 @@ function emitProviderResolver(contract: Contract, provider: Provider): string {
 /** Tests for the resolver: a test provider wins, and a missing or wrong class throws the labeled error. */
 function emitProviderResolverTest(contract: Contract, provider: Provider): string {
     const fakeMethods = provider.methods.flatMap((method) => [
+        ...docComment(
+            BODY,
+            ['Answers nothing: the resolver tests only check which provider is used.'],
+            [...method.params.map((param) => `@param ${param.name} Not used.`), '@return Nothing (null).']
+        ),
         `${BODY}public ${method.returns.type} ${method.name}(${method.params.map((param) => `${param.type} ${param.name}`).join(', ')}) {`,
         `${BODY}${INDENT}return null;`,
         `${BODY}}`
@@ -1823,11 +1842,13 @@ function emitProviderResolverTest(contract: Contract, provider: Provider): strin
         `${MEMBER}@IsTest`,
         `${MEMBER}static void ${name}() {`,
         `${BODY}${provider.name}s.testClassName = ${className};`,
-        `${BODY}try {`,
-        `${BODY}${INDENT}${provider.name}s.resolve();`,
-        `${BODY}${INDENT}Assert.fail('${why}');`,
-        `${BODY}} catch (PW_Exception error) {`,
-        `${BODY}${INDENT}Assert.areEqual('${provider.error}', error.getLabelKey(), 'The resolver should throw its labeled error');`,
+        `${BODY}System.runAs(runner()) {`,
+        `${BODY}${INDENT}try {`,
+        `${BODY}${INDENT}${INDENT}${provider.name}s.resolve();`,
+        `${BODY}${INDENT}${INDENT}Assert.fail('${why}');`,
+        `${BODY}${INDENT}} catch (PW_Exception error) {`,
+        `${BODY}${INDENT}${INDENT}Assert.areEqual('${provider.error}', error.getLabelKey(), 'The resolver should throw its labeled error');`,
+        `${BODY}${INDENT}}`,
         `${BODY}}`,
         `${MEMBER}}`
     ];
@@ -1839,11 +1860,15 @@ function emitProviderResolverTest(contract: Contract, provider: Provider): strin
         ...fakeMethods,
         `${MEMBER}}`,
         '',
+        ...RUNNER,
+        '',
         `${MEMBER}@IsTest`,
         `${MEMBER}static void testProviderWins() {`,
         `${BODY}FakeProvider fake = new FakeProvider();`,
         `${BODY}${provider.name}s.testProvider = fake;`,
-        `${BODY}Assert.areEqual(fake, ${provider.name}s.resolve(), 'A provider a test puts in place should be used');`,
+        `${BODY}System.runAs(runner()) {`,
+        `${BODY}${INDENT}Assert.areEqual(fake, ${provider.name}s.resolve(), 'A provider a test puts in place should be used');`,
+        `${BODY}}`,
         `${MEMBER}}`,
         ...refuses('blankSettingThrows', "''", 'A blank setting should throw'),
         ...refuses('unknownClassThrows', "'PW_NoSuchProviderClass'", 'A class that does not exist should throw'),

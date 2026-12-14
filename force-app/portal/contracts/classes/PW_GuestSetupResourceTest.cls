@@ -15,9 +15,9 @@ private class PW_GuestSetupResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_SetupWizardService', new PW_SetupWizardServiceStub());
-        PW_ServiceRegistry.setOverride('PW_SetupSettingsService', new PW_SetupSettingsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_SetupDraftsService', new PW_SetupDraftsServiceStub());
+        for (String part : new List<String>{ 'Wizard', 'Settings', 'Drafts' }) {
+            PW_ServiceRegistry.setOverride('PW_Setup' + part + 'Service', Type.forName('PW_Setup' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

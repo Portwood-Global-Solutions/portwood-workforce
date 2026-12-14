@@ -15,8 +15,9 @@ private class PW_GuestMatchingResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_MatchingRankingService', new PW_MatchingRankingServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MatchingSkillsService', new PW_MatchingSkillsServiceStub());
+        for (String part : new List<String>{ 'Ranking', 'Skills' }) {
+            PW_ServiceRegistry.setOverride('PW_Matching' + part + 'Service', Type.forName('PW_Matching' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

@@ -14,9 +14,9 @@ private class PW_PeopleContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_PeopleDirectoryService', new PW_PeopleDirectoryServiceStub());
-        PW_ServiceRegistry.setOverride('PW_PeopleHouseholdsService', new PW_PeopleHouseholdsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_PeopleHouseholdCleanupService', new PW_PeopleHouseholdCleanupServiceStub());
+        for (String part : new List<String>{ 'Directory', 'Households', 'HouseholdCleanup' }) {
+            PW_ServiceRegistry.setOverride('PW_People' + part + 'Service', Type.forName('PW_People' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

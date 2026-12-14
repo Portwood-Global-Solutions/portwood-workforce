@@ -120,38 +120,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <field>PW_Placement__c.PW_Chapter__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_End_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_End_Reason__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_Hours_Per_Week__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_Schedule__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_Supervisor_User__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_Supervisor__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Placement__c.PW_Thanked_On__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <field>PW_Quiz_Question__c.PW_Choices__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -360,10 +328,6 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Group_Member__c</object>
-    </objectPermissions>
-    <objectPermissions>
-        <allowRead>true</allowRead>
-        <object>PW_Placement__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowRead>true</allowRead>

@@ -57,7 +57,9 @@ describe('a join object whose unique pair is a parent and a shared value (A39)',
         const parentsHelper = files.get(ENGINE.replace('Engine.cls', 'Parents.cls')) ?? '';
         assert.match(engine, /public PW_TestDataFactoryEngine byOwnParent\(String field, String builderType\)/);
         assert.equal(
-            engine.match(/PW_TestDataFactoryParents\.makeOwn\(parents, ownParents, records, given\);/g)?.length,
+            engine.match(
+                /PW_TestDataFactoryParents\.makeOwn\(PW_TestDataFactoryParents\.only\(parents, ownParents\), records, given\);/g
+            )?.length,
             2
         );
         assert.match(parentsHelper, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);

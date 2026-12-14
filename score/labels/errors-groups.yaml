@@ -23,6 +23,13 @@ groups.error.tooYoung:
   es_review: true
   description: Someone tried to make an account for a child under 13.
 
+groups.error.birthdateNeeded:
+  customLabel: PW_Error_Grp_Birthdate_Needed
+  en: Add a birthdate for each new person. Portwood needs it to follow the rules for children.
+  es: Agrega la fecha de nacimiento de cada persona nueva. Portwood la necesita para seguir las reglas sobre menores.
+  es_review: true
+  description: A group leader added a new person with no birthdate (A46).
+
 groups.error.noLetterYet:
   customLabel: PW_Error_Grp_No_Letter_Yet
   en: The letter is ready only after the hours are met and approved.

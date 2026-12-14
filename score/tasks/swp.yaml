@@ -566,6 +566,7 @@ cards:
       - SWP-004
       - SWP-006
       - SWP-007
+      - PLT-019
     acceptance:
       feature: score/acceptance/swp.feature
       scenarios: []
@@ -577,6 +578,8 @@ cards:
         - 'SWP-004: tests written apart from the code (SwapAShiftScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-004.spec.ts and tests/regression/api/swp/SWP-004.spec.ts pass every scenario, with no fixme; the article swap-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
         - 'SWP-006: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-006.spec.ts pass every scenario, with no fixme'
         - 'SWP-007: tests written apart from the code (PW_AutoFillJobTest.cls, PW_SwapsCoverageServiceTest.cls); regression scripts tests/regression/api/swp/SWP-007.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): SwapOffer.offeredByName, claimedByName, and shiftName (Swaps.listSwapsForApproval; PW_SwapsSwapsSelector reads them through the offered booking's lookup) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'Scan (A46): PW_SwapsTestSupport (force-app/core/swaps/classes) breaks pmd:ApexUnitTestClassShouldHaveRunRelevantTestsAnnotation. Give its @IsTest annotation testFor naming the Swaps classes it supports, as every other Portwood test class does'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

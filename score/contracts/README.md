@@ -192,9 +192,10 @@ Every entry point hands its inputs to a small inner `Call` class, and `PW_Contra
 1. Write `PW_<Service><Part>Service` in `force-app/core/<folder>/classes/`, `public with sharing`, with a public no-argument constructor that touches no data, implementing `PW_I<Service><Part>Service`.
 2. `PW_ServiceRegistry` finds it by name at run time. Until it exists, the registry hands out the stub, so every generated controller and resource already compiles, deploys, and answers with a labeled "not built yet" error.
 3. Portal operations arrive with a resolved `PW_Identity`. Do their reads and writes in `PW_<Service>System` (`without sharing`, system mode, every query filtered to the identity's Contact or the group, household, or led shifts it may act for), never in the user-mode service class.
-4. Call another service through its parts: `PW_EligibilityServices.checks().checkEligibility(contactIds, shiftIds)`.
-5. Tests can swap any part with `PW_ServiceRegistry.setOverride('PW_<Service><Part>Service', double)`.
-6. Never edit generated files. Change the contract, run the generator, and commit both.
+4. Before an answer shows a lookup's parent fields (a person's, program's, or event's name through `PW_Contact__r.Name` and the like), pass every parent Id to `PW_ReadableRecords.readable(ids)` once and fill those fields only for the Ids it returns; leave the rest blank and keep the row. A user-mode query answers a parent's fields even when the caller cannot open the parent (RT-45). Master-detail parents, objects whose org-wide default is Read, and User lookups need no check. Prove it with the test in `docs/security/templates/rt-lookup-parent-fields.md`.
+5. Call another service through its parts: `PW_EligibilityServices.checks().checkEligibility(contactIds, shiftIds)`.
+6. Tests can swap any part with `PW_ServiceRegistry.setOverride('PW_<Service><Part>Service', double)`.
+7. Never edit generated files. Change the contract, run the generator, and commit both.
 
 ### How a screen plugs in
 

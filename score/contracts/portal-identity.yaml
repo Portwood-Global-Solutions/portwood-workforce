@@ -141,7 +141,9 @@ operations:
       address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and
       one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded
       for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address
-      within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated.
+      within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when several Contacts
+      share an email, the link is for the one made first (CreatedDate, then Id), whoever changed one last
+      (IDN-014).
     callers: [public]
     exposure: [rest]
     inputs:
@@ -269,8 +271,8 @@ operations:
     part: EmailChange
     summary: >-
       Use a link from an email change, with the key from the link's #link= part in the POST body. A key at
-      Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new key
-      goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage
+      Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new
+      key goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage
       Awaiting New verifies: the new email is checked again, the Contact's Email changes, the stage is Done,
       the pending email is cleared, every portal session of the Contact ends (RT-02, through the Contact
       trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests, single use, compared
@@ -304,9 +306,10 @@ operations:
   issueWelcomeLinks:
     part: SignIn
     summary: >-
-      Make one Login Challenge per person, so a welcome email can carry a link that signs them in once.
-      The link works for welcomeLinkDays (default 7). People with no email, or not Active, get no link and
-      are left out of the answer. A39: it is system-only, so it reads Contacts in system mode: Intake's auto-approve calls it as the Automated Process user, who cannot read Contacts in user mode.
+      Make one Login Challenge per person, so a welcome email can carry a link that signs them in once. The
+      link works for welcomeLinkDays (default 7). People with no email, or not Active, get no link and are
+      left out of the answer. A39: it is system-only, so it reads Contacts in system mode: Intake's
+      auto-approve calls it as the Automated Process user, who cannot read Contacts in user mode.
     callers: [system]
     exposure: [internal]
     inputs:
