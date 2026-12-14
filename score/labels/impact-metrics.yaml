@@ -26,10 +26,10 @@ impactMetrics.list.log:
   description: 'Button that opens the Log impact form.'
 
 impactMetrics.list.caption:
-  en: 'Your metrics, by name'
-  es: 'Tus métricas, por nombre'
+  en: 'Your metrics ({count})'
+  es: 'Tus métricas ({count})'
   es_review: true
-  description: 'Caption of the metrics table.'
+  description: 'Caption of the metrics table, with how many metrics there are.'
 
 impactMetrics.list.empty:
   en: 'You count no impact yet. Add a metric to start.'
@@ -125,7 +125,7 @@ impactMetrics.retire.button:
   en: 'Retire {name}'
   es: 'Retirar {name}'
   es_review: true
-  description: 'Button that retires one metric; its entries stay.'
+  description: 'Screen reader name of the Retire button in a row; starts with its visible words.'
 
 impactMetrics.retire.done:
   en: '{name} is retired. Its entries stay in your reports.'
@@ -134,10 +134,10 @@ impactMetrics.retire.done:
   description: 'Toast after a metric is retired.'
 
 impactMetrics.restore.button:
-  en: 'Use {name} again'
-  es: 'Usar {name} de nuevo'
+  en: 'Use again: {name}'
+  es: 'Usar de nuevo: {name}'
   es_review: true
-  description: 'Button that makes a retired metric active again.'
+  description: 'Screen reader name of the Use again button in a row; starts with its visible words.'
 
 impactMetrics.restore.done:
   en: '{name} can be logged again.'
@@ -270,3 +270,45 @@ impactMetrics.log.noMetrics:
   es: 'Agrega una métrica antes de registrar impacto.'
   es_review: true
   description: 'Shown in Log impact when there is no active metric.'
+
+impactMetrics.retire.short:
+  en: 'Retire'
+  es: 'Retirar'
+  es_review: true
+  description: 'Visible words of the row button that retires a metric; its entries stay.'
+
+impactMetrics.restore.short:
+  en: 'Use again'
+  es: 'Usar de nuevo'
+  es_review: true
+  description: 'Visible words of the row button that makes a retired metric active again.'
+
+impactMetrics.how.title:
+  en: 'How impact metrics work'
+  es: 'Cómo funcionan las métricas de impacto'
+  es_review: true
+  description: 'Heading of the short steps under the Impact metrics intro.'
+
+impactMetrics.how.new:
+  en: 'Click New metric and name a thing you count, like meals served.'
+  es: 'Haz clic en Nueva métrica y nombra algo que cuentas, como comidas servidas.'
+  es_review: true
+  description: 'Step 1 of How impact metrics work.'
+
+impactMetrics.how.program:
+  en: 'Pick the program that uses it, or leave it for every program.'
+  es: 'Elige el programa que la usa, o déjala para todos los programas.'
+  es_review: true
+  description: 'Step 2 of How impact metrics work.'
+
+impactMetrics.how.log:
+  en: 'Click Log impact to add what a shift did.'
+  es: 'Haz clic en Registrar impacto para agregar lo que logró un turno.'
+  es_review: true
+  description: 'Step 3 of How impact metrics work.'
+
+impactMetrics.list.emptyAction:
+  en: 'Add your first metric'
+  es: 'Agrega tu primera métrica'
+  es_review: true
+  description: 'Plain button in the empty metrics table; opens the new metric form.'

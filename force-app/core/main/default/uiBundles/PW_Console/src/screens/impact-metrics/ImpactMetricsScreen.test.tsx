@@ -150,6 +150,23 @@ describe('Impact metrics (IMP-003)', () => {
     ).toBeInTheDocument();
   });
 
+  it('opens the new metric form from the empty table', async () => {
+    const user = userEvent.setup();
+    setup({}, []);
+    await screen.findByText(en['impactMetrics.list.empty']);
+    expect(
+      screen.getByText(en['impactMetrics.list.caption'].replace('{count}', '0'))
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: en['impactMetrics.list.emptyAction'] })
+    );
+    expect(
+      await screen.findByRole('dialog', {
+        name: en['impactMetrics.form.title'],
+      })
+    ).toBeInTheDocument();
+  });
+
   it('adds Meals Served for one program through Impact.saveMetric and shows the answer', async () => {
     const user = userEvent.setup();
     const transport = setup({}, []);
@@ -223,9 +240,11 @@ describe('Impact metrics (IMP-003)', () => {
     const transport = setup({}, [used]);
     const row = await screen.findByRole('row', { name: /Pounds Sorted/ });
     expect(within(row).queryByRole('button', { name: /delete/i })).toBeNull();
-    await user.click(
-      within(row).getByRole('button', { name: 'Retire Pounds Sorted' })
-    );
+    const retire = within(row).getByRole('button', {
+      name: 'Retire Pounds Sorted',
+    });
+    expect(retire).toHaveTextContent(en['impactMetrics.retire.short']);
+    await user.click(retire);
     await waitFor(() =>
       expect(calls(transport, 'Impact.saveMetric')).toHaveLength(1)
     );
@@ -252,7 +271,7 @@ describe('Impact metrics (IMP-003)', () => {
     const transport = setup();
     const row = await screen.findByRole('row', { name: /Pounds Sorted/ });
     await user.click(
-      within(row).getByRole('button', { name: 'Use Pounds Sorted again' })
+      within(row).getByRole('button', { name: 'Use again: Pounds Sorted' })
     );
     await waitFor(() =>
       expect(calls(transport, 'Impact.saveMetric')).toHaveLength(1)

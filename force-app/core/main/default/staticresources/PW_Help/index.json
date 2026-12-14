@@ -336,6 +336,56 @@
         }
       ]
     },
+    "choose-what-impact-to-count": {
+      "title": "Choose what impact to count",
+      "audience": "admin",
+      "module": "impact",
+      "cards": [
+        "IMP-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_choose_what_impact_to_count",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Impact metrics",
+          "instruction": "Click Reports, then Impact metrics.",
+          "image": "images/choose-what-impact-to-count/step-01.png",
+          "alt": "Step 1: The Impact metrics page lists what you count, with New metric and Log impact.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 2,
+          "title": "Name a new metric",
+          "instruction": "Click New metric and type its name and unit.",
+          "image": "images/choose-what-impact-to-count/step-02.png",
+          "alt": "Step 2: The New metric box asks for the name and the unit.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 3,
+          "title": "Pick its program",
+          "instruction": "Pick the program that uses it, or leave it blank for every program, and click Save metric.",
+          "image": "images/choose-what-impact-to-count/step-03.png",
+          "alt": "Step 3: The New metric box with the Program field and the Save metric button.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 4,
+          "title": "Log impact from a shift",
+          "instruction": "Click Log impact, pick the metric and the shift, type how many, and click Save.",
+          "image": "images/choose-what-impact-to-count/step-04.png",
+          "alt": "Step 4: The Log impact box asks for the metric, the shift, and how many.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        }
+      ]
+    },
     "create-an-event": {
       "title": "Create an event",
       "audience": "coordinator",
@@ -1084,6 +1134,24 @@
       {
         "slug": "create-an-event",
         "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/impact/metrics": [
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 1
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 2
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 3
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 4
       }
     ],
     "/app/c__PW_Console#/inbox": [

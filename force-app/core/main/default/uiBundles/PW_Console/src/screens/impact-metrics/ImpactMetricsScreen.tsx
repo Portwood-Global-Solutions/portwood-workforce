@@ -3,6 +3,7 @@ import type { ConsoleClient, ImpactMetricView } from '@/api/generated';
 import { useI18n } from '@/i18n';
 import {
   Button,
+  HowItWorks,
   Page,
   StatusBadge,
   Table,
@@ -132,6 +133,11 @@ export function ImpactMetricsScreen({ client }: { client: ConsoleClient }) {
           icon={m.active ? 'stop' : 'retry'}
           label={t(
             m.active
+              ? 'impactMetrics.retire.short'
+              : 'impactMetrics.restore.short'
+          )}
+          aria-label={t(
+            m.active
               ? 'impactMetrics.retire.button'
               : 'impactMetrics.restore.button',
             { name: m.name }
@@ -163,16 +169,35 @@ export function ImpactMetricsScreen({ client }: { client: ConsoleClient }) {
   return (
     <Page
       title={t('impactMetrics.menu.list')}
+      eyebrow={t('console.menu.section.reports')}
+      icon="list"
       intro={t('impactMetrics.list.intro')}
       actions={actions}
     >
+      <HowItWorks
+        title={t('impactMetrics.how.title')}
+        steps={[
+          t('impactMetrics.how.new'),
+          t('impactMetrics.how.program'),
+          t('impactMetrics.how.log'),
+        ]}
+      />
       <Table
-        caption={t('impactMetrics.list.caption')}
+        caption={t('impactMetrics.list.caption', {
+          count: formatNumber(rows.length),
+        })}
         columns={columns}
         rows={shown}
         rowKey={m => m.metricId}
         state={state}
         emptyMessage={t('impactMetrics.list.empty')}
+        emptyAction={
+          <Button
+            icon="add"
+            label={t('impactMetrics.list.emptyAction')}
+            onClick={() => setAdding(true)}
+          />
+        }
         onRetry={retry}
       />
       {pages > 1 && (
