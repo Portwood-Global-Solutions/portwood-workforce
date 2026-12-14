@@ -1636,6 +1636,56 @@ const index = {
         }
       ]
     },
+    "sign-a-waiver": {
+      "title": "Sign a waiver",
+      "audience": "volunteer",
+      "module": "waiver",
+      "cards": [
+        "WVR-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_sign_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open your waivers",
+          "instruction": "Click Waivers at the top of the portal.",
+          "image": "images/sign-a-waiver/step-01.png",
+          "alt": "Step 1: The Waivers page lists the waivers to sign, with the Waivers tab outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 2,
+          "title": "Read the waiver",
+          "instruction": "Click the waiver's name and read it all the way to the end.",
+          "image": "images/sign-a-waiver/step-02.png",
+          "alt": "Step 2: The waiver text shows in a box, with the box outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 3,
+          "title": "Sign it",
+          "instruction": "Check the box to agree, type your full name, and click Sign.",
+          "image": "images/sign-a-waiver/step-03.png",
+          "alt": "Step 3: The agree box is checked and a name is typed, with the Sign button outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 4,
+          "title": "See the waivers you signed",
+          "instruction": "Click Signed and then click Download to get a signed copy.",
+          "image": "images/sign-a-waiver/step-04.png",
+          "alt": "Step 4: The Signed list shows each waiver with the date you signed it, with a Download link outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        }
+      ]
+    },
     "sign-up-for-a-shift": {
       "title": "Sign up for a shift",
       "audience": "volunteer",

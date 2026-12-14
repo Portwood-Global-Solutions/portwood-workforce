@@ -106,6 +106,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |
 | [Set up chapters](set-up-chapters.md) | admin | chapters | 7 |
 | [Set up Portwood](set-up-portwood.md) | admin | setup | 7 |
+| [Sign a waiver](sign-a-waiver.md) | volunteer | waiver | 4 |
 | [Sign up for a shift](sign-up-for-a-shift.md) | volunteer | assignment | 4 |
 | [Start a new program](start-a-new-program.md) | coordinator | scheduling | 4 |
 | [Start your day on the Console Home page](start-your-day-on-the-console-home-page.md) | coordinator | insights | 4 |
