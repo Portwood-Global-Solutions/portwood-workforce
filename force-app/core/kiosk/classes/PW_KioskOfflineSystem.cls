@@ -124,9 +124,11 @@ public without sharing class PW_KioskOfflineSystem {
                     PW_Shift__r.PW_Location__c,
                     PW_Shift__r.PW_Event__c,
                     PW_Shift__r.PW_Start__c,
+                    PW_Shift__r.PW_Role__r.PW_Program__r.PW_Hours_Approval_Mode__c,
                     PW_Check_In_Time__c,
                     PW_Check_Out_Time__c,
                     PW_Hours__c,
+                    PW_Hours_Status__c,
                     PW_Offline_Refs__c
                 FROM PW_Assignment__c
                 WHERE Id IN :assignmentIds

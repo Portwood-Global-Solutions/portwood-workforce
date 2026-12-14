@@ -20,7 +20,6 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
         'NoShow' => 'No Show',
         'Undo' => 'Confirmed'
     };
-    private static final Long MILLIS_PER_HOUR = 3600000L;
 
     /**
      * Today's roster for a shift the signed-in lead leads, with emergency contacts.
@@ -156,31 +155,6 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
         return contact;
     }
 
-    // Check-in sets the check-in time; check-out sets the check-out time and the hours between;
-    // no-show and undo clear both.
-    private static void applyAction(PW_Assignment__c booking, String action, Datetime at) {
-        booking.PW_Status__c = STATUS_AFTER.get(action);
-        if (action == 'CheckIn') {
-            booking.PW_Check_In_Time__c = at;
-            return;
-        }
-        if (action == 'CheckOut') {
-            booking.PW_Check_Out_Time__c = at;
-            booking.PW_Hours__c = hoursBetween(booking.PW_Check_In_Time__c, at);
-            return;
-        }
-        booking.PW_Check_In_Time__c = null;
-        booking.PW_Check_Out_Time__c = null;
-        booking.PW_Hours__c = null;
-    }
-
-    private static Decimal hoursBetween(Datetime checkedIn, Datetime checkedOut) {
-        if (checkedIn == null || checkedOut < checkedIn) {
-            return null;
-        }
-        return (Decimal.valueOf(checkedOut.getTime() - checkedIn.getTime()) / MILLIS_PER_HOUR).setScale(2);
-    }
-
     private static PW_Assignment_Changed__e changeEvent(PW_Assignment__c booking, String before) {
         return new PW_Assignment_Changed__e(
             PW_Record_Id__c = booking.Id,
@@ -254,6 +228,7 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
         final Map<Id, PW_Assignment__c> changed = new Map<Id, PW_Assignment__c>();
         final List<PW_Assignment_Changed__e> events = new List<PW_Assignment_Changed__e>();
         final List<PW_RosterActionResultDto> results = new List<PW_RosterActionResultDto>();
+        PW_HoursRules.HoursByDay hoursByDay;
 
         /**
          * Starts a sync for a kiosk or a lead.
@@ -271,7 +246,9 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
          */
         void load(List<PW_OfflineRosterActionDto> actions) {
             Set<Id> ids = new Set<Id>();
+            Boolean anyCheckOut = false;
             for (PW_OfflineRosterActionDto action : actions) {
+                anyCheckOut = anyCheckOut || action?.action == 'CheckOut';
                 PW_RosterActionResultDto result = new PW_RosterActionResultDto();
                 result.assignmentId = action?.assignmentId;
                 results.add(result);
@@ -280,6 +257,10 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
                 }
             }
             bookings = ids.isEmpty() ? bookings : PW_KioskOfflineSystem.assignmentsForUpdate(ids);
+            hoursByDay = PW_HoursRules.aroundBookings(
+                anyCheckOut ? bookings.values() : new List<PW_Assignment__c>(),
+                AccessLevel.SYSTEM_MODE
+            );
         }
 
         /**
@@ -299,7 +280,7 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
                 : booking.PW_Offline_Refs__c.split(',');
             if (!refs.contains(action.clientRef)) {
                 String before = booking.PW_Status__c;
-                applyAction(booking, action.action, action.at);
+                applyAction(booking, action);
                 refs.add(action.clientRef);
                 booking.PW_Offline_Refs__c = keepLatest(refs);
                 changed.put(booking.Id, booking);
@@ -309,6 +290,38 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
             result.checkedInAt = booking.PW_Check_In_Time__c;
             result.checkedOutAt = booking.PW_Check_Out_Time__c;
             result.hours = booking.PW_Hours__c;
+        }
+
+        // Check-in sets the check-in time; check-out sets the check-out time and the hours between,
+        // cut to what fits in the person's day and then left Pending (PW_HoursRules); no-show and
+        // undo clear both and give back the hours counted.
+        private void applyAction(PW_Assignment__c booking, PW_OfflineRosterActionDto action) {
+            booking.PW_Status__c = STATUS_AFTER.get(action.action);
+            if (action.action == 'CheckIn') {
+                booking.PW_Check_In_Time__c = action.at;
+                return;
+            }
+            hoursByDay.takeBack(booking);
+            booking.PW_Hours__c = null;
+            if (action.action == 'CheckOut') {
+                booking.PW_Check_Out_Time__c = action.at;
+                checkOut(booking);
+                return;
+            }
+            booking.PW_Check_In_Time__c = null;
+            booking.PW_Check_Out_Time__c = null;
+        }
+
+        private void checkOut(PW_Assignment__c booking) {
+            Datetime checkedIn = booking.PW_Check_In_Time__c;
+            if (checkedIn == null || booking.PW_Check_Out_Time__c < checkedIn) {
+                return;
+            }
+            hoursByDay.recordCheckOut(
+                booking,
+                PW_HoursRules.hoursBetween(checkedIn, booking.PW_Check_Out_Time__c),
+                PW_HoursRules.hoursStatus(booking.PW_Shift__r.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c)
+            );
         }
 
         private String refusal(PW_Assignment__c booking, PW_OfflineRosterActionDto action) {
