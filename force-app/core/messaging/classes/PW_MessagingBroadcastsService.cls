@@ -24,7 +24,6 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
     public static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
 
     private static final String BULK_TEMPLATE = 'PW_Bulk_Message';
-    private static final String STATUS_STOPPED = 'Stopped';
     private static final Integer SAMPLE_SIZE = 5;
     private static final Integer DEFAULT_WAIT_MINUTES = 5;
     private static final Integer NAME_MAX_LENGTH = 80;
@@ -72,11 +71,12 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
      * Stops a held Bulk Send and its Messages.
      * @param batchId the Bulk Send
      * @return how many Messages were stopped
-     * @throws PW_Exception PW_Error_Not_Found or PW_Error_Msg_Too_Late_To_Stop
+     * @throws PW_Exception PW_Error_Not_Found, PW_Error_Msg_Too_Late_To_Stop, or PW_Error_Not_Authorized
+     *     when the user may not edit Bulk Sends
      */
     public Integer stopSend(Id batchId) {
         PW_Broadcast__c bulkSend = batchId?.getSObjectType() == PW_Broadcast__c.SObjectType
-            ? new PW_MessagingBroadcastsSelector().selectWithQueued(batchId)
+            ? new PW_MessagingBroadcastsSelector().selectOne(batchId)
             : null;
         if (bulkSend == null) {
             throw new PW_Exception('No such Bulk Send').withLabelKey(LABEL_NOT_FOUND);
@@ -84,13 +84,9 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
         if (bulkSend.PW_Status__c != PW_MessagingBroadcastsSelector.BULK_SCHEDULED) {
             throw new PW_Exception('The Bulk Send is ' + bulkSend.PW_Status__c).withLabelKey(LABEL_TOO_LATE);
         }
-        List<PW_Message__c> held = bulkSend.PW_Messages__r;
-        for (PW_Message__c message : held) {
-            message.PW_Status__c = STATUS_STOPPED;
-        }
-        Database.update(new PW_Broadcast__c(Id = bulkSend.Id, PW_Status__c = STATUS_STOPPED), AccessLevel.USER_MODE);
-        Database.update(held, AccessLevel.USER_MODE);
-        return held.size();
+        // Messages are never shared, so the held ones (which another coordinator may have sent)
+        // are stopped in system mode once the running user may edit Bulk Sends and can see this one.
+        return PW_MessagingBroadcastsSystem.stopHeld(bulkSend.Id);
     }
 
     /**

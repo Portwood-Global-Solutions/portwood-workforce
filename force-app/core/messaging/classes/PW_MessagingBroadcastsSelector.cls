@@ -163,13 +163,13 @@ public inherited sharing class PW_MessagingBroadcastsSelector {
     }
 
     /**
-     * One Bulk Send with its Messages that have not gone out.
+     * One Bulk Send the running user can see (coordinators see every one; others only their own).
      * @param bulkSendId the Bulk Send
      * @return the Bulk Send, or null when the running user cannot see it
      */
-    public PW_Broadcast__c selectWithQueued(Id bulkSendId) {
+    public PW_Broadcast__c selectOne(Id bulkSendId) {
         List<PW_Broadcast__c> found = [
-            SELECT Id, PW_Status__c, (SELECT Id FROM PW_Messages__r WHERE PW_Status__c = :MESSAGE_QUEUED)
+            SELECT Id, PW_Status__c
             FROM PW_Broadcast__c
             WHERE Id = :bulkSendId
             WITH USER_MODE
