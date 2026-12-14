@@ -2,7 +2,7 @@
     testFor='ApexClass:PW_SwapsCoverageService, ApexClass:PW_SwapsCoverageSelector, ApexClass:PW_SwapsCoverageSystem, ApexClass:PW_SwapsCoverageWaves, ApexClass:PW_SwapsCoverageRules'
 )
 private class PW_SwapsCoverageServiceTest {
-    private static Doubles doubles;
+    private static Doubles fakes;
 
     // Stands in for Matching and Messaging, so each test sets the scores and reads the sends.
     private class Doubles implements PW_IMatchingRankingService, PW_IMessagingSendsService {
@@ -100,9 +100,9 @@ private class PW_SwapsCoverageServiceTest {
     }
 
     private static void useDoubles() {
-        doubles = new Doubles();
-        PW_ServiceRegistry.setOverride('PW_MatchingRankingService', doubles);
-        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', doubles);
+        fakes = new Doubles();
+        PW_ServiceRegistry.setOverride('PW_MatchingRankingService', fakes);
+        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', fakes);
     }
 
     private static User coordinator() {
@@ -173,8 +173,8 @@ private class PW_SwapsCoverageServiceTest {
             Contact cara = volunteer('Cara Diaz');
             Contact dev = volunteer('Dev Shah');
             useDoubles();
-            doubles.scores.putAll(new Map<Id, Integer>{ ben.Id => 90, cara.Id => 80, dev.Id => 95 });
-            doubles.blocked.add(dev.Id);
+            fakes.scores.putAll(new Map<Id, Integer>{ ben.Id => 90, cara.Id => 80, dev.Id => 95 });
+            fakes.blocked.add(dev.Id);
 
             Test.startTest();
             PW_CoverageViewDto view = service().requestCoverage(ask(shift.Id, 2));
@@ -192,11 +192,11 @@ private class PW_SwapsCoverageServiceTest {
             Assert.areEqual(2, saved.PW_Spots_Needed__c, 'Two spots');
             Assert.areEqual(1, saved.PW_Waves_Sent__c, 'One wave');
             Assert.isNotNull(saved.PW_Last_Wave_At__c, 'Last wave at now');
-            Assert.areEqual(new Set<Id>{ ben.Id, cara.Id }, doubles.recipients(), 'Ben and Cara, not Dev');
-            Assert.areEqual(3, doubles.scoredPool.size(), 'The four people on the shift are not scored');
-            Assert.areEqual(PW_SwapsCoverageWaves.TEMPLATE, doubles.sent[0].templateKey, 'Cover needed email');
-            Assert.areEqual(saved.Id, doubles.sent[0].relatedRecordId, 'Tied to the request');
-            Assert.areEqual('Saturday Food Sort', doubles.sent[0].mergeValues.get('shiftName'), 'Names the shift');
+            Assert.areEqual(new Set<Id>{ ben.Id, cara.Id }, fakes.recipients(), 'Ben and Cara, not Dev');
+            Assert.areEqual(3, fakes.scoredPool.size(), 'The four people on the shift are not scored');
+            Assert.areEqual(PW_SwapsCoverageWaves.TEMPLATE, fakes.sent[0].templateKey, 'Cover needed email');
+            Assert.areEqual(saved.Id, fakes.sent[0].relatedRecordId, 'Tied to the request');
+            Assert.areEqual('Saturday Food Sort', fakes.sent[0].mergeValues.get('shiftName'), 'Names the shift');
             Assert.areEqual(2, view.spotsNeeded, 'spotsNeeded 2');
             Assert.areEqual(0, view.spotsFilled, 'spotsFilled 0');
             Assert.areEqual(1, view.wavesSent, 'wavesSent 1');
@@ -220,7 +220,7 @@ private class PW_SwapsCoverageServiceTest {
             gone.reason = 'staff';
             Assert.areEqual('PW_Error_Not_Found', refusal(null, gone), 'A deleted shift is not found');
             Assert.areEqual(0, requestCount(), 'No Coverage Request');
-            Assert.isTrue(doubles.sent.isEmpty(), 'No email');
+            Assert.isTrue(fakes.sent.isEmpty(), 'No email');
         }
     }
 
@@ -235,7 +235,7 @@ private class PW_SwapsCoverageServiceTest {
             PW_CoverageRequestInputDto request = ask(shift.Id, 2);
             request.reason = 'staff';
             Assert.areEqual('PW_Error_Not_Authorized', refusal(null, request), 'Refused');
-            Assert.isTrue(doubles.sent.isEmpty(), 'No email');
+            Assert.isTrue(fakes.sent.isEmpty(), 'No email');
         }
         Assert.areEqual(0, requestCount(), 'No Coverage Request');
     }
@@ -252,7 +252,7 @@ private class PW_SwapsCoverageServiceTest {
         }
         System.runAs(nobody()) {
             useDoubles();
-            doubles.scores.put(ben.Id, 99);
+            fakes.scores.put(ben.Id, 99);
             PW_CoverageRequestInputDto request = ask(shift.Id, 1);
             request.reason = 'One person cancelled';
             Test.startTest();
@@ -261,8 +261,8 @@ private class PW_SwapsCoverageServiceTest {
             Assert.isTrue(Limits.getQueries() <= 11, 'Within 11 queries');
             Test.stopTest();
             Assert.areEqual('Open', view.status, 'status Open');
-            Assert.isTrue(doubles.recipients().contains(ben.Id), 'Ben gets the cover email');
-            Assert.isFalse(doubles.recipients().contains(lee.Id), 'Not the lead, who is not on the shift but asked');
+            Assert.isTrue(fakes.recipients().contains(ben.Id), 'Ben gets the cover email');
+            Assert.isFalse(fakes.recipients().contains(lee.Id), 'Not the lead, who is not on the shift but asked');
         }
         PW_Coverage_Request__c saved = [
             SELECT PW_Requested_By__c, PW_Spots_Needed__c
@@ -288,7 +288,7 @@ private class PW_SwapsCoverageServiceTest {
             PW_Identity leeAsLead = new PW_Identity(lee.Id, PW_Identity.MODE_LEAD, null);
             Assert.areEqual('PW_Error_Hrs_Not_Your_Shift', refusal(leeAsLead, ask(pantry.Id, 1)), 'Not Lee shift');
             Assert.areEqual('PW_Error_Validation', refusal(leeAsLead, ask(pantry.Id, 0)), 'Zero spots');
-            Assert.isTrue(doubles.sent.isEmpty(), 'No email');
+            Assert.isTrue(fakes.sent.isEmpty(), 'No email');
         }
         Assert.areEqual(0, requestCount(), 'No Coverage Request');
     }
@@ -391,8 +391,8 @@ private class PW_SwapsCoverageServiceTest {
             Assert.isTrue(Limits.getCpuTime() <= 5000, 'Within 5000 ms of CPU');
             Test.stopTest();
             Assert.areEqual(1, view.wavesSent, 'Waves Sent 1');
-            Assert.areEqual(PW_SwapsCoverageSelector.MAX_POOL, doubles.scoredPool.size(), '200 people scored');
-            Assert.areEqual(10, doubles.sent.size(), 'One round of People per Coverage Round');
+            Assert.areEqual(PW_SwapsCoverageSelector.MAX_POOL, fakes.scoredPool.size(), '200 people scored');
+            Assert.areEqual(10, fakes.sent.size(), 'One round of People per Coverage Round');
         }
     }
 

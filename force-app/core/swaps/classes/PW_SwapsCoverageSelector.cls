@@ -32,7 +32,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
      */
     public virtual PW_Shift__c selectShift(Id shiftId) {
         List<PW_Shift__c> rows = Database.queryWithBinds(
-            SHIFT,
+            SHIFT_SOQL,
             new Map<String, Object>{ 'shiftId' => shiftId },
             mode()
         );

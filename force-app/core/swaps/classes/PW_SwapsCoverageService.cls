@@ -5,7 +5,7 @@
  * PW_SwapsCoverageSystem, only for a shift the lead leads.
  */
 public with sharing class PW_SwapsCoverageService implements PW_ISwapsCoverageService {
-    private static final Set<String> STATUSES = new Set<String>{ 'Open', 'Filled', 'Cancelled', 'Expired' };
+    private static final Set<String> KNOWN_STATUSES = new Set<String>{ 'Open', 'Filled', 'Cancelled', 'Expired' };
 
     /**
      * Staff flag a gap; the first wave goes to the best-fit eligible volunteers.
@@ -51,9 +51,9 @@ public with sharing class PW_SwapsCoverageService implements PW_ISwapsCoverageSe
      */
     public List<PW_CoverageViewDto> listCoverage(PW_CoverageFilterDto filter) {
         List<String> statuses = filter?.statuses == null || filter.statuses.isEmpty()
-            ? new List<String>(STATUSES)
+            ? new List<String>(KNOWN_STATUSES)
             : filter.statuses;
-        if (!STATUSES.containsAll(statuses)) {
+        if (!KNOWN_STATUSES.containsAll(statuses)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown status');
         }
         List<Datetime> window = PW_SwapsCoverageRules.window(filter?.range);
