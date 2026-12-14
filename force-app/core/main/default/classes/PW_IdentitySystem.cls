@@ -254,8 +254,10 @@ public without sharing class PW_IdentitySystem {
     }
 
     /**
-     * Finds the Contact for each email address. When several Contacts share an address, the most
-     * recently changed one wins.
+     * Finds the Contact for each email address. When several Contacts share an address, the one
+     * made first wins (CreatedDate, then Id), the order intake uses to link an application to an
+     * email. Editing a Contact never changes the answer, so whoever makes or edits a later Contact
+     * with the same address cannot take over the first one's sign-in (red team RT-39).
      * @param normalizedEmails lowercase, trimmed addresses
      * @return Contact Id by normalized address; addresses with no Contact are absent
      */
@@ -266,7 +268,7 @@ public without sharing class PW_IdentitySystem {
             FROM Contact
             WHERE Email IN :normalizedEmails
             WITH SYSTEM_MODE
-            ORDER BY LastModifiedDate DESC, Id DESC
+            ORDER BY CreatedDate ASC, Id ASC
             LIMIT :MAX_ROWS
         ]) {
             String key = PW_Digest.normalizeEmail(person.Email);
