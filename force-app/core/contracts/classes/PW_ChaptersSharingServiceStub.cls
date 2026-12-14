@@ -11,7 +11,9 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Not built yet: keep each chapter's public group membership in step with its Chapter
      * Coordinator and its Chapter Staff, and the all-staff group's membership in step with the
      * org-wide staff permission set groups. The all-staff part runs while the chapters feature is
-     * off too.
+     * off too. A29: while the chapters feature is off it does only the all-staff part, leaves the
+     * chapter groups alone, and answers the count; it never answers PW_Error_Feature_Off, because
+     * its callers are the nightly job and the Chapter Staff trigger.
      * @param chapterIds Chapter ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -39,12 +41,24 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Accounts only). A volunteer with no Account is never shared, because Salesforce takes the
      * share and gives no access; People.assignHouseholds gives them an Account first. Manual shares
      * go when a record changes owner, and the nightly job writes them again. Takes Programs,
-     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks, and
-     * Expense Claims (the last two take the chapter of their Person); answers the number of shares
-     * written or removed. Besides ContactShare and AccountShare it writes the share objects
-     * PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
-     * PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the
-     * contract rules do not take __Share names under objects).
+     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks,
+     * Expense Claims (these two take the chapter of their Person), and Impact Metrics (A20; the
+     * chapter of their Program, or all staff when they have none), so any coordinator can log
+     * entries on a metric someone else made; answers the number of shares written or removed.
+     * Besides ContactShare and AccountShare it writes the share objects PW_Program__Share,
+     * PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share, PW_Team_Day_Request__Share,
+     * PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the
+     * contract rules do not take __Share names under objects). A23: it also takes every other
+     * record staff change through Portwood, by the chapter of: their Person (Volunteer Screening,
+     * Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Volunteer
+     * Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan,
+     * through its Role when it has no Program; Survey Response, else its Person; Shift Swap,
+     * through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter
+     * (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template,
+     * Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are
+     * never shared, and neither are Data Requests, Bulk Sends, or Kiosk Devices, whose operations
+     * take a checked system path (see the plan's A23 audit). Pass one object type per call when you
+     * can; the triggers and the nightly job do.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -53,12 +67,22 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
     }
 
     /**
-     * Not built yet: share the given records soon instead of at the nightly run: queue one
-     * PW_ChapterSharingQueue run per transaction that calls shareChapterRecords for them, so a
-     * Program, Time Entry, Application, Placement, Team Day Request, Background Check, or Expense
-     * Claim that was just made or moved to another chapter reaches its chapter group or
-     * PW_All_Staff in seconds. Services that make or move those records call it after their DML.
-     * Answers how many records were queued.
+     * Not built yet: share the given records soon instead of at the nightly run: queue a
+     * PW_ChapterSharingQueue run that calls shareChapterRecords for them, so a Program, Time Entry,
+     * Application, Placement, Team Day Request, Background Check, Expense Claim, or Impact Metric
+     * that was just made or moved to another chapter reaches its chapter group or PW_All_Staff in
+     * seconds. Services that make or move those records call it after their DML. Answers how many
+     * records were queued. A23: one-line after insert and after update triggers on each shared
+     * object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is
+     * queued whoever saved it, portal and imports included. A25: a Queueable keeps the state it had
+     * when it was enqueued, so a later call cannot add Ids to a run already queued (the CHP-005
+     * deploy test lost them). Each call enqueues its own run for its records while
+     * Limits.getQueueableJobs() is below Limits.getLimitQueueableJobs(), so the second 200-row
+     * chunk of an import or a big save is shared in seconds too. Only when none is left does it
+     * queue nothing, answer 0, and leave the records to the nightly run. It checks first, because a
+     * LimitException cannot be caught. Inside a Queueable only one more job can be enqueued, so a
+     * chain hands the remaining Ids on: a Queueable that got 0 passes those Ids to its next link
+     * instead of dropping them.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

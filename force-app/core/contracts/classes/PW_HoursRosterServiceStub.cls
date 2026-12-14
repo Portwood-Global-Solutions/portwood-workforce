@@ -9,7 +9,11 @@
 public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRosterService {
     /**
      * Not built yet: staff check people in, out, or mark no-shows on a roster. A no-show hands the
-     * spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit.
+     * spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit,
+     * at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past
+     * dailyHoursLimit for the person on that day, counting the hours already there, the Assignment
+     * is still Completed, with Hours capped at what fits and Hours Status Pending for approval
+     * (PW_HoursRules, HRS-015).
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,8 +23,12 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: a shift lead checks people in, out, or marks no-shows on a shift they lead. An
-     * assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session
-     * without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized.
+     * assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers
+     * PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers
+     * PW_Error_Not_Authorized (A21). A29: a CheckOut is never refused for the daily limit (D15):
+     * past dailyHoursLimit for the person on that day, counting the hours already there, the
+     * Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for
+     * approval (PW_HoursRules, HRS-015).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -31,7 +39,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: staff add a walk-in to a shift; an existing Contact is matched by email or
-     * name and phone.
+     * name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL
+     * and 2 DML, counted here (A21).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -40,7 +49,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
     }
 
     /**
-     * Not built yet: a shift lead adds a walk-in to a shift they lead.
+     * Not built yet: a shift lead adds a walk-in to a shift they lead. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -51,7 +61,11 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: staff close out a shift - who came, who left early, no-shows - and queue
-     * PW_Thank_You emails to the people who came.
+     * PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's
+     * Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. A29: a person
+     * still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that
+     * day, Hours is capped at what fits and Hours Status is Pending for approval (D15;
+     * PW_HoursRules, HRS-015).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -61,7 +75,11 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: a shift lead closes out a shift they lead, queueing PW_Thank_You emails to the
-     * people who came.
+     * people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the
+     * site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). A29: a
+     * person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit
+     * on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15;
+     * PW_HoursRules, HRS-015).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented

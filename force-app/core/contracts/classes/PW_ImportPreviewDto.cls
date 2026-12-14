@@ -4,7 +4,7 @@
  *
  * What the import will do, before it runs.
  *
- * Used by Import.stageFile, Import.saveMapping, Import.stageV4sMigration.
+ * Used by Import.stageFile, Import.saveMapping, Import.openStagedBatch, Import.stageV4sMigration.
  */
 public inherited sharing class PW_ImportPreviewDto {
     /**

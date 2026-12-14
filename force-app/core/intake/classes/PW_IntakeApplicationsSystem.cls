@@ -1,0 +1,79 @@
+/**
+ * Intake application reads and writes that cannot run as the user.
+ *
+ * Why system mode and without sharing: the public Apply page runs as the portal guest user, who
+ * holds no object permissions by design, yet must read the published form, look for the Contact the
+ * applicant already is, and save the application. And Matched an Existing Person and Possible
+ * Duplicate are set only by Portwood code: no permission set may edit them, so even a staff paper
+ * application saves its application row here. Only PW_IntakeApplicationsService and
+ * PW_IntakeApplicationsSubmission call this class. The public path reads only the active form at
+ * one web address and Contacts with the applicant's own email, phone, or last name, and it answers
+ * with the same SubmitResult whatever it found, so nothing read here reaches the caller.
+ */
+public without sharing class PW_IntakeApplicationsSystem {
+    /**
+     * The form at a web address, with its questions in order.
+     * @param slug the web address
+     * @return the form, or null when no form uses the address
+     */
+    public static PW_Intake_Form__c formBySlug(String slug) {
+        List<PW_Intake_Form__c> forms = Database.queryWithBinds(
+            PW_IntakeApplicationsSelector.FORM_QUERY,
+            new Map<String, Object>{ 'slug' => slug },
+            AccessLevel.SYSTEM_MODE
+        );
+        return forms.isEmpty() ? null : forms[0];
+    }
+
+    /**
+     * Contacts that may be the applicant, whoever may see them.
+     * @param person the applicant's name, email, and phone
+     * @return the Contacts, oldest first
+     */
+    public static List<Contact> candidatesFor(Contact person) {
+        return Database.queryWithBinds(
+            PW_IntakeApplicationsSelector.CANDIDATE_QUERY,
+            PW_IntakeApplicationsSelector.candidateBinds(new List<Contact>{ person }),
+            AccessLevel.SYSTEM_MODE
+        );
+    }
+
+    /**
+     * Saves a public application and everything with it.
+     * @param submission the checked and linked submission
+     * @return the application's Id
+     */
+    public static Id savePublic(PW_IntakeApplicationsSubmission submission) {
+        return submission.save(new SystemWriter(), 'Portal');
+    }
+
+    /**
+     * Inserts one application with its system-set flags.
+     * @param application the new application
+     */
+    public static void insertApplication(PW_Application__c application) {
+        Database.insert(application, AccessLevel.SYSTEM_MODE);
+    }
+
+    /**
+     * Saves a public application's records in system mode: the guest has no object access.
+     */
+    private without sharing class SystemWriter implements PW_IntakeApplicationsSubmission.Writer {
+        /**
+         * Inserts records in system mode.
+         * @param records the records
+         */
+        public void insertAll(List<SObject> records) {
+            Database.insert(records, AccessLevel.SYSTEM_MODE);
+        }
+
+        /**
+         * Reads file versions in system mode.
+         * @param versionIds the versions
+         * @return the versions
+         */
+        public List<ContentVersion> versions(Set<Id> versionIds) {
+            return [SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id IN :versionIds WITH SYSTEM_MODE];
+        }
+    }
+}

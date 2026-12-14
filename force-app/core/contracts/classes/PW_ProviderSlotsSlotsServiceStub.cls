@@ -26,7 +26,10 @@ public inherited sharing class PW_ProviderSlotsSlotsServiceStub implements PW_IP
     }
 
     /**
-     * Not built yet: send a test request through a slot and report whether a result came back.
+     * Not built yet: send a test request through a slot and report whether a result came back. A32
+     * (RT-29): admins only (the caller must hold PW_Manage_Setup, checked first, with no query);
+     * anyone else gets PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action
+     * Test (1 DML) and publishes nothing itself; publishProviderRequests sends it.
      * @param slot Slot. One of: Background Check, Payment, Donation, Stipend.
      * @return never returns; throws PW_Error_Not_Implemented
      */
