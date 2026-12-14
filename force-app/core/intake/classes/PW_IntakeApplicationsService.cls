@@ -6,7 +6,7 @@
  * fields are checked, Applications per Email per Day and Public Forms per Hour (One Address) are
  * counted through PW_RateLimiter (digests only), and the form, the matching Contacts, and the save
  * go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
- * A41 (RT-30): the public form links by email only, saves a new Contact past the org's Alert
+ * A41 (RT-30): both paths link by email only. The public form saves a new Contact past the org's Alert
  * duplicate rules, and answers the usual thank-you when the save fails for any other reason, after
  * rolling back and logging the form and the status code only, so the answer never differs by what
  * the org holds.
@@ -69,7 +69,7 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
         application.checkAnswers(form);
         Savepoint beforeSave = Database.setSavepoint();
         try {
-            application.linkByEmail(PW_IntakeApplicationsSystem.candidatesFor(application.person()));
+            application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.SYSTEM_MODE);
             PW_IntakeApplicationsSystem.savePublic(application);
         } catch (PW_Exception refusal) {
             throw refusal;

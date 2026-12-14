@@ -8,8 +8,8 @@
  * Auto-Approve checked, never a Do Not Place person, and records no reviewer. Only
  * PW_IntakeAutoApproveService calls it.
  *
- * A41: an application flagged Possible Duplicate stays Submitted for a coordinator and sends
- * nothing; it answers a failure with no key.
+ * A41: an application flagged Possible Duplicate stays Submitted for a coordinator, sends
+ * nothing, and answers PW_Error_Int_Possible_Duplicate.
  *
  * A39: while Sender Address (PW_Sender_Email__c) is blank it approves nothing, because mail from
  * the Automated Process user's own address may not arrive; each application answers
@@ -21,6 +21,8 @@ public without sharing class PW_IntakeAutoApproveSystem {
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
     /** The answer for an application on a form without Auto-Approve. */
     public static final String NOT_AUTO_APPROVE = 'PW_Error_Int_Not_Auto_Approve';
+    /** The answer for an application flagged Possible Duplicate (A41, A44). */
+    public static final String POSSIBLE_DUPLICATE = 'PW_Error_Int_Possible_Duplicate';
     /** The answer while Sender Address is blank. */
     public static final String NO_SENDER = 'PW_Error_Int_No_Sender';
     /** Where the missing Sender Address is logged. */
@@ -118,10 +120,10 @@ public without sharing class PW_IntakeAutoApproveSystem {
         if (application.PW_Intake_Form__r?.PW_Auto_Approve__c != true) {
             return NOT_AUTO_APPROVE;
         }
-        // A41 (RT-30): a possible duplicate waits for a coordinator with no key, so no welcome
-        // email goes to a Contact a duplicate rule chose.
+        // A41 (RT-30): a possible duplicate waits for a coordinator, so no welcome email goes to a
+        // Contact a duplicate rule chose.
         if (application.PW_Possible_Duplicate__c) {
-            return '';
+            return POSSIBLE_DUPLICATE;
         }
         return hasSender
             ? PW_IntakeApplicationsDecisionChecks.refusalFor(application, PW_IntakeApplicationsFollowUp.APPROVED)

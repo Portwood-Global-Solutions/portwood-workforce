@@ -2,8 +2,8 @@
  * How Intake decides that an applicant is a Contact already in the org, and which other Contacts
  * may be the same person. Works on records already read; it runs no query.
  *
- * Linking: the oldest Contact with the same email, else (paper applications only) the oldest with
- * the same first name, last name, and phone; the public form links by email only (A41). Possible duplicates: every other Contact with the same email, phone, or full
+ * Linking: the oldest Contact with the same email, and nothing else (A41): the same name and phone
+ * only make a possible duplicate, so no one can attach an application to someone else's Contact. Possible duplicates: every other Contact with the same email, phone, or full
  * name, scored email 60, phone 30, name 20 (at most 100), highest first. matchReason is the
  * strongest reason as a key the screens translate: email, phone, or name. Phones compare by their
  * digits, so 555-0100 and (555) 0100 are the same.
@@ -23,31 +23,7 @@ public inherited sharing class PW_IntakeApplicationsMatches {
     private static final Integer MIN_PHONE_DIGITS = 7;
 
     /**
-     * The existing Contact an applicant is, if any.
-     * @param applicant the applicant's name, email, and phone
-     * @param candidates Contacts read for the applicant, oldest first
-     * @return the Contact with the same email, else the same name and phone, else null
-     */
-    public static Contact existingFor(Contact applicant, List<Contact> candidates) {
-        Contact byNameAndPhone = null;
-        for (Contact candidate : candidates) {
-            if (same(applicant.Email, candidate.Email)) {
-                return candidate;
-            }
-            if (
-                byNameAndPhone == null &&
-                sameName(applicant, candidate) &&
-                samePhone(applicant.Phone, candidate.Phone)
-            ) {
-                byNameAndPhone = candidate;
-            }
-        }
-        return byNameAndPhone;
-    }
-
-    /**
-     * The existing Contact with the applicant's email, if any; the public form links by email only
-     * (A41), and the same name and phone only flag a possible duplicate.
+     * The existing Contact with the applicant's email, if any.
      * @param applicant the applicant's name, email, and phone
      * @param candidates Contacts read for the applicant, the email match first
      * @return the oldest Contact with the same email, else null

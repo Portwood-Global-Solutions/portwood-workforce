@@ -77,7 +77,11 @@ private class PW_IntakeDuplicateRulesTest {
         Assert.areEqual(older.PW_Volunteer_Status__c, after.PW_Volunteer_Status__c, 'Her status too');
         Assert.areEqual(3, [SELECT COUNT() FROM Contact], 'No new Contact');
         Assert.isFalse(results[0].success, 'Auto-approve leaves it');
-        Assert.isNull(results[0].errorKey, 'For a coordinator, with no key');
+        Assert.areEqual(
+            PW_IntakeAutoApproveSystem.POSSIBLE_DUPLICATE,
+            results[0].errorKey,
+            'For a coordinator, as a possible duplicate'
+        );
         Assert.areEqual(
             'Submitted',
             [SELECT PW_Status__c FROM PW_Application__c WHERE Id = :application.Id].PW_Status__c,

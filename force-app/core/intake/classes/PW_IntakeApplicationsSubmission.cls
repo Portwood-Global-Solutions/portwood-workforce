@@ -108,32 +108,15 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     }
 
     /**
-     * Links as a paper application does: by email, else by name and phone, and finds possible
-     * duplicates.
+     * Links the application to the existing Contact with the same email, or a new one, and finds
+     * possible duplicates. A41: the same name and phone only flag Possible Duplicate, on the public
+     * form and on paper, so no one can attach an application to someone else's Contact.
      * @param candidates Contacts read for this person, the email match first, then oldest first
      * @param mode USER_MODE to fill only Contact fields the running user may create
      */
     public void link(List<Contact> candidates, AccessLevel mode) {
         Contact sent = person();
-        linkTo(PW_IntakeApplicationsMatches.existingFor(sent, candidates), sent, candidates, mode);
-    }
-
-    /**
-     * Links as the public form does (A41): only the same email links; the same name and phone only
-     * flag Possible Duplicate, so no one can attach an application to someone else's Contact.
-     * @param candidates Contacts read for this person, the email match first, then oldest first
-     */
-    public void linkByEmail(List<Contact> candidates) {
-        Contact sent = person();
-        linkTo(
-            PW_IntakeApplicationsMatches.existingByEmail(sent, candidates),
-            sent,
-            candidates,
-            AccessLevel.SYSTEM_MODE
-        );
-    }
-
-    private void linkTo(Contact existing, Contact sent, List<Contact> candidates, AccessLevel mode) {
+        Contact existing = PW_IntakeApplicationsMatches.existingByEmail(sent, candidates);
         ruleMatched = false;
         matchedExisting = PW_IntakeApplicationsMatches.matchedByEmail(sent, existing);
         applicant = existing == null ? newContact(sent, new PW_IntakeApplicationsAnswers(mode)) : existing;
