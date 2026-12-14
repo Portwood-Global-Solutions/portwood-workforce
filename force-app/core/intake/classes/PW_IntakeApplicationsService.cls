@@ -86,7 +86,14 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
         }
         application.checkAnswers(form);
         application.link(selector.candidatesFor(new List<Contact>{ application.person() }), AccessLevel.USER_MODE);
-        return getApplicationDetail(application.save(new PW_IntakeApplicationsSubmission.UserWriter(), 'Console'));
+        PW_ApplicationDetailDto detail = getApplicationDetail(
+            application.save(new PW_IntakeApplicationsSubmission.UserWriter(), 'Console')
+        );
+        // Staff see the duplicates found from what was typed in, such as a phone not saved on an
+        // existing Contact.
+        detail.duplicates = application.duplicates;
+        detail.summary.possibleDuplicates = application.duplicates.size();
+        return detail;
     }
 
     /**
@@ -96,9 +103,8 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
      * @return one row per application
      */
     public List<PW_ApplicationSummaryDto> listReviewQueue(PW_ReviewQueueFilterDto filter) {
-        Set<String> statuses = filter?.statuses == null || filter.statuses.isEmpty()
-            ? WAITING
-            : new Set<String>(filter.statuses);
+        List<String> asked = filter == null ? null : filter.statuses;
+        Set<String> statuses = asked == null || asked.isEmpty() ? WAITING : new Set<String>(asked);
         if (!STATUSES.containsAll(statuses)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown application status');
         }

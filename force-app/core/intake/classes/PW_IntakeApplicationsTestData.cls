@@ -15,6 +15,9 @@ public class PW_IntakeApplicationsTestData {
     /** The Multi-Select question. */
     public static final String DAYS = 'Days you can come';
     private static final String PROFILE = 'Minimum Access - Salesforce';
+    // Question Ids as last read, so submissions can be built inside System.runAs, where a user
+    // with no Intake access cannot read the questions.
+    private static Map<String, Id> lastQuestions = new Map<String, Id>();
 
     /**
      * A user with no Portwood access, like the portal guest or Una Unlisted.
@@ -58,6 +61,7 @@ public class PW_IntakeApplicationsTestData {
                     question(form.Id, 3, DAYS + '|Multi-Select|false')
                 }
             );
+        questions();
         return form;
     }
 
@@ -83,7 +87,7 @@ public class PW_IntakeApplicationsTestData {
     }
 
     /**
-     * Every question's Id by its text.
+     * Every question's Id by its text; also kept for submission.
      * @return the Ids
      */
     public static Map<String, Id> questions() {
@@ -96,6 +100,7 @@ public class PW_IntakeApplicationsTestData {
         ]) {
             idByText.put(row.PW_Question_Text__c, row.Id);
         }
+        lastQuestions = idByText;
         return idByText;
     }
 
@@ -114,13 +119,13 @@ public class PW_IntakeApplicationsTestData {
 
     /**
      * A submission to the form with every required answer and a Multi-Select answer, started two
-     * minutes ago.
+     * minutes ago. Uses the questions as last read by volunteerWithUs or questions.
      * @param fullName first and last name, split at the first space
      * @param email the email
      * @return the submission
      */
     public static PW_ApplicationSubmissionDto submission(String fullName, String email) {
-        Map<String, Id> ids = questions();
+        Map<String, Id> ids = lastQuestions;
         PW_ApplicationSubmissionDto submission = new PW_ApplicationSubmissionDto();
         submission.formSlug = SLUG;
         submission.firstName = fullName.substringBefore(' ');

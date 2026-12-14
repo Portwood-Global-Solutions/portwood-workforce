@@ -216,15 +216,15 @@ private class PW_IntakeApplicationsViewsTest {
     @IsTest
     static void theDetailOfSomethingThatIsNotAnApplicationIsNotFound() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        Contact ava = PW_IntakeApplicationsTestData.person('Ava Reed', 'ava.reed@example.org', null);
+        PW_Application__c app = PW_IntakeApplicationsTestData.applications(
+            form.Id,
+            new List<Id>{ ava.Id },
+            'Submitted'
+        )[0];
+        delete app;
         List<String> keys = new List<String>();
         System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
-            Contact ava = PW_IntakeApplicationsTestData.person('Ava Reed', 'ava.reed@example.org', null);
-            PW_Application__c app = PW_IntakeApplicationsTestData.applications(
-                form.Id,
-                new List<Id>{ ava.Id },
-                'Submitted'
-            )[0];
-            delete app;
             for (Id applicationId : new List<Id>{ app.Id, ava.Id, null }) {
                 try {
                     new PW_IntakeApplicationsService().getApplicationDetail(applicationId);

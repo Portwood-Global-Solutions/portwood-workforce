@@ -124,31 +124,48 @@ private class PW_IntakeApplicationsServiceTest {
 
     @IsTest
     static void aMappingOutsideTheListChangesNothing() {
-        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
-        PW_TestDataFactoryIntake.formQuestion()
-            .insertRows(
-                new List<Map<Schema.SObjectField, Object>>{
-                    PW_IntakeApplicationsTestData.question(form.Id, 4, 'Owner|Text|false|OwnerId'),
-                    PW_IntakeApplicationsTestData.question(form.Id, 5, 'Status|Text|false|PW_Volunteer_Status__c')
+        // A31 makes Maps To Contact Field a restricted picklist, so a row mapped to OwnerId can no
+        // longer be saved; the form is read back as it would be if one had been stored before.
+        Id formId = PW_IntakeApplicationsTestData.volunteerWithUs().Id;
+        Id ownerQuestion = PW_IntakeApplicationsTestData.questions().get(PW_IntakeApplicationsTestData.WHY);
+        Map<String, Object> stored = new Map<String, Object>{
+            'attributes' => new Map<String, Object>{ 'type' => 'PW_Intake_Form__c' },
+            'Id' => formId,
+            'PW_Active__c' => true,
+            'PW_Questions__r' => new Map<String, Object>{
+                'totalSize' => 2,
+                'done' => true,
+                'records' => new List<Object>{
+                    new Map<String, Object>{
+                        'attributes' => new Map<String, Object>{ 'type' => 'PW_Form_Question__c' },
+                        'Id' => ownerQuestion,
+                        'PW_Question_Text__c' => 'Owner',
+                        'PW_Answer_Type__c' => 'Text',
+                        'PW_Required__c' => false,
+                        'PW_Maps_To_Field__c' => 'OwnerId'
+                    },
+                    new Map<String, Object>{
+                        'attributes' => new Map<String, Object>{ 'type' => 'PW_Form_Question__c' },
+                        'Id' => PW_IntakeApplicationsTestData.questions().get(PW_IntakeApplicationsTestData.DAYS),
+                        'PW_Question_Text__c' => 'Status',
+                        'PW_Answer_Type__c' => 'Text',
+                        'PW_Required__c' => false,
+                        'PW_Maps_To_Field__c' => 'PW_Volunteer_Status__c'
+                    }
                 }
-            );
-        Map<String, Id> ids = PW_IntakeApplicationsTestData.questions();
+            }
+        };
+        PW_Intake_Form__c form = (PW_Intake_Form__c) JSON.deserialize(JSON.serialize(stored), PW_Intake_Form__c.class);
         PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission('Dee Moss', 'dee@example.org');
-        sent.answers.add(PW_IntakeApplicationsTestData.answer(ids.get('Owner'), UserInfo.getUserId()));
-        sent.answers.add(PW_IntakeApplicationsTestData.answer(ids.get('Status'), 'Active'));
-        User visitor = PW_IntakeApplicationsTestData.guest();
-        System.runAs(visitor) {
-            new PW_IntakeApplicationsService().submitApplication(sent);
+        sent.answers[0].value = UserInfo.getUserId();
+        sent.answers[1].value = 'Active';
+        PW_IntakeApplicationsSubmission submission = new PW_IntakeApplicationsSubmission(sent);
+        System.runAs(PW_IntakeApplicationsTestData.guest()) {
+            submission.checkAnswers(form);
+            submission.link(new List<Contact>(), AccessLevel.SYSTEM_MODE);
         }
-        Contact dee = [SELECT OwnerId, PW_Volunteer_Status__c FROM Contact WHERE LastName = 'Moss'];
-        Assert.areNotEqual(UserInfo.getUserId(), dee.OwnerId, 'An OwnerId mapping is not applied');
-        Assert.areEqual('Applicant', dee.PW_Volunteer_Status__c, 'Only listed fields are filled');
-        Assert.areEqual(
-            UserInfo.getUserId(),
-            [SELECT PW_Answer_Text__c FROM PW_Application_Answer__c WHERE PW_Question_Text__c = 'Owner']
-            .PW_Answer_Text__c,
-            'The answer is still saved'
-        );
+        Assert.isNull(submission.applicant.OwnerId, 'An OwnerId mapping is not applied');
+        Assert.areEqual('Applicant', submission.applicant.PW_Volunteer_Status__c, 'Only listed fields are filled');
         Assert.isFalse(PW_IntakeContactFields.allows('OwnerId'), 'Not on the list');
         Assert.isFalse(PW_IntakeContactFields.allows('birthdate'), 'Spelled exactly');
         Assert.isTrue(PW_IntakeContactFields.allows('Birthdate'), 'On the list');
@@ -182,6 +199,7 @@ private class PW_IntakeApplicationsServiceTest {
     @IsTest
     static void fieldsThatDoNotFitAreRefused() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_IntakeApplicationsService.settings.PW_Applications_Per_Day__c = 100;
         PW_Intake_Form__c other = PW_TestDataFactoryIntake.intakeForm().put('PW_Url_Slug__c', 'other-form').insertOne();
         PW_Form_Question__c elsewhere = PW_TestDataFactoryIntake.formQuestion()
             .put('PW_Intake_Form__c', other.Id)
