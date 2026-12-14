@@ -63,4 +63,11 @@ export interface HelpAdapter {
   resourceUrl(resource: string, path: string): string;
   /** Where a step link goes: a Console route, an org page, or an outside site. */
   link(link: string): ResolvedHelpLink;
+  /**
+   * The app's own page for one article (such as /help/<slug>), when the app
+   * has help routes. Without one, the panel links to the static resource page.
+   */
+  articlePath?(slug: string): string;
+  /** The app's own list of every article (such as /help). */
+  indexPath?(): string;
 }

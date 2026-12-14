@@ -23,11 +23,22 @@ export interface TokenFile {
         theme?: Record<string, TokenValue>;
         dxp?: Record<string, string>;
     };
+    themes?: Record<string, ThemeSpec>;
     [group: string]: unknown;
 }
 
+/**
+ * A look the Console can try on one screen (`<html data-pw-theme="name">`):
+ * new values for existing tokens, keyed by token path. Values may refer to
+ * other tokens in braces. Every contrast pair must still pass under it.
+ */
+export interface ThemeSpec {
+    $description?: string;
+    tokens: Record<string, TokenValue>;
+}
+
 /** Top-level keys in tokens.json that are not themselves tokens. */
-export const NON_TOKEN_KEYS = new Set(['$description', 'contrast', 'slds', 'portal']);
+export const NON_TOKEN_KEYS = new Set(['$description', 'contrast', 'slds', 'portal', 'themes']);
 
 const REF = /\{([a-z0-9.-]+)\}/gi;
 
@@ -198,6 +209,33 @@ export function renderPortalThemeJson(tokens: TokenFile): string {
     return `${JSON.stringify(doc, null, 2)}\n`;
 }
 
+/** The token map with a theme's values laid over the defaults. */
+export function themedTokenMap(tokens: TokenFile, name: string): Map<string, TokenValue> {
+    const theme = tokens.themes?.[name];
+    if (!theme) throw new Error(`Unknown theme ${name}.`);
+    const map = tokenMap(tokens);
+    for (const [path, value] of Object.entries(theme.tokens ?? {})) {
+        if (!map.has(path)) throw new Error(`Theme ${name} sets ${path}, which is not a token.`);
+        map.set(path, value);
+    }
+    return map;
+}
+
+/** themes.css for the Console: each theme's values under `:root[data-pw-theme='<name>']`. */
+export function renderThemesCss(tokens: TokenFile): string {
+    const known = new Set(flattenTokens(tokens).map(([path]) => path));
+    const blocks = Object.entries(tokens.themes ?? {}).map(([name, theme]) => {
+        if (!/^[a-z][a-z0-9-]*$/.test(name))
+            throw new Error(`Theme name ${name} must be lowercase words joined by dashes.`);
+        themedTokenMap(tokens, name);
+        const lines = Object.entries(theme.tokens ?? {}).map(
+            ([path, value]) => `${cssVarName(path)}: ${toCssValue(value, known)};`
+        );
+        return cssBlock(`:root[data-pw-theme='${name}']`, lines);
+    });
+    return `${header('Console themes. A screen turns one on by setting data-pw-theme on the html element.')}${blocks.join('\n')}`;
+}
+
 type Renderer = (tokens: TokenFile) => string;
 
 export interface OutputSpec {
@@ -215,6 +253,7 @@ export const PORTAL_BUNDLE_META = 'force-app/portal/main/default/uiBundles/PW_Po
 /** Every output file, keyed by repo-relative path. */
 export const OUTPUTS: Record<string, OutputSpec> = {
     'force-app/core/main/default/uiBundles/PW_Console/src/styles/tokens.css': { render: renderTokensCss },
+    'force-app/core/main/default/uiBundles/PW_Console/src/styles/themes.css': { render: renderThemesCss },
     'force-app/portal/main/default/uiBundles/PW_Portal/src/styles/tokens.css': {
         render: renderTokensCss,
         requires: PORTAL_BUNDLE_META
