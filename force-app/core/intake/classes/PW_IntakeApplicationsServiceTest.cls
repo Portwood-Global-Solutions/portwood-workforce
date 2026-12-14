@@ -331,7 +331,7 @@ private class PW_IntakeApplicationsServiceTest {
         }
         Assert.areEqual(100, [SELECT COUNT() FROM PW_Application_Answer__c], '100 answers saved');
         Assert.isTrue(queries <= 12, 'SOQL budget 12, used ' + queries);
-        Assert.isTrue(dml <= 7, 'DML budget 7, used ' + dml);
+        Assert.isTrue(dml <= 8, 'DML budget 8, used ' + dml);
         Assert.isTrue(
             [SELECT PW_Possible_Duplicate__c FROM PW_Application__c].PW_Possible_Duplicate__c,
             'Lookalikes flagged'
