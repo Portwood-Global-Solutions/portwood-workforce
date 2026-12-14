@@ -639,6 +639,65 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 200
+  - id: PLT-015
+    title: 'Keep shift leads off Placements and event staff off Team Day Requests (A42)'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A42, while the maintainer decides between the wide and the narrow option (A40 All Staff audit). PLT-002 gave Placement and Team Day Request the All Staff sharing reason, and a share never gives more than a persona's object access. So shift leads (Read on Placement, no View All) would read every Placement with no chapter, and every Placement while Chapters is off; event staff (Read/Edit on Team Day Request) would read and edit every request; and a chapter's group does the same inside its chapter. The model now gives shift leads nothing on Placement and event staff nothing on Team Day Request. No Portwood screen needs either grant: the Placements and Groups services serve admins, coordinators, and Chapter Coordinators only. Placements are not on shifts and events name no staff, so neither persona has an own row to keep, and no Apex share or scoped query is built; if the maintainer wants a Placement's Staff Supervisor or an event's staff to see theirs, a later card adds one. (1) Deploy the regenerated permission sets with force-app/core: PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin_Coord_Chapter_Portal, PW_Grants_Admin_Coord_Event_Chapter, PW_Grants_Admin_Coord_Event_Chapter_Portal, and PW_Grants_Admin_Coord_Lead_Chapter_Portal. They are generator output, so this card changes none; a fault goes back to the model. (2) Write PW_StaffReachTest: shift leads, event staff, and a coordinator from the factory (PSGs PW_Shift_Lead, PW_Event_Staff, PW_Coordinator), added to PW_All_Staff and to a chapter's group, with the records shared through the factory engine's saveRows as PW_StaffSharingTest does (reasons PW_All_Staff__c and PW_Chapter_Member__c). Prove in user mode that neither share shows these rows to these personas, and that the coordinator still reads and edits them. (3) Fix the Chapter sharing paragraph of score/model/README.md, which says shift leads and event staff see everything through View All: say that shift leads have no Placement access and event staff no Team Day Request access (A42), and that every other staff persona that can read a shared Private object already has View All on it, which tools/generators/model/staff-reach.test.ts checks. If the maintainer picks the wide option, revert the two A42 lines in score/model/scheduling.yaml and score/model/partners.yaml, regenerate, and drop the NO_REACH pairs from staff-reach.test.ts and these tests."
+    score_slices:
+      - score/model/scheduling.yaml#PW_Placement__c
+      - score/model/partners.yaml#PW_Team_Day_Request__c
+    implements: []
+    consumes: []
+    follows:
+      - PLT-002
+      - CHP-008
+      - PPL-003
+      - SET-007
+    files:
+      - score/model/README.md
+    test_files:
+      - force-app/core/main/default/classes/PW_StaffReachTest.cls
+      - tests/regression/api/plt/PLT-015.spec.ts
+    read_only:
+      - force-app/core/main/default/permissionsets/
+      - force-app/core/main/default/permissionsetgroups/
+      - score/model/scheduling.yaml
+      - score/model/partners.yaml
+      - tools/generators/model/staff-reach.test.ts
+      - force-app/core/main/default/classes/PW_StaffSharingTest.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_TestDataFactoryEngine.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-002
+      - CHP-008
+      - PPL-003
+      - SET-007
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - "A shift lead cannot read another lead's Placement"
+        - "Event staff cannot read or edit another event's Team Day Request"
+    test_plan:
+      unit:
+        - 'PW_StaffReachTest: with Chapters off and a Placement shared Read/Edit with PW_All_Staff, a shift lead in the group finds 0 Placements in user mode and cannot open it by Id; a coordinator in the group reads and edits it'
+        - 'PW_StaffReachTest: with a Team Day Request shared with a chapter group holding an event staff member, and with PW_All_Staff, that member finds 0 requests in user mode and a user-mode update is refused; a coordinator reads and edits it'
+        - 'npm run test:model passes, staff-reach.test.ts included'
+      bulk:
+        - '200 Placements and 200 Team Day Requests shared with both groups: the shift lead and the event staff member each find 0 in one user-mode query'
+      negative:
+        - 'a Placement whose Staff Supervisor is the shift lead stays hidden from them too: A42 leaves no own row (README says so)'
+        - "a coordinator, an admin, and a Chapter Coordinator in the record's chapter keep their access: their tests in PW_StaffSharingTest and the CHP sharing tests still pass"
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 160
+
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -667,6 +726,7 @@ cards:
       - PLT-011
       - PLT-012
       - PLT-013
+      - PLT-015
     files: []
     test_files: []
     read_only:
@@ -684,6 +744,7 @@ cards:
       - PLT-011
       - PLT-012
       - PLT-013
+      - PLT-015
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -703,6 +764,7 @@ cards:
         - 'PLT-011: tests written apart from the code (PW_PortalAddressTest.cls); regression scripts tests/regression/api/plt/PLT-011.spec.ts pass every scenario, with no fixme'
         - 'PLT-012: regression scripts tests/regression/api/plt/PLT-012.spec.ts pass every scenario, with no fixme'
         - 'PLT-013: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-013.spec.ts pass every scenario, with no fixme'
+        - 'PLT-015: tests written apart from the code (PW_StaffReachTest.cls); regression scripts tests/regression/api/plt/PLT-015.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -711,13 +773,13 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200
   - id: PLT-014
     title: "Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows"
     section: catchup
     effort: high
     user_facing: false
-    goal: "A36: Aura fills a custom Apex parameter only through property setters, and the contracts generator wrote every DTO with plain fields, so each DTO an LWC or Flow screen sends reached Apex empty (the GRP-009 builder found it). The generator now writes { get; set; } on those DTOs and the types nested in them, and writes PW_AuraInputDtosTest, which sets and reads every property; tools/generators/contracts/contracts.test.ts fails if one of them lacks setters. Ten DTOs changed: PW_AssignRequestDto, PW_CancelRequestDto, PW_ChapterAssignmentDto, PW_CheckReviewDto, PW_DateRangeDto, PW_IncidentUpdateDto, PW_MemberInputDto, PW_ReviewDecisionDto, PW_StaffNoteInputDto, and PW_TagRequestDto. Deploy them and the test to the preview org, then check each screen that sends one. PW_DateRangeDto feeds Groups.getPartnerReport on the Account card, which is broken in the org until this lands. All the files are generator output, so this card changes none; a fault goes back to the generator. A39: the factory's Chapter Staff builder saved every record under one shared Chapter with the running user as Staff Member, so a second record repeated the pair and the Chapter Staff rule refused it (This person is already on this chapter's staff), failing PW_TestDataFactoryTest.programsBuildersSaveRecords and every deploy that names it. The model generator now gives a join object whose unique pair is a parent and a shared value its own parent per record (byOwnParent; tools/generators/model/factory.test.ts). Deploy the regenerated PW_TestDataFactoryEngine and PW_TestDataFactoryPrograms with force-app/core and run PW_TestDataFactoryTest."
+    goal: "A36: Aura fills a custom Apex parameter only through property setters, and the contracts generator wrote every DTO with plain fields, so each DTO an LWC or Flow screen sends reached Apex empty (the GRP-009 builder found it). The generator now writes { get; set; } on those DTOs and the types nested in them, and writes PW_AuraInputDtosTest, which sets and reads every property; tools/generators/contracts/contracts.test.ts fails if one of them lacks setters. Ten DTOs changed: PW_AssignRequestDto, PW_CancelRequestDto, PW_ChapterAssignmentDto, PW_CheckReviewDto, PW_DateRangeDto, PW_IncidentUpdateDto, PW_MemberInputDto, PW_ReviewDecisionDto, PW_StaffNoteInputDto, and PW_TagRequestDto. Deploy them and the test to the preview org, then check each screen that sends one. PW_DateRangeDto feeds Groups.getPartnerReport on the Account card, which is broken in the org until this lands. All the files are generator output, so this card changes none; a fault goes back to the generator. A39: the factory's Chapter Staff builder saved every record under one shared Chapter with the running user as Staff Member, so a second record repeated the pair and the Chapter Staff rule refused it (This person is already on this chapter's staff), failing PW_TestDataFactoryTest.programsBuildersSaveRecords and every deploy that names it. The model generator now gives a join object whose unique pair is a parent and a shared value its own parent per record (byOwnParent; tools/generators/model/factory.test.ts). Deploy the regenerated PW_TestDataFactoryEngine and PW_TestDataFactoryPrograms with force-app/core and run PW_TestDataFactoryTest. A40: since PRV-015's guard went live, every test that built a Background Check past Consent Needed through the factory failed with Only Portwood can change this. The model generator now reads the guards: entries of score/contracts, and once the guard class (PW_ProviderSlotsGuard) is in the repository, the builders for Background Check and Expense Claim turn it on around their inserts and off in a finally block (PW_TestDataFactoryEngine.Guard, byGuard; tools/generators/model/factory.test.ts). Before the class is there, the factory does not name it, so it compiles in an org without PRV-015. After PRV-015 merges into m1/integration, run npm run generate there and deploy the regenerated PW_TestDataFactoryEngine and PW_TestDataFactoryProviderSlots with PW_ProviderSlotsGuard; then run PW_TestDataFactoryTest and SCR-001's PW_ScreeningPipelineServiceTest."
     score_slices:
       - score/contracts/groups.yaml#getPartnerReport
       - score/contracts/groups.yaml#addMembers
@@ -730,7 +792,8 @@ cards:
       - force-app/core/contracts/classes/
       - tools/generators/contracts/
       - score/acceptance/plt.feature
-    depends_on: []
+    depends_on:
+      - PRV-015
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -741,6 +804,7 @@ cards:
         - 'the Account card partner report (Groups.getPartnerReport) answers for the dates picked, and the group members card (GRP-009) saves its picks'
         - 'the other screens that send these DTOs reach Apex with their values: run the regression scripts that exist for ASG-006, ASG-008, CHP-004, INC-006, INT-006, PRV-009, and RET-004'
         - 'PW_TestDataFactoryEngine and PW_TestDataFactoryPrograms deploy, and PW_TestDataFactoryTest passes in the preview org, programsBuildersSaveRecords included (A39)'
+        - 'with PRV-015 merged, the regenerated factory saves a Background Check at Requested or Clear through insertRows, and PW_ScreeningPipelineServiceTest passes in the preview org (A40)'
       bulk: []
       negative:
         - 'a DTO an LWC sends that lost its setters fails npm run test:contracts before it reaches an org'

@@ -2247,7 +2247,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Line at the top of the members card.</shortDescription>
-        <value>Pick a person and their part, press Add to list, then Save.</value>
+        <value>Pick a person and their part, press Add to list, then Save. Use Take out to remove someone.</value>
     </labels>
     <labels>
         <fullName>PW_Group_Members_Loading</fullName>

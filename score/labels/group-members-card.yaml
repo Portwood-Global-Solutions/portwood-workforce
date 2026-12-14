@@ -10,8 +10,8 @@ groupMembersCard.title:
 
 groupMembersCard.intro:
   customLabel: PW_Group_Members_Intro
-  en: 'Pick a person and their part, press Add to list, then Save.'
-  es: 'Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar.'
+  en: 'Pick a person and their part, press Add to list, then Save. Use Take out to remove someone.'
+  es: 'Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar. Usa Sacar para quitar a alguien.'
   es_review: true
   description: 'Line at the top of the members card.'
 
