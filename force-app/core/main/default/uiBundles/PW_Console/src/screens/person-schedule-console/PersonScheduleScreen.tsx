@@ -189,6 +189,9 @@ export function PersonScheduleScreen({
             label={t('personSchedule.totals.noShows')}
             value={i18n.formatNumber(totals.noShows)}
           />
+          <p className="pw-muted pw-schedule__note">
+            {t('personSchedule.totals.note')}
+          </p>
         </section>
       )}
       <div
