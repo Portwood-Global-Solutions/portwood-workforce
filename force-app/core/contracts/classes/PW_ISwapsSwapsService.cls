@@ -58,9 +58,10 @@ public interface PW_ISwapsSwapsService {
     PW_SwapOfferDto withdrawMyOffer(PW_Identity identity, Id swapId);
 
     /**
-     * Claimed swaps waiting for a coordinator.
+     * Claimed swaps waiting for a coordinator. A55: the budget counts the RT-45 readability check,
+     * 1 SOQL per parent type (Contact, PW_Shift__c).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU.
      * @return one entry per item: a shift someone is giving away.
      */
     List<PW_SwapOfferDto> listSwapsForApproval();

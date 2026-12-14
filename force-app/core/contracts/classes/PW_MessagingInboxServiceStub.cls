@@ -13,7 +13,8 @@ public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessa
      * Message reads every thread. A caller who may edit Messages but has no View All (a Chapter
      * Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's),
      * whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone
-     * else gets only the threads they wrote in.
+     * else gets only the threads they wrote in. A55: the budget counts the RT-45 readability check,
+     * 1 SOQL per parent type (Contact).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -31,7 +32,8 @@ public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessa
      * thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound
      * Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read,
      * because Messages are never shared and a coordinator cannot edit an Inbound Message they do
-     * not own.
+     * not own. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      * @param reply Reply.
      * @return never returns; throws PW_Error_Not_Implemented
      */

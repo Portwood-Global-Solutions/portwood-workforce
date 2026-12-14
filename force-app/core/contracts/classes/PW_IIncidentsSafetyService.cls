@@ -15,9 +15,10 @@ public interface PW_IIncidentsSafetyService {
      * may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write
      * the private details but cannot read them back. A23: Location is filled from the Shift's
      * Location, else the Event's, else the draft's locationId. Its budget counts
-     * notifySafetyContacts, which it calls.
+     * notifySafetyContacts, which it calls. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff. Budget: 10 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 13 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      * @param draft Draft.
      * @return an incident for staff and the safety officer. The private details (what happened,
@@ -42,9 +43,10 @@ public interface PW_IIncidentsSafetyService {
 
     /**
      * Incidents for staff and the safety officer; others see the ones they reported, without
-     * private details.
+     * private details. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param filter Filter.
      * @return one entry per item: an incident for staff and the safety officer. The private details
      *     (what happened, what was done, medical care, follow-up notes, outcome) are filled only for a
@@ -56,9 +58,10 @@ public interface PW_IIncidentsSafetyService {
      * The safety officer records follow-up and moves an incident toward closed. A23: it first
      * checks the caller may edit Incidents (a describe check: safety officers and admins), then
      * reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows
-     * up incidents others reported; no Modify All and no sharing.
+     * up incidents others reported; no Modify All and no sharing. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 5 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome.
      * @param followUp Follow up.
      * @return an incident for staff and the safety officer. The private details (what happened,

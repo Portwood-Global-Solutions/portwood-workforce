@@ -22,17 +22,19 @@ public interface PW_IScreeningPipelineService {
 
     /**
      * Every screening plan with its program or role and how many people are in progress (plan list,
-     * board picker, role pages). Inactive plans come last.
+     * board picker, role pages). Inactive plans come last. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (PW_Program__c, PW_Role__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 800 ms CPU.
      * @return one entry per item: a plan in the list of plans.
      */
     List<PW_ScreeningPlanViewDto> listPlans();
 
     /**
-     * The Screening Board for one plan, volunteers grouped by step.
+     * The Screening Board for one plan, volunteers grouped by step. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Not_Found.
      * @param planId Plan id.
      * @return one entry per item: one column of the Screening Board.
      */
@@ -64,9 +66,10 @@ public interface PW_IScreeningPipelineService {
      * PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from
      * PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after
      * the decisions are saved; decideSteps' budget covers its own reads, clearance, and course
-     * enrollments.
+     * enrollments. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 6 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 7 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      * @param decision Decision.
      * @return one entry per item: one volunteer on one step of the board.
@@ -76,9 +79,10 @@ public interface PW_IScreeningPipelineService {
     /**
      * Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves
      * Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and
-     * moves it to In Progress.
+     * moves it to In Progress. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      * @param request Request.
      * @return one volunteer on one step of the board.

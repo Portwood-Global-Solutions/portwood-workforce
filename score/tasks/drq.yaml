@@ -91,7 +91,7 @@ cards:
         - 'downloadMyData: Everything Portwood holds about the signed-in volunteer, as JSON in the answer;
           budget 12 SOQL, 2 DML, 5000 ms CPU, 6000 KB heap'
         - downloadMyData leaves out every digest, session, and staff-only field, and stores no ContentVersion
-        - 'listDataRequests: Data requests for an admin; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'listDataRequests: Data requests for an admin; budget 2 SOQL, 0 DML, 300 ms CPU'
         - 'decideDataRequests: Approve or decline data requests; approved deletions anonymize the person;
           budget 9 SOQL, 7 DML, 6000 ms CPU'
         - decideDataRequests sends PW_Data_Ready, PW_Data_Corrected, or PW_Data_Request_Declined, and no email
@@ -460,7 +460,7 @@ cards:
         - 'DRQ-003: tests written apart from the code (DataRequestsScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-003.spec.ts and tests/regression/api/drq/DRQ-003.spec.ts pass every scenario, with no fixme; the article handle-a-data-request with a screenshot of every step'
         - 'DRQ-004: tests written apart from the code (MyDataScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-004.spec.ts and tests/regression/api/drq/DRQ-004.spec.ts pass every scenario, with no fixme; the article get-or-delete-your-data with a screenshot of every step; a red team pass over its guest and public paths'
         - 'DRQ-006: tests written apart from the code (PW_DataRequestsAnonymizeSystemTest.cls); regression scripts tests/regression/api/drq/DRQ-006.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): DataRequestView.contactName (DataRequests.listDataRequests; PW_DataRequestsRequestsSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): DataRequestView.contactName (DataRequests.listDataRequests; PW_DataRequestsRequestsSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - 'A50: move PW_RetentionPurgeJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:

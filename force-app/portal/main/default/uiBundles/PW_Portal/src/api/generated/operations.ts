@@ -314,12 +314,12 @@ export type OperationMap = {
     input: { preferences: T.NotificationPreferences; };
     output: T.NotificationPreferences;
   };
-  /** Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be shown again. */
+  /** Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedPath null, because the key is never stored and so cannot be shown again. */
   'Messaging.getMyCalendarFeed': {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once (renderCalendarFeed answers 404 for it). A53: feedUrl starts with PW_PortalAddress.baseUrl (2 SOQL, read once a transaction), so the budget is 1 SOQL plus those 2, as Screening counts it. */
+  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and feedPath. The old link stops at once (renderCalendarFeed answers 404 for it). A57: feedPath is /services/apexrest/portwood/v1/calendar/<key>.ics, and the portal page puts the site's address and API path in front of it, so this operation reads no PW_PortalAddress.baseUrl and its budget is 1 SOQL again (A53's 2 more are gone). */
   'Messaging.newMyCalendarFeed': {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
@@ -404,7 +404,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: string;
   };
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. A58: the receipt belongs to the site's default owner once it is saved, so the guest cannot read it back or rename it. The claim number is read first, the receipt is inserted with its final title, and its ContentDocumentId comes from ContentDocumentLink on the claim: 5 SOQL. */
   'ProviderSlots.submitMyExpenseClaim': {
     input: { claim: T.ExpenseClaimInput; };
     output: T.ExpenseClaimView;

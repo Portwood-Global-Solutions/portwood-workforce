@@ -11,7 +11,8 @@ public inherited sharing class PW_ImpactReportServiceStub implements PW_IImpactR
      * Not built yet: the funder impact report for a period, programs, or a grant. A27: hours,
      * valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the
      * report's range and programs, so the report counts hours the way the rest of Portwood does, at
-     * the same SOQL count whatever the number of people.
+     * the same SOQL count whatever the number of people. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (PW_Program__c, Contact).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */

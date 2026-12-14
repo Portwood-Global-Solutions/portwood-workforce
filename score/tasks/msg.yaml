@@ -150,7 +150,7 @@ cards:
         - Messaging inbox refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'listThreads: Conversations for the Messages screen; budget 3 SOQL, 0 DML, 1500 ms CPU'
+        - 'listThreads: Conversations for the Messages screen; budget 4 SOQL, 0 DML, 1500 ms CPU'
         - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 4
           SOQL, 2 DML, 800 ms CPU'
         - "listMyMessages: The signed-in volunteer's conversation with the org; budget 1 SOQL, 0 DML, 300 ms
@@ -199,7 +199,7 @@ cards:
       key, which could not be revoked. newMyCalendarFeed makes the key from Crypto.generateAesKey(256)
       (32 random bytes, base64url with no padding: 43 characters), stores only its SHA-256 in Calendar
       Feed Digest and today in Calendar Feed Made On (PW_Calendar_Feed_Made_On__c, new, apexOnly), and
-      answers the URL once; getMyCalendarFeed only reads (feedOn, the stored createdOn, feedUrl null);
+      answers the link once (A57: as feedPath, /services/apexrest/portwood/v1/calendar/<key>.ics, never a whole address, since the site serves Apex REST only under its API path, which Apex cannot read); getMyCalendarFeed only reads (feedOn, the stored createdOn, feedPath null);
       turnOffMyCalendarFeed clears both fields. renderCalendarFeed checks the key's shape (43 base64url
       characters after .ics is removed) before any Contact query, answers one 404 for a bad shape, an
       unknown digest, and an Inactive or Do Not Place volunteer, counts every 404 toward feed:miss:ip (20
@@ -259,6 +259,7 @@ cards:
         - A volunteer turns on a private calendar link and sees it only once
         - A new calendar link stops the old one
         - Turning off the calendar link stops it
+        - The calendar link answers only through the site's API path
         - Confirm, cancel, or unsubscribe from a single-use link in an email
         - The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key
         - 'Apply one click is refused: This link was already used or has expired'
@@ -275,7 +276,7 @@ cards:
         - "saveMyPreferences: Save the signed-in volunteer's notification preferences; budget 1 SOQL, 1 DML,
           300 ms CPU"
         - 'getMyCalendarFeed (A47): reads only; budget 1 SOQL, 0 DML, 200 ms CPU'
-        - "newMyCalendarFeed (A47): two calls make two different 43-character keys, store only their SHA-256, and the first stops; budget 3 SOQL (1 plus PW_PortalAddress.baseUrl's 2, A53), 1 DML, 300 ms CPU"
+        - 'newMyCalendarFeed (A47): two calls make two different 43-character keys, store only their SHA-256, and the first stops; budget 1 SOQL (A57: feedPath needs no PW_PortalAddress.baseUrl), 1 DML, 300 ms CPU'
         - 'turnOffMyCalendarFeed (A47): clears the digest and date; a second call saves nothing; budget 1 SOQL, 1 DML, 200 ms CPU'
         - 'applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 4
           DML, 1000 ms CPU'
@@ -283,6 +284,7 @@ cards:
           feed key; budget 4 SOQL, 1 DML, 1500 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'newMyCalendarFeed answers feedPath /services/apexrest/portwood/v1/calendar/<43 base64url>.ics and leaves feedUrl null; nothing in the calendar feed code calls PW_PortalAddress (A57)'
       bulk:
         - getMyPreferences with 200 related records in the org stays within its budget
       negative:
@@ -809,6 +811,7 @@ cards:
           label in place of both links
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - "its tests run as a factory user who holds PW_Admin (PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne()), never as the org's own user (new User(Id = UserInfo.getUserId())): the reads are in user mode, and a package version build or a customer's own test run may have no user who holds PW_Admin (A54)"
       bulk:
         - PW_ReminderJob over 200 bookings in one batch mints 200 secrets and stays within the budget of
           sendReminders
@@ -1162,7 +1165,7 @@ cards:
         - 'MSG-013: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsHiddenLinksTest.cls); regression scripts tests/regression/api/msg/MSG-013.spec.ts pass every scenario, with no fixme; a red team pass that no path but PortalIdentity sends urgent mail'
         - 'MSG-014: tests written apart from the code (PW_EmailOutletTest.cls, PW_ScratchMailboxTest.cls); regression scripts tests/regression/api/msg/MSG-014.spec.ts pass every scenario, with no fixme'
         - 'MSG-015: tests written apart from the code (PW_EmailOutletSenderTest.cls, PW_HeldSendJobFailureTest.cls); regression scripts tests/regression/api/msg/MSG-015.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): ThreadView.contactName and MessageView.contactName (Messaging.listThreads, replyToVolunteer; PW_MessagingInboxSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): ThreadView.contactName and MessageView.contactName (Messaging.listThreads, replyToVolunteer; PW_MessagingInboxSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - 'A50: move PW_HeldSendJob and PW_ReminderJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): each implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:

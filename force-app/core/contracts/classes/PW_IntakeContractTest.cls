@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub, ApexClass:PW_IntakeAutoApproveServiceStub')
+@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub, ApexClass:PW_IntakeAutoApproveServiceStub, ApexClass:PW_IntakeLostServiceStub')
 private class PW_IntakeContractTest {
 
     private static User runner() {
@@ -14,7 +14,7 @@ private class PW_IntakeContractTest {
     }
 
     private static void useStub() {
-        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove' }) {
+        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove', 'Lost' }) {
             PW_ServiceRegistry.setOverride('PW_Intake' + part + 'Service', Type.forName('PW_Intake' + part + 'ServiceStub').newInstance());
         }
     }
@@ -25,6 +25,7 @@ private class PW_IntakeContractTest {
             Assert.isInstanceOfType(PW_IntakeServices.forms(), PW_IIntakeFormsService.class, 'The registry should hand out the Forms part');
             Assert.isInstanceOfType(PW_IntakeServices.applications(), PW_IIntakeApplicationsService.class, 'The registry should hand out the Applications part');
             Assert.isInstanceOfType(PW_IntakeServices.autoApprove(), PW_IIntakeAutoApproveService.class, 'The registry should hand out the AutoApprove part');
+            Assert.isInstanceOfType(PW_IntakeServices.lost(), PW_IIntakeLostService.class, 'The registry should hand out the Lost part');
         }
     }
 
@@ -115,6 +116,19 @@ private class PW_IntakeContractTest {
                 Assert.fail('listReviewQueue should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Intake.listReviewQueue', PW_ContractSupport.lastNotImplemented, 'The Applications part should answer listReviewQueue');
+            }
+        }
+    }
+
+    @IsTest
+    static void getLostApplicationsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_IntakeServices.lost().getLostApplications();
+                Assert.fail('getLostApplications should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Intake.getLostApplications', PW_ContractSupport.lastNotImplemented, 'The Lost part should answer getLostApplications');
             }
         }
     }

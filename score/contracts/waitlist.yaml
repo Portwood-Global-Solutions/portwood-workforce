@@ -54,7 +54,7 @@ errors:
 
 operations:
   listWaitlist:
-    summary: List the line for a shift in order.
+    summary: 'List the line for a shift in order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -64,7 +64,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [Assignment, Contact, Shift]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 800 }
+    budget: { soql: 4, dml: 0, cpuMs: 800 }
   promoteNext:
     summary: >-
       Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible. Does
@@ -94,7 +94,7 @@ operations:
     publishes: [AssignmentChanged]
     budget: { soql: 12, dml: 3, cpuMs: 3000 }
   reorderWaitlist:
-    summary: Staff put the line for one shift in a new order.
+    summary: 'Staff put the line for one shift in a new order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -104,7 +104,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Wtl_Order_Mismatch]
     reads: [Assignment]
     writes: [Assignment]
-    budget: { soql: 2, dml: 1, cpuMs: 800 }
+    budget: { soql: 3, dml: 1, cpuMs: 800 }
   getMyWaitlistPlace:
     summary: >-
       Tell the signed-in person their place in line for a shift. Any shift Id may be asked about; the

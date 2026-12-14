@@ -53,7 +53,8 @@ public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwap
     }
 
     /**
-     * Not built yet: claimed swaps waiting for a coordinator.
+     * Not built yet: claimed swaps waiting for a coordinator. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact, PW_Shift__c).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_SwapOfferDto> listSwapsForApproval() {

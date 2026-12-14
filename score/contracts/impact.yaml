@@ -94,7 +94,7 @@ errors:
 operations:
   saveMetric:
     part: Outcomes
-    summary: Save an outcome the org counts. Retire one by saving it with active false.
+    summary: 'Save an outcome the org counts. Retire one by saving it with active false. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -103,10 +103,10 @@ operations:
     errors: [PW_Error_Validation]
     reads: [ImpactMetric, Program]
     writes: [ImpactMetric]
-    budget: { soql: 3, dml: 1, cpuMs: 300 }
+    budget: { soql: 4, dml: 1, cpuMs: 300 }
   listMetrics:
     part: Outcomes
-    summary: The org's outcomes with totals this year and how many entries each has.
+    summary: "The org's outcomes with totals this year and how many entries each has. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c)."
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -115,7 +115,7 @@ operations:
     errors: []
     reads: [ImpactMetric, ImpactEntry, Program, Settings]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
   logImpact:
     part: Outcomes
     summary: Staff log outcomes, one RecordResult per entry.
@@ -164,7 +164,7 @@ operations:
   getImpactReport:
     part: Report
     summary: >-
-      The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people.
+      The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, Contact).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -174,7 +174,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [ImpactEntry, ImpactMetric, Assignment, TimeEntry, Program, Settings]
     writes: []
-    budget: { soql: 7, dml: 0, cpuMs: 6000, rows: 40000 }
+    budget: { soql: 9, dml: 0, cpuMs: 6000, rows: 40000 }
   exportHoursCsv:
     part: Report
     summary: The grant hours export - volunteer, date, program, hours, value - as CSV.

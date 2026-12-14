@@ -181,4 +181,15 @@ test.describe('PRV-016 Expense claims: priced and checked by Portwood, and never
         // Then "EXP-4" has Status "Rejected", and the row succeeds
         expect(NEEDS_SAMPLE_DATA).toBeTruthy();
     });
+    test.fixme(
+        'A receipt sent through the real portal site is saved on its claim @card:PRV-016',
+        { tag: '@api' },
+        async () => {
+            // Given Portwood Settings Stipends On is checked
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts a Supplies claim for 20.00 with a real JPEG receipt through the real portal site (the site's address and its API path)
+            // Then the answer is HTTP 200 with the claim, not HTTP 500
+            // And the claim's Receipt File ID is the ContentDocument linked to the claim, and its title is "Receipt" and the claim number
+        }
+    );
 });

@@ -16,9 +16,10 @@ public interface PW_IHoursEntryService {
      * dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries
      * already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High;
      * every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29,
-     * D15).
+     * D15). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact,
+     * PW_Program__c).
      *
-     * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.
      * @param request Request.
      * @return one entry per item: one hours line for a person.

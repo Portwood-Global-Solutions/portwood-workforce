@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_GroupsRequirementsServiceStub implements PW_IGroupsRequirementsService {
     /**
-     * Not built yet: track court, school, or scholarship hours against a target.
+     * Not built yet: track court, school, or scholarship hours against a target. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +18,8 @@ public inherited sharing class PW_GroupsRequirementsServiceStub implements PW_IG
     }
 
     /**
-     * Not built yet: service requirements for volunteers, with progress.
+     * Not built yet: service requirements for volunteers, with progress. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

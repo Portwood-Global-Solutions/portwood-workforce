@@ -29,9 +29,10 @@ global with sharing class PW_ConsoleWaitlistResource {
     }
 
     /**
-     * The JSON body of Waitlist.listWaitlist: list the line for a shift in order.
+     * The JSON body of Waitlist.listWaitlist: list the line for a shift in order. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListWaitlistCall implements PW_ContractSupport.Call {
         public Id shiftId;
@@ -66,8 +67,9 @@ global with sharing class PW_ConsoleWaitlistResource {
 
     /**
      * The JSON body of Waitlist.reorderWaitlist: staff put the line for one shift in a new order.
+     * A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wtl_Order_Mismatch.
      */
     public class ReorderWaitlistCall implements PW_ContractSupport.Call {

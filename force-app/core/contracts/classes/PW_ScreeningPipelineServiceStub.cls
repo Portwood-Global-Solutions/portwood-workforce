@@ -18,7 +18,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
 
     /**
      * Not built yet: every screening plan with its program or role and how many people are in
-     * progress (plan list, board picker, role pages). Inactive plans come last.
+     * progress (plan list, board picker, role pages). Inactive plans come last. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, PW_Role__c).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_ScreeningPlanViewDto> listPlans() {
@@ -26,7 +27,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
-     * Not built yet: the Screening Board for one plan, volunteers grouped by step.
+     * Not built yet: the Screening Board for one plan, volunteers grouped by step. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param planId Plan id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -58,7 +60,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
      * step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built
      * from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob)
      * after the decisions are saved; decideSteps' budget covers its own reads, clearance, and
-     * course enrollments.
+     * course enrollments. A55: the budget counts the RT-45 readability check, 1 SOQL per parent
+     * type (Contact).
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -69,7 +72,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     /**
      * Not built yet: book an interview and email the volunteer with a calendar file
      * (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on
-     * the Screening Progress and moves it to In Progress.
+     * the Screening Progress and moves it to In Progress. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

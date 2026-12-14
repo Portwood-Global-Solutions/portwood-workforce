@@ -63,7 +63,8 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     }
 
     /**
-     * Not built yet: list applications waiting for a decision.
+     * Not built yet: list applications waiting for a decision. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.
      * @param filter Filter.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -72,7 +73,8 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     }
 
     /**
-     * Not built yet: read one application with its answers and possible duplicate Contacts.
+     * Not built yet: read one application with its answers and possible duplicate Contacts. A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param applicationId Application id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

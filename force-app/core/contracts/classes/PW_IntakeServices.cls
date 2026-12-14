@@ -42,4 +42,13 @@ public inherited sharing class PW_IntakeServices {
     public static PW_IIntakeAutoApproveService autoApprove() {
         return (PW_IIntakeAutoApproveService) PW_ServiceRegistry.resolve('PW_IntakeAutoApproveService', PW_IntakeAutoApproveServiceStub.class);
     }
+
+    /**
+     * The Lost part: public applications that could not be saved, counted for staff (A58, INT-017
+     * and INT-018).
+     * @return PW_IntakeLostService once it is built, else its generated stub
+     */
+    public static PW_IIntakeLostService lost() {
+        return (PW_IIntakeLostService) PW_ServiceRegistry.resolve('PW_IntakeLostService', PW_IntakeLostServiceStub.class);
+    }
 }

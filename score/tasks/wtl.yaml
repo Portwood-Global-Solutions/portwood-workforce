@@ -72,12 +72,12 @@ cards:
         - Waitlist core refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'listWaitlist: List the line for a shift in order; budget 3 SOQL, 0 DML, 800 ms CPU'
+        - 'listWaitlist: List the line for a shift in order; budget 4 SOQL, 0 DML, 800 ms CPU'
         - 'promoteNext: Fill open spots on these shifts from their waitlists, skipping anyone no longer
           eligible; budget 14 SOQL, 3 DML, 5000 ms CPU'
         - 'promoteManually: Staff move chosen people off the waitlist onto the shift, even past the line
           order; budget 12 SOQL, 3 DML, 3000 ms CPU'
-        - 'reorderWaitlist: Staff put the line for one shift in a new order; budget 2 SOQL, 1 DML, 800 ms CPU'
+        - 'reorderWaitlist: Staff put the line for one shift in a new order; budget 3 SOQL, 1 DML, 800 ms CPU'
         - 'getMyWaitlistPlace: Tell the signed-in person their place in line for a shift; budget 2 SOQL, 0
           DML, 300 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -311,7 +311,7 @@ cards:
         - 'WTL-001: tests written apart from the code (PW_WaitlistCoreServiceTest.cls, PW_WaitlistCoreSelectorTest.cls, PW_WaitlistCoreSystemTest.cls); regression scripts tests/regression/api/wtl/WTL-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'WTL-002: tests written apart from the code (WaitlistScreen.test.tsx); regression scripts tests/regression/ui/wtl/WTL-002.spec.ts and tests/regression/api/wtl/WTL-002.spec.ts pass every scenario, with no fixme; the article work-the-waitlist with a screenshot of every step'
         - 'WTL-003: tests written apart from the code (pwWaitlist.test.js); regression scripts tests/regression/ui/wtl/WTL-003.spec.ts and tests/regression/api/wtl/WTL-003.spec.ts pass every scenario, with no fixme; the article work-the-waitlist-from-a-shift-record with a screenshot of every step'
-        - "RT-45 (A46): WaitlistEntry.contactName (Waitlist.listWaitlist, reorderWaitlist; PW_WaitlistCoreSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): WaitlistEntry.contactName (Waitlist.listWaitlist, reorderWaitlist; PW_WaitlistCoreSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

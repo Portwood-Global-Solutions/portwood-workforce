@@ -408,6 +408,15 @@ Feature: Groups
     And asking again returns the same file without making a new one
     And the call stays within 5 SOQL queries and 2 DML statements
 
+  @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @security
+  Scenario: A letter asked for twice through the real portal site is saved once
+    Given a volunteer "Ava Reed" with a portal session and a requirement whose hours are met and approved
+    And a document provider is installed
+    When Ava asks for the verification letter through the real portal site (the site's address and its API path)
+    Then the answer is HTTP 200 with the letter
+    When Ava asks for it again the same way
+    Then the answer is HTTP 200 with the letter, and the requirement still has exactly one letter file
+
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative
   Scenario: Request verification letter is refused: The letter is ready only after the hours are met and approved
     Given "Jordan Lee" has a "School" requirement of 40 hours with 30 Approved hours and 10 Pending hours tied to it

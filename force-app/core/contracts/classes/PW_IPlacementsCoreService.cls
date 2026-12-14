@@ -12,9 +12,10 @@
  */
 public interface PW_IPlacementsCoreService {
     /**
-     * Save a placement.
+     * Save a placement. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact, PW_Role__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Plc_Overlap.
      * @param draft Draft.
      * @return a placement at a glance.
@@ -22,9 +23,10 @@ public interface PW_IPlacementsCoreService {
     PW_PlacementViewDto savePlacement(PW_PlacementDraftDto draft);
 
     /**
-     * Placements for staff.
+     * Placements for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent
+     * type (Contact, PW_Role__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
      * @param filter Filter.
      * @return one entry per item: a placement at a glance.
      */
@@ -34,9 +36,10 @@ public interface PW_IPlacementsCoreService {
      * End a placement on a date, with a reason. Term Complete marks it Completed; any other reason
      * marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once;
      * Thanked On records it. An end date before the start date, or a placement already Completed or
-     * Ended, is refused.
+     * Ended, is refused. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact, PW_Role__c).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Plc_Ended.
      * @param placementId Placement id.
      * @param endDate End date.

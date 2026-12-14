@@ -126,9 +126,10 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.listBackgroundChecks: checks for the Safety Officer, the ones
-     * needing review first. Safety officers and admins only.
+     * needing review first. Safety officers and admins only. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
      */
     public class ListBackgroundChecksCall implements PW_ContractSupport.Call {
         public List<String> statuses;
@@ -149,9 +150,10 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32:
      * Status changes only here and through results (PW_BackgroundCheckGuard refuses any other
      * change); a second Pre-Adverse Notice while one is waiting is refused with
-     * PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again.
+     * PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized,
      * PW_Error_Prv_Bad_Status_Change.
      */
@@ -168,9 +170,10 @@ global with sharing class PW_ConsoleProviderSlotsResource {
     }
 
     /**
-     * The JSON body of ProviderSlots.listExpenseClaims: claims waiting for approval.
+     * The JSON body of ProviderSlots.listExpenseClaims: claims waiting for approval. A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      */
     public class ListExpenseClaimsCall implements PW_ContractSupport.Call {
         public List<String> statuses;

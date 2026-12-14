@@ -15,7 +15,7 @@ private class PW_GuestIntakeResourceTest {
     }
 
     private static void useStub() {
-        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove' }) {
+        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove', 'Lost' }) {
             PW_ServiceRegistry.setOverride('PW_Intake' + part + 'Service', Type.forName('PW_Intake' + part + 'ServiceStub').newInstance());
         }
     }

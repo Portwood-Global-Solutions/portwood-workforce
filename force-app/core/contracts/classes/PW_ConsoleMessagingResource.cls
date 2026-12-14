@@ -117,9 +117,10 @@ global with sharing class PW_ConsoleMessagingResource {
      * caller with View All on Message reads every thread. A caller who may edit Messages but has no
      * View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode
      * (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those
-     * Contact Ids. Anyone else gets only the threads they wrote in.
+     * Contact Ids. Anyone else gets only the threads they wrote in. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */
     public class ListThreadsCall implements PW_ContractSupport.Call {
         public PW_ThreadQueryDto query;
@@ -143,9 +144,10 @@ global with sharing class PW_ConsoleMessagingResource {
      * insert, and marking the thread's unread Inbound Messages Read only when there are any). A25:
      * marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode
      * visibility read, because Messages are never shared and a coordinator cannot edit an Inbound
-     * Message they do not own.
+     * Message they do not own. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.
      */
     public class ReplyToVolunteerCall implements PW_ContractSupport.Call {

@@ -117,7 +117,7 @@ global without sharing class PW_GuestMessagingResource {
     /**
      * The JSON body of Messaging.getMyCalendarFeed: whether the signed-in volunteer's private
      * calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from
-     * Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be
+     * Calendar Feed Made On, and feedPath null, because the key is never stored and so cannot be
      * shown again.
      *
      * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
@@ -139,11 +139,12 @@ global without sharing class PW_GuestMessagingResource {
      * calendar link, and show it this once. A47: the key is 32 random bytes from
      * Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood
      * stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and
-     * answers feedOn true, createdOn, and the feedUrl. The old link stops at once
-     * (renderCalendarFeed answers 404 for it). A53: feedUrl starts with PW_PortalAddress.baseUrl (2
-     * SOQL, read once a transaction), so the budget is 1 SOQL plus those 2, as Screening counts it.
+     * answers feedOn true, createdOn, and feedPath. The old link stops at once (renderCalendarFeed
+     * answers 404 for it). A57: feedPath is /services/apexrest/portwood/v1/calendar/<key>.ics, and
+     * the portal page puts the site's address and API path in front of it, so this operation reads
+     * no PW_PortalAddress.baseUrl and its budget is 1 SOQL again (A53's 2 more are gone).
      *
-     * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      */
     public class NewMyCalendarFeedCall implements PW_ContractSupport.Call {
         public String session;

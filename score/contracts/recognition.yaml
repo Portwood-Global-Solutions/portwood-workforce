@@ -187,7 +187,7 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 300 }
   listReachedMilestones:
     part: Views
-    summary: Milestones volunteers reached in one calendar year, newest first, for the Certificates step.
+    summary: 'Milestones volunteers reached in one calendar year, newest first, for the Certificates step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -197,10 +197,10 @@ operations:
     errors: [PW_Error_Validation]
     reads: [VolunteerMilestone, Milestone, Contact, ContentVersion]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 800, rows: 2000 }
+    budget: { soql: 4, dml: 0, cpuMs: 800, rows: 4000 }
   listRecentAwards:
     part: Views
-    summary: Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation).
+    summary: 'Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -210,7 +210,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [VolunteerMilestone, VolunteerBadge, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 500 }
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
   awardBadge:
     part: Awards
     summary: Staff give a badge by hand.
