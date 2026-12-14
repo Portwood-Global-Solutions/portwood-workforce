@@ -1,6 +1,6 @@
 // Portal (guest) calls and portal sessions for the regression scripts (PLT-012).
 //
-// - siteBase(api) finds the portal site's address in the org (the DomainSite of PW_Volunteer_Portal).
+// - siteBase(api) finds the portal's API root in the org (the Experience site's /sf/api proxy).
 // - guestContext(request, api) is a request context on that address with no session at all, so a
 //   call reaches a PW_Guest*Resource as the real site guest user, the way an outsider's would.
 // - portalSession(guest, contactId) signs a volunteer in, small org mode. The magic-link email is
@@ -26,7 +26,7 @@ const run = promisify(execFile);
 export const PORTAL_SITE = 'PW_Volunteer_Portal';
 const ID = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
 
-/** The Apex REST path of a Portwood portal operation, relative to the site's address. */
+/** The Apex REST path of a Portwood portal operation, relative to the site's API root. */
 export function guestRest(path: string): string {
     return `services/apexrest/portwood/v1/${path.replace(/^\/+/, '')}`;
 }
@@ -34,36 +34,39 @@ export function guestRest(path: string): string {
 interface DomainSiteRow {
     PathPrefix: string | null;
     Domain: { Domain: string } | null;
-    Site: { Name: string; Status?: string } | null;
+    Site: { Name: string } | null;
 }
 
 const bases = new Map<string, string>();
 
 /**
- * The portal site's address with a trailing slash, such as https://example.my.site.com/volunteer/.
- * Not secret. Read once per org from the DomainSite table as the admin.
+ * The portal's API root with a trailing slash, such as https://example.my.site.com/volunteer/sf/api/:
+ * the Experience site's own proxy, the path the React portal calls. Not secret. Read once per org from
+ * the DomainSite table as the admin. Without the Experience site, the site's Salesforce Sites address.
  */
 export async function siteBase(api: OrgApi): Promise<string> {
     const cached = bases.get(api.instanceUrl);
     if (cached) {
         return cached;
     }
-    const soql =
-        'SELECT PathPrefix, Domain.Domain, Site.Name, Site.Status FROM DomainSite ' +
-        `WHERE Site.Name LIKE '${PORTAL_SITE}%'`;
+    const soql = `SELECT PathPrefix, Domain.Domain, Site.Name FROM DomainSite WHERE Site.Name LIKE '${PORTAL_SITE}%'`;
     const response = await api.request.get(`/services/data/v${api.apiVersion}/query`, { params: { q: soql } });
     if (response.status() !== 200) {
         throw new Error(`Reading the portal site's address failed with HTTP ${response.status()}.`);
     }
-    const rows = ((await response.json()) as { records: DomainSiteRow[] }).records;
-    // The Experience site is served from the my.site.com domain; the Salesforce Sites one does not serve it.
-    const row =
-        rows.find((item) => item.Domain?.Domain.includes('.my.site.com')) ?? rows.find((item) => !!item.Domain?.Domain);
+    const rows = ((await response.json()) as { records: DomainSiteRow[] }).records.filter(
+        (row) => !!row.Domain?.Domain && row.Domain.Domain.includes('.my.site.com')
+    );
+    // The Experience site (PW_Volunteer_Portal1) serves the portal and its /sf/api proxy; the plain
+    // Salesforce Site of the same name answers Apex REST at services/apexrest directly.
+    const experience = rows.find((row) => row.Site?.Name !== PORTAL_SITE);
+    const plain = rows.find((row) => row.Site?.Name === PORTAL_SITE);
+    const row = experience ?? plain;
     if (!row?.Domain) {
         throw new Error(`The org has no address for the ${PORTAL_SITE} site. Deploy force-app/portal first.`);
     }
     const prefix = (row.PathPrefix ?? '').replace(/^\/+|\/+$/g, '');
-    const base = `https://${row.Domain.Domain}/${prefix ? `${prefix}/` : ''}`;
+    const base = `https://${row.Domain.Domain}/${prefix ? `${prefix}/` : ''}${experience ? 'sf/api/' : ''}`;
     bases.set(api.instanceUrl, base);
     return base;
 }

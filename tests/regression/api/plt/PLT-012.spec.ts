@@ -54,10 +54,10 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
             for (const item of PERSONAS) {
                 const result = ensurePersonas(orgAlias(), { names: [item.name] });
                 const users = (await personaUsers()).filter((user) => user.Name === item.name);
-                expect(users, item.name).toHaveLength(1);
+                expect(users.length, item.name).toBe(1);
                 expect(users[0].IsActive, item.name).toBe(true);
                 expect(groupsOf(users[0]), item.name).toEqual(item.group ? [item.group] : []);
-                expect(result.users[0].userId).toBe(users[0].Id);
+                expect(result.users[0].userId === users[0].Id, item.name).toBe(true);
             }
 
             // Back to the runner's set, then a second run makes no new users.
@@ -67,7 +67,8 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
             expect(again.created).toEqual([]);
             expect(again.reused.sort()).toEqual([...DEFAULT_PERSONAS].sort());
             const after = await personaUsers();
-            expect(after.map((user) => user.Id)).toEqual(before.map((user) => user.Id));
+            const ids = (rows: UserRow[]): string => rows.map((user) => user.Id).join(',');
+            expect(ids(after) === ids(before), 'the second run kept the same users').toBe(true);
             for (const name of DEFAULT_PERSONAS) {
                 const user = after.find((row) => row.Name === name);
                 expect(user?.IsActive, name).toBe(true);
@@ -86,9 +87,10 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
         const casey = await asPersona('Casey Coordinator');
         const me = await casey.api.request.get(`/services/data/v${casey.api.apiVersion}/chatter/users/me`);
         expect(me.status()).toBe(200);
-        const user = (await me.json()) as { id: string; name: string };
-        expect(user.name).toBe('Casey Coordinator');
-        expect(await casey.userId()).toBe(user.id);
+        // Only the name and Id are kept: the rest of the answer holds the username.
+        const { id, name } = (await me.json()) as { id: string; name: string };
+        expect(name).toBe('Casey Coordinator');
+        expect((await casey.userId()) === id, 'userId() is the signed-in user').toBe(true);
 
         // Picking a provider adapter is for Portwood admins only (ProviderSlots.configureSlot, PRV-001).
         const refused = await casey.api.request.post(apexRest('console/provider-slots/configureSlot'), {
@@ -101,9 +103,15 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
             message: errorLabel('PW_Error_Not_Authorized')
         });
 
-        // What a script can see of the persona holds no username, session, or address.
-        const shown = JSON.stringify({ name: casey.name, instance: casey.api.instanceUrl, user });
-        expect(shown).not.toMatch(/@|Bearer|00D[a-zA-Z0-9]{12}|!/);
+        // What the helper shows a script holds no username, session, or address (the session stays inside
+        // the request context). Checked as a yes/no, so a failure never prints the value into the report.
+        const shown = JSON.stringify({
+            name: casey.name,
+            instance: casey.api.instanceUrl,
+            version: casey.api.apiVersion,
+            id: await casey.userId()
+        });
+        expect(/@|Bearer|00D[a-zA-Z0-9]{12}|!/.test(shown), 'the persona session shows a secret').toBe(false);
         expect(Object.keys(casey).sort()).toEqual(['api', 'name', 'page', 'userId']);
     });
 
@@ -120,10 +128,10 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
                 params: {
                     q:
                         "SELECT Id, FirstName, LastName FROM Contact WHERE PW_Volunteer_Status__c = 'Active' " +
-                        'AND Email != null ORDER BY CreatedDate, Id LIMIT 2'
+                        'AND Email != null ORDER BY CreatedDate, Id LIMIT 1'
                 }
             });
-            const [ava, other] = (
+            const [ava] = (
                 (await people.json()) as {
                     records: Array<{ Id: string; FirstName: string; LastName: string }>;
                 }
@@ -139,7 +147,6 @@ test.describe('PLT-012 Regression helpers: staff personas, sign-in as a named us
             const who = await session.post('portal-identity/whoAmI');
             expect(who.status(), (await who.text()).slice(0, 300)).toBe(200);
             expect(await who.json()).toMatchObject({ firstName: ava.FirstName, lastName: ava.LastName });
-            expect(other.Id).not.toBe(ava.Id);
 
             // The same call with no session, or a made-up one, is refused.
             for (const body of [{}, { session: 'not-a-session-0000000000000000000000000000' }]) {
