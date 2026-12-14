@@ -6,8 +6,14 @@
 
 import { test } from '../../lib/fixtures.ts';
 
+// Reviewed by PRV-010. Every scenario here waits for a helper the regression harness does not have
+// yet; each test.fixme names it. They stay fixme, so this card stays open until those helpers land.
+
 test.describe('PRV-012 Provider slots service: hourly and per-shift stipends', () => {
     test.fixme('Hourly and per-shift stipends join the payout batch @card:PRV-012', { tag: '@api' }, async () => {
+        // Not built yet: needs a setup helper for Stipend Rules and a volunteer's approved hours and attended
+        // shifts in one period. The regression sample data's hours and rules are random, and the card operations
+        // that make them (Hours, Assignments) need their own setup first.
         // Tags: @card:PRV-012 @api @op:ProviderSlots.buildPayoutBatch
         // Given Portwood Settings Stipends On is checked
         // And Stipend Rules "Tutor hourly" Per Hour 15 for Role "Tutor" and "Event day flat" Per Shift 50 for Program "Events"

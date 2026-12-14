@@ -4,13 +4,88 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { test } from '../../lib/fixtures.ts';
+import { expect, test } from '../../lib/fixtures.ts';
+import {
+    RUN,
+    consoleCall,
+    consoleOk,
+    count,
+    expectRefused,
+    invoke,
+    missingId,
+    myUserId,
+    query,
+    useAdapter,
+    waitForMessage,
+    type RecordResult
+} from './prvSupport.ts';
+
+// Filled in by PRV-010. The scripts run as the org's admin (the runner's CLI user), who holds the
+// Coordinator's rights, so "Casey Coordinator" below is that admin. Expense Claims come only from the
+// portal (submitMyExpenseClaim), so the staff scenarios use the claims the sample data loads, and the
+// payout scenarios build their own batch from them. A test.fixme left here names the helper it waits for.
+
+interface ClaimView {
+    claimId: string;
+    contactName: string | null;
+    status: string;
+}
+
+interface ClaimRow {
+    Id: string;
+    PW_Contact__c: string;
+    PW_Status__c: string;
+    PW_Spent_On__c: string;
+    PW_Approved_By__c: string | null;
+    PW_Payout__c: string | null;
+}
+
+interface BatchView {
+    batchId: string;
+    payouts: number;
+    total: number;
+    overYearLimit: number;
+    status: string;
+}
+
+interface PayoutRow {
+    Id: string;
+    PW_Contact__c: string;
+    PW_Amount__c: number;
+    PW_Status__c: string;
+    PW_Request_Id__c: string;
+    PW_Provider_Ref__c: string | null;
+}
+
+const CLAIM_FIELDS = 'Id, PW_Contact__c, PW_Status__c, PW_Spent_On__c, PW_Approved_By__c, PW_Payout__c';
+
+function claims(api: Parameters<typeof query>[0], where: string): Promise<ClaimRow[]> {
+    return query<ClaimRow>(api, `SELECT ${CLAIM_FIELDS} FROM PW_Expense_Claim__c WHERE ${where} ORDER BY Id`);
+}
+
+function payouts(api: Parameters<typeof query>[0], batchId: string): Promise<PayoutRow[]> {
+    return query<PayoutRow>(
+        api,
+        `SELECT Id, PW_Contact__c, PW_Amount__c, PW_Status__c, PW_Request_Id__c, PW_Provider_Ref__c FROM PW_Payout__c WHERE PW_Payout_Batch__c = '${batchId}' ORDER BY Id`
+    );
+}
+
+function cents(amount: number): number {
+    return Math.round(amount * 100);
+}
+
+/** The batch the payout scenarios build and then export and pay, in file order. */
+let built: BatchView | undefined;
 
 test.describe('PRV-004 Provider slots service: stipends', () => {
+    test.describe.configure({ mode: 'serial' });
+
     test.fixme(
         'The signed-in volunteer claims mileage or an expense with a receipt photo @card:PRV-004',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -43,6 +118,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         'Submit my expense claim is refused when an answer is missing or wrong @card:PRV-004',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -71,6 +148,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         'Submit my expense claim is refused when stipends are turned off @card:PRV-004',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -91,6 +170,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         'ProviderSlots stipends refuses a missing, expired, or forged session @card:PRV-004',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -120,6 +201,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         "A volunteer cannot claim against someone else's assignment @card:PRV-004",
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+            // send). submitMyExpenseClaim is a guest endpoint on the portal site.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -137,7 +220,7 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         }
     );
 
-    test.fixme('Claims waiting for approval @card:PRV-004', { tag: '@api' }, async () => {
+    test('Claims waiting for approval @card:PRV-004', { tag: '@api' }, async ({ orgApi }) => {
         // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -156,9 +239,17 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         //   { "statuses": ["Submitted"] }
         //   """
         // Then the call returns 2 ExpenseClaimViews, for "Ava Reed" and "Ben Ortiz"
+        // The sample data's claims stand in for Ava's, Ben's, and Cy's.
+        const submitted = await claims(orgApi, "PW_Status__c = 'Submitted'");
+        expect(submitted.length, 'the sample data has a Submitted claim').toBeGreaterThan(0);
+        const views = await consoleOk<ClaimView[]>(orgApi, 'listExpenseClaims', { statuses: ['Submitted'] });
+        expect(views.map((view) => view.claimId).sort()).toEqual(submitted.map((row) => row.Id).sort());
+        expect(views.every((view) => view.status === 'Submitted' && Boolean(view.contactName))).toBe(true);
     });
 
     test.fixme('List expense claims runs in user mode @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs the persona-user helper (a staff user with no Portwood permission set, and a
+        // sign-in as that user). The fixtures give one admin session only.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims @negative @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -174,6 +265,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
     });
 
     test.fixme('List 200 expense claims in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs a setup helper for 200 Submitted Expense Claims. Only the portal makes claims, and
+        // the regression sample data loads a handful.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -188,7 +281,7 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And the call uses at most 1 SOQL query, 0 DML statements, and 300 ms of CPU
     });
 
-    test.fixme('Approve or reject claims @card:PRV-004', { tag: '@api' }, async () => {
+    test('Approve or reject claims @card:PRV-004', { tag: '@api' }, async ({ orgApi }) => {
         // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -206,22 +299,51 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // Then the call returns 2 RecordResults with success true
         // And Expense Claims "EC-1" and "EC-2" have Status "Approved" and Approved By "Casey Coordinator"
         // And a Message is logged for "Ava Reed" and for "Ben Ortiz" about their claim
+        // The sample data's Submitted claims stand in for EC-1 and EC-2.
+        const submitted = await claims(orgApi, "PW_Status__c = 'Submitted'");
+        expect(submitted.length, 'the sample data has a Submitted claim').toBeGreaterThan(0);
+        const results = await consoleOk<RecordResult[]>(orgApi, 'decideExpenseClaims', {
+            claimIds: submitted.map((row) => row.Id),
+            outcome: 'Approved',
+            note: null
+        });
+        expect(results.map((row) => row.success)).toEqual(submitted.map(() => true));
+        const me = await myUserId(orgApi);
+        for (const row of await claims(orgApi, `Id IN ('${submitted.map((claim) => claim.Id).join("','")}')`)) {
+            expect(row).toMatchObject({ PW_Status__c: 'Approved', PW_Approved_By__c: me });
+            await waitForMessage(orgApi, row.PW_Contact__c, 'PW_Claim_Approved');
+        }
     });
 
-    test.fixme('Decide expense claims is refused for more than 200 claims @card:PRV-004', { tag: '@api' }, async () => {
-        // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
-        // Given the default Portwood Settings
-        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-        // And a volunteer "Ava Reed" with Volunteer Status "Active"
-        // And no request in this feature makes an HTTP callout
-        // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with 201 claimIds and outcome "Rejected"
-        // Then the call is refused with "PW_Error_Too_Many"
-    });
+    test(
+        'Decide expense claims is refused for more than 200 claims @card:PRV-004',
+        { tag: '@api' },
+        async ({ orgApi }) => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with 201 claimIds and outcome "Rejected"
+            // Then the call is refused with "PW_Error_Too_Many"
+            // The service's word for reject is "Declined" (the scenario says "Rejected", which it refuses as a
+            // wrong answer before it counts); reported to the conductor.
+            const [any] = await claims(orgApi, 'Id != null');
+            const response = await consoleCall(orgApi, 'decideExpenseClaims', {
+                claimIds: Array.from({ length: 201 }, () => any.Id),
+                outcome: 'Declined',
+                note: null
+            });
+            await expectRefused(response, 'PW_Error_Too_Many');
+        }
+    );
 
     test.fixme('Approving a claim over the yearly limit needs a note @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs a setup helper for the Yearly Stipend Limit (Portwood Settings is custom metadata)
+        // and for a person already paid 590.00 this year. No card operation the scripts can call sets either.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -239,6 +361,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
     });
 
     test.fixme('Decide 200 expense claims in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs a setup helper for 200 Submitted Expense Claims. Only the portal makes claims, and
+        // the regression sample data loads a handful.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -253,10 +377,10 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And the call uses at most 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
     });
 
-    test.fixme(
+    test(
         'Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds @card:PRV-004',
         { tag: '@api' },
-        async () => {
+        async ({ orgApi }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -278,10 +402,47 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // And the 3 claims from last month keep Status "Approved" and each points at its Payout
             // And "Cy Lane"'s claim has no Payout
             // And with the Portwood Settings Yearly Stipend Limit blank, overYearLimit is 0 and no Payout has Over Yearly Limit checked
+            // The period is the one that holds every approved claim not yet paid, from the sample data and the test above.
+            await useAdapter(orgApi, { slot: 'Stipend', adapterKind: 'Demo' });
+            const owed = await claims(orgApi, "PW_Status__c = 'Approved' AND PW_Payout__c = null");
+            expect(owed.length, 'approved claims are waiting').toBeGreaterThan(0);
+            const dates = owed.map((row) => row.PW_Spent_On__c).sort();
+            const range = { startDate: dates[0], endDate: dates[dates.length - 1] };
+            const before = await count(orgApi, 'PW_Payout_Batch__c', 'Id != null');
+            built = await consoleOk<BatchView>(orgApi, 'buildPayoutBatch', { range });
+            expect(await count(orgApi, 'PW_Payout_Batch__c', 'Id != null')).toBe(before + 1);
+            expect(built.status).toBe('Draft');
+            const rows = await payouts(orgApi, built.batchId);
+            expect(rows).toHaveLength(built.payouts);
+            expect(cents(rows.reduce((sum, row) => sum + row.PW_Amount__c, 0))).toBe(cents(built.total));
+            // One payout per person, and every claim from the period points at its person's payout.
+            expect(new Set(rows.map((row) => row.PW_Contact__c)).size).toBe(rows.length);
+            const byPerson = new Map(rows.map((row) => [row.PW_Contact__c, row.Id]));
+            for (const row of await claims(orgApi, `Id IN ('${owed.map((claim) => claim.Id).join("','")}')`)) {
+                expect(row.PW_Status__c).toBe('Approved');
+                expect(row.PW_Payout__c).toBe(byPerson.get(row.PW_Contact__c));
+            }
+            // With the Yearly Stipend Limit blank (the default), no payout is over it.
+            const [settings] = await query<{ PW_Stipend_Year_Limit__c: number | null }>(
+                orgApi,
+                "SELECT PW_Stipend_Year_Limit__c FROM PW_Settings__mdt WHERE DeveloperName = 'Default'"
+            );
+            if (settings?.PW_Stipend_Year_Limit__c == null) {
+                expect(built.overYearLimit).toBe(0);
+                expect(
+                    await count(
+                        orgApi,
+                        'PW_Payout__c',
+                        `PW_Payout_Batch__c = '${built.batchId}' AND PW_Over_Year_Limit__c = true`
+                    )
+                ).toBe(0);
+            }
         }
     );
 
     test.fixme('Build payout batch is refused @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: its second case needs a setup helper that deploys a Stipends adapter row naming a Flow
+        // that no longer exists (configureSlot refuses that name). The first case alone would not be the scenario.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -300,10 +461,10 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And no Payout Batch is saved
     });
 
-    test.fixme(
+    test(
         "A CSV of a payout batch for the org's accounts payable tool @card:PRV-004",
         { tag: '@api' },
-        async () => {
+        async ({ orgApi }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.exportPayoutCsv
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -317,13 +478,38 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // Then the call returns a FileLink whose fileName ends in ".csv"
             // And the CSV has a header row and 2 payout rows whose amounts add up to 60.00
             // And the CSV holds no bank account or tax ID numbers
+            expect(built, 'the batch built above').toBeTruthy();
+            const batch = built as BatchView;
+            const link = await consoleOk<{ contentVersionId: string; fileName: string; downloadUrl: string }>(
+                orgApi,
+                'exportPayoutCsv',
+                {
+                    batchId: batch.batchId
+                }
+            );
+            expect(link.fileName).toMatch(/\.csv$/);
+            expect(link.downloadUrl).toBe(`/sfc/servlet.shepherd/version/download/${link.contentVersionId}`);
+            const file = await orgApi.request.get(
+                `/services/data/v${orgApi.apiVersion}/sobjects/ContentVersion/${link.contentVersionId}/VersionData`
+            );
+            expect(file.status()).toBe(200);
+            const lines = (await file.text()).trim().split(/\r?\n/);
+            const header = lines[0].split(',').map((cell) => cell.replace(/"/g, '').trim());
+            const amountAt = header.indexOf('Amount');
+            expect(amountAt).toBeGreaterThanOrEqual(0);
+            expect(lines).toHaveLength(batch.payouts + 1);
+            const total = lines
+                .slice(1)
+                .reduce((sum, line) => sum + Number(line.split(',')[amountAt].replace(/"/g, '')), 0);
+            expect(cents(total)).toBe(cents(batch.total));
+            expect(header.join(' ')).not.toMatch(/bank|account|routing|tax|ssn|ein/i);
         }
     );
 
-    test.fixme(
+    test(
         'Export payout CSV is refused for an Id that is not a batch @card:PRV-004',
         { tag: '@api' },
-        async () => {
+        async ({ orgApi }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.exportPayoutCsv @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -334,10 +520,15 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // And no request in this feature makes an HTTP callout
             // When "Adrian Admin" calls ProviderSlots.exportPayoutCsv with the Id of a deleted Payout Batch
             // Then the call is refused with "PW_Error_Not_Found"
+            // No card operation deletes a batch, so the Id is one shaped like a batch's that no batch has.
+            const response = await consoleCall(orgApi, 'exportPayoutCsv', {
+                batchId: await missingId(orgApi, 'PW_Payout_Batch__c')
+            });
+            await expectRefused(response, 'PW_Error_Not_Found', 404);
         }
     );
 
-    test.fixme("Store payout results from the org's payment tool @card:PRV-004", { tag: '@api' }, async () => {
+    test("Store payout results from the org's payment tool @card:PRV-004", { tag: '@api' }, async ({ orgApi }) => {
         // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -352,12 +543,37 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // And both Payouts have Status "Paid" and a Provider Reference
         // And Payout Batch "PB-1" has Status "Completed"
         // And a Message is logged for "Ava Reed" and for "Ben Ortiz" about their payout
+        // The batch built above stands in for PB-1; its payouts carry the request keys Portwood sent.
+        expect(built, 'the batch built above').toBeTruthy();
+        const batch = built as BatchView;
+        const rows = await payouts(orgApi, batch.batchId);
+        const results = await invoke<RecordResult>(
+            orgApi,
+            'PW_RecordPayoutAction',
+            rows.map((row, i) => ({
+                requestKey: row.PW_Request_Id__c,
+                payoutId: row.Id,
+                status: 'Paid',
+                providerReference: `DEMO-PO-${RUN}-${i}`
+            }))
+        );
+        expect(results.map((row) => row.success)).toEqual(rows.map(() => true));
+        for (const row of await payouts(orgApi, batch.batchId)) {
+            expect(row.PW_Status__c).toBe('Paid');
+            expect(row.PW_Provider_Ref__c).toMatch(/^DEMO-PO-/);
+            await waitForMessage(orgApi, row.PW_Contact__c, 'PW_Payout_Paid', row.Id);
+        }
+        const [status] = await query<{ PW_Status__c: string }>(
+            orgApi,
+            `SELECT PW_Status__c FROM PW_Payout_Batch__c WHERE Id = '${batch.batchId}'`
+        );
+        expect(status.PW_Status__c).toBe('Completed');
     });
 
-    test.fixme(
+    test(
         'Record payout results refuses unknown and repeated results @card:PRV-004',
         { tag: '@api' },
-        async () => {
+        async ({ orgApi }) => {
             // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -374,6 +590,27 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
             // When the system calls ProviderSlots.recordPayoutResults with a Paid result for "PO-1" and requestKey the case's key
             // Then the RecordResult has success false and errorKey the case's labelKey
             // And Payout "PO-1" is unchanged
+            expect(built, 'the batch built and paid above').toBeTruthy();
+            const [po1] = await payouts(orgApi, (built as BatchView).batchId);
+            const [unknown] = await invoke<RecordResult>(orgApi, 'PW_RecordPayoutAction', [
+                {
+                    requestKey: 'not-a-real-request',
+                    payoutId: po1.Id,
+                    status: 'Paid',
+                    providerReference: `DEMO-PO-${RUN}-U`
+                }
+            ]);
+            expect(unknown).toMatchObject({ success: false, errorKey: 'PW_Error_Prv_Unknown_Request' });
+            const [repeated] = await invoke<RecordResult>(orgApi, 'PW_RecordPayoutAction', [
+                {
+                    requestKey: po1.PW_Request_Id__c,
+                    payoutId: po1.Id,
+                    status: 'Paid',
+                    providerReference: `DEMO-PO-${RUN}-0`
+                }
+            ]);
+            expect(repeated).toMatchObject({ success: false, errorKey: 'PW_Error_Prv_Replayed_Result' });
+            expect((await payouts(orgApi, (built as BatchView).batchId))[0]).toEqual(po1);
         }
     );
 
@@ -381,6 +618,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         'Record payout results is refused for more than 200 results @card:PRV-004',
         { tag: '@api' },
         async () => {
+            // Not reachable from a script: results come in only through PW_RecordPayoutAction, which hands the
+            // service 200 at a time, so 201 results are split, not refused. Reported to the conductor.
             // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -395,6 +634,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
     );
 
     test.fixme('Store 200 payout results in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs a setup helper for a batch of 200 payouts. The regression sample data has 20 active
+        // volunteers, and a batch has one payout per person.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -410,6 +651,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
     });
 
     test.fixme("Mileage uses the rule of the assignment's program @card:PRV-004", { tag: '@api' }, async () => {
+        // Not built yet: needs the portal-session helper (a volunteer's magic-link Portal Session the script can
+        // send). submitMyExpenseClaim is a guest endpoint on the portal site.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
         // Given Portwood Settings Stipends On is checked
         // And active Per Mile Stipend Rules "Food Bank mileage" at 0.50 for Program "Food Bank" and "Default mileage" at 0.67, the newest
@@ -422,6 +665,8 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
     });
 
     test.fixme('A payout result needs the provider intake permission @card:PRV-004', { tag: '@api' }, async () => {
+        // Not built yet: needs the persona-user helper (a user without the PW_Provider_Intake custom permission,
+        // and a sign-in as that user). The admin holds it, and the fixtures give one session only.
         // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @negative @security
         // Given a Payout "PO-1" with Status "Sent" and request key "{request key 3}"
         // When a user without PW_Provider_Intake records a Paid result for "{request key 3}"

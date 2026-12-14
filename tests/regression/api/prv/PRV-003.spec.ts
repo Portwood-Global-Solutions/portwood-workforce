@@ -6,8 +6,13 @@
 
 import { test } from '../../lib/fixtures.ts';
 
+// Reviewed by PRV-010. Every scenario here waits for a helper the regression harness does not have
+// yet; each test.fixme names it. They stay fixme, so this card stays open until those helpers land.
+
 test.describe('PRV-003 Provider slots service: payments', () => {
     test.fixme('Publish a checkout request for paid registrations @card:PRV-003', { tag: '@api' }, async () => {
+        // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+        // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -29,6 +34,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
     });
 
     test.fixme('Request checkout is refused when the slot is not ready @card:PRV-003', { tag: '@api' }, async () => {
+        // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+        // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
+        // It also needs a setup helper for a Payments adapter that names a class that no longer exists.
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -47,6 +55,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         'Request checkout is refused for more than 200 registrations @card:PRV-003',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+            // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
             // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -61,6 +71,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
     );
 
     test.fixme('Publish 200 checkout requests in one call @card:PRV-003', { tag: '@api' }, async () => {
+        // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+        // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -80,6 +92,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         'Store payment results and confirm or release the registrations @card:PRV-003',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+            // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
             // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -109,6 +123,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         'Record payment results refuses unknown and repeated results @card:PRV-003',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+            // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
             // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @system
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -129,6 +145,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
     );
 
     test.fixme('Store 200 payment results in one call @card:PRV-003', { tag: '@api' }, async () => {
+        // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+        // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
         // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @system @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -144,6 +162,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
     });
 
     test.fixme('A guest checkout publishes only its own booking @card:PRV-003', { tag: '@api' }, async () => {
+        // Not built yet: needs the guest helper (a portal booking with no session). requestCheckout is internal:
+        // only the guest event booking calls it, and only a checkout makes a Payment with a request key.
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @security
         // Given the payments slot is set up
         // And a Published Event "Spring Fun Run" with Ticket Type "Supporter" at price 25.00
@@ -158,6 +178,8 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         'A payment result needs the provider intake permission and an open request @card:PRV-003',
         { tag: '@api' },
         async () => {
+            // Not built yet: needs the persona-user helper (a user without the PW_Provider_Intake custom permission,
+            // and a sign-in as that user). The admin holds it, and the fixtures give one session only.
             // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @negative @security
             // Given Noa's Registration has Payment Status "Pending" and an open checkout request "{request key 2}"
             // When a user without PW_Provider_Intake records a Paid result for "{request key 2}"
