@@ -70,10 +70,11 @@ public inherited sharing class PW_FileTypes {
                 return TYPE_BY_LEADING_HEX.get(leading);
             }
         }
-        Boolean heic =
+        // Apex names ignore case, so this is not called heic: that would hide the HEIC constant.
+        Boolean isoPicture =
             hex.length() >= 24 &&
             hex.substring(8, 16) == FILE_TYPE_BOX &&
             HEIC_BRANDS.contains(hex.substring(16, 24));
-        return heic ? HEIC : null;
+        return isoPicture ? HEIC : null;
     }
 }
