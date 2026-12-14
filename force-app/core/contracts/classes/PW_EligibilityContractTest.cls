@@ -14,8 +14,9 @@ private class PW_EligibilityContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_EligibilityChecksService', new PW_EligibilityChecksServiceStub());
-        PW_ServiceRegistry.setOverride('PW_EligibilityComplianceService', new PW_EligibilityComplianceServiceStub());
+        for (String part : new List<String>{ 'Checks', 'Compliance' }) {
+            PW_ServiceRegistry.setOverride('PW_Eligibility' + part + 'Service', Type.forName('PW_Eligibility' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

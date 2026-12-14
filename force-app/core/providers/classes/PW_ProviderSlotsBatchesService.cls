@@ -70,10 +70,10 @@ public with sharing class PW_ProviderSlotsBatchesService implements PW_IProvider
             payouts.add(payout);
             people.add(payout.PW_Contact__c);
         }
-        Map<Id, Contact> readable = SELECTOR.selectReadablePeople(people);
+        Set<Id> readable = PW_ReadableRecords.readable(people);
         detail.payouts = new List<PW_PayoutLineDto>();
         for (Integer i = 0; i < Math.min(payouts.size(), PAGE_SIZE); i++) {
-            detail.payouts.add(line(payouts[i], readable.containsKey(payouts[i].PW_Contact__c)));
+            detail.payouts.add(line(payouts[i], readable.contains(payouts[i].PW_Contact__c)));
         }
         detail.nextPayoutId = payouts.size() > PAGE_SIZE ? payouts[PAGE_SIZE - 1].Id : null;
         return detail;

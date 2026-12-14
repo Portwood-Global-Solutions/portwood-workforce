@@ -14,9 +14,9 @@ private class PW_EventRegistrationContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_EventRegistrationSetupService', new PW_EventRegistrationSetupServiceStub());
-        PW_ServiceRegistry.setOverride('PW_EventRegistrationDoorService', new PW_EventRegistrationDoorServiceStub());
-        PW_ServiceRegistry.setOverride('PW_EventRegistrationOnlineService', new PW_EventRegistrationOnlineServiceStub());
+        for (String part : new List<String>{ 'Setup', 'Door', 'Online' }) {
+            PW_ServiceRegistry.setOverride('PW_EventRegistration' + part + 'Service', Type.forName('PW_EventRegistration' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

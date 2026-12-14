@@ -666,7 +666,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A39, from the INT-009 builder (as RT-21): PW_Application_Submitted__e grants only Read, so the publish in PW_IntakeApplicationsSubmission from the Apply page (the guest) and from paper applications (a coordinator) was refused and its result ignored; the event never fired and auto-approve never ran. (1) submitApplication and submitPaperApplication save one outbox row per application through PW_OutboxEvents.queue (PRV-019): Kind Application Submitted, Record ID the application, details the Person ID and Form ID. Nothing publishes in the person's transaction, and no one gets Create on the event; the change-event trigger publishes it as the Automated Process user, and PW_ApplicationSubmittedTrigger runs as before. (2) In PW_IntakeApplicationsFollowUp, enroll through Screening.enrollApprovedVolunteers (SCR-008) for a coordinator's approval and for auto-approve, and pass the welcome link as the secret merge value loginLink: it was link, so the sign-in link was stored in the Message body and the email could wait for quiet hours (RT-18). (3) autoApproveApplications: while Sender Address (PW_Sender_Email__c) is blank it approves nothing and answers PW_Error_Int_No_Sender for each application, logged once a day, because mail from the Automated Process user's own address may not arrive; an application on a form without Auto-Approve answers PW_Error_Int_Not_Auto_Approve. (4) PW_ApplicationSubmittedHandler sets a savepoint per chunk: when the follow-up throws, it rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs once in PW_ErrorLog, and goes on. Probe it in a scratch org as the real Automated Process user, from a guest's post to the Apply page: approved, enrolled, a working sign-in link, and the email sent from Sender Address; put the result in the pull request. A follow-up of INT-002, INT-008, and INT-009."
+    goal: "A39, from the INT-009 builder (as RT-21): PW_Application_Submitted__e grants only Read, so the publish in PW_IntakeApplicationsSubmission from the Apply page (the guest) and from paper applications (a coordinator) was refused and its result ignored; the event never fired and auto-approve never ran. (1) submitApplication and submitPaperApplication save one outbox row per application through PW_OutboxEvents.queue (PRV-019): Kind Application Submitted, Record ID the application, details the Person ID and Form ID. Nothing publishes in the person's transaction, and no one gets Create on the event; the change-event trigger publishes it as the Automated Process user, and PW_ApplicationSubmittedTrigger runs as before. (2) In PW_IntakeApplicationsFollowUp, enroll through Screening.enrollApprovedVolunteers (SCR-008) for a coordinator's approval and for auto-approve, and pass the welcome link as the secret merge value loginLink: it was link, so the sign-in link was stored in the Message body and the email could wait for quiet hours (RT-18). (3) autoApproveApplications: while Sender Address (PW_Sender_Email__c) is blank it approves nothing and answers PW_Error_Int_No_Sender for each application, logged once a day, because mail from the Automated Process user's own address may not arrive; an application on a form without Auto-Approve answers PW_Error_Int_Not_Auto_Approve. (4) PW_ApplicationSubmittedHandler sets a savepoint per chunk: when the follow-up throws, it rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs once in PW_ErrorLog, and goes on. Probe it in a scratch org as the real Automated Process user, from a guest's post to the Apply page: approved, enrolled, a working sign-in link, and the email sent from Sender Address; put the result in the pull request. A follow-up of INT-002, INT-008, and INT-009. A49: auto-approve's two Sender Address checks are this card's alone. MSG-015's every-email scenario no longer names auto-approve, since MSG-015's files hold no auto-approve code: An application from the Apply page is auto-approved through the outbox proves the welcome email goes from the Sender Address (through MSG-015's PW_EmailOutlet, now live), and Auto-approve waits for a Sender Address proves a blank one approves nothing and sends nothing."
     score_slices:
       - score/contracts/intake.yaml#submitApplication
       - score/contracts/intake.yaml#submitPaperApplication
@@ -708,6 +708,7 @@ cards:
       - PRV-019
       - SCR-008
       - IDN-012
+      - MSG-015
     acceptance:
       feature: score/acceptance/int.feature
       scenarios:
@@ -719,6 +720,7 @@ cards:
       unit:
         - 'submitApplication and submitPaperApplication save one Application Submitted outbox row per application and call no EventBus.publish; their budgets are unchanged'
         - 'autoApproveApplications answers PW_Error_Int_Not_Auto_Approve for other forms, and PW_Error_Int_No_Sender for every row while Sender Address is blank'
+        - 'the welcome email auto-approve sends goes from the Sender Address, as PW_EmailOutlet sets it; with Sender Address blank no welcome email is queued and PW_EmailOutlet is never called'
         - 'the follow-up passes loginLink as a secret merge value and enrolls through enrollApprovedVolunteers'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
       bulk:
@@ -1006,11 +1008,12 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A41, from the INT-010 red team notes (RT-38). (1) The Fastest Human Form check trusts startedAt, a time the page sends, so a bot sets it to two minutes ago. getPublicForm now answers formStamp: the form's Id and the server's time, with a keyed check (Crypto.generateMac HmacSHA256) under a key only Portwood code can read (made on first use and kept in a setting no permission set grants). submitApplication times Fastest Human Form from formStamp and ignores startedAt; a missing, altered, or older-than-a-day stamp counts as automated (the usual thank-you, nothing saved). The Apply page (INT-005) keeps the stamp from getPublicForm and sends it back. (2) The honeypot and too-fast path answers at once, before any query, so its timing tells a bot it was caught. Make it read the form and the candidates as a real submission does before it answers. startedAt stays in the contract for pages already open and is no longer used; a later contract change removes it. Follows INT-001 (getPublicForm), INT-005 (the Apply page), and INT-015."
+    goal: "A41, from the INT-010 red team notes (RT-38). (1) The Fastest Human Form check trusts startedAt, a time the page sends, so a bot sets it to two minutes ago. getPublicForm now answers formStamp: the form's Id and the server's time, with a keyed check (Crypto.generateMac HmacSHA256) under a key only Portwood code can read (made on first use and kept in a setting no permission set grants). A48: that setting is PW_Intake_Setting__c.PW_Form_Stamp_Key__c (a protected hierarchy custom setting, Text(64), generated from score/model/intake.yaml; never edit its XML). Read and make it the way PW_IdentitySystem.pepper() handles PW_Identity_Setting__c.PW_Pepper__c: the org default, and on first use 32 random bytes from Crypto.generateAesKey(256) saved in system mode, in PW_IntakeFormStamp. tools/generators/model/secret-settings.test.ts keeps every permission set off it. submitApplication times Fastest Human Form from formStamp and ignores startedAt; a missing, altered, or older-than-a-day stamp counts as automated (the usual thank-you, nothing saved). The Apply page (INT-005) keeps the stamp from getPublicForm and sends it back. (2) The honeypot and too-fast path answers at once, before any query, so its timing tells a bot it was caught. Make it read the form and the candidates as a real submission does before it answers. startedAt stays in the contract for pages already open and is no longer used; a later contract change removes it. Follows INT-001 (getPublicForm), INT-005 (the Apply page), and INT-015."
     score_slices:
       - score/contracts/intake.yaml#getPublicForm
       - score/contracts/intake.yaml#submitApplication
       - score/screens/portal.yaml
+      - score/model/intake.yaml#PW_Intake_Setting__c
     implements: []
     consumes: []
     follows:
@@ -1029,6 +1032,7 @@ cards:
       - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
       - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
       - force-app/core/intake/classes/PW_IntakeFormStamp.cls
+      - force-app/core/main/default/objects/PW_Intake_Setting__c/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/
     test_files:
       - force-app/core/intake/classes/PW_IntakeFormStampTest.cls
@@ -1062,6 +1066,7 @@ cards:
       unit:
         - 'a stamp made by getPublicForm and sent back after Fastest Human Form seconds passes; one sent sooner, one altered, one for another form, and one over a day old count as automated'
         - 'the honeypot path makes the same queries as a real submission before it answers'
+        - 'the form stamp key is made once on first use and kept: two stamps made in one test check under the same key, and a Portwood Admin and the site guest cannot read PW_Intake_Setting__c'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
       bulk:
         - '200 stamped submissions in one test are checked within the heap and CPU budget of submitApplication'
@@ -1120,6 +1125,7 @@ cards:
       - INT-014
       - INT-015
       - INT-016
+      - PLT-019
     acceptance:
       feature: score/acceptance/int.feature
       scenarios: []
@@ -1138,6 +1144,7 @@ cards:
         - 'INT-014: tests written apart from the code (PW_IntakeSameWorkTest.cls); regression scripts tests/regression/api/int/INT-014.spec.ts pass every scenario, with no fixme'
         - 'INT-015: tests written apart from the code (PW_IntakeLimitsTest.cls); regression scripts tests/regression/api/int/INT-015.spec.ts pass every scenario, with no fixme'
         - 'INT-016: tests written apart from the code (PW_IntakeFormStampTest.cls, ApplyScreen.test.tsx); regression scripts tests/regression/api/int/INT-016.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): ApplicationSummary.contactName (Intake.listReviewQueue, getApplicationDetail, submitPaperApplication); INT-014 makes new applicants readable to coordinators, and the check keeps a name hidden where they still are not come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

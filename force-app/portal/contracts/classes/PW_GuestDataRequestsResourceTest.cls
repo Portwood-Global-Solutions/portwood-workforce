@@ -15,8 +15,9 @@ private class PW_GuestDataRequestsResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_DataRequestsRequestsService', new PW_DataRequestsRequestsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_DataRequestsCareService', new PW_DataRequestsCareServiceStub());
+        for (String part : new List<String>{ 'Requests', 'Care' }) {
+            PW_ServiceRegistry.setOverride('PW_DataRequests' + part + 'Service', Type.forName('PW_DataRequests' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

@@ -14,8 +14,9 @@ private class PW_RecognitionContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_RecognitionAwardsService', new PW_RecognitionAwardsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_RecognitionViewsService', new PW_RecognitionViewsServiceStub());
+        for (String part : new List<String>{ 'Awards', 'Views' }) {
+            PW_ServiceRegistry.setOverride('PW_Recognition' + part + 'Service', Type.forName('PW_Recognition' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

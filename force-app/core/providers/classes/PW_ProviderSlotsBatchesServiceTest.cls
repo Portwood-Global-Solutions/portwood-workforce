@@ -3,7 +3,9 @@
  * payouts 200 at a time and the held ones on request, see a blank name for a person they cannot read,
  * and are refused without Read on Payout Batch.
  */
-@IsTest(testFor='ApexClass:PW_ProviderSlotsBatchesService, ApexClass:PW_ProviderSlotsBatchesSelector')
+@IsTest(
+    testFor='ApexClass:PW_ProviderSlotsBatchesService, ApexClass:PW_ProviderSlotsBatchesSelector, ApexClass:PW_ReadableRecords'
+)
 private class PW_ProviderSlotsBatchesServiceTest {
     private static final PW_IProviderSlotsBatchesService SERVICE = new PW_ProviderSlotsBatchesService();
 

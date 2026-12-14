@@ -644,7 +644,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A42, while the maintainer decides between the wide and the narrow option (A40 All Staff audit). PLT-002 gave Placement and Team Day Request the All Staff sharing reason, and a share never gives more than a persona's object access. So shift leads (Read on Placement, no View All) would read every Placement with no chapter, and every Placement while Chapters is off; event staff (Read/Edit on Team Day Request) would read and edit every request; and a chapter's group does the same inside its chapter. The model now gives shift leads nothing on Placement and event staff nothing on Team Day Request. No Portwood screen needs either grant: the Placements and Groups services serve admins, coordinators, and Chapter Coordinators only. Placements are not on shifts and events name no staff, so neither persona has an own row to keep, and no Apex share or scoped query is built; if the maintainer wants a Placement's Staff Supervisor or an event's staff to see theirs, a later card adds one. (1) Deploy the regenerated permission sets with force-app/core: PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin_Coord_Chapter_Portal, PW_Grants_Admin_Coord_Event_Chapter, PW_Grants_Admin_Coord_Event_Chapter_Portal, and PW_Grants_Admin_Coord_Lead_Chapter_Portal. They are generator output, so this card changes none; a fault goes back to the model. (2) Write PW_StaffReachTest: shift leads, event staff, and a coordinator from the factory (PSGs PW_Shift_Lead, PW_Event_Staff, PW_Coordinator), added to PW_All_Staff and to a chapter's group, with the records shared through the factory engine's saveRows as PW_StaffSharingTest does (reasons PW_All_Staff__c and PW_Chapter_Member__c). Prove in user mode that neither share shows these rows to these personas, and that the coordinator still reads and edits them. (3) Fix the Chapter sharing paragraph of score/model/README.md, which says shift leads and event staff see everything through View All: say that shift leads have no Placement access and event staff no Team Day Request access (A42), and that every other staff persona that can read a shared Private object already has View All on it, which tools/generators/model/staff-reach.test.ts checks. If the maintainer picks the wide option, revert the two A42 lines in score/model/scheduling.yaml and score/model/partners.yaml, regenerate, and drop the NO_REACH pairs from staff-reach.test.ts and these tests."
+    goal: "A42, while the maintainer decides between the wide and the narrow option (A40 All Staff audit). PLT-002 gave Placement and Team Day Request the All Staff sharing reason, and a share never gives more than a persona's object access. So shift leads (Read on Placement, no View All) would read every Placement with no chapter, and every Placement while Chapters is off; event staff (Read/Edit on Team Day Request) would read and edit every request; and a chapter's group does the same inside its chapter. The model now gives shift leads nothing on Placement and event staff nothing on Team Day Request. No Portwood screen needs either grant: the Placements and Groups services serve admins, coordinators, and Chapter Coordinators only. Placements are not on shifts and events name no staff, so neither persona has an own row to keep, and no Apex share or scoped query is built; if the maintainer wants a Placement's Staff Supervisor or an event's staff to see theirs, a later card adds one. (1) Deploy the regenerated permission sets with force-app/core: PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin_Coord_Chapter_Portal, PW_Grants_Admin_Coord_Event_Chapter, PW_Grants_Admin_Coord_Event_Chapter_Portal, and PW_Grants_Admin_Coord_Lead_Chapter_Portal. They are generator output, so this card changes none; a fault goes back to the model. (2) Write PW_StaffReachTest: shift leads, event staff, and a coordinator from the factory (PSGs PW_Shift_Lead, PW_Event_Staff, PW_Coordinator), added to PW_All_Staff and to a chapter's group, with the records shared through the factory engine's saveRows as PW_StaffSharingTest does (reasons PW_All_Staff__c and PW_Chapter_Member__c). Prove in user mode that neither share shows these rows to these personas, and that the coordinator still reads and edits them. (3) Fix the Chapter sharing paragraph of score/model/README.md, which says shift leads and event staff see everything through View All: say that shift leads have no Placement access and event staff no Team Day Request access (A42), and that every other staff persona that can read a shared Private object already has View All on it, which tools/generators/model/staff-reach.test.ts checks. If the maintainer picks the wide option, revert the two A42 lines in score/model/scheduling.yaml and score/model/partners.yaml, regenerate, and drop the NO_REACH pairs from staff-reach.test.ts and these tests. A46: the maintainer chose the narrow option, 'Only their own'. Shift leads now hold Read on Placement, held to the Placements they supervise by the restriction rule PW_Placement_Supervised_Only and the custom permission PW_Supervised_Placements_Only (both generated from score/model/permission-sets.yaml; PLC-006 proves the rule). So PW_StaffReachTest checks that Leo finds 0 Placements in user mode and cannot open Ana's by its Id because the rule hides it, not that Placement is closed to him (Schema isAccessible is now true for shift leads); the counts stay as strict. Event staff keep no Team Day Request access until Events name their staff. The README paragraph says the same."
     score_slices:
       - score/model/scheduling.yaml#PW_Placement__c
       - score/model/partners.yaml#PW_Team_Day_Request__c
@@ -751,6 +751,248 @@ cards:
       ci_attempts: 3
       changed_lines: 80
 
+  - id: PLT-018
+    title: 'Regression runs: personas open pages with no password prompt, and sign-in limits reset in scratch orgs'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A46, from the GRP-010 catch-up. (1) tests/regression/lib/personas.ts opens a persona's page through frontdoor, and Salesforce shows Change Your Password to a user who never had a password, so no UI script can run as Casey Coordinator or the other personas. Find what Salesforce needs, measured in a scratch org, and fix it in the persona setup. The likely fix is a random password made inside the org (System.setPassword in anonymous Apex, from Crypto.generateAesKey) and never read back, so no one knows a password. No password, session, or frontdoor URL in the repo, logs, reports, or files. (2) exchangeLink allows 30 link trades per 15 minutes from one network, and a full regression run signs in more often than that from one runner. Never bypass the limit in code: no setting, test flag, or allow list in Apex. In a scratch org only, the runner clears the rate-limit buckets (PW_Rate_Limit_Bucket__c) as the admin at the start of a run, and rateLimits.ts gives a helper that clears them and tries a sign-in once more when it answers PW_Error_Rate_Limited; MSG-014 owns tests/regression/lib/portalSession.ts, so ask that builder (or the conductor) to call the helper there. Before any delete the helper checks the org is a scratch org (Organization: IsSandbox false and TrialExpirationDate set, and the alias is not the Dev Hub) and refuses anything else. A script that tests a limit clears the buckets itself first."
+    score_slices:
+      - score/contracts/portal-identity.yaml#exchangeLink
+    implements: []
+    consumes: []
+    follows:
+      - PLT-012
+    files:
+      - tests/regression/lib/personas.ts
+      - scripts/ci/regression.ts
+      - tests/regression/lib/rateLimits.ts
+    test_files:
+      - tests/regression/lib/personas.test.ts
+      - tests/regression/lib/rateLimits.test.ts
+      - tests/regression/api/plt/PLT-018.spec.ts
+      - tests/regression/ui/plt/PLT-018.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - tests/regression/lib/portalSession.ts
+      - docs/build/org-checks.md
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-012
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A persona opens a Console page with no password prompt'
+        - 'A full regression run signs in more than 30 times in 15 minutes'
+        - 'The limit reset refuses an org that is not a scratch org'
+    test_plan:
+      unit:
+        - 'with a fake sf runner, the reset runs only after the scratch check answers yes, never for a sandbox, a production org, or the Dev Hub'
+        - 'the retry helper tries once more after PW_Error_Rate_Limited and fails with the first answer the second time'
+        - 'no password, session, or frontdoor URL reaches stdout, stderr, or the report'
+      bulk: []
+      negative:
+        - 'the reset refuses a sandbox, a production org, and the Dev Hub alias before any query or delete'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/plt/PLT-018.spec.ts
+        api: tests/regression/api/plt/PLT-018.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+
+  - id: PLT-019
+    title: "A shared check before showing a lookup's parent fields"
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A46 (RT-45). A user-mode query answers a lookup's parent fields (PW_Contact__r.Name) even when the caller cannot open that parent: sharing filters the rows of the object queried and of its child subqueries, not the records its lookups point at, as a lookup field in Salesforce shows a name its user cannot open. PRV-021's test proved it for Contact names. Build one core helper, PW_ReadableRecords (force-app/core/main/default/classes, inherited sharing): readable(Set<Id>) answers the Ids the running user can read, with one user-mode Id query per object type among them; a type the user has no Read on answers none, with no error; blanks and duplicates are ignored. A service calls it once per answer with every parent Id it is about to show, and answers a parent's fields only for those Ids (blank otherwise; the row itself still comes back). A master-detail parent, an object whose org-wide default is Read, and a User need no check. Make the red-team template (docs/security/templates/rt-lookup-parent-fields.md) a passing test of the helper. Each area's catch-up applies it to the fields RT-45 lists."
+    score_slices:
+      - docs/security/templates/rt-lookup-parent-fields.md
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_ReadableRecords.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ReadableRecordsTest.cls
+      - tests/regression/api/plt/PLT-019.spec.ts
+    read_only:
+      - docs/security/templates/rt-lookup-parent-fields.md
+      - docs/security/m0-red-team.md
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A coordinator sees the names only of people they can open'
+    test_plan:
+      unit:
+        - 'readable answers only the Ids the running user can read, for Contacts and for a Private custom object, with one query per object type'
+        - 'Ids of an object the user has no Read on answer none, with no exception; a null Id and a duplicate are ignored; an empty set makes no query'
+        - 'the template test passes: a user-mode lookup read still gives the name of a Contact the user cannot open (it fails if the platform ever stops that, so RT-45 is looked at again), and the helper drops it'
+      bulk:
+        - '2,000 Ids over 3 object types: 3 queries'
+      negative:
+        - 'a user with no Portwood permission set gets an empty answer'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-019.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 160
+
+  - id: PLT-020
+    title: "The job catalog test leaves the org's own scheduled jobs alone"
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A49, from MSG-015 in pwv-preview. PW_JobCatalogTest reads the org's real CronTriggers, which Apex tests see: with Portwood: PW_ChapterSharingJob scheduled, schedulesOnceAndUnschedules failed (One Portwood job is stopped: Expected 1, Actual 2), and findsCatalogJobsWithoutAList fails in any org that has scheduled the identity clean-up job, as every installed org will. The tests must not depend on what the org has scheduled, and must never stop a job they did not schedule. Give PW_JobCatalog a @TestVisible way to run under a job-name prefix of the test's own (for example 'Portwood test: '), so a test's jobs neither collide with, nor see, nor stop real 'Portwood: ' jobs; schedule, entries, and unscheduleAll keep their behavior and their public signatures. Keep every assertion as strict as now: scheduling twice keeps the same CronTrigger, the catalog shows it with a next run, unscheduleAll stops exactly 1, and nothing is scheduled after. Do not branch on Test.isRunningTest()."
+    score_slices:
+      - score/acceptance/plt.feature
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_JobCatalogTest.cls
+      - tests/regression/api/plt/PLT-020.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_JobFinalizer.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJob.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - "The job catalog's tests pass whatever Portwood jobs the org already runs"
+    test_plan:
+      unit:
+        - "with the test prefix set, schedule, entries, and unscheduleAll see only the test's own jobs: scheduling twice keeps the same CronTrigger, the catalog shows it with a next run, unscheduleAll answers exactly 1, and nothing is scheduled after"
+        - 'findsCatalogJobsWithoutAList still finds PW_IdentityCleanupJob with its prefixed name and its own cron expression, and reads Nothing is scheduled yet under the test prefix'
+        - 'a CronTrigger the test makes before it sets the test prefix, named with the real Portwood: prefix and a name no catalog job uses, is still there, same Id and same next run, after every catalog call'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk: []
+      negative:
+        - 'no test calls System.abortJob or unscheduleAll on a CronTrigger it did not make, and none asserts how many jobs the org had before it ran'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-020.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: PLT-021
+    title: 'One runner schedules every Portwood job, so a scheduled job holds no other code'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A50, from IDN-014's deploy to pwv-preview: a scheduled PW_ChapterSharingJob stopped a deploy of PW_IdentitySystem (This schedulable class has jobs pending or in progress), because Salesforce will not deploy a class that a scheduled class depends on at compile time, directly or through other classes. In a customer org that would stop every Portwood upgrade while the nightly jobs are scheduled. Build the rule in docs/build/job-catalog.md. (1) PW_ScheduledJob, an interface with cronExpression() and start(), naming nothing. (2) PW_ScheduledWork, the one Schedulable: built with a job class name, its only state; execute() finds the class with Type.forName and calls start() when it is a PW_ScheduledJob. Until CON-005, a catalog job not yet converted (still Schedulable) is run by calling its execute() with the runner's context, through the platform's Schedulable type, never by name. Any other name, or one that is not PW_*Job, aborts the runner's own CronTrigger and throws an exception naming the class. It names no Portwood class, object, field, or label but PW_ScheduledJob, and never changes after the first release. (3) PW_JobCatalog (a follow-up of PLT-020) finds PW_*Job classes that implement PW_ScheduledJob or, until CON-005, PW_JobCatalog.ScheduledJob, and schedules every one as new PW_ScheduledWork(className) under the same Portwood: name, keeping PLT-020's test prefix. (4) Convert PW_IdentityCleanupJob as the worked example: PW_ScheduledJob and Database.Batchable, not Schedulable; start() starts its first batch. Each area's catch-up converts the rest."
+    score_slices:
+      - docs/build/job-catalog.md
+    implements: []
+    consumes: []
+    follows:
+      - PLT-020
+    files:
+      - force-app/core/main/default/classes/PW_ScheduledJob.cls
+      - force-app/core/main/default/classes/PW_ScheduledWork.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJob.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ScheduledWorkTest.cls
+      - force-app/core/main/default/classes/PW_JobCatalogTest.cls
+      - force-app/core/main/default/classes/PW_IdentityCleanupJobTest.cls
+      - tests/regression/api/plt/PLT-021.spec.ts
+    read_only:
+      - docs/build/job-catalog.md
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-020
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A deploy goes through while Portwood jobs are scheduled'
+        - 'A scheduled job whose class is gone stops itself'
+    test_plan:
+      unit:
+        - 'PW_ScheduledWork for PW_IdentityCleanupJob calls its start() once, which starts one PW_IdentityCleanupJob batch; the scheduled instance holds only the class name'
+        - "until CON-005, PW_ScheduledWork for a catalog job that is still Schedulable runs that job's execute() with its own context"
+        - 'a name that is not a PW_*Job, or that is neither a PW_ScheduledJob nor Schedulable (PW_NoSuchJob, PW_JobCatalog, PW_MagicLinkEmailJob), aborts its own CronTrigger and throws an exception naming the class'
+        - "PW_JobCatalog.schedule schedules every catalog job, converted or not, as PW_ScheduledWork under Portwood: <class> with the job's own cron expression; entries and unscheduleAll keep their answers, and PLT-020's test prefix still holds"
+        - 'PW_IdentityCleanupJob implements PW_ScheduledJob and Database.Batchable and no longer Schedulable; its stages, batch size, and retention are unchanged'
+        - 'PW_ScheduledWork and PW_ScheduledJob name no Portwood class, object, field, or label but PW_ScheduledJob, outside comments and strings'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk: []
+      negative:
+        - 'a CronTrigger for a removed job runs once, fails naming the class, and never runs again; no other job is stopped'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-021.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
+  - id: PLT-022
+    title: 'Scan: no Schedulable class but the job runner'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A50: npm run scan holds the rule in docs/build/job-catalog.md. Add a Portwood check to tools/code-analyzer, in Node and run by scan.ts after the engines, so code-analyzer.yml does not change. It fails when, in force-app outside @IsTest classes: (1) a class or inner class implements Schedulable, other than PW_ScheduledWork; (2) PW_ScheduledWork or PW_ScheduledJob names any PW_ identifier but PW_ScheduledJob, outside comments and string literals; (3) code other than PW_JobCatalog calls System.schedule or System.scheduleBatch. The jobs that were Schedulable at A50 pass (1) and (3) until CON-005, through a fixed list in tools/code-analyzer/lib.ts that nothing is ever added to: PW_AutoFillJob, PW_ChapterSharingJob, PW_CoverageWaveJob, PW_CredentialExpiryJob, PW_DonorFlagJob, PW_EventHoldJob, PW_GroupHoursRollupJob, PW_HeldSendJob, PW_HoursRollupJob, PW_HouseholdJob, PW_LifecycleJob, PW_MetricSnapshotJob, PW_PlacementReminderJob, PW_ProviderRequestJob, PW_RecognitionJob, PW_ReminderJob, PW_RetentionPurgeJob, PW_RetentionScoringJob, PW_ShiftGenerationJob, PW_SurveyInviteJob, PW_SwapExpiryJob, PW_WaiverExpiryJob. Each scan prints which of them still implement Schedulable. Each failure names the class and docs/build/job-catalog.md. Bad and good samples, proved by npm run scan:test-rules, and a row in the README's table of Portwood's own rules. A follow-up of MSG-013 and PLT-013, which own the scan files, and of PLT-021, which builds the runner."
+    score_slices:
+      - docs/build/job-catalog.md
+    implements: []
+    consumes: []
+    follows:
+      - MSG-013
+      - PLT-013
+    files:
+      - tools/code-analyzer/scheduled-jobs.ts
+      - tools/code-analyzer/lib.ts
+      - tools/code-analyzer/scan.ts
+      - tools/code-analyzer/README.md
+      - tools/code-analyzer/fixtures/bad/PW_BadNightlyJob.cls
+      - tools/code-analyzer/fixtures/bad/scheduled/PW_ScheduledWork.cls
+      - tools/code-analyzer/fixtures/good/PW_GoodNightlyJob.cls
+      - tools/code-analyzer/fixtures/good/scheduled/PW_ScheduledWork.cls
+    test_files:
+      - tools/code-analyzer/test-custom-rules.ts
+      - tests/regression/api/plt/PLT-022.spec.ts
+    read_only:
+      - docs/build/job-catalog.md
+      - code-analyzer.yml
+      - score/acceptance/plt.feature
+    depends_on:
+      - MSG-013
+      - PLT-013
+      - PLT-021
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A scheduled class that names other Portwood code fails the scan'
+    test_plan:
+      unit:
+        - 'the bad samples fail, each naming its class, the broken part of the rule, and docs/build/job-catalog.md; the good samples pass'
+        - 'an @IsTest class that implements Schedulable, and System.schedule in a test, pass'
+        - 'a class on the A50 list passes (1) and (3) whether or not it is converted; the scan prints the ones still Schedulable'
+        - 'PW_ScheduledWork that names a PW_ identifier only inside a comment or a string passes'
+      bulk:
+        - 'the check reads every Apex class in force-app in under 5 seconds'
+      negative:
+        - 'a new PW_*Job that implements Schedulable, or a class outside PW_JobCatalog that calls System.scheduleBatch, fails the scan; the A50 list cannot grow without failing scan:test-rules'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-022.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -781,6 +1023,11 @@ cards:
       - PLT-013
       - PLT-015
       - PLT-017
+      - PLT-018
+      - PLT-019
+      - PLT-020
+      - PLT-021
+      - PLT-022
     files: []
     test_files: []
     read_only:
@@ -800,6 +1047,11 @@ cards:
       - PLT-013
       - PLT-015
       - PLT-017
+      - PLT-018
+      - PLT-019
+      - PLT-020
+      - PLT-021
+      - PLT-022
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -821,6 +1073,11 @@ cards:
         - 'PLT-013: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-013.spec.ts pass every scenario, with no fixme'
         - 'PLT-015: tests written apart from the code (PW_StaffReachTest.cls); regression scripts tests/regression/api/plt/PLT-015.spec.ts pass every scenario, with no fixme'
         - 'PLT-017: tests written apart from the code (PW_ContractStandInsTest.cls); regression scripts tests/regression/api/plt/PLT-017.spec.ts pass every scenario, with no fixme'
+        - 'PLT-018: regression scripts tests/regression/ui/plt/PLT-018.spec.ts and tests/regression/api/plt/PLT-018.spec.ts pass every scenario, with no fixme'
+        - 'PLT-019: tests written apart from the code (PW_ReadableRecordsTest.cls); regression scripts tests/regression/api/plt/PLT-019.spec.ts pass every scenario, with no fixme'
+        - 'PLT-020: tests written apart from the code (PW_JobCatalogTest.cls), run in an org with Portwood jobs already scheduled; regression scripts tests/regression/api/plt/PLT-020.spec.ts pass every scenario, with no fixme'
+        - 'PLT-021: tests written apart from the code (PW_ScheduledWorkTest.cls, PW_JobCatalogTest.cls, PW_IdentityCleanupJobTest.cls); regression scripts tests/regression/api/plt/PLT-021.spec.ts pass every scenario, with no fixme'
+        - 'PLT-022: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-022.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -829,7 +1086,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5600
+      changed_lines: 6400
   - id: PLT-014
     title: "Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows"
     section: catchup

@@ -834,6 +834,8 @@ cards:
       - WVR-009
       - WVR-010
       - WVR-011
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/wvr.feature
       scenarios: []
@@ -850,6 +852,8 @@ cards:
         - 'WVR-009: tests written apart from the code (PW_WaiverSigningServiceTest.cls); regression scripts tests/regression/api/wvr/WVR-009.spec.ts pass every scenario, with no fixme'
         - 'WVR-010: tests written apart from the code (PW_WaiverCheckFormTest.cls); regression scripts tests/regression/api/wvr/WVR-010.spec.ts pass every scenario, with no fixme'
         - 'WVR-011: tests written apart from the code (SignCheckForm.test.tsx); regression scripts tests/regression/ui/wvr/WVR-011.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/sign-a-background-check-form.md with a screenshot of every step'
+        - "RT-45 (A46): SignedWaiverView.forContactName and signedByName (Waiver.listSignedWaivers) and WaiverRosterRow.contactName (Waiver.listWaiverRoster; PW_WaiverSigningSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_WaiverExpiryJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

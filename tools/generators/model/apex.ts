@@ -459,6 +459,14 @@ function areaFile(model: Model, area: AreaDef, guards: ReadonlyMap<string, strin
 function engineFile(): string {
     const i1 = '    ';
     const i2 = '        ';
+    /** The shared body of insertRecords and saveRows: parents first, then the guarded save. */
+    const saveBody = (given: string, count: string, rows: string): string[] => [
+        `${i2}Set<String> given = ${given};`,
+        `${i2}List<SObject> records = build(${count});`,
+        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), ${rows});`,
+        `${i2}${PARENTS}.makeOwn(${PARENTS}.only(parents, ownParents), records, given);`,
+        `${i2}return saveGuarded(records);`
+    ];
     return classFile([
         `// ${generatedHeader('score/model/*.yaml')}`,
         ...doc(
@@ -613,11 +621,7 @@ function engineFile(): string {
             'The saved records.'
         ),
         `${i1}public List<SObject> insertRecords(Integer count) {`,
-        `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
-        `${i2}List<SObject> records = build(count);`,
-        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), null);`,
-        `${i2}${PARENTS}.makeOwn(parents, ownParents, records, given);`,
-        `${i2}return saveGuarded(records);`,
+        ...saveBody('new Set<String>(overrides.keySet())', 'count', 'null'),
         `${i1}}`,
         '',
         ...doc(
@@ -627,11 +631,7 @@ function engineFile(): string {
             'The saved records.'
         ),
         `${i1}public List<SObject> saveRows(List<Map<SObjectField, Object>> rows) {`,
-        `${i2}Set<String> given = ${PARENTS}.given(overrides.keySet(), rows);`,
-        `${i2}List<SObject> records = build(rows.size());`,
-        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), rows);`,
-        `${i2}${PARENTS}.makeOwn(parents, ownParents, records, given);`,
-        `${i2}return saveGuarded(records);`,
+        ...saveBody(`${PARENTS}.given(overrides.keySet(), rows)`, 'rows.size()', 'rows'),
         `${i1}}`,
         '',
         ...doc(i1, 'Returns the next record number for this transaction.', [], 'The next number, starting at 1.'),
@@ -753,20 +753,36 @@ function parentsFile(): string {
         '',
         ...doc(
             i1,
-            'Saves one parent per record for each own parent lookup the test did not set, and puts it on the records.',
+            'Picks the builder class of each own parent lookup.',
             [
                 'parents The builder class of each parent lookup.',
-                'ownParents The lookups that get one parent per record.',
+                'ownParents The lookups that get one parent per record.'
+            ],
+            'The builder class of each own parent lookup.'
+        ),
+        `${i1}public static Map<String, String> only(Map<String, String> parents, Set<String> ownParents) {`,
+        `${i2}Map<String, String> ownBuilders = new Map<String, String>();`,
+        `${i2}for (String field : ownParents) {`,
+        `${i2}    ownBuilders.put(field, parents.get(field));`,
+        `${i2}}`,
+        `${i2}return ownBuilders;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves one parent per record for each own parent lookup the test did not set, and puts it on the records.',
+            [
+                'ownBuilders The builder class of each own parent lookup (see only).',
                 'records The built records.',
                 'given The fields the test set.'
             ]
         ),
-        `${i1}public static void makeOwn(Map<String, String> parents, Set<String> ownParents, List<SObject> records, Set<String> given) {`,
-        `${i2}for (String field : ownParents) {`,
+        `${i1}public static void makeOwn(Map<String, String> ownBuilders, List<SObject> records, Set<String> given) {`,
+        `${i2}for (String field : ownBuilders.keySet()) {`,
         `${i2}    if (given.contains(field) || records.isEmpty()) {`,
         `${i2}        continue;`,
         `${i2}    }`,
-        `${i2}    ${builder} parent = (${builder}) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}    ${builder} parent = (${builder}) Type.forName(ownBuilders.get(field)).newInstance();`,
         `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
         `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
         `${i2}        records[index].put(field, made[index].Id);`,
@@ -881,6 +897,12 @@ function entryFile(model: Model): string {
     const i1 = '    ';
     const i2 = '        ';
     const i3 = '            ';
+    /** One permission set assignment per user, for a group or a permission set. */
+    const assignEach = (target: string): string[] => [
+        `${i3}    for (User record : users) {`,
+        `${i3}        assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, ${target}));`,
+        `${i3}    }`
+    ];
     const contact = model.byName.get('Contact');
     const account = model.byName.get('Account');
     if (contact === undefined || account === undefined) {
@@ -1024,18 +1046,14 @@ function entryFile(model: Model): string {
         `${i3}for (PermissionSetGroup permissionGroup : [SELECT Id, DeveloperName FROM PermissionSetGroup WHERE DeveloperName IN :accessNames WITH SYSTEM_MODE]) {`,
         `${i3}    groupIds.add(permissionGroup.Id);`,
         `${i3}    found.add(permissionGroup.DeveloperName);`,
-        `${i3}    for (User record : users) {`,
-        `${i3}        assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetGroupId = permissionGroup.Id));`,
-        `${i3}    }`,
+        ...assignEach('PermissionSetGroupId = permissionGroup.Id'),
         `${i3}}`,
         `${i3}if (!groupIds.isEmpty()) {`,
         `${i3}    Test.calculatePermissionSetGroup(groupIds);`,
         `${i3}}`,
         `${i3}for (PermissionSet permissionSet : [SELECT Id, Name FROM PermissionSet WHERE Name IN :accessNames AND Name NOT IN :found AND IsOwnedByProfile = false AND PermissionSetGroupId = null WITH SYSTEM_MODE]) {`,
         `${i3}    found.add(permissionSet.Name);`,
-        `${i3}    for (User record : users) {`,
-        `${i3}        assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetId = permissionSet.Id));`,
-        `${i3}    }`,
+        ...assignEach('PermissionSetId = permissionSet.Id'),
         `${i3}}`,
         `${i3}if (!found.containsAll(accessNames)) {`,
         `${i3}    throw new IllegalArgumentException('Unknown permission set group or permission set in ' + String.join(accessNames, ', '));`,

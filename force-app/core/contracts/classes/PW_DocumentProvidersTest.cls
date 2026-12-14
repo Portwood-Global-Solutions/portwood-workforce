@@ -7,48 +7,67 @@
 @IsTest(testFor='ApexClass:PW_DocumentProviders')
 private class PW_DocumentProvidersTest {
     private class FakeProvider implements PW_DocumentProvider {
+        /**
+         * Answers nothing: the resolver tests only check which provider is used.
+         * @param templateKey Not used.
+         * @param recordId Not used.
+         * @param values Not used.
+         * @return Nothing (null).
+         */
         public Blob renderPdf(String templateKey, Id recordId, Map<String, String> values) {
             return null;
         }
+    }
+
+    private static User runner() {
+        return new User(Id = UserInfo.getUserId());
     }
 
     @IsTest
     static void testProviderWins() {
         FakeProvider fake = new FakeProvider();
         PW_DocumentProviders.testProvider = fake;
-        Assert.areEqual(fake, PW_DocumentProviders.resolve(), 'A provider a test puts in place should be used');
+        System.runAs(runner()) {
+            Assert.areEqual(fake, PW_DocumentProviders.resolve(), 'A provider a test puts in place should be used');
+        }
     }
 
     @IsTest
     static void blankSettingThrows() {
         PW_DocumentProviders.testClassName = '';
-        try {
-            PW_DocumentProviders.resolve();
-            Assert.fail('A blank setting should throw');
-        } catch (PW_Exception error) {
-            Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+        System.runAs(runner()) {
+            try {
+                PW_DocumentProviders.resolve();
+                Assert.fail('A blank setting should throw');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+            }
         }
     }
 
     @IsTest
     static void unknownClassThrows() {
         PW_DocumentProviders.testClassName = 'PW_NoSuchProviderClass';
-        try {
-            PW_DocumentProviders.resolve();
-            Assert.fail('A class that does not exist should throw');
-        } catch (PW_Exception error) {
-            Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+        System.runAs(runner()) {
+            try {
+                PW_DocumentProviders.resolve();
+                Assert.fail('A class that does not exist should throw');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+            }
         }
     }
 
     @IsTest
     static void classThatIsNotAProviderThrows() {
         PW_DocumentProviders.testClassName = 'PW_DocumentProviders';
-        try {
-            PW_DocumentProviders.resolve();
-            Assert.fail('A class that does not implement the interface should throw');
-        } catch (PW_Exception error) {
-            Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+        System.runAs(runner()) {
+            try {
+                PW_DocumentProviders.resolve();
+                Assert.fail('A class that does not implement the interface should throw');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Rec_No_Document_Provider', error.getLabelKey(), 'The resolver should throw its labeled error');
+            }
         }
     }
 }

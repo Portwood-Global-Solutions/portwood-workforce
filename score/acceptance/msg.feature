@@ -667,18 +667,37 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with emailOptIn false and an extra field "contactId" set to "Ben Ortiz"
     Then the answer is HTTP 400 or 401 and "Ben Ortiz" still has News Email Opt-In checked
 
-  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @guest
-  Scenario: The signed-in volunteer's private calendar link, made on first ask
+  @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.getMyCalendarFeed @guest @security
+  Scenario: A volunteer turns on a private calendar link and sees it only once
     Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with a blank Calendar Feed Digest
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
-    When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed twice
-    Then both answers are HTTP 200 with the same feedUrl
-    And Contact "Ava Reed" now has a Calendar Feed Digest (PW_Calendar_Feed_Digest__c) that is the SHA-256 of the key in the feedUrl, not the key itself
+    When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and a feedUrl whose key is 43 base64url characters
+    And Contact "Ava Reed" has a Calendar Feed Digest that is the SHA-256 of that key, not the key itself, and Calendar Feed Made On today
+    When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and feedUrl null
+    And that call saved nothing
+
+  @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
+  Scenario: A new calendar link stops the old one
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed twice
+    Then the two feedUrls have different keys
+    And a calendar app that asks PW_GuestCalendarFeedResource for the first link gets HTTP 404 with label key "PW_Error_Not_Found"
+    And the second link answers ICS text with her shift
+
+  @card:MSG-003 @api @op:Messaging.turnOffMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
+  Scenario: Turning off the calendar link stops it
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a private calendar link
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/messaging/turnOffMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn false
+    And Contact "Ava Reed" has a blank Calendar Feed Digest and a blank Calendar Feed Made On
+    And a calendar app that asks for her link gets HTTP 404 with label key "PW_Error_Not_Found"
 
   @card:MSG-003 @api @op:Messaging.applyOneClick @public
   Scenario: Confirm, cancel, or unsubscribe from a single-use link in an email
@@ -756,11 +775,13 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort" and a Cancelled Assignment on another Shift
+    And "Ava Reed" has a Requested Assignment on a Shift that ended yesterday
     And "Ben Ortiz" has a Confirmed Assignment on a third Shift
     And "Ava Reed" has a private calendar link
     When a calendar app requests "Ava Reed"'s feed from PW_GuestCalendarFeedResource with her feed key and no session
     Then the answer is ICS text with one VEVENT, for "Saturday Sort", with its start and end times
-    And the answer holds nothing about "Ben Ortiz" or the cancelled shift
+    And that VEVENT holds only a UID, DTSTART, DTEND, SUMMARY "Saturday Sort", and LOCATION with the location's name
+    And the answer holds nothing about "Ben Ortiz", the cancelled shift, or the shift that ended
 
   @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative
   Scenario: Render calendar feed is refused for an unknown feed key
@@ -769,10 +790,49 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random feed key
+    When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random key of 43 base64url characters
     Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
+    And the miss counts toward that network's feed:miss:ip bucket
 
-  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @op:Messaging.getMyPreferences @op:Messaging.saveMyPreferences @guest @negative @security
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: A feed key of the wrong shape answers Not Found without looking anyone up
+    Given the default Portwood Settings
+    And these cases, each tried on its own:
+      | key                                            |
+      | an empty key                                   |
+      | 42 base64url characters                        |
+      | 44 base64url characters                        |
+      | 43 characters with a "+" in them               |
+      | a 64-character hex digest of a real Contact Id |
+    When a calendar app requests a feed from PW_GuestCalendarFeedResource with the case's key
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
+    And no Contact was read, and the miss counts toward the network's feed:miss:ip bucket
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: Guessing feed keys stops after 20 misses an hour from one network
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a private calendar link
+    And a network that asked for 20 unknown feed keys in the last hour
+    When that network asks for a 21st unknown key, and then for Ava's real link
+    Then both answers are HTTP 429 with label key "PW_Error_Rate_Limited"
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: An Inactive or Do Not Place volunteer's feed answers Not Found
+    Given the default Portwood Settings
+    And volunteers "Ava Reed" and "Ben Ortiz", each with a private calendar link and a Confirmed Assignment next Saturday
+    And "Ava Reed" has Volunteer Status "Inactive" and "Ben Ortiz" has Volunteer Status "Do Not Place"
+    When a calendar app asks PW_GuestCalendarFeedResource for each link
+    Then both answers are HTTP 404 with label key "PW_Error_Not_Found", the same as an unknown key
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @security
+  Scenario: Links made under the old calendar feed scheme stop once their digests are cleared
+    Given a volunteer "Ava Reed" whose Calendar Feed Digest was made under the old scheme (an HMAC of her Contact Id), with a blank Calendar Feed Made On
+    When the maintainer runs the one-time A47 clean-up after the new code is live
+    Then Ava's Calendar Feed Digest is blank
+    And a calendar app that asks for the old link gets HTTP 404 with label key "PW_Error_Not_Found"
+    And a volunteer whose Calendar Feed Made On is set keeps their link
+
+  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @op:Messaging.getMyPreferences @op:Messaging.saveMyPreferences @guest @negative @security
   Scenario: Messaging preferences refuses a missing, expired, or forged session
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
@@ -792,6 +852,13 @@ Feature: Messages, reminders, and how volunteers want to hear from us
       | saveMyPreferences | a portal session with Sign-In Type "Kiosk" (no self scope)                |
       | getMyCalendarFeed | no session                                                                |
       | getMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that was revoked          |
+      | newMyCalendarFeed | no session                                                                |
+      | newMyCalendarFeed | a forged session key that matches no Portal Session                       |
+      | newMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that was revoked          |
+      | newMyCalendarFeed | a portal session with Sign-In Type "Kiosk" (no self scope)                |
+      | turnOffMyCalendarFeed | no session                                                            |
+      | turnOffMyCalendarFeed | a forged session key that matches no Portal Session                   |
+      | turnOffMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that expired 1 minute ago |
     And "Ava Reed" has the case's session
     When the portal posts to portwood/v1/messaging/the case's operation with that session
     Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
@@ -1197,9 +1264,9 @@ Feature: Messages, reminders, and how volunteers want to hear from us
   @card:MSG-015 @api @security
   Scenario: Every Portwood email goes from the Sender Address
     Given Sender Address in Portwood Settings is the verified organization-wide address "volunteer@example.org"
-    When a volunteer asks for a sign-in email, auto-approve sends a welcome email, and a coordinator replies to a volunteer
+    When a volunteer asks for a sign-in email, a held email is released, and a coordinator replies to a volunteer
     Then each email goes from "volunteer@example.org"
-    And with Sender Address blank the same emails go from the Salesforce default, and auto-approve still waits for a Sender Address
+    And with Sender Address blank the same emails go from the Salesforce default
 
   @card:MSG-015 @api
   Scenario: A Sender Address that is no longer set up still sends, and says so once a day

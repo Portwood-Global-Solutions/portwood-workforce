@@ -11,6 +11,11 @@ const CONTRACT = `public interface PW_IHoursEntryService {
     PW_HoursSumDto sumHours(PW_HoursSumQueryDto query);
 }`;
 
+/** A live Hours entry service with the given members. */
+function hoursService(members: string): string {
+    return `public with sharing class PW_HoursEntryService implements PW_IHoursEntryService {\n${members}\n}`;
+}
+
 describe('contracts:gaps (A41)', () => {
     it('reads method names and parameter types, ignoring comments and names', () => {
         assert.deepEqual([...signatures(CONTRACT)].sort(), [
@@ -20,12 +25,10 @@ describe('contracts:gaps (A41)', () => {
     });
 
     it('names each missing method, including one whose inputs changed', () => {
-        const live = `public with sharing class PW_HoursEntryService implements PW_IHoursEntryService {
-    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
+        const live = hoursService(`    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
         if (contactIds.isEmpty()) { return new List<PW_HoursTotalsDto>(); }
         return null;
-    }
-}`;
+    }`);
         const gaps = findGaps(
             new Map([
                 ['PW_IHoursEntryService', CONTRACT],
@@ -42,10 +45,9 @@ describe('contracts:gaps (A41)', () => {
     });
 
     it('skips the generated stubs and tests, and passes a complete service', () => {
-        const complete = `public class PW_HoursEntryService implements PW_IHoursEntryService {
-    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) { return null; }
-    public PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) { return null; }
-}`;
+        const complete =
+            hoursService(`    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) { return null; }
+    public PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) { return null; }`);
         const stub = 'public class PW_HoursEntryServiceStub implements PW_IHoursEntryService {}';
         assert.deepEqual(
             findGaps(
