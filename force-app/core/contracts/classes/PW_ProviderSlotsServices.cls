@@ -78,4 +78,13 @@ public inherited sharing class PW_ProviderSlotsServices {
     public static PW_IProviderSlotsStipendsService stipends() {
         return (PW_IProviderSlotsStipendsService) PW_ServiceRegistry.resolve('PW_ProviderSlotsStipendsService', PW_ProviderSlotsStipendsServiceStub.class);
     }
+
+    /**
+     * The Outbox part: portwood events no person may publish, saved to the outbox and published
+     * from its change-event trigger as the Automated Process user (A39).
+     * @return PW_ProviderSlotsOutboxService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsOutboxService outbox() {
+        return (PW_IProviderSlotsOutboxService) PW_ServiceRegistry.resolve('PW_ProviderSlotsOutboxService', PW_ProviderSlotsOutboxServiceStub.class);
+    }
 }

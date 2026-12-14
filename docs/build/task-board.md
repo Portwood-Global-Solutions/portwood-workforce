@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-288 task cards in 31 modules, in 11 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+292 task cards in 31 modules, in 11 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -16,11 +16,11 @@
 | EVT | EventRegistration | 11 | 6 | 2 | 1 | 0 | 1 | 0 | 0 | 1 |
 | GRP | Groups | 15 | 7 | 3 | 2 | 2 | 0 | 0 | 0 | 1 |
 | HRS | Hours | 16 | 6 | 3 | 4 | 1 | 1 | 0 | 0 | 1 |
-| IDN | PortalIdentity | 11 | 4 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
+| IDN | PortalIdentity | 12 | 5 | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
 | IMP | Impact | 8 | 3 | 2 | 0 | 0 | 1 | 0 | 1 | 1 |
 | INC | Incidents | 7 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 1 |
 | INS | Insights | 8 | 3 | 2 | 0 | 0 | 1 | 1 | 0 | 1 |
-| INT | Intake | 10 | 4 | 2 | 1 | 1 | 0 | 0 | 0 | 2 |
+| INT | Intake | 11 | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 2 |
 | KSK | Kiosk | 8 | 4 | 1 | 2 | 0 | 0 | 0 | 0 | 1 |
 | MAT | Matching | 8 | 4 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | MIG | Import | 7 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -29,17 +29,17 @@
 | PLT | - | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 12 | 2 |
 | POR | - | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 1 |
 | PPL | People | 5 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| PRV | ProviderSlots | 18 | 11 | 4 | 1 | 1 | 0 | 0 | 0 | 1 |
+| PRV | ProviderSlots | 19 | 12 | 4 | 1 | 1 | 0 | 0 | 0 | 1 |
 | REC | Recognition | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
-| SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
+| SCR | Screening | 8 | 3 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | SET | Setup | 16 | 6 | 3 | 0 | 0 | 0 | 0 | 6 | 1 |
 | SHF | ShiftGeneration | 13 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
 | SWP | Swaps | 7 | 4 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 9 | 3 | 2 | 1 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **288** | **119** | **55** | **31** | **15** | **6** | **2** | **26** | **34** |
+| **Total** |  | **292** | **123** | **55** | **31** | **15** | **6** | **2** | **26** | **34** |
 
 ## Slice: first
 
@@ -78,12 +78,12 @@
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
 | 1 | 54 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, GRP-011, HRS-002, HRS-003, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, PLT-006, PLT-007, PLT-009, PLT-011, PLT-012, PLT-014, POR-002, PPL-001, PPL-003, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
-| 2 | 91 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, CON-006, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, GRP-012, GRP-013, GRP-014, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MIG-006, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, PLT-010, POR-001, PPL-004, PPL-005, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SET-012, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
-| 3 | 59 | ASG-002, ASG-004, ASG-007, ASG-012, CHP-003, CHP-007, DRQ-004, DRQ-006, ELG-005, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, HRS-012, IDN-004, IDN-005, IDN-010, IMP-007, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MAT-008, MIG-007, MSG-006, MSG-011, MSG-013, PLC-003, PLC-004, POR-004, PPL-002, PRV-008, PRV-013, REC-004, RET-006, SCR-005, SCR-006, SET-007, SET-015, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, TRN-007, TRN-008, WTL-003, WVR-005, WVR-008, WVR-009 |
-| 4 | 35 | ASG-008, ASG-011, ASG-013, ASG-015, CHP-008, CHP-013, DRQ-005, ELG-004, EVT-010, GRP-009, IDN-008, IDN-009, INC-007, INS-001, INT-006, INT-008, INT-010, KSK-002, MAT-006, MIG-005, MSG-012, PLC-005, PLT-008, PLT-013, POR-003, PRV-012, PRV-014, PRV-015, REC-005, SCR-007, SET-008, SWP-006, TRN-006, WTL-004, WVR-007 |
+| 2 | 92 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, CON-006, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, GRP-012, GRP-013, GRP-014, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IDN-012, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MIG-006, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, PLT-010, POR-001, PPL-004, PPL-005, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SET-012, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
+| 3 | 60 | ASG-002, ASG-004, ASG-007, ASG-012, CHP-003, CHP-007, DRQ-004, DRQ-006, ELG-005, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, HRS-012, IDN-004, IDN-005, IDN-010, IMP-007, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MAT-008, MIG-007, MSG-006, MSG-011, MSG-013, PLC-003, PLC-004, POR-004, PPL-002, PRV-008, PRV-013, REC-004, RET-006, SCR-005, SCR-006, SCR-008, SET-007, SET-015, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, TRN-007, TRN-008, WTL-003, WVR-005, WVR-008, WVR-009 |
+| 4 | 36 | ASG-008, ASG-011, ASG-013, ASG-015, CHP-008, CHP-013, DRQ-005, ELG-004, EVT-010, GRP-009, IDN-008, IDN-009, INC-007, INS-001, INT-006, INT-008, INT-010, KSK-002, MAT-006, MIG-005, MSG-012, PLC-005, PLT-008, PLT-013, POR-003, PRV-012, PRV-014, PRV-015, PRV-019, REC-005, SCR-007, SET-008, SWP-006, TRN-006, WTL-004, WVR-007 |
 | 5 | 17 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-015, HRS-015, IDN-011, INS-008, INT-009, MSG-008, PLT-003, PRV-016, SET-009, SHF-012, SWP-007 |
-| 6 | 16 | ASG-010, CHP-009, CON-007, EVT-008, GRP-010, HRS-014, HRS-016, IDN-007, INS-007, INT-007, KSK-008, PRV-017, SET-010, SET-016, SHF-013, SWP-005 |
-| 7 | 8 | CHP-011, CON-003, HRS-013, IMP-008, KSK-007, PRV-018, SET-011, SHF-008 |
+| 6 | 16 | ASG-010, CHP-009, CON-007, EVT-008, GRP-010, HRS-014, HRS-016, IDN-007, INS-007, INT-011, KSK-008, PRV-017, SET-010, SET-016, SHF-013, SWP-005 |
+| 7 | 9 | CHP-011, CON-003, HRS-013, IMP-008, INT-007, KSK-007, PRV-018, SET-011, SHF-008 |
 | 8 | 4 | CHP-012, IMP-006, PRV-010, SET-013 |
 | 9 | 2 | CHP-006, SET-014 |
 | 10 | 1 | SET-006 |
@@ -229,11 +229,12 @@
 | IDN-004 | Sign in to the volunteer portal | portal | 3 | POR-001 |
 | IDN-005 | Update your profile | portal | 3 | POR-001 |
 | IDN-006 | Portal identity service: large org mode login | service | 1 | - |
-| IDN-007 | Catch up the IDN cards: tests, articles, regression scripts, red team | catchup | 6 | PLT-012, IDN-001, IDN-002, IDN-003, IDN-004, IDN-005, IDN-006, IDN-008, IDN-009, IDN-010, IDN-011 |
+| IDN-007 | Catch up the IDN cards: tests, articles, regression scripts, red team | catchup | 6 | PLT-012, IDN-001, IDN-002, IDN-003, IDN-004, IDN-005, IDN-006, IDN-008, IDN-009, IDN-010, IDN-011, IDN-012 |
 | IDN-008 | Portal email change: approve at the current address, verify the new one | service | 4 | IDN-002, IDN-005, MSG-001, MSG-013 |
 | IDN-009 | Sign-in codes are 8 digits | platform | 4 | IDN-001, IDN-004 |
 | IDN-010 | Find people for portal sign-ins by name | screen | 3 | IDN-003, PPL-001 |
 | IDN-011 | One set of words for the sign-in email | platform | 5 | IDN-001, IDN-009 |
+| IDN-012 | Portal identity: welcome links work as the Automated Process user | service | 2 | IDN-001 |
 
 ### IMP
 
@@ -283,10 +284,11 @@
 | INT-004 | Review new applications | screen | 2 | CON-001 |
 | INT-005 | Apply to volunteer | portal | 3 | POR-001 |
 | INT-006 | Decide an application from its record | lwc | 4 | INT-002, PLT-004 |
-| INT-007 | Catch up the INT cards: tests, articles, regression scripts, red team | catchup | 6 | PLT-012, INT-001, INT-003, INT-004, INT-005, INT-006, INT-008, INT-009 |
+| INT-007 | Catch up the INT cards: tests, articles, regression scripts, red team | catchup | 7 | PLT-012, INT-001, INT-003, INT-004, INT-005, INT-006, INT-008, INT-009, INT-011 |
 | INT-008 | Intake service: paper matching across private records, Do Not Place, and one-application moves | service | 4 | INT-002 |
 | INT-009 | Intake service: approve applications on Auto-Approve forms | service | 5 | INT-002, INT-008 |
 | INT-010 | Catch up INT-002 now: tests, regression script, red team | catchup | 4 | PLT-012, INT-002 |
+| INT-011 | Intake: applications reach auto-approve through the outbox, and a failed approval is undone | service | 6 | INT-002, INT-008, INT-009, PRV-019, SCR-008, IDN-012 |
 
 ### KSK
 
@@ -370,7 +372,7 @@
 | PLT-011 | Read the portal address once a transaction | platform | 1 | - |
 | PLT-012 | Regression helpers: staff personas, sign-in as a named user, and portal sessions | platform | 1 | - |
 | PLT-013 | Code Analyzer: catch a local named like a class constant | platform | 4 | MSG-013 |
-| PLT-014 | Catch up the Aura input DTOs: deploy their setters and check them in the org | catchup | 1 | - |
+| PLT-014 | Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows | catchup | 1 | - |
 
 ### POR
 
@@ -404,7 +406,7 @@
 | PRV-007 | Pay stipends and expenses | screen | 2 | CON-001 |
 | PRV-008 | Give or claim expenses | portal | 3 | POR-001 |
 | PRV-009 | Review a background check result | lwc | 2 | PRV-002, PLT-004 |
-| PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018 |
+| PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018, PRV-019 |
 | PRV-011 | Provider slots service: gift intake needs the intake permission | service | 2 | PRV-001, PRV-002 |
 | PRV-012 | Provider slots service: hourly and per-shift stipends | service | 4 | PRV-004, HRS-001 |
 | PRV-013 | Provider slots service: send every provider request from the outbox change-event trigger, signed | service | 3 | PRV-003 |
@@ -413,6 +415,7 @@
 | PRV-016 | Expense claims: priced and checked by Portwood, and never rewritten by hand | service | 5 | PRV-004, PRV-012, PRV-015 |
 | PRV-017 | Payouts: one batch per period, approved before anything is sent, and never paid twice | service | 6 | PRV-002, PRV-004, PRV-012, PRV-013, PRV-016 |
 | PRV-018 | Approve a payout batch before it is paid | screen | 7 | PRV-007, PRV-017 |
+| PRV-019 | Outbox: publish Portwood events as the Automated Process user | service | 4 | PRV-013 |
 
 ### REC
 
@@ -445,7 +448,8 @@
 | SCR-004 | Move people through screening | screen | 2 | CON-001 |
 | SCR-005 | Finish your screening steps | portal | 3 | POR-001 |
 | SCR-006 | Give a reference | portal | 3 | POR-001 |
-| SCR-007 | Catch up the SCR cards: tests, articles, regression scripts, red team | catchup | 4 | PLT-012, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006 |
+| SCR-007 | Catch up the SCR cards: tests, articles, regression scripts, red team | catchup | 4 | PLT-012, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SCR-008 |
+| SCR-008 | Screening service: enroll the people Intake approved, as the system | service | 3 | SCR-001 |
 
 ### SET
 

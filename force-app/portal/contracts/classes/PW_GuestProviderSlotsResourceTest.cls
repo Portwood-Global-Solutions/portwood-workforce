@@ -20,6 +20,7 @@ private class PW_GuestProviderSlotsResourceTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsOutboxService', new PW_ProviderSlotsOutboxServiceStub());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

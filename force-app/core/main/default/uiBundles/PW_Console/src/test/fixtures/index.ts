@@ -2572,6 +2572,7 @@ export const providerOutboxFixtures: readonly ProviderOutboxRecord[] = [
     Id: "a3MPW00000000012AA",
     Name: "PRQ-0000001",
     OwnerId: "005PW0000000001AAA",
+    PW_Kind__c: "Provider Request",
     PW_Slot__c: "Background Check",
     PW_Adapter_Name__c: "Demo",
     PW_Action__c: "Test",
