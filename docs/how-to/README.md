@@ -86,6 +86,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Check people in on the day](check-people-in-on-the-day.md) | coordinator | hours | 7 |
 | [Check uploaded credentials](check-uploaded-credentials.md) | coordinator | training | 2 |
 | [Choose what impact to count](choose-what-impact-to-count.md) | admin | impact | 4 |
+| [Connect a background check or payment provider](connect-a-background-check-or-payment-provider.md) | admin | provider-slots | 7 |
 | [Create an event](create-an-event.md) | coordinator | events | 7 |
 | [Fill a shift](fill-a-shift.md) | coordinator | assignment | 4 |
 | [Find your way around the Console](find-your-way-around-the-console.md) | coordinator | console | 3 |
