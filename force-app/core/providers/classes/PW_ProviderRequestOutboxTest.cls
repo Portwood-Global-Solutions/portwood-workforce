@@ -76,6 +76,59 @@ private class PW_ProviderRequestOutboxTest {
         }
     }
 
+    private static PW_Provider_Adapter__mdt adapter(String name, String kind, Boolean active) {
+        return new PW_Provider_Adapter__mdt(
+            DeveloperName = name,
+            PW_Slot__c = 'Background Check',
+            PW_Kind__c = kind,
+            PW_Adapter_Name__c = kind == 'Manual' ? 'Manual' : 'Checkr',
+            PW_Active__c = active
+        );
+    }
+
+    @IsTest
+    static void aPluggedInAdapterWinsOverTheShippedManualOne() {
+        System.runAs(runner()) {
+            PW_Provider_Adapter__mdt manual = adapter('PW_Background_Check_Manual', 'Manual', true);
+            PW_Provider_Adapter__mdt pluggedIn = adapter('PW_Background_Check_Plugged_In', 'Demo', true);
+            Assert.areEqual(
+                'Checkr',
+                PW_ProviderRequestOutbox.adapterFrom(
+                    'Background Check',
+                    new List<PW_Provider_Adapter__mdt>{ manual, pluggedIn }
+                ),
+                'The plugged-in adapter, as Set up Portwood shows it'
+            );
+            Assert.areEqual(
+                'Checkr',
+                PW_ProviderRequestOutbox.adapterFrom(
+                    'Background Check',
+                    new List<PW_Provider_Adapter__mdt>{ pluggedIn, manual }
+                ),
+                'Whatever the order'
+            );
+            pluggedIn.PW_Active__c = false;
+            Assert.areEqual(
+                'Manual',
+                PW_ProviderRequestOutbox.adapterFrom(
+                    'Background Check',
+                    new List<PW_Provider_Adapter__mdt>{ manual, pluggedIn }
+                ),
+                'Manual once the plugged-in adapter is off'
+            );
+            pluggedIn.PW_Active__c = true;
+            pluggedIn.PW_Handler_Class__c = ' PW_CheckrAdapter ';
+            Assert.areEqual(
+                'PW_CheckrAdapter',
+                PW_ProviderRequestOutbox.adapterFrom(
+                    'Background Check',
+                    new List<PW_Provider_Adapter__mdt>{ manual, pluggedIn }
+                ),
+                'Its class, when it names one'
+            );
+        }
+    }
+
     @IsTest
     static void aSlotWithNoActiveAdapterNamesManual() {
         System.runAs(runner()) {
