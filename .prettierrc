@@ -15,13 +15,6 @@
             }
         },
         {
-            "files": ["*.apex"],
-            "options": {
-                "parser": "apex-anonymous",
-                "apexInsertFinalNewline": true
-            }
-        },
-        {
             "files": ["**/lwc/**/*.html"],
             "options": {
                 "parser": "lwc"
@@ -45,6 +38,13 @@
             "files": ["*.json"],
             "options": {
                 "tabWidth": 2
+            }
+        },
+        {
+            "files": ["*.apex"],
+            "options": {
+                "parser": "apex-anonymous",
+                "apexInsertFinalNewline": true
             }
         }
     ]
