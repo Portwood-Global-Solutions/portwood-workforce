@@ -740,6 +740,7 @@ cards:
           SOQL, 0 DML, 500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'PW_SetupWizardServiceTest.FakeSharing implements every PW_IChaptersSharingService method, queueSharing included, so a fresh build compiles; npm run contracts:gaps does not read test classes (A54)'
       bulk:
         - with 250 active Standard users, listStaffUsers answers the first 200 by name within its budget
       negative:

@@ -19,7 +19,7 @@ A dynamic reference (`Type.forName`) does not count. Only the class that is sche
 3. **A missing job stops itself.** If the name no longer resolves to a `PW_ScheduledJob` (the class was renamed or removed in an upgrade), `execute()` aborts its own CronTrigger and throws an exception that names the class. The job fails once and never runs again.
 4. **`PW_ScheduledJob` is the interface every catalog job implements**: `cronExpression()` and `start()`.
 5. **These two classes name nothing else.** `PW_ScheduledWork` names no Portwood class, object, field, or label except `PW_ScheduledJob`. `PW_ScheduledJob` names none at all. They are the only Portwood code a scheduled job holds.
-6. **They never change after the first release.** An upgrade that changes either one fails in every org that has a Portwood job scheduled. A new need gets a new interface, not a changed one.
+6. **They never change after the first release.** An upgrade that changes either one fails in every org that has a Portwood job scheduled. A new need gets a new interface, not a changed one. Before the first release, a change to either one follows [Changing the runner](#changing-the-runner).
 7. **A `PW_*Job` is not Schedulable.** Its `start()` batches it (`Database.executeBatch(this, size)`), enqueues it (`System.enqueueJob`), or does the work, whichever the job needs. The job can then change in any upgrade. Only a batch or queueable that is running at that moment holds it, and only for that run.
 8. **Only `PW_JobCatalog` schedules anything.** No other code calls `System.schedule`, apart from tests.
 9. **Tests use their own job names.** A test schedules under the catalog's test prefix (PLT-020). It never stops a job it did not schedule, and it never asserts how many jobs the org already had.
@@ -29,6 +29,16 @@ A dynamic reference (`Type.forName`) does not count. Only the class that is sche
 - a class that is not a test implements Schedulable, other than `PW_ScheduledWork`;
 - `PW_ScheduledWork` or `PW_ScheduledJob` names any other `PW_` identifier;
 - code outside `PW_JobCatalog` and tests calls `System.schedule`.
+
+## Changing the runner
+
+PLT-021 proved that Salesforce will not deploy `PW_ScheduledWork` or `PW_ScheduledJob` while any job is scheduled through `PW_ScheduledWork` (A54). So a change to either class, before the first release, goes in three steps in every org that has a Portwood job scheduled, such as pwv-preview or a scratch org kept with `--keep`:
+
+1. Note which catalog jobs are scheduled (`PW_JobCatalog.entries()` gives each one's CronTrigger), then stop them all with `PW_JobCatalog.unscheduleAll()` in anonymous Apex.
+2. Deploy.
+3. Schedule each of those jobs again with `PW_JobCatalog.schedule('<class name>')`, one call per job.
+
+A fresh scratch org has nothing scheduled, so `npm run ci:local` needs none of this. CON-005's change to `PW_ScheduledWork` is the last one planned, and its merge note gives the conductor these steps for pwv-preview. After the first release, neither class changes (rule 6): an upgrade cannot run these steps for the admin.
 
 ## Moving the jobs over
 

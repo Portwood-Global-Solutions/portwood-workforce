@@ -809,6 +809,7 @@ cards:
           label in place of both links
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - "its tests run as a factory user who holds PW_Admin (PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne()), never as the org's own user (new User(Id = UserInfo.getUserId())): the reads are in user mode, and a package version build or a customer's own test run may have no user who holds PW_Admin (A54)"
       bulk:
         - PW_ReminderJob over 200 bookings in one batch mints 200 secrets and stays within the budget of
           sendReminders

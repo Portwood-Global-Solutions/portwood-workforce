@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-319 task cards in 31 modules, in 15 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+320 task cards in 31 modules, in 15 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -25,7 +25,7 @@
 | MAT | Matching | 8 | 4 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | MIG | Import | 7 | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 1 |
 | MSG | Messaging | 14 | 8 | 2 | 1 | 0 | 0 | 0 | 2 | 1 |
-| PLC | Placements | 6 | 2 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| PLC | Placements | 7 | 3 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | PLT | - | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 19 | 2 |
 | POR | - | 4 | 0 | 0 | 2 | 0 | 0 | 0 | 1 | 1 |
 | PPL | People | 5 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -39,7 +39,7 @@
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 11 | 4 | 2 | 2 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **319** | **135** | **55** | **32** | **17** | **6** | **2** | **38** | **34** |
+| **Total** |  | **320** | **136** | **55** | **32** | **17** | **6** | **2** | **38** | **34** |
 
 ## Slice: first
 
@@ -83,8 +83,8 @@
 | 4 | 36 | ASG-008, ASG-011, ASG-013, ASG-015, CHP-008, CHP-013, DRQ-005, ELG-004, EVT-010, GRP-009, GRP-018, IDN-008, IDN-009, INC-007, INS-001, INT-006, INT-008, INT-010, KSK-002, MAT-006, MIG-007, MSG-012, PLT-008, PLT-013, POR-003, PPL-002, PRV-012, PRV-014, PRV-015, PRV-019, REC-005, SCR-007, SET-008, SWP-006, TRN-006, WTL-004 |
 | 5 | 21 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-015, HRS-015, IDN-011, IDN-013, INS-008, INT-009, MIG-005, PLT-014, PLT-015, PLT-022, PRV-016, PRV-020, SET-009, SHF-012, SWP-007 |
 | 6 | 20 | ASG-010, CHP-009, CON-007, EVT-008, GRP-016, HRS-014, HRS-016, IDN-007, INS-007, KSK-008, MSG-014, PLC-006, PLT-003, PRV-017, SET-010, SET-016, SET-017, SHF-013, SWP-005, WVR-010 |
-| 7 | 12 | CHP-011, CON-003, GRP-020, HRS-013, IMP-008, KSK-007, MSG-015, PLC-005, PRV-018, SET-011, SHF-008, WVR-011 |
-| 8 | 8 | CHP-012, GRP-010, IMP-006, INT-011, MSG-008, PRV-010, SET-013, WVR-007 |
+| 7 | 12 | CHP-011, CON-003, GRP-020, HRS-013, IMP-008, KSK-007, MSG-015, PLC-007, PRV-018, SET-011, SHF-008, WVR-011 |
+| 8 | 9 | CHP-012, GRP-010, IMP-006, INT-011, MSG-008, PLC-005, PRV-010, SET-013, WVR-007 |
 | 9 | 3 | CHP-006, INT-012, SET-014 |
 | 10 | 2 | INT-013, SET-006 |
 | 11 | 1 | INT-014 |
@@ -371,8 +371,9 @@
 | PLC-002 | Place someone in an ongoing role | screen | 2 | CON-001 |
 | PLC-003 | Log hours for your ongoing role | portal | 3 | POR-001 |
 | PLC-004 | End a placement from its record | lwc | 3 | PLC-001, PLT-004 |
-| PLC-005 | Catch up the PLC cards: tests, articles, regression scripts, red team | catchup | 7 | PLT-012, PLC-001, PLC-002, PLC-003, PLC-004, PLC-006, PLT-019, PLT-021 |
+| PLC-005 | Catch up the PLC cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, PLC-001, PLC-002, PLC-003, PLC-004, PLC-006, PLC-007, PLT-019, PLT-021 |
 | PLC-006 | Placement supervisors open their own Placements (A43; approved "Only their own", A46) | service | 6 | PLC-001, PLT-002, PLT-015, CHP-005 |
+| PLC-007 | Rebuild Placement supervisor shares with a sharing recalculation class (A54) | service | 7 | PLC-006, PLT-002, PLT-015, ASG-012 |
 
 ### PLT
 

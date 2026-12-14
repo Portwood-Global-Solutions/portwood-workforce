@@ -1282,6 +1282,7 @@ cards:
         - 'recordPayoutResults: one Failed and one Paid payout leave the batch Completed, and the failed payouts claims and Assignments are picked up by the next periods batch; budget 3 SOQL, 5 DML'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'PW_RecordPayoutActionTest.GroupCounter implements every PW_IProviderSlotsStipendsService method, approvePayoutBatch included, so a fresh build compiles; npm run contracts:gaps does not read test classes (A54)'
       bulk:
         - 'buildPayoutBatch over 200 claims and 200 Assignments, and approvePayoutBatch over 200 payouts, stay within their budgets'
       negative:
@@ -1413,6 +1414,7 @@ cards:
         - lists batches from ProviderSlots.listPayoutBatches and opens one with getPayoutBatch; Approve shows only when canManage is true
         - an Over Yearly Limit payout is held by default and Send the held ones too needs a note
         - every string comes from the message catalog; no hard-coded text
+        - "the Console designRules test passes: a file that names a help article holds no helpStep past that article's steps, so the approve article's slug sits in its own file (approveHelp.ts), apart from the payout wizard's steps in stipends.ts (A54)"
       bulk:
         - a Draft batch of 250 payouts shows its first 200, loads the rest with nextPayoutId, and lists every held payout
       negative:

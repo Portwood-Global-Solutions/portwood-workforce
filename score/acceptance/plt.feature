@@ -267,6 +267,13 @@ Feature: Platform: identity and sharing
     When the regression helper is asked to clear the rate-limit buckets there
     Then it refuses before any query or delete, and says the org is not a scratch org
 
+  @card:PLT-018 @api
+  Scenario: Apex tests in a fresh scratch org run with Portwood admin access
+    Given a fresh scratch org with every package deployed and no permission set assigned to its own user
+    When ci:local or the regression runner starts the Apex tests there
+    Then the org's own user holds PW_Admin and PW_Demographics before the first test runs
+    And a test that reads in user mode as that user is not refused for lack of Portwood access
+
   @card:PLT-019 @api @security
   Scenario: A coordinator sees the names only of people they can open
     Given a coordinator "Casey Coordinator" who can read Payouts but not the Contact "Hidden Person"

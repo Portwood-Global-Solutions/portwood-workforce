@@ -413,6 +413,67 @@ cards:
       ci_attempts: 3
       changed_lines: 260
 
+  - id: PLC-007
+    title: 'Rebuild Placement supervisor shares with a sharing recalculation class (A54)'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A54, from PLC-006's deploy to pwv-preview: a Placement saved before PW_PlacementTrigger existed, whose Staff Supervisor is not its owner, has no PW_Supervisor__c share, so its supervisor cannot open it. The same happens to a Placement saved while Portwood triggers are off (PW_Trigger_Setting__c, as an import may do) and to one whose supervisor was inactive when it was saved. Build the standard Salesforce repair for Apex managed sharing: the object's sharing recalculation class. (0) Probe first, in your scratch org only (no package version: creating one touches the Dev Hub, the maintainer's production org, and needs his separate yes). Salesforce links a recalculation class to a custom object in Setup (the object's Apex Sharing Recalculations list), and the Metadata API keeps the link in the CustomObject as sharingRecalculations with a className. Prove that a fresh deploy of the object with the link and the class together goes through, and look the link up in the Metadata Coverage Report for unlocked packages; say what it shows. If the deploy refuses the link, or unlocked packages do not carry it, stop and tell the conductor: the fallback leaves the object unlinked and keeps (1) and (3). (1) PW_PlacementSharingRecalcJob (without sharing; header comment: a sharing recalculation runs in system mode and writes share rows with an Apex sharing reason) implements Database.Batchable<SObject> and has a public no-argument constructor. It is not a catalog job (it implements neither job interface) and is never Schedulable. start() reads every Placement's Id, OwnerId, and PW_Supervisor_User__c; execute() hands each batch to a new PW_PlacementSharingSystem.rebuild(placements), which applies PLC-006's rules to the batch as it stands: it keeps a right PW_Supervisor__c share, deletes a wrong one, and inserts a missing one (Read; none for a blank supervisor, the owner, or an inactive user), in 2 queries (the batch's PW_Supervisor__c shares and its supervisors' IsActive) and at most 2 DML statements per 200 Placements, with partial success and each failure logged to PW_ErrorLog. It never touches the All Staff or Chapter Member shares. (2) Link the class as PW_Placement__c's sharing recalculation through the model: a sharingRecalculation key on the object in score/model/scheduling.yaml, read by tools/generators/model/model.ts and written into the object's XML by metadata.ts; never edit the XML. An admin can then click Recalculate in Placement's Apex Sharing Recalculations, and Salesforce runs the class itself when Placement's org-wide default changes. (3) After the merge, the conductor runs it once in pwv-preview (anonymous Apex: Database.executeBatch(new PW_PlacementSharingRecalcJob(), 200)), as the A54 row in docs/build/m1-first-slice.md says. A follow-up of PLC-006, in its sharing class."
+    score_slices:
+      - score/model/scheduling.yaml#PW_Placement__c
+    implements: []
+    consumes: []
+    follows:
+      - PLC-006
+      - PLT-002
+      - PLT-015
+      - ASG-012
+    files:
+      - force-app/core/placements/classes/PW_PlacementSharingRecalcJob.cls
+      - force-app/core/placements/classes/PW_PlacementSharingSystem.cls
+      - score/model/scheduling.yaml
+      - tools/generators/model/model.ts
+      - tools/generators/model/metadata.ts
+    test_files:
+      - force-app/core/placements/classes/PW_PlacementSharingRecalcJobTest.cls
+      - tools/generators/model/recalculation.test.ts
+      - tests/regression/api/plc/PLC-007.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - tools/generators/model/staff-reach.test.ts
+      - score/acceptance/plc.feature
+    depends_on:
+      - PLC-006
+      - PLT-002
+      - PLT-015
+      - ASG-012
+    acceptance:
+      feature: score/acceptance/plc.feature
+      scenarios:
+        - 'Rebuilding shares gives an older Placement its Supervisor share'
+        - 'Rebuilding shares gives none to the owner, a blank supervisor, or an inactive user'
+        - 'Rebuilding shares for 400 Placements runs in batches of 200'
+    test_plan:
+      unit:
+        - 'rebuild gives a Placement that has no share its Supervisor share, removes a share to someone who no longer supervises it, keeps a right one, and leaves the All Staff and Chapter Member shares alone'
+        - 'rebuild gives no share to a blank supervisor, the owner, or an inactive user, and logs a failed insert once without stopping the batch'
+        - "PW_Placement__c's generated object XML names PW_PlacementSharingRecalcJob as its sharing recalculation, and the model generator refuses a sharingRecalculation on an object with no Apex sharing reason (tools/generators/model/recalculation.test.ts)"
+        - 'PW_JobCatalog.entries() does not list PW_PlacementSharingRecalcJob'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'Database.executeBatch over 400 Placements runs two batches, each with 2 queries and at most 2 DML statements for the shares'
+      negative:
+        - 'a batch whose shares are already right makes no DML, so running the job again changes nothing'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plc/PLC-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PLC-005
     title: 'Catch up the PLC cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -430,6 +491,7 @@ cards:
       - PLC-003
       - PLC-004
       - PLC-006
+      - PLC-007
     files: []
     test_files: []
     read_only:
@@ -441,6 +503,7 @@ cards:
       - PLC-003
       - PLC-004
       - PLC-006
+      - PLC-007
       - PLT-019
       - PLT-021
     acceptance:
@@ -453,6 +516,7 @@ cards:
         - 'PLC-003: tests written apart from the code (MyCommitmentsScreen.test.tsx); regression scripts tests/regression/ui/plc/PLC-003.spec.ts and tests/regression/api/plc/PLC-003.spec.ts pass every scenario, with no fixme; the article log-hours-for-your-ongoing-role with a screenshot of every step; a red team pass over its guest and public paths'
         - 'PLC-004: tests written apart from the code (pwEndPlacement.test.js); regression scripts tests/regression/ui/plc/PLC-004.spec.ts and tests/regression/api/plc/PLC-004.spec.ts pass every scenario, with no fixme; the article end-a-placement-from-its-record with a screenshot of every step'
         - 'PLC-006: tests written apart from the code (PW_PlacementSharingSystemTest.cls); regression scripts tests/regression/api/plc/PLC-006.spec.ts pass every scenario, with no fixme'
+        - 'PLC-007: tests written apart from the code (PW_PlacementSharingRecalcJobTest.cls, tools/generators/model/recalculation.test.ts); regression scripts tests/regression/api/plc/PLC-007.spec.ts pass every scenario, with no fixme'
         - "RT-45 (A46): PlacementView.contactName, roleName, and supervisorName when the supervisor is a Contact (Placements.listPlacements, savePlacement, endPlacement) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
         - 'A50: move PW_PlacementReminderJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
