@@ -228,7 +228,93 @@ function isPortal(op: Operation): boolean {
     return op.audience === 'portal';
 }
 
-function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
+/**
+ * Types an LWC or a Flow screen sends to an @AuraEnabled method, with every type nested in them.
+ * Aura fills a custom Apex parameter through property setters and skips plain fields, so these DTOs
+ * get `{ get; set; }` properties (GRP-009: the members card reached Apex as `[{}]`).
+ */
+export function auraInputTypes(set: ContractSet): Set<string> {
+    const found = new Set<string>();
+    const visit = (ref: TypeRef): void => {
+        if (ref.kind === 'list' || ref.kind === 'map') {
+            visit(ref.of);
+        } else if (ref.kind === 'type' && !found.has(ref.name)) {
+            found.add(ref.name);
+            set.types.get(ref.name)?.fields.forEach((field) => visit(field.type));
+        }
+    };
+    for (const contract of set.contracts) {
+        auraOps(contract).forEach((op) => op.inputs.forEach((field) => visit(field.type)));
+    }
+    return found;
+}
+
+/** The generated test class that sets and reads every property of the Aura input DTOs. */
+export const AURA_INPUT_TEST = 'PW_AuraInputDtosTest';
+
+const SAMPLE_VALUES: Record<string, string> = {
+    Id: 'UserInfo.getUserId()',
+    Boolean: 'true',
+    Integer: '7',
+    Long: '7L',
+    Decimal: '1.5',
+    Double: '1.5',
+    Date: 'Date.newInstance(2026, 1, 2)',
+    Datetime: 'Datetime.newInstanceGmt(2026, 1, 2, 3, 4, 5)'
+};
+
+/** A value an Apex test can set on a field of this type, and whether it can be compared after a read. */
+function sampleValue(field: Field): { value: string; comparable: boolean } {
+    const ref = field.type;
+    if (ref.kind === 'primitive') {
+        return { value: SAMPLE_VALUES[ref.name] ?? `'${field.name}'`, comparable: true };
+    }
+    if (ref.kind === 'enum') {
+        return { value: `'${field.name}'`, comparable: true };
+    }
+    if (ref.kind === 'unknown') {
+        return { value: 'null', comparable: true };
+    }
+    return { value: `new ${apexType(ref)}()`, comparable: ref.kind !== 'type' };
+}
+
+/**
+ * Sets and reads back every property of every Aura input DTO, so the generated getters and setters
+ * are covered and a DTO that lost its setters fails here as well as in the generator test.
+ */
+function emitAuraInputTest(set: ContractSet, auraInputs: Set<string>): string {
+    const names = [...auraInputs].filter((name) => set.types.has(name)).sort();
+    const inner = `${BODY}${INDENT}`;
+    const methods = names.flatMap((name) => {
+        const def = set.types.get(name) as TypeDef;
+        const dto = dtoName(name);
+        const body = [`${inner}${dto} dto = new ${dto}();`];
+        for (const field of def.fields) {
+            const { value, comparable } = sampleValue(field);
+            body.push(`${inner}dto.${field.name} = ${value};`);
+            body.push(
+                comparable
+                    ? `${inner}Assert.areEqual(${value}, dto.${field.name}, '${field.name} should keep the value it was set to');`
+                    : `${inner}Assert.isNotNull(dto.${field.name}, '${field.name} should keep the value it was set to');`
+            );
+        }
+        return testMethod(`${lowerFirst(name)}KeepsItsValues`, body, false);
+    });
+    return fileText([
+        ...docComment('', [
+            header('score/contracts'),
+            'Every DTO an LWC or Flow screen sends to an @AuraEnabled method has { get; set; } properties, ' +
+                'because Aura fills a custom Apex parameter through setters. These tests set and read each one.'
+        ]),
+        testAnnotation(names.map(dtoName)),
+        `private class ${AURA_INPUT_TEST} {`,
+        ...RUNNER,
+        ...methods,
+        '}'
+    ]);
+}
+
+function emitDto(def: TypeDef, set: ContractSet, usedBy: string[], auraInput = false): string {
     const lines = [
         ...docComment('', [
             header(def.source),
@@ -244,7 +330,7 @@ function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
         lines.push(
             ...docComment(MEMBER, [describeField(field, set)]),
             `${MEMBER}@AuraEnabled`,
-            `${MEMBER}public ${apexType(field.type)} ${field.name};`
+            `${MEMBER}public ${apexType(field.type)} ${field.name}${auraInput ? ' { get; set; }' : ';'}`
         );
     });
     lines.push('}');
@@ -1758,8 +1844,10 @@ export function emitApex(set: ContractSet): Map<string, string> {
             }
         }
     }
+    const auraInputs = auraInputTypes(set);
     for (const def of [...set.types.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-        add(CORE_DIR, dtoName(def.name), emitDto(def, set, usedBy.get(def.name) ?? []), def.source);
+        const dto = emitDto(def, set, usedBy.get(def.name) ?? [], auraInputs.has(def.name));
+        add(CORE_DIR, dtoName(def.name), dto, def.source);
     }
     for (const contract of set.contracts) {
         for (const provider of contract.providers) {
@@ -1798,6 +1886,9 @@ export function emitApex(set: ContractSet): Map<string, string> {
     const first = set.contracts[0];
     if (first) {
         add(CORE_DIR, 'PW_ContractSupportTest', emitSupportTest(first), 'score/contracts');
+    }
+    if (auraInputs.size > 0) {
+        add(CORE_DIR, AURA_INPUT_TEST, emitAuraInputTest(set, auraInputs), 'score/contracts');
     }
     return files;
 }

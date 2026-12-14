@@ -18,6 +18,7 @@ private class PW_ConsoleGroupsResourceTest {
     private static void useDoubles() {
         PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', new GroupsDouble());
         PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new DirectoryDouble());
+        PW_ServiceRegistry.setOverride('PW_GroupsRosterService', new RosterDouble());
         PW_ServiceRegistry.setOverride('PW_GroupsTeamDaysService', new TeamDaysDouble());
         PW_ServiceRegistry.setOverride('PW_GroupsRequirementsService', new RequirementsDouble());
     }
@@ -92,6 +93,27 @@ private class PW_ConsoleGroupsResourceTest {
             Assert.areEqual(200, response.statusCode, 'getGroup should answer 200');
             Assert.areEqual(JSON.serialize(new PW_GroupDetailDto()), response.responseBody.toString(), 'getGroup should answer with the JSON of its result');
             Assert.areEqual('getGroup', RECORDER.operation, 'The resource should hand getGroup to its part');
+        }
+    }
+
+    @IsTest
+    static void removeMembersAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('removeMembers', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'removeMembers should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_RecordResultDto>{ new PW_RecordResultDto() }), response.responseBody.toString(), 'removeMembers should answer with the JSON of its result');
+            Assert.areEqual('removeMembers', RECORDER.operation, 'The resource should hand removeMembers to its part');
+        }
+    }
+
+    @IsTest
+    static void removeMembersTakesABulkList() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('removeMembers', new Map<String, Object>{ 'memberIds' => PW_RestTestSupport.ids(200) });
+            Assert.areEqual(200, response.statusCode, 'removeMembers should take 200 items in one call');
+            Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'removeMembers should hand every item to its part');
         }
     }
 
@@ -260,6 +282,18 @@ private class PW_ConsoleGroupsResourceTest {
          */
         public PW_GroupDetailDto getGroup(Id groupId) {
             return (PW_GroupDetailDto) RECORDER.answer('getGroup', new List<Object>{ groupId }, new PW_GroupDetailDto());
+        }
+    }
+
+    private class RosterDouble implements PW_IGroupsRosterService {
+        /**
+         * Records Groups.removeMembers and answers with a sample.
+         * @param memberIds Member ids. At most 200 items.
+         * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never
+         *     fail as a whole for one bad record.
+         */
+        public List<PW_RecordResultDto> removeMembers(List<Id> memberIds) {
+            return (List<PW_RecordResultDto>) RECORDER.answer('removeMembers', new List<Object>{ memberIds }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
         }
     }
 

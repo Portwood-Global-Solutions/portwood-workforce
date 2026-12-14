@@ -556,7 +556,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: 'A31: every catch-up card writes scenarios that start with a named staff user (Sam Safety, Casey Coordinator, Adrian Admin, Erin Events, Lee Lead, Chris Chapter) or a signed-in volunteer, and the regression runner signs in only as the admin. Add to the runner and tests/regression/lib: (1) the runner creates one active Standard user per persona in the scratch org (a fixed username pattern on the org''s own domain, never a real address), each with its Portwood permission set group, before the scripts run, and reuses them on later runs; (2) asPersona(name) answers an API request context and a signed-in browser page for that user, through the CLI''s frontdoor for that user, so a script never handles a password; (3) portalSession(contact) answers a portal session for a volunteer by asking for a magic link and reading its code through the test-only Messaging double (never the org''s email), and the same for large org mode logins; (4) Givens that need history (for example "was paid 590.00 this year") are seeded through card operations as the right persona, never by inserting records that skip Portwood code; (5) after the seed, run the nightly hours rollup once so Contact totals are filled. Check a guest-token cancel that queues PW_EventWaitlistQueue as the real site guest (EVT-011). Every catch-up card depends on this card; PRV-010 is the first that needs it. Nothing here goes in the package; no credential, org Id, or username is written to a file or log.'
+    goal: 'A31: every catch-up card writes scenarios that start with a named staff user (Sam Safety, Casey Coordinator, Adrian Admin, Erin Events, Lee Lead, Chris Chapter) or a signed-in volunteer, and the regression runner signs in only as the admin. Add to the runner and tests/regression/lib: (1) the runner creates one active Standard user per persona in the scratch org (a fixed username pattern on the org''s own domain, never a real address), each with its Portwood permission set group, before the scripts run, and reuses them on later runs; (2) asPersona(name) answers an API request context and a signed-in browser page for that user, through the CLI''s frontdoor for that user, so a script never handles a password; (3) portalSession(contact) answers a portal session for a volunteer by asking for a magic link and reading its code through the test-only Messaging double (never the org''s email), and the same for large org mode logins; (4) Givens that need history (for example "was paid 590.00 this year") are seeded through card operations as the right persona, never by inserting records that skip Portwood code; (5) after the seed, run the nightly hours rollup once so Contact totals are filled. Check a guest-token cancel that queues PW_EventWaitlistQueue as the real site guest (EVT-011). Every catch-up card depends on this card; PRV-010 is the first that needs it. Nothing here goes in the package; no credential, org Id, or username is written to a file or log. A34: the runner also deploys force-app/scratch-only (the Change Data Capture channel member for Outgoing Provider Request, which the package leaves out) after force-app/core and force-app/portal.'
     score_slices:
       - score/acceptance/plt.feature
     implements: []
@@ -712,3 +712,40 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 4800
+  - id: PLT-014
+    title: 'Catch up the Aura input DTOs: deploy their setters and check them in the org'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'A36: Aura fills a custom Apex parameter only through property setters, and the contracts generator wrote every DTO with plain fields, so each DTO an LWC or Flow screen sends reached Apex empty (the GRP-009 builder found it). The generator now writes { get; set; } on those DTOs and the types nested in them, and writes PW_AuraInputDtosTest, which sets and reads every property; tools/generators/contracts/contracts.test.ts fails if one of them lacks setters. Ten DTOs changed: PW_AssignRequestDto, PW_CancelRequestDto, PW_ChapterAssignmentDto, PW_CheckReviewDto, PW_DateRangeDto, PW_IncidentUpdateDto, PW_MemberInputDto, PW_ReviewDecisionDto, PW_StaffNoteInputDto, and PW_TagRequestDto. Deploy them and the test to the preview org, then check each screen that sends one. PW_DateRangeDto feeds Groups.getPartnerReport on the Account card, which is broken in the org until this lands. All the files are generator output, so this card changes none; a fault goes back to the generator.'
+    score_slices:
+      - score/contracts/groups.yaml#getPartnerReport
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes: []
+    covers: []
+    files: []
+    test_files: []
+    read_only:
+      - force-app/core/contracts/classes/
+      - tools/generators/contracts/
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'the ten DTOs and PW_AuraInputDtosTest deploy with force-app/core; PW_AuraInputDtosTest passes, and each DTO shows 100% coverage'
+        - 'npm run test:contracts passes: every Aura input DTO declares { get; set; } on every field'
+        - 'the Account card partner report (Groups.getPartnerReport) answers for the dates picked, and the group members card (GRP-009) saves its picks'
+        - 'the other screens that send these DTOs reach Apex with their values: run the regression scripts that exist for ASG-006, ASG-008, CHP-004, INC-006, INT-006, PRV-009, and RET-004'
+      bulk: []
+      negative:
+        - 'a DTO an LWC sends that lost its setters fails npm run test:contracts before it reaches an org'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 40

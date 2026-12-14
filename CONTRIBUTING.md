@@ -43,6 +43,13 @@ git worktree add .worktrees/<name> -b <CARD-ID>-<short-slug> main
 cd .worktrees/<name>
 ```
 
+Worktrees share one install instead of running `npm install` in each. Install once in one checkout, then
+link it from each worktree with `ln -s ../<installed-worktree>/node_modules node_modules`. When a card
+adds a dependency, install it once in the shared folder, and every linked worktree has it. For example,
+PLT-004's `npm run test:lwc` needs `@sa11y/jest` and `@salesforce/sfdx-lwc-jest`: run
+`npm install --no-save @sa11y/jest @salesforce/sfdx-lwc-jest` in the shared checkout until that card
+merges, and `npm ci` there after it does. Git shows the `node_modules` link as untracked. Never commit it.
+
 Never commit to `main` directly. Every change lands through a pull request.
 
 Each task card in `score/tasks/` lists the files it may change. Keep your pull request to those files and to about 400 changed lines, with its own tests. If you need to change a file another card owns, say so in the issue or pull request first.

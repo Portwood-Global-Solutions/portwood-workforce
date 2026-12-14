@@ -51,7 +51,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -69,7 +70,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]
@@ -102,7 +103,8 @@
       "submittedOn": "2027-03-06T15:00:00.000Z",
       "possibleDuplicates": 3,
       "matchedExisting": true,
-      "reviewerName": "Sample reviewer name"
+      "reviewerName": "Sample reviewer name",
+      "contactHidden": true
     },
     "AssignRequest": {
       "shiftId": "a0PPW0003645593286",
@@ -431,7 +433,7 @@
       "contactId": "003PW0002478937960",
       "name": "Sample name",
       "email": "pat.lee@example.org",
-      "matchReason": "Sample match reason",
+      "matchReason": "email",
       "score": 3
     },
     "EarlyLeave": {
@@ -2244,6 +2246,13 @@
         }
       ]
     },
+    "Groups.removeMembers": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
     "Groups.listTeamDayRequests": [
       {
         "requestId": "a0PPW0004075901385",
@@ -2744,7 +2753,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -2762,7 +2772,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]
@@ -2839,7 +2849,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       }
     ],
     "Intake.getApplicationDetail": {
@@ -2852,7 +2863,8 @@
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
         "matchedExisting": true,
-        "reviewerName": "Sample reviewer name"
+        "reviewerName": "Sample reviewer name",
+        "contactHidden": true
       },
       "answers": [
         {
@@ -2870,7 +2882,7 @@
           "contactId": "003PW0002478937960",
           "name": "Sample name",
           "email": "pat.lee@example.org",
-          "matchReason": "Sample match reason",
+          "matchReason": "email",
           "score": 3
         }
       ]

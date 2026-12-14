@@ -678,7 +678,7 @@ objects:
         type: Number(3,0)
         label: Send Attempts
         systemManaged: true
-        help: How many times the hourly job asked for this request to be sent again. It stops at 5.
+        help: How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object.
         sample: { kind: number, min: 0, max: 0 }
       PW_Sent_On__c:
         type: DateTime

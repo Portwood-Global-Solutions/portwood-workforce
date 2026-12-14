@@ -26,7 +26,8 @@ public inherited sharing class PW_DuplicateCandidateDto {
     public String email;
 
     /**
-     * Match reason.
+     * A36: the strongest reason, as a key (email, phone, or name) that each screen shows through
+     * its labels. One of: email, phone, name.
      */
     @AuraEnabled
     public String matchReason;

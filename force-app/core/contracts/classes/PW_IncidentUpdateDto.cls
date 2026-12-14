@@ -11,37 +11,37 @@ public inherited sharing class PW_IncidentUpdateDto {
      * Incident id.
      */
     @AuraEnabled
-    public Id incidentId;
+    public Id incidentId { get; set; }
 
     /**
      * Status. One of: Open, Investigating, Closed.
      */
     @AuraEnabled
-    public String status;
+    public String status { get; set; }
 
     /**
      * Added above the earlier notes with today's date and the author; earlier notes never change.
      * At most 32768 characters. Optional.
      */
     @AuraEnabled
-    public String followUpNote;
+    public String followUpNote { get; set; }
 
     /**
      * Follow up due. Optional.
      */
     @AuraEnabled
-    public Date followUpDue;
+    public Date followUpDue { get; set; }
 
     /**
      * Outcome. One of: Resolved, Hazard Fixed, Coaching Given, Reported to Authorities, No Action
      * Needed. Optional.
      */
     @AuraEnabled
-    public String outcome;
+    public String outcome { get; set; }
 
     /**
      * Needed medical care. Optional.
      */
     @AuraEnabled
-    public Boolean neededMedicalCare;
+    public Boolean neededMedicalCare { get; set; }
 }
