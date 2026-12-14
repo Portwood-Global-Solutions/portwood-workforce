@@ -448,9 +448,9 @@ Feature: Event registration
     And a volunteer "Ana Ruiz" is signed in to the portal
     When Ana cancels her Registration
     Then Ana's Registration has Status "Cancelled"
-    And Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
-    And Dev's Registration has Waitlist Position 1
     And the answer has status "Cancelled"
+    And once the queued waitlist run finishes, Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
+    And Dev's Registration has Waitlist Position 1
     And a PW_Registration_Cancelled email is queued for Ana and a PW_Event_Ticket email is queued for Cara
     And the call stays within 5 SOQL queries and 3 DML statements
 
@@ -814,4 +814,20 @@ Feature: Event registration
     When PW_EventHoldJob runs
     Then Cara's Registration has Status "Cancelled" and Payment Status "Expired", and a PW_Event_Hold_Expired email is queued for her
     And Dev's Registration is now held for payment, with a PW_Event_Seat_Held email
+
+  @card:EVT-011 @api @op:EventRegistration.cancelMyRegistration @guest
+  Scenario: A cancelled seat goes to the next person through a queued run
+    Given a Published Event "Spring Fun Run" 21 days from today with Capacity 2 and Waitlist checked
+    And Ana and Ben each have a Registration with Status "Registered"
+    And Cara has a Registration with Status "Waitlisted" and Waitlist Position 1
+    And a volunteer "Ana Ruiz" is signed in to the portal
+    When Ana cancels her Registration
+    Then the answer has status "Cancelled" and one PW_EventWaitlistQueue job is queued for "Spring Fun Run"
+    And once it runs, Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position, and a PW_Event_Ticket email is queued for her
+
+  @card:EVT-011 @api @op:EventRegistration.promoteEventWaitlists @system
+  Scenario: The hourly hold job fills a free spot someone is waiting for
+    Given a Published Event "Book Swap" with Capacity 5, 4 Registered seats, no held seats, and Eli waitlisted at position 1
+    When PW_EventHoldJob runs
+    Then Eli's Registration has Status "Registered" and no Waitlist Position, and a PW_Event_Ticket email is queued for Eli
 

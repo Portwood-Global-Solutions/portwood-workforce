@@ -13,7 +13,7 @@ cards:
       groups and households, and their members. Queries go in PW_GroupsGroupsSelector with bind variables and
       WITH USER_MODE. Portal and public operations read and write through PW_GroupsGroupsSystem (without
       sharing, with a header comment), filtered to the resolved identity's Contact or what it may act for; the
-      generated PW_GuestGroupsResource already resolves the session."
+      generated PW_GuestGroupsResource already resolves the session. A29: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_GroupsGroupsRules, PW_GroupsGroupsViews, and PW_GroupsGroupsPlan; all are this card's."
     score_slices:
       - score/contracts/groups.yaml#Groups
       - score/model/partners.yaml#Account
@@ -31,6 +31,9 @@ cards:
       - force-app/core/groups/classes/PW_GroupsGroupsService.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSelector.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsViews.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSelectorTest.cls
@@ -218,7 +221,7 @@ cards:
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
       resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
       from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
-      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter."
+      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact
@@ -236,6 +239,9 @@ cards:
       - force-app/core/groups/classes/PW_GroupsRequirementsService.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSelector.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsRules.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsViews.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsLetters.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsRequirementsServiceTest.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSelectorTest.cls
@@ -752,7 +758,7 @@ cards:
     user_facing: true
     screens:
       - group-members-card
-    goal: A Group or Account record component to add members and open the partner report.
+    goal: 'A Group or Account record component to add members and open the partner report. A31: each card with a record-page component owns its record page (ASG-006 owns PW_Shift_Record_Page); this card owns PW_Volunteer_Group_Record_Page, with the component placed and the page left for the admin to activate.'
     score_slices:
       - score/contracts/groups.yaml#addMembers
       - score/contracts/groups.yaml#getPartnerReport
@@ -766,6 +772,7 @@ cards:
       - score/labels/group-members-card.yaml
       - docs/how-to/add-members-from-a-group-record.md
       - docs/how-to/images/add-members-from-a-group-record/
+      - force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
       - tests/regression/ui/grp/GRP-009.spec.ts
@@ -906,6 +913,7 @@ cards:
     read_only:
       - score/acceptance/grp.feature
     depends_on:
+      - PLT-012
       - GRP-001
       - GRP-002
       - GRP-003
@@ -916,6 +924,7 @@ cards:
       - GRP-008
       - GRP-009
       - GRP-011
+      - PLT-009
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -931,6 +940,7 @@ cards:
         - 'GRP-008: tests written apart from the code (MyRequirementsScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-008.spec.ts and tests/regression/api/grp/GRP-008.spec.ts pass every scenario, with no fixme; the article track-hours-for-school-or-court with a screenshot of every step; a red team pass over its guest and public paths'
         - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
         - 'GRP-011: tests written apart from the code (PW_GroupsDirectoryServiceTest.cls, PW_GroupsDirectorySelectorTest.cls); regression scripts tests/regression/api/grp/GRP-011.spec.ts pass every scenario, with no fixme'
+        - 'GRP-003: once PLT-009 is done, replace the System.Callable letter provider with PW_DocumentProviders.resolve(), as REC-005 does (A29)'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

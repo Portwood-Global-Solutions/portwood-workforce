@@ -112,7 +112,7 @@ types:
       contactEmail: { type: String, maxLength: 80, format: email, description: Saved as Requester Email }
       headcount: { type: Integer, description: 1 to 500 }
       earliestDate: { type: Date, description: Tomorrow or later }
-      latestDate: { type: Date, description: On or after earliestDate, at most 365 days out }
+      latestDate: { type: Date, description: 'On or after earliestDate, at most 365 days out' }
       interests: { type: String, optional: true, maxLength: 2000 }
   ClosedDayFlag:
     description: A closed date (for every location, or the request's program) inside a request's dates.

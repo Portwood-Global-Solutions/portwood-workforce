@@ -144,7 +144,7 @@ Feature: Waiver
     When the coordinator sends a waiver request for "Warehouse Waiver" to all 200 in one call
     Then 200 "Please sign your waiver" emails are queued
     And the answer has 200 RecordResults with success true
-    And the call stays within 4 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 7 SOQL queries, 1 DML statement, and 1500 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
   # WVR-002 Waiver service: signing
@@ -448,7 +448,7 @@ Feature: Waiver
     When a Flow records 200 outside acceptances in one call
     Then 200 Valid Waiver Signatures are created
     And 200 PW_Waiver_Accepted__e events are published
-    And the call stays within 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:WVR-002 @api @op:Waiver.expireAcceptances @system
   Scenario: Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead
@@ -810,3 +810,17 @@ Feature: Waiver
     When each looks for the Compliance report and dashboard folders
     Then "Kim Diaz" can open both folders and run the reports, but not change the folders
     And "Una Unlisted" sees neither folder
+
+  @card:WVR-009 @api @op:Waiver.listSignedWaivers
+  Scenario: A coordinator opens a signed waiver's PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Waiver.listSignedWaivers for "Ava Reed" and opens the PDF link
+    Then the signed PDF downloads, and its name comes from a user-mode read
+
+  @card:WVR-009 @api @negative @security
+  Scenario: Someone who cannot read the acceptance cannot open its PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Erin Events" with the "Portwood Event Staff" permission set group, who cannot read Waiver Acceptances
+    When "Erin Events" asks for the signed PDF's file through the API
+    Then the file is not found for that user

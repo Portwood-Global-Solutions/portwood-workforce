@@ -167,9 +167,10 @@ private class PW_TestDataFactoryTest {
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payment().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payoutBatch().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payout().insertMany(2));
+            records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.providerOutbox().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.stipendRule().insertMany(2));
             Test.stopTest();
-            Assert.areEqual(14, records.size(), 'Provider Slots: every builder should save two records');
+            Assert.areEqual(16, records.size(), 'Provider Slots: every builder should save two records');
             Assert.areEqual(0, unsaved(records), 'Provider Slots: every record should have an Id');
         }
     }

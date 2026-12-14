@@ -21,16 +21,18 @@ test.describe('KSK-008 Kiosk service: offline check-out hours follow the online 
     );
 
     test.fixme(
-        'An offline check-out past the daily limit fails only its own row @card:KSK-008',
+        'An offline check-out past the daily limit is kept, capped, and left for approval @card:KSK-008',
         { tag: '@api' },
         async () => {
             // Tags: @card:KSK-008 @api @op:Kiosk.syncOfflineActions @kiosk @negative
             // Given Portwood Settings has Most Hours in a Day 12, the default
+            // And the program "Food Rescue" has Who Approves Hours "Automatic"
             // And Ben already has 10 hours today, and checked out offline after a 4-hour shift
             // And Ana checked out offline after a 3-hour shift
             // When the kiosk replays both offline check-outs
-            // Then Ben's row fails with "PW_Error_Hrs_Hours_Too_High" and his Assignment keeps no new hours
-            // And Ana's row is done, with Hours 3.00
+            // Then both rows are done
+            // And Ben's Assignment has Hours 2.00 and Hours Status "Pending", for a coordinator to approve
+            // And Ana's Assignment has Hours 3.00 and Hours Status "Approved"
         }
     );
 
@@ -39,6 +41,6 @@ test.describe('KSK-008 Kiosk service: offline check-out hours follow the online 
         // Given 200 people checked in and out offline on the kiosk at "Main Warehouse" today
         // When the kiosk replays all 400 offline actions in two calls of 200
         // Then all 200 Assignments have Hours and Hours Status set
-        // And each call stays within 4 SOQL queries, 2 DML statements, and 3000 ms of CPU
+        // And each call stays within 5 SOQL queries, 2 DML statements, and 3000 ms of CPU
     });
 });

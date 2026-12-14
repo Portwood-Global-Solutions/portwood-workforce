@@ -218,7 +218,7 @@ test.describe('GRP-001 Groups service: groups', () => {
         // And a Group Member record for "Carlos Rivera" that was deleted
         // And Maria is signed in to the portal
         // When Maria removes that Group Member record
-        // Then the call is refused with "PW_Error_Not_Found" and status 400
+        // Then the call is refused with "PW_Error_Not_Found" and status 404
     });
 
     test.fixme(

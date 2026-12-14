@@ -24,7 +24,7 @@ public interface PW_IPortalIdentityLoginService {
      * Callers: public. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Rate_Limited, PW_Error_Validation, PW_Error_Feature_Off.
      * @param username Username. At most 80 characters.
-     * @param credential The password. At most 128 characters.
+     * @param credential The password, read from the POST body only. At most 128 characters.
      * @return the string result
      */
     String loginLargeOrg(String username, String credential);

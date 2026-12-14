@@ -49,7 +49,7 @@ export class ChaptersClient {
     return this.transport.invoke('Chapters.saveChapter', input);
   }
 
-  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. */
+  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013). */
   listChapters(input: InputOf<'Chapters.listChapters'>): Promise<OutputOf<'Chapters.listChapters'>> {
     return this.transport.invoke('Chapters.listChapters', input);
   }
@@ -204,7 +204,7 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   applyRosterActions(input: InputOf<'Hours.applyRosterActions'>): Promise<OutputOf<'Hours.applyRosterActions'>> {
     return this.transport.invoke('Hours.applyRosterActions', input);
   }
@@ -214,17 +214,17 @@ export class HoursClient {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
 
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   closeOutShift(input: InputOf<'Hours.closeOutShift'>): Promise<OutputOf<'Hours.closeOutShift'>> {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
 
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
   logHours(input: InputOf<'Hours.logHours'>): Promise<OutputOf<'Hours.logHours'>> {
     return this.transport.invoke('Hours.logHours', input);
   }
 
-  /** Totals for people (Volunteer 360 header, volunteer summary card). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   getHoursTotals(input: InputOf<'Hours.getHoursTotals'>): Promise<OutputOf<'Hours.getHoursTotals'>> {
     return this.transport.invoke('Hours.getHoursTotals', input);
   }
@@ -263,7 +263,7 @@ export class ImpactClient {
     return this.transport.invoke('Impact.logImpact', input);
   }
 
-  /** The funder impact report for a period, programs, or a grant. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   getImpactReport(input: InputOf<'Impact.getImpactReport'>): Promise<OutputOf<'Impact.getImpactReport'>> {
     return this.transport.invoke('Impact.getImpactReport', input);
   }
@@ -287,7 +287,7 @@ export class ImportClient {
     this.transport = transport;
   }
 
-  /** Read a spreadsheet, guess the column matches, and count likely duplicates. */
+  /** Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget. */
   stageFile(input: InputOf<'Import.stageFile'>): Promise<OutputOf<'Import.stageFile'>> {
     return this.transport.invoke('Import.stageFile', input);
   }
@@ -310,6 +310,16 @@ export class ImportClient {
   /** Remove every record one batch created and restore what it updated, from each Import Row's What It Did and Values Before. Works for 7 days after the import. */
   undoImport(input: InputOf<'Import.undoImport'>): Promise<OutputOf<'Import.undoImport'>> {
     return this.transport.invoke('Import.undoImport', input);
+  }
+
+  /** How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is Completed or Failed. */
+  getImportBatch(input: InputOf<'Import.getImportBatch'>): Promise<OutputOf<'Import.getImportBatch'>> {
+    return this.transport.invoke('Import.getImportBatch', input);
+  }
+
+  /** Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run. */
+  openStagedBatch(input: InputOf<'Import.openStagedBatch'>): Promise<OutputOf<'Import.openStagedBatch'>> {
+    return this.transport.invoke('Import.openStagedBatch', input);
   }
 
   /** Check whether Volunteers for Salesforce is installed and count its records, with describe checks only. */
@@ -358,6 +368,11 @@ export class InsightsClient {
 
   constructor(transport: PwTransport) {
     this.transport = transport;
+  }
+
+  /** A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts that are off. Any Console user may call it; it answers only the switches, never other settings (Setup.getSettings stays admin-only). */
+  getFeatureSwitches(): Promise<OutputOf<'Insights.getFeatureSwitches'>> {
+    return this.transport.invoke('Insights.getFeatureSwitches', {});
   }
 
   /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
@@ -516,7 +531,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -528,6 +543,11 @@ export class PeopleClient {
 
   constructor(transport: PwTransport) {
     this.transport = transport;
+  }
+
+  /** A31: active Standard users (internal staff, never portal, guest, or integration users) whose name starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal user can already see. */
+  findStaffUsers(input: InputOf<'People.findStaffUsers'>): Promise<OutputOf<'People.findStaffUsers'>> {
+    return this.transport.invoke('People.findStaffUsers', input);
   }
 
   /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
@@ -579,7 +599,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c) through its System class and never publishes; only publishProviderRequests, run as the Automated Process user by the packaged flow PW_Provider_Request_Publish (and by the hourly PW_ProviderRequestJob for any it missed), publishes it, signed: Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event. Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -597,12 +617,12 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.configureSlot', input);
   }
 
-  /** Send a test request through a slot and report whether a result came back. */
+  /** Send a test request through a slot and report whether a result came back. A32 (RT-29): admins only (the caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself; publishProviderRequests sends it. */
   sendTestRequest(input: InputOf<'ProviderSlots.sendTestRequest'>): Promise<OutputOf<'ProviderSlots.sendTestRequest'>> {
     return this.transport.invoke('ProviderSlots.sendTestRequest', input);
   }
 
-  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. */
   requestBackgroundChecks(input: InputOf<'ProviderSlots.requestBackgroundChecks'>): Promise<OutputOf<'ProviderSlots.requestBackgroundChecks'>> {
     return this.transport.invoke('ProviderSlots.requestBackgroundChecks', input);
   }
@@ -612,7 +632,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.listBackgroundChecks', input);
   }
 
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
   reviewBackgroundCheck(input: InputOf<'ProviderSlots.reviewBackgroundCheck'>): Promise<OutputOf<'ProviderSlots.reviewBackgroundCheck'>> {
     return this.transport.invoke('ProviderSlots.reviewBackgroundCheck', input);
   }
@@ -622,17 +642,22 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.listExpenseClaims', input);
   }
 
-  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. */
+  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the total checked against the limit is, for the calendar year of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a payout, plus the claims approved in this call. Only an approval can need a note; a rejection never does. Status and Approved By are set only by Portwood code (PW_ExpenseClaimGuard refuses any other change). */
   decideExpenseClaims(input: InputOf<'ProviderSlots.decideExpenseClaims'>): Promise<OutputOf<'ProviderSlots.decideExpenseClaims'>> {
     return this.transport.invoke('ProviderSlots.decideExpenseClaims', input);
   }
 
-  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. */
+  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day; it is unique, so a second build of the same period, even at the same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the period's end with no payout and attended Assignments up to the period's end with no Stipend Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice; each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent until approvePayoutBatch. */
   buildPayoutBatch(input: InputOf<'ProviderSlots.buildPayoutBatch'>): Promise<OutputOf<'ProviderSlots.buildPayoutBatch'>> {
     return this.transport.invoke('ProviderSlots.buildPayoutBatch', input);
   }
 
-  /** A CSV of a payout batch for the org's accounts payable tool. */
+  /** Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change. */
+  approvePayoutBatch(input: InputOf<'ProviderSlots.approvePayoutBatch'>): Promise<OutputOf<'ProviderSlots.approvePayoutBatch'>> {
+    return this.transport.invoke('ProviderSlots.approvePayoutBatch', input);
+  }
+
+  /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
   exportPayoutCsv(input: InputOf<'ProviderSlots.exportPayoutCsv'>): Promise<OutputOf<'ProviderSlots.exportPayoutCsv'>> {
     return this.transport.invoke('ProviderSlots.exportPayoutCsv', input);
   }
@@ -867,7 +892,7 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.publishProgram', input);
   }
 
-  /** Programs with their staffing at a glance (Programs list, wizards' first step). */
+  /** Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see ProgramView). */
   listPrograms(input: InputOf<'ShiftGeneration.listPrograms'>): Promise<OutputOf<'ShiftGeneration.listPrograms'>> {
     return this.transport.invoke('ShiftGeneration.listPrograms', input);
   }
@@ -936,7 +961,7 @@ export class SwapsClient {
     return this.transport.invoke('Swaps.decideSwaps', input);
   }
 
-  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   requestCoverage(input: InputOf<'Swaps.requestCoverage'>): Promise<OutputOf<'Swaps.requestCoverage'>> {
     return this.transport.invoke('Swaps.requestCoverage', input);
   }
@@ -1053,7 +1078,7 @@ export class WaiverClient {
     return this.transport.invoke('Waiver.listWaiverRoster', input);
   }
 
-  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction). */
   sendWaiverRequests(input: InputOf<'Waiver.sendWaiverRequests'>): Promise<OutputOf<'Waiver.sendWaiverRequests'>> {
     return this.transport.invoke('Waiver.sendWaiverRequests', input);
   }

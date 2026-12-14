@@ -169,7 +169,7 @@ Feature: Groups
     And a Group Member record for "Carlos Rivera" that was deleted
     And Maria is signed in to the portal
     When Maria removes that Group Member record
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
 
   @card:GRP-001 @api @op:Groups.getMyGroup @op:Groups.addMyGroupMembers @op:Groups.removeMyGroupMember @guest @negative @security
   Scenario: Groups groups refuses a missing, expired, or forged session
@@ -432,7 +432,7 @@ Feature: Groups
     Given "Jordan Lee" had a requirement that was deleted
     And Jordan is signed in to the portal
     When Jordan asks for the verification letter for that requirement
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
 
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative @security
   Scenario: A volunteer cannot ask for the letter on someone else's requirement

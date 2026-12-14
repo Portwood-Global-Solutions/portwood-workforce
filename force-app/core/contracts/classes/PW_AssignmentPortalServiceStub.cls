@@ -61,7 +61,7 @@ public inherited sharing class PW_AssignmentPortalServiceStub implements PW_IAss
      * range over 31 days, or one that ends before it starts, is refused with PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param fromDate The first day (from is an Apex reserved word).
-     * @param toDate The last day.
+     * @param toDate The last day, at most 31 days after fromDate.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate) {

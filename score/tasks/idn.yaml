@@ -644,7 +644,7 @@ cards:
       longer clears the session: the session line becomes 'Signed-in calls carry the session in the POST body
       only. A 401 clears it and the route guard shows Sign in. Saving a new email keeps the session: the change
       waits for both addresses, and when it is verified every session of the Contact ends (RT-02), so the next
-      call answers 401.'"
+      call answers 401.' (8) A29: sendTemplated now refuses urgent templates, so send PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed through PW_MessagingSendsService.sendUrgent (MSG-013), the one path for urgent mail; a Code Analyzer rule lets only force-app/core/identity call it."
     score_slices:
       - score/contracts/portal-identity.yaml#saveMyProfile
       - score/contracts/portal-identity.yaml#EmailChange
@@ -697,10 +697,12 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
       - tests/security/api/identity.security.test.ts
       - score/acceptance/idn.feature
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
     depends_on:
       - IDN-002
       - IDN-005
       - MSG-001
+      - MSG-013
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -724,6 +726,8 @@ cards:
         - the raw key is never stored in a record, Message, Error Log, or debug line
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - the address-change mail goes through sendUrgent, and sendTemplated is never called with an urgent
+          template (A29)
       bulk:
         - confirming for a Contact with 200 portal sessions ends all of them in one DML and stays within budget
       negative:
@@ -991,6 +995,7 @@ cards:
     read_only:
       - score/acceptance/idn.feature
     depends_on:
+      - PLT-012
       - IDN-001
       - IDN-002
       - IDN-003
