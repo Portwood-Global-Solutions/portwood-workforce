@@ -150,6 +150,19 @@ private class PW_ProviderSlotsContractTest {
     }
 
     @IsTest
+    static void retryProviderRequestsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.requests().retryProviderRequests(null);
+                Assert.fail('retryProviderRequests should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.retryProviderRequests', PW_ContractSupport.lastNotImplemented, 'The Requests part should answer retryProviderRequests');
+            }
+        }
+    }
+
+    @IsTest
     static void recordPaymentResultsReachesItsPart() {
         useStub();
         System.runAs(runner()) {

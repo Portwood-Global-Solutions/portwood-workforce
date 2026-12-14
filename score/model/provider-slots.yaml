@@ -624,8 +624,9 @@ objects:
     label: Outgoing Provider Request
     plural: Outgoing Provider Requests
     description: >-
-      A provider request Portwood saved to send (A32, RT-21). Only publishProviderRequests, run as the Automated
-      Process user, turns it into a signed PW_Provider_Request__e, so no person needs Create on the event.
+      A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its
+      change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it
+      into a signed PW_Provider_Request__e, so no person needs Create on the event.
     name: { type: AutoNumber, label: Request Number, format: 'PRQ-{0000000}' }
     sharing: Private
     access:
@@ -673,6 +674,12 @@ objects:
         systemManaged: true
         help: Extra details for the adapter, as JSON. Never holds card or bank numbers.
         sample: { kind: blank }
+      PW_Attempts__c:
+        type: Number(3,0)
+        label: Send Attempts
+        systemManaged: true
+        help: How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object.
+        sample: { kind: number, min: 0, max: 0 }
       PW_Sent_On__c:
         type: DateTime
         label: Sent On
@@ -771,13 +778,13 @@ objects:
     plural: Provider Requests
     description: >-
       Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and
-      answers through an invocable action. A32 (RT-21): published only by publishProviderRequests, as the
-      Automated Process user, and signed.
+      answers through an invocable action. A32 (RT-21), A33: published only by publishProviderRequests, from
+      the Outgoing Provider Request change-event trigger as the Automated Process user, and signed.
     publishBehavior: PublishAfterCommit
     access:
       # No Create and no Read for any permission set (A32, RT-21): with Create a person could forge a payout or
       # payment request, and with Read subscribe to every Correlation ID and amount. Portwood publishes only from
-      # the Automated Process path (PRV-013); an outside adapter's integration user gets Read from a permission
+      # the outbox's change-event trigger, as the Automated Process user (PRV-013, A33); an outside adapter's integration user gets Read from a permission
       # set the org makes for it.
       admin: none
     fields:

@@ -564,6 +564,7 @@ cards:
     read_only:
       - score/acceptance/int.feature
     depends_on:
+      - PLT-012
       - INT-001
       - INT-002
       - INT-003

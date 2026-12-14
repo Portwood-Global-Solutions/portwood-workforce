@@ -950,6 +950,54 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 150
+  - id: SHF-013
+    title: 'Program roles say whether they are for shifts or ongoing'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A31: Placements lists only Ongoing roles, but RoleSummary had no kind. Set RoleSummary.kind from the role's Kind of Role (PW_Kind__c) wherever the Programs service answers roles (listPrograms, and the wizards' role steps). A follow-up of SHF-001."
+    score_slices:
+      - score/contracts/shift-generation.yaml#listPrograms
+    implements: []
+    consumes: []
+    follows:
+      - SHF-001
+      - SHF-012
+    files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsService.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsSelector.cls
+    test_files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsServiceTest.cls
+      - tests/regression/api/shf/SHF-013.spec.ts
+    read_only:
+      - score/contracts/shift-generation.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-001
+      - SHF-012
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - 'Each program role says whether it is for shifts or ongoing'
+    test_plan:
+      unit:
+        - 'every RoleSummary carries kind Shift or Ongoing; the read adds no query'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'listPrograms with 200 roles still uses its budget'
+      negative:
+        - 'a role with a blank Kind of Role answers Shift, the field default'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/shf/SHF-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 100
   - id: SHF-008
     title: 'Catch up the SHF cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -973,11 +1021,13 @@ cards:
       - SHF-010
       - SHF-011
       - SHF-012
+      - SHF-013
     files: []
     test_files: []
     read_only:
       - score/acceptance/shf.feature
     depends_on:
+      - PLT-012
       - SHF-001
       - SHF-002
       - SHF-003
@@ -989,6 +1039,7 @@ cards:
       - SHF-010
       - SHF-011
       - SHF-012
+      - SHF-013
     acceptance:
       feature: score/acceptance/shf.feature
       scenarios: []
@@ -1005,6 +1056,7 @@ cards:
         - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step (deferred: SHF-010 merged without it, so it is written here)'
         - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
         - 'SHF-012: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-012.spec.ts pass every scenario, with no fixme'
+        - 'SHF-013: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-013.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1014,4 +1066,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3200
+      changed_lines: 3600

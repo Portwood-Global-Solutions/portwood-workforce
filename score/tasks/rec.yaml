@@ -411,6 +411,7 @@ cards:
     read_only:
       - score/acceptance/rec.feature
     depends_on:
+      - PLT-012
       - REC-001
       - PLT-009
       - REC-002

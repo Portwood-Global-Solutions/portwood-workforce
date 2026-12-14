@@ -105,3 +105,7 @@ Rules for every script:
 - Never print, log, or attach a session, a login address, a username, or an org Id. The fixtures keep
   the session inside the request context and open the frontdoor address from inside the page, so
   neither shows up in a report.
+- A scratch org sends at most 15 emails a day. A script or Apex test that sends more (a 200-person
+  wave, a broadcast) registers a Messaging double with `PW_ServiceRegistry.setOverride` and checks the
+  sends it was handed; it never counts on real email arriving. Scripts that need a sign-in code read it
+  from that double too (PLT-012).

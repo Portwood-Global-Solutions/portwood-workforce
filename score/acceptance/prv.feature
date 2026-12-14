@@ -4,7 +4,8 @@
 #
 # Portwood never calls an outside service. When a slot needs outside work it saves an Outgoing
 # Provider Request, which Portwood publishes, signed, as a Provider Request event
-# (PW_Provider_Request__e) from the Automated Process user (A32); results come back only through the
+# (PW_Provider_Request__e) from the outbox's change-event trigger as the Automated Process user (A32, A33);
+# results come back only through the
 # slot's invocable action. There is no inbound endpoint and no shared secret. Every scenario
 # here runs inside the org: the "Demo" adapter imitates a provider by answering the request event
 # with the slot's result action. Manual entry always works.
@@ -572,26 +573,36 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     Then 200 Payments are saved with Status "Pending", each with its own Request ID, and no event is published by this call
     And the call uses at most 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
-  @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system
-  Scenario: A saved provider request goes out from the flow as the Automated Process user, signed
+  @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @security
+  Scenario: A saved provider request goes out from the change-event trigger as the Automated Process user, signed
     Given the Payments slot uses the "Demo" adapter
     And no session
     When anyone books one paid ticket on the portal, which saves a Pending Payment "P-1" with a Request ID and an Outgoing Provider Request for it
-    And the scheduled path of the flow PW_Provider_Request_Publish runs
+    And the change event for that Outgoing Provider Request reaches PW_ProviderOutboxChangeTrigger
       """
-      PW_Provider_Outbox__c (PW_Correlation_Id__c, PW_Sent_On__c); PW_Payment__c (PW_Request_Sent_On__c); PW_Provider_Request__e (PW_Signature__c)
+      PW_Provider_Outbox__c (PW_Correlation_Id__c, PW_Sent_On__c, PW_Attempts__c); PW_Payment__c (PW_Request_Sent_On__c); PW_Provider_Request__e (PW_Signature__c)
       """
     Then one PW_Provider_Request__e is published by the Automated Process user, with Slot "Payment", Record ID of "P-1", and its Request ID as Correlation ID
     And PW_ProviderRequestSigner.isValid is true for it, and false once any of its fields is changed
     And the Outgoing Provider Request has Sent On set, and "P-1" has Request Sent On set
+    And the site guest has no Create on PW_Provider_Request__e
 
-  @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @negative
-  Scenario: The hourly job sends provider requests the flow missed, once
-    Given an Outgoing Provider Request "Q-2" for a Pending Payment, saved 20 minutes ago, with Sent On blank
+  @card:PRV-013 @api @op:ProviderSlots.retryProviderRequests @system @negative
+  Scenario: The hourly job has provider requests the trigger missed sent again, once
+    Given an Outgoing Provider Request "Q-2" for a Pending Payment, saved 20 minutes ago, with Sent On blank and Send Attempts 0
     And an Outgoing Provider Request "Q-3" with Sent On set an hour ago
-    When PW_ProviderRequestJob runs twice
-    Then exactly one PW_Provider_Request__e is published, for "Q-2"
-    And "Q-2" has Sent On set, and "Q-3" is unchanged
+    And an Outgoing Provider Request "Q-4", unsent, with Send Attempts 5
+    When PW_ProviderRequestJob runs
+    Then "Q-2" has Send Attempts 1, and its change event has the trigger publish exactly one PW_Provider_Request__e for it
+    And the job itself publishes nothing
+    And "Q-3" is unchanged, and "Q-4" has Send Attempts 6 and was logged only once, at its fifth attempt
+
+  @card:PRV-013 @api @security
+  Scenario: The package never turns on Change Data Capture by itself
+    Given the package folders force-app/core and force-app/portal
+    When the repository checks run
+    Then neither folder holds a PlatformEventChannelMember
+    And force-app/scratch-only, which sfdx-project.json lists with no package, holds the one for Outgoing Provider Request
 
   @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @bulk
   Scenario: Send 200 saved provider requests in one call
