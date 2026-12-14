@@ -29,6 +29,9 @@ private class PW_ApplicationSubmittedHandlerTest {
                 .submitApplication(PW_IntakeApplicationsTestData.submission('Ana Ruiz', 'ana@example.org'));
             Test.stopTest();
         }
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            Test.getEventBus().deliver();
+        }
         Assert.isTrue(answer.accepted, 'Accepted');
         Assert.areEqual(PW_IntakeApplicationsService.MESSAGE_RECEIVED, answer.messageKey, 'The same thank-you');
         PW_Application__c saved = [SELECT PW_Status__c, PW_Reviewer__c, PW_Contact__c FROM PW_Application__c];
@@ -71,5 +74,14 @@ private class PW_ApplicationSubmittedHandlerTest {
         }
         Assert.areEqual(PW_ApplicationSubmittedHandler.CHUNK, afterFirst, '200 in the first run');
         Assert.areEqual(210, afterSecond, 'The rest after the checkpoint');
+    }
+
+    @IsTest
+    static void theApplyPagesUserCanRaiseTheEvent() {
+        Database.SaveResult published;
+        System.runAs(PW_IntakeApplicationsTestData.guest()) {
+            published = EventBus.publish(new PW_Application_Submitted__e(PW_Record_Id__c = 'not an Id'));
+        }
+        Assert.isTrue(published.isSuccess(), 'Published: ' + JSON.serialize(published.getErrors()));
     }
 }
