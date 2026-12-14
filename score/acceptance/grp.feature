@@ -872,3 +872,15 @@ Feature: Groups
     When the coordinator opens the group record, clicks Take out beside Ana, and confirms
     Then the group members card lists Ben only
     And Ana's person record still exists
+
+  @card:GRP-016 @ui
+  Scenario: After a save the Person picker starts empty
+    Given Casey Coordinator is on the Group page of "Saturday Crew"
+    When Casey picks "Ana Ruiz" as a Member, presses Add to list, then Save
+    Then Ana is in the members list, the Person picker is empty, and Part is Member
+    And the card's first line says how to add people and how to take them out
+
+  @card:GRP-016 @ui
+  Scenario: The members card speaks Spanish to a Spanish speaker
+    Given a coordinator whose language is Spanish opens the Group page of "Saturday Crew"
+    Then the members card shows its words in Spanish, Take out included

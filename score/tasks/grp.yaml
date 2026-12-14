@@ -1129,6 +1129,87 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 180
+  - id: GRP-016
+    title: 'Group members card: start each pick fresh, say what the card does, and ship its Spanish'
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - group-members-card
+    goal: "A40, from GRP-015 (live). (1) After Save, the Person picker still holds the last person, so the next Add to list repeats them: clear the picker (lightning-record-picker clearSelection) and set Part back to Member after a save that worked; after a save that failed, keep the picks so the coordinator can try again. (2) The card's intro line (groupMembersCard.intro, PW_Group_Members_Intro) speaks only of adding: say both, in plain words at grade 6 or lower, for example Pick a person and their part, press Add to list, then Save. Use Take out to remove someone. Update the Spanish too. (3) GRP-015's 8 new labels have Spanish in score/labels/group-members-card.yaml (es_review: true), generated into force-app/core/main/default/translations/es.translation-meta.xml, but no card deployed that file with them. Deploy the generated CustomLabels and Spanish translation with pwGroupMembers to the preview org, and check the card as a user whose language is Spanish. es_review stays true until a fluent reviewer checks the words. Retake the article pictures that show the intro line. A follow-up of GRP-009 and GRP-015. Its article is add-several-members-to-a-group, a short one on adding people one after another."
+    score_slices:
+      - score/labels/group-members-card.yaml
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes:
+      - Groups.addMembers
+    follows:
+      - GRP-009
+      - GRP-015
+    files:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/labels/group-members-card.yaml
+      - docs/how-to/add-several-members-to-a-group.md
+      - docs/how-to/images/add-several-members-to-a-group/
+      - docs/how-to/images/add-members-from-a-group-record/
+      - docs/how-to/images/take-members-out-of-a-group/
+    test_files:
+      - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
+      - tests/regression/ui/grp/GRP-016.spec.ts
+      - tests/regression/api/grp/GRP-016.spec.ts
+      - tests/journeys/docs/add-several-members-to-a-group.docs.ts
+    read_only:
+      - force-app/core/main/default/labels/CustomLabels.labels-meta.xml
+      - force-app/core/main/default/translations/es.translation-meta.xml
+      - tests/journeys/docs/add-members-from-a-group-record.docs.ts
+      - tests/journeys/docs/take-members-out-of-a-group.docs.ts
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-009
+      - GRP-015
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'After a save the Person picker starts empty'
+        - 'The members card speaks Spanish to a Spanish speaker'
+    test_plan:
+      unit:
+        - 'after a save that worked, the picker is cleared, Part is Member, and the pick list is empty (Jest, mocked Apex, data from the shared fixtures)'
+        - 'the intro label names both Add to list and Take out and reads at grade 6 or lower'
+        - 'every string comes from a custom label'
+      bulk:
+        - 'a save of 50 picks clears all of them and lists the group again once'
+      negative:
+        - 'after a save that failed, the picks stay and the error shows in plain words beside them'
+        - 'Jest accessibility check (sa11y) finds no violations; focus goes back to the Person picker after a save'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-016.spec.ts
+        api: tests/regression/api/grp/GRP-016.spec.ts
+    article:
+      slug: add-several-members-to-a-group
+      title: Add several members to a group
+      audience: coordinator
+      module: groups
+      prerequisites:
+        - add-members-from-a-group-record
+      next: take-members-out-of-a-group
+      steps:
+        - do: 'Open a Group record.'
+          screen: 'The Group members card, with its first line saying how to add and take out people'
+          link: '{{org}}/app/c__PW_Console#/groups'
+        - do: 'Pick a person and their part, then press Add to list.'
+          screen: 'The list of people to save'
+          link: '{{org}}/app/c__PW_Console#/groups'
+        - do: 'Press Save, then pick the next person.'
+          screen: 'The members list with the new people, and an empty Person box'
+          link: '{{org}}/app/c__PW_Console#/groups'
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
   - id: GRP-010
     title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1155,6 +1236,7 @@ cards:
       - GRP-013
       - GRP-014
       - GRP-015
+      - GRP-016
     files: []
     test_files: []
     read_only:
@@ -1176,6 +1258,7 @@ cards:
       - GRP-013
       - GRP-014
       - GRP-015
+      - GRP-016
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -1196,6 +1279,7 @@ cards:
         - 'GRP-013: tests written apart from the code (PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-013.spec.ts pass every scenario, with no fixme'
         - 'GRP-014: tests written apart from the code (PW_GroupsRosterServiceTest.cls); regression scripts tests/regression/api/grp/GRP-014.spec.ts pass every scenario, with no fixme'
         - 'GRP-015: regression scripts tests/regression/ui/grp/GRP-015.spec.ts and tests/regression/api/grp/GRP-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/take-members-out-of-a-group.md with a screenshot of every step'
+        - 'GRP-016: regression scripts tests/regression/ui/grp/GRP-016.spec.ts and tests/regression/api/grp/GRP-016.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1204,4 +1288,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5600
+      changed_lines: 6000
