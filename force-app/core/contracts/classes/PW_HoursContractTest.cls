@@ -33,7 +33,7 @@ private class PW_HoursContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_HoursController.getHoursTotals(null);
+                PW_HoursController.getHoursTotals(null, null);
                 Assert.fail('getHoursTotals should answer with a labeled error from the stub');
             } catch (AuraHandledException error) {
                 Assert.areEqual('Hours.getHoursTotals', PW_ContractSupport.lastNotImplemented, 'The controller should call getHoursTotals on the service');
@@ -180,6 +180,19 @@ private class PW_HoursContractTest {
                 Assert.fail('getMyHoursTotals should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Hours.getMyHoursTotals', PW_ContractSupport.lastNotImplemented, 'The Entry part should answer getMyHoursTotals');
+            }
+        }
+    }
+
+    @IsTest
+    static void sumHoursReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_HoursServices.entry().sumHours(null);
+                Assert.fail('sumHours should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Hours.sumHours', PW_ContractSupport.lastNotImplemented, 'The Entry part should answer sumHours');
             }
         }
     }

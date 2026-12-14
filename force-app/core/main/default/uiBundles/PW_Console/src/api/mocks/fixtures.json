@@ -29,6 +29,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "AnswerView": {
@@ -49,6 +50,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -99,6 +101,7 @@
       "status": "Submitted",
       "submittedOn": "2027-03-06T15:00:00.000Z",
       "possibleDuplicates": 3,
+      "matchedExisting": true,
       "reviewerName": "Sample reviewer name"
     },
     "AssignRequest": {
@@ -245,7 +248,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "CheckReview": {
       "checkId": "a0PPW0002025855264",
@@ -575,6 +578,27 @@
       "skipped": 3,
       "firstShiftId": "a0PPW0003097705171"
     },
+    "GroupDetail": {
+      "details": {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      },
+      "members": [
+        {
+          "memberId": "a0PPW0002294281876",
+          "contactId": "003PW0000928071824",
+          "name": "Sample name",
+          "role": "Leader",
+          "minor": true,
+          "waiverCurrent": true
+        }
+      ]
+    },
     "GroupDraft": {
       "groupId": "a0PPW0000053944599",
       "name": "Sample name",
@@ -643,7 +667,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "ImpactEntryInput": {
       "metricId": "a0PPW0001894411258",
@@ -739,6 +766,18 @@
         }
       ]
     },
+    "ImportProgress": {
+      "batchId": "a0PPW0003664612304",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "rowsDone": 3,
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
     "ImportRowIssue": {
       "rowNumber": 3,
       "column": "Sample column",
@@ -756,6 +795,7 @@
     "IncidentDraft": {
       "shiftId": "a0PPW0002889133517",
       "eventId": "a0PPW0002202439377",
+      "locationId": "a0PPW0000310819166",
       "occurredAt": "2027-03-06T15:00:00.000Z",
       "kind": "Injury",
       "severity": "Low",
@@ -816,7 +856,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -828,7 +869,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "IntakeFormDraft": {
       "formId": "a0PPW0002277649599",
@@ -983,7 +1025,8 @@
       "previousValue": 12.5,
       "unit": "Count",
       "suppressed": true,
-      "reportDeveloperName": "Sample report developer name"
+      "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0002546026618"
     },
     "MilestoneDraft": {
       "milestoneId": "a0PPW0002975780685",
@@ -1519,6 +1562,7 @@
       "moveMinutes": 3,
       "newDurationMinutes": 3,
       "capacity": 3,
+      "openEnded": true,
       "locationId": "a0PPW0000138802333",
       "roleId": "a0PPW0000354361390",
       "visibility": "Same as Role"
@@ -1529,6 +1573,7 @@
       "startsAt": "2027-03-06T15:00:00.000Z",
       "endsAt": "2027-03-06T18:00:00.000Z",
       "capacity": 3,
+      "openEnded": true,
       "locationId": "a0PPW0001226741950",
       "visibility": "Same as Role",
       "leadContactId": "003PW0001435099719"
@@ -1545,6 +1590,7 @@
       "endsOn": "2027-03-31",
       "weeksAhead": 3,
       "skipDates": ["2027-03-06"],
+      "openEnded": true,
       "visibility": "Same as Role",
       "eventId": "a0PPW0004257518321"
     },
@@ -1565,6 +1611,7 @@
       "capacity": 3,
       "filled": 3,
       "openSpots": 3,
+      "openEnded": true,
       "status": "Open",
       "visibility": "Same as Role",
       "locationId": "a0PPW0001813698846",
@@ -1947,7 +1994,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "Chapters.listChapters": [
       {
@@ -1958,7 +2005,7 @@
         "volunteers": 3,
         "programs": 3,
         "hoursThisYear": 12.5,
-        "fillRate": 12.5
+        "fillRate": 0.8
       }
     ],
     "Chapters.assignToChapter": [
@@ -2154,6 +2201,38 @@
         "waiverCurrent": true
       }
     ],
+    "Groups.listGroups": [
+      {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      }
+    ],
+    "Groups.getGroup": {
+      "details": {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      },
+      "members": [
+        {
+          "memberId": "a0PPW0002294281876",
+          "contactId": "003PW0000928071824",
+          "name": "Sample name",
+          "role": "Leader",
+          "minor": true,
+          "waiverCurrent": true
+        }
+      ]
+    },
     "Groups.listTeamDayRequests": [
       {
         "requestId": "a0PPW0004075901385",
@@ -2283,7 +2362,10 @@
         "noShows": 3,
         "valueOfTime": 12.5,
         "firstServedOn": "2027-03-06",
-        "lastServedOn": "2027-03-06"
+        "lastServedOn": "2027-03-06",
+        "rangeHours": 12.5,
+        "rangeValueOfTime": 12.5,
+        "rangeShifts": 3
       }
     ],
     "Hours.listHoursForApproval": [
@@ -2441,6 +2523,39 @@
       "failed": 3,
       "undoUntil": "2027-03-06T18:00:00.000Z"
     },
+    "Import.getImportBatch": {
+      "batchId": "a0PPW0003664612304",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "rowsDone": 3,
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.openStagedBatch": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
+    },
     "Import.detectV4s": {
       "installed": true,
       "jobs": 3,
@@ -2556,7 +2671,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -2568,7 +2684,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "Insights.exportInsightsCsv": {
       "contentVersionId": "068PW0000841015485",
@@ -2596,6 +2713,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "Insights.rebuildSnapshots": 3,
@@ -2608,6 +2726,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -2702,6 +2821,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       }
     ],
@@ -2714,6 +2834,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -3003,6 +3124,17 @@
       }
     ],
     "ProviderSlots.buildPayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "overYearLimit": 3,
+      "status": "Draft"
+    },
+    "ProviderSlots.approvePayoutBatch": {
       "batchId": "a0PPW0001321536739",
       "range": {
         "startDate": "2027-03-06",
@@ -3424,6 +3556,7 @@
       "capacity": 3,
       "filled": 3,
       "openSpots": 3,
+      "openEnded": true,
       "status": "Open",
       "visibility": "Same as Role",
       "locationId": "a0PPW0001813698846",
@@ -3441,6 +3574,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",
@@ -3459,6 +3593,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",
@@ -3477,6 +3612,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",

@@ -85,7 +85,7 @@ global without sharing class PW_GuestAssignmentResource {
      * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at
      * most 50 shifts a call.
      *
-     * Callers: guestToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel.
      */
     public class CancelMyAssignmentCall implements PW_ContractSupport.Call {

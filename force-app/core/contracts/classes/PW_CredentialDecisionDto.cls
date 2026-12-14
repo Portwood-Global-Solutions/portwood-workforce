@@ -14,7 +14,7 @@ public inherited sharing class PW_CredentialDecisionDto {
     public List<Id> credentialIds;
 
     /**
-     * Valid to approve. One of: Pending, Valid, Expired, Failed.
+     * Valid to approve, Failed to decline. One of: Pending, Valid, Expired, Failed.
      */
     @AuraEnabled
     public String status;

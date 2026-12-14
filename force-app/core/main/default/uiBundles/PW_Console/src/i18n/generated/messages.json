@@ -184,7 +184,7 @@
     "email.applicationDeclined.subject": "About your application to {program}",
     "email.applicationDeclined.body": "Thank you for wanting to help. We can't place you right now. Here is why: {reason} You are welcome to apply again later.",
     "email.shiftInvite.subject": "Can you help? {shift}, {when}",
-    "email.shiftInvite.body": "We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {link}",
+    "email.shiftInvite.body": "We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {inviteLink}",
     "email.shiftInviteTaken.subject": "Thank you! {shift} is full now",
     "email.shiftInviteTaken.body": "Thank you for saying yes. Someone else took the spot first. These shifts still need you: {link}",
     "email.bulkMessage.subject": "{subject}",
@@ -329,6 +329,8 @@
     "import.error.undoExpired": "This import can't be undone anymore.",
     "import.error.noV4s": "Volunteers for Salesforce isn't installed in this org.",
     "import.error.trialFirst": "Try 10 rows first, then run the rest.",
+    "import.error.tooManyRows": "That file has too many rows. Split it into files of 5,000 rows or fewer.",
+    "import.error.alreadyRun": "This import already ran, so it can't be changed.",
     "incidents.error.noSafetyContact": "No one gets safety alerts yet. Ask an admin to add a safety contact.",
     "incidents.error.alreadyAnswered": "You already answered this survey. Thank you!",
     "incidents.error.badRating": "Pick a rating from 1 to 5.",
@@ -367,6 +369,10 @@
     "providerSlots.error.waitingPeriod": "The waiting period isn't over yet.",
     "providerSlots.error.needsNote": "This puts them over the yearly stipend limit. Add a note to approve it.",
     "providerSlots.error.badStatusChange": "That status change isn't allowed for this record.",
+    "providerSlots.error.portwoodOnly": "Only Portwood can change this. Use the Portwood screens instead.",
+    "providerSlots.error.noMileageRule": "Mileage isn't set up for that date. Ask your coordinator.",
+    "providerSlots.error.wrongAmount": "That amount doesn't match what Portwood asked for.",
+    "providerSlots.error.periodTaken": "Another payout batch already covers that period.",
     "recognition.error.noThreshold": "Set a number of hours, shifts, or years.",
     "recognition.error.noDocumentProvider": "Certificates need a document provider. Check Portwood Settings.",
     "retention.error.tagTooLong": "Keep tags under 40 letters.",
@@ -405,7 +411,8 @@
     "waiver.error.emptyBody": "Add the waiver text before you publish.",
     "platform.error.emailFormat": "That email address doesn't look right. Check it and try again.",
     "platform.email.magicLinkSubject": "Your sign-in code",
-    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email."
+    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.",
+    "people.householdName": "{0} Household"
   },
   "es": {
     "common.app.name": "Portwood Console",
@@ -591,7 +598,7 @@
     "email.applicationDeclined.subject": "Sobre tu solicitud para {program}",
     "email.applicationDeclined.body": "Gracias por querer ayudar. Ahora no podemos darte un lugar. Este es el motivo: {reason} Puedes volver a postularte más adelante.",
     "email.shiftInvite.subject": "¿Puedes ayudar? {shift}, {when}",
-    "email.shiftInvite.body": "Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {link}",
+    "email.shiftInvite.body": "Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {inviteLink}",
     "email.shiftInviteTaken.subject": "¡Gracias! {shift} ya está lleno",
     "email.shiftInviteTaken.body": "Gracias por decir que sí. Otra persona tomó el lugar primero. Estos turnos todavía te necesitan: {link}",
     "email.bulkMessage.subject": "{subject}",
@@ -736,6 +743,8 @@
     "import.error.undoExpired": "Ya no se puede deshacer esta importación.",
     "import.error.noV4s": "Volunteers for Salesforce no está instalado en esta organización.",
     "import.error.trialFirst": "Prueba primero con 10 filas y luego importa el resto.",
+    "import.error.tooManyRows": "Ese archivo tiene demasiadas filas. Divídelo en archivos de 5,000 filas o menos.",
+    "import.error.alreadyRun": "Esta importación ya se hizo, así que no se puede cambiar.",
     "incidents.error.noSafetyContact": "Nadie recibe alertas de seguridad todavía. Pide a un administrador que agregue un contacto de seguridad.",
     "incidents.error.alreadyAnswered": "Ya respondiste esta encuesta. ¡Gracias!",
     "incidents.error.badRating": "Elige una calificación del 1 al 5.",
@@ -774,6 +783,10 @@
     "providerSlots.error.waitingPeriod": "El período de espera todavía no termina.",
     "providerSlots.error.needsNote": "Esto supera el límite anual de pagos para esta persona. Agrega una nota para aprobarlo.",
     "providerSlots.error.badStatusChange": "Ese cambio de estado no está permitido para este registro.",
+    "providerSlots.error.portwoodOnly": "Solo Portwood puede cambiar esto. Usa las pantallas de Portwood.",
+    "providerSlots.error.noMileageRule": "El kilometraje no está configurado para esa fecha. Pregunta a tu coordinador.",
+    "providerSlots.error.wrongAmount": "Esa cantidad no coincide con lo que Portwood pidió.",
+    "providerSlots.error.periodTaken": "Otro lote de pagos ya cubre ese periodo.",
     "recognition.error.noThreshold": "Pon un número de horas, turnos o años.",
     "recognition.error.noDocumentProvider": "Los certificados necesitan un proveedor de documentos. Revisa la Configuración de Portwood.",
     "retention.error.tagTooLong": "Usa etiquetas de menos de 40 letras.",
@@ -812,7 +825,8 @@
     "waiver.error.emptyBody": "Agrega el texto de la exención antes de publicar.",
     "platform.error.emailFormat": "Ese correo electrónico no parece correcto. Revísalo e inténtalo de nuevo.",
     "platform.email.magicLinkSubject": "Tu código para iniciar sesión",
-    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo."
+    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.",
+    "people.householdName": "Hogar {0}"
   },
   "keyByCustomLabel": {
     "PW_Email_Shift_Confirmation_Subject": "email.shiftConfirmation.subject",
@@ -1001,6 +1015,8 @@
     "PW_Error_Mig_Undo_Expired": "import.error.undoExpired",
     "PW_Error_Mig_No_V4s": "import.error.noV4s",
     "PW_Error_Mig_Trial_First": "import.error.trialFirst",
+    "PW_Error_Mig_Too_Many_Rows": "import.error.tooManyRows",
+    "PW_Error_Mig_Already_Run": "import.error.alreadyRun",
     "PW_Error_Inc_No_Safety_Contact": "incidents.error.noSafetyContact",
     "PW_Error_Inc_Already_Answered": "incidents.error.alreadyAnswered",
     "PW_Error_Inc_Bad_Rating": "incidents.error.badRating",
@@ -1039,6 +1055,10 @@
     "PW_Error_Prv_Waiting_Period": "providerSlots.error.waitingPeriod",
     "PW_Error_Prv_Needs_Note": "providerSlots.error.needsNote",
     "PW_Error_Prv_Bad_Status_Change": "providerSlots.error.badStatusChange",
+    "PW_Error_Prv_Portwood_Only": "providerSlots.error.portwoodOnly",
+    "PW_Error_Prv_No_Mileage_Rule": "providerSlots.error.noMileageRule",
+    "PW_Error_Prv_Wrong_Amount": "providerSlots.error.wrongAmount",
+    "PW_Error_Prv_Period_Taken": "providerSlots.error.periodTaken",
     "PW_Error_Rec_No_Threshold": "recognition.error.noThreshold",
     "PW_Error_Rec_No_Document_Provider": "recognition.error.noDocumentProvider",
     "PW_Error_Ret_Tag_Too_Long": "retention.error.tagTooLong",
@@ -1077,6 +1097,7 @@
     "PW_Error_Wvr_Empty_Body": "waiver.error.emptyBody",
     "PW_Error_Email_Format": "platform.error.emailFormat",
     "PW_Email_Magic_Link_Subject": "platform.email.magicLinkSubject",
-    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody"
+    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody",
+    "PW_Household_Name": "people.householdName"
   }
 }

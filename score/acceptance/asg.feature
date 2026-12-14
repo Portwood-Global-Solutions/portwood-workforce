@@ -233,7 +233,7 @@ Feature: Assignment
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
     And a PW_Booking_Cancelled email is queued for Ana
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
@@ -326,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security

@@ -32,4 +32,13 @@ test.describe('MSG-011 Messaging service: one-click links in reminders', () => {
             // And opening the same link again answers "PW_Error_Msg_Link_Used"
         }
     );
+
+    test.fixme('A forged or expired one-click Cancel key cancels nothing @card:MSG-011', { tag: '@api' }, async () => {
+        // Tags: @card:MSG-011 @api @op:Messaging.applyOneClick @public @negative @security
+        // Given Ana's reminder for the Shift "Saturday Sort", whose cancelLink has expired, and "Ben Cole" first on its waitlist
+        // When someone posts the expired key, then a forged key one character different from a live one, to portwood/v1/messaging/applyOneClick with no session
+        // Then both answers are HTTP 400 with label key "PW_Error_Msg_Link_Used"
+        // And Ana's Assignment is still "Confirmed", Ben is still on the waitlist, and no cancel notice is queued
+        // And PW_AssignmentSystem.cancelAsSystem was never called
+    });
 });

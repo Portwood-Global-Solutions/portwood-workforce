@@ -57,6 +57,11 @@ objects:
         help: How many people each shift needs.
         sample: { kind: number, min: 3, max: 15 }
         factory: '6'
+      PW_Open_Ended__c:
+        type: Checkbox
+        label: Open-Ended
+        help: Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes.
+        sample: { kind: bool, p: 0.03 }
       PW_Starts_On__c:
         type: Date
         label: Starts On
@@ -259,7 +264,7 @@ objects:
         unique: true
         staffOnly: true
         help: The code in the shift's QR poster. People scan it on site to check in.
-        sample: { kind: code, length: 8 }
+        sample: { kind: code, length: 12 }
         factory: "'CHK{u}'"
       PW_Notes__c:
         type: LongText(4000)
@@ -445,6 +450,15 @@ objects:
         systemManaged: true
         help: The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice.
         sample: { kind: blank }
+      PW_Payout__c:
+        type: Lookup(PW_Payout__c)
+        label: Stipend Paid In
+        relationshipName: PW_Paid_Assignments
+        relationshipLabel: Paid Assignments
+        systemManaged: true
+        help: The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again.
+        description: A32 (RT-20). Set by buildPayoutBatch and cleared by Portwood only when that payout fails.
+        sample: { kind: blank }
 
   PW_Time_Entry__c:
     label: Time Entry
@@ -565,6 +579,7 @@ objects:
     description: A person offers their booking; someone eligible claims it; staff approve, or it approves itself by setting.
     name: { type: AutoNumber, label: Swap Number, format: 'SWP-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -788,6 +803,7 @@ objects:
     description: Court-ordered, school, or scholarship hours tracked against a target and a due date, with a verification letter.
     name: { type: AutoNumber, label: Requirement Number, format: 'SVC-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

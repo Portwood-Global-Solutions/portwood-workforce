@@ -10,10 +10,9 @@
     <permissionSets>PW_Grants_Admin_Coord_Event_Chapter_Safety</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Event_Safety</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Event_Safety_Portal</permissionSets>
+    <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Safety</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Chapter</permissionSets>
     <permissionSets>PW_Grants_All</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Chapter_Portal</permissionSets>
     <permissionSets>PW_Grants_All_Staff</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Safety</permissionSets>
 </PermissionSetGroup>

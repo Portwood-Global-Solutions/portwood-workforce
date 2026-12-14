@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
+@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsRequestsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
 private class PW_ProviderSlotsContractTest {
 
     private static User runner() {
@@ -17,6 +17,7 @@ private class PW_ProviderSlotsContractTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
     }
 
@@ -26,6 +27,7 @@ private class PW_ProviderSlotsContractTest {
             Assert.isInstanceOfType(PW_ProviderSlotsServices.slots(), PW_IProviderSlotsSlotsService.class, 'The registry should hand out the Slots part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.checks(), PW_IProviderSlotsChecksService.class, 'The registry should hand out the Checks part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.payments(), PW_IProviderSlotsPaymentsService.class, 'The registry should hand out the Payments part');
+            Assert.isInstanceOfType(PW_ProviderSlotsServices.requests(), PW_IProviderSlotsRequestsService.class, 'The registry should hand out the Requests part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.stipends(), PW_IProviderSlotsStipendsService.class, 'The registry should hand out the Stipends part');
         }
     }
@@ -135,6 +137,19 @@ private class PW_ProviderSlotsContractTest {
     }
 
     @IsTest
+    static void publishProviderRequestsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.requests().publishProviderRequests(null);
+                Assert.fail('publishProviderRequests should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.publishProviderRequests', PW_ContractSupport.lastNotImplemented, 'The Requests part should answer publishProviderRequests');
+            }
+        }
+    }
+
+    @IsTest
     static void recordPaymentResultsReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -208,6 +223,19 @@ private class PW_ProviderSlotsContractTest {
                 Assert.fail('buildPayoutBatch should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('ProviderSlots.buildPayoutBatch', PW_ContractSupport.lastNotImplemented, 'The Stipends part should answer buildPayoutBatch');
+            }
+        }
+    }
+
+    @IsTest
+    static void approvePayoutBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.stipends().approvePayoutBatch(null, null, null);
+                Assert.fail('approvePayoutBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.approvePayoutBatch', PW_ContractSupport.lastNotImplemented, 'The Stipends part should answer approvePayoutBatch');
             }
         }
     }

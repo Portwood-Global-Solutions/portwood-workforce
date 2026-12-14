@@ -167,9 +167,10 @@ private class PW_TestDataFactoryTest {
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payment().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payoutBatch().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.payout().insertMany(2));
+            records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.providerOutbox().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryProviderSlots.stipendRule().insertMany(2));
             Test.stopTest();
-            Assert.areEqual(14, records.size(), 'Provider Slots: every builder should save two records');
+            Assert.areEqual(16, records.size(), 'Provider Slots: every builder should save two records');
             Assert.areEqual(0, unsaved(records), 'Provider Slots: every record should have an Id');
         }
     }
@@ -342,6 +343,28 @@ private class PW_TestDataFactoryTest {
             Assert.areEqual(2, assigned, 'The Portwood group and the add-on set should both be assigned');
             Assert.isTrue(Schema.SObjectType.PW_Shift__c.isCreateable(), 'A coordinator should be able to create shifts');
             Assert.isTrue(Schema.SObjectType.Contact.fields.PW_Age_Range__c.isUpdateable(), 'PW_Demographics should open the demographic fields');
+        }
+    }
+
+    @IsTest
+    static void usersInsertManyAssignsAccessToEach() {
+        List<User> users = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertMany(3);
+        Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId IN :users AND PermissionSetGroup.DeveloperName = 'PW_Coordinator'];
+        System.runAs(adminUser()) {
+            Assert.areEqual(3, users.size(), 'insertMany should save the users asked for');
+            Assert.areEqual(3, assigned, 'Each user should get the Portwood group');
+        }
+    }
+
+    @IsTest
+    static void contentVersionLinksToItsRecord() {
+        System.runAs(adminUser()) {
+            Contact person = PW_TestDataFactory.contact().insertOne();
+            ContentVersion file = PW_TestDataFactory.contentVersion().withExtension('pdf').withSizeKb(2).linkedTo(person.Id).insertOne();
+            ContentVersion saved = [SELECT ContentDocumentId, ContentSize FROM ContentVersion WHERE Id = :file.Id];
+            Integer links = [SELECT COUNT() FROM ContentDocumentLink WHERE ContentDocumentId = :saved.ContentDocumentId AND LinkedEntityId = :person.Id];
+            Assert.areEqual(2048, saved.ContentSize, 'withSizeKb should set the file size');
+            Assert.areEqual(1, links, 'linkedTo should link the file to the record');
         }
     }
 

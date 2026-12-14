@@ -2,8 +2,13 @@
 import type { AccessLetter, FieldAccessLevel, FieldDef, ObjectDef, PermissionSetDef } from './model.ts';
 import { isComputed } from './model.ts';
 
-/** Standard fields that permission sets cannot grant (always visible with object access). */
-const ALWAYS_VISIBLE_STANDARD = new Set<string>(['Name', 'FirstName', 'LastName', 'AccountId', 'OwnerId']);
+/**
+ * Standard fields that permission sets cannot grant, because field-level security does not apply to them:
+ * they are visible to anyone who can read the record. Name (and Contact's FirstName and LastName, the
+ * parts of its Name) and OwnerId are always visible. AccountId is not on this list (A24): orgs control
+ * Contact.AccountId with field-level security, so the model grants it like any other field.
+ */
+const ALWAYS_VISIBLE_STANDARD = new Set<string>(['Name', 'FirstName', 'LastName', 'OwnerId']);
 
 /** Address parts are granted through their compound address field. */
 const COMPOUND_FIELD = new Map<string, string>([

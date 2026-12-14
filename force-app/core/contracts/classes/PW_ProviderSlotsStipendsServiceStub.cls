@@ -10,7 +10,15 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     /**
      * Not built yet: the signed-in volunteer claims mileage or an expense with a receipt photo. A
      * named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of
-     * the assignment's program when one is given, otherwise the newest active Per Mile rule.
+     * the assignment's program when one is given, otherwise the newest active Per Mile rule. A32
+     * (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused
+     * with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate,
+     * and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A
+     * receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with
+     * the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per
+     * person a day and 30 per network address an hour (PW_RateLimiter); past either,
+     * PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the
+     * portal needs only Read on claims.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param claim Claim.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -33,7 +41,11 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
      * Not built yet: approve or reject claims, saving the note as Decision Note. Approving a claim
      * that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that
      * row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or
-     * PW_Claim_Rejected.
+     * PW_Claim_Rejected. A32 (RT-23): the total checked against the limit is, for the calendar year
+     * of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet
+     * in a payout, plus the claims approved in this call. Only an approval can need a note; a
+     * rejection never does. Status and Approved By are set only by Portwood code
+     * (PW_ExpenseClaimGuard refuses any other change).
      * @param claimIds Claim ids. At most 200 items.
      * @param outcome Outcome. One of: Approved, Declined.
      * @param note Note. At most 255 characters. Optional.
@@ -46,7 +58,15 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     /**
      * Not built yet: gather approved stipends and claims for a period into payouts, checking each
      * person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and
-     * checking Over Yearly Limit on any payout that goes over.
+     * checking Over Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers
+     * holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through
+     * PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day;
+     * it is unique, so a second build of the same period, even at the same moment, is refused with
+     * PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the
+     * period's end with no payout and attended Assignments up to the period's end with no Stipend
+     * Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice;
+     * each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent
+     * until approvePayoutBatch.
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -55,7 +75,26 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     }
 
     /**
-     * Not built yet: a CSV of a payout batch for the org's accounts payable tool.
+     * Not built yet: approve a Draft payout batch and send it (A32, RT-24). Only callers holding
+     * PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and
+     * Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request
+     * (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over
+     * Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send,
+     * which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not
+     * Draft is refused with PW_Error_Prv_Bad_Status_Change.
+     * @param batchId Batch id.
+     * @param overLimit Over limit. One of: Hold, Send.
+     * @param note Note. At most 255 characters. Optional.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_PayoutBatchViewDto approvePayoutBatch(Id batchId, String overLimit, String note) {
+        throw PW_ContractSupport.notImplemented('ProviderSlots.approvePayoutBatch');
+    }
+
+    /**
+     * Not built yet: a CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the
+     * CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of
+     * each payout.
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -65,7 +104,9 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
 
     /**
      * Not built yet: store payout results from the org's payment tool, through the invocable action
-     * only. Paid sends PW_Payout_Paid.
+     * only. Paid sends PW_Payout_Paid. A32 (RT-20): a Failed payout frees its claims and
+     * Assignments (Portwood clears their payout link) so the next batch pays them. The batch is
+     * Completed once every payout has a result, and Failed only when none was paid.
      * @param results Results. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

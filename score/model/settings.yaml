@@ -223,7 +223,7 @@ objects:
         type: Number(2,0)
         label: Most Hours in a Day
         default: 12
-        help: Hours for one person on one day above this are refused as a likely mistake.
+        help: Hours for one person on one day above this are refused as a likely mistake. A check-out keeps what fits and leaves it for approval.
       PW_Check_Ins_Per_Hour__c:
         type: Number(4,0)
         label: Self Check-In Tries per Hour
@@ -355,7 +355,7 @@ objects:
       PW_Document_Provider__c:
         type: Text(80)
         label: Document Provider
-        help: The Apex class that makes documents, such as group agreements. Blank means documents are off.
+        help: The Apex class that makes PDFs (it implements PW_DocumentProvider). Portwood's own is PW_PdfDocumentProvider. Blank means documents are off.
       PW_Shift_Limit__c:
         type: Number(4,0)
         label: Most Shifts per Pattern Run
@@ -402,6 +402,7 @@ objects:
           PW_First_Reminder_Hours__c: 48
           PW_Second_Reminder_Hours__c: 3
           PW_Quiet_Hours_Start__c: 21
+          PW_Document_Provider__c: PW_PdfDocumentProvider
           PW_Quiet_Hours_End__c: 8
           PW_Bulk_Send_Delay_Minutes__c: 5
           PW_Session_Days__c: 30
