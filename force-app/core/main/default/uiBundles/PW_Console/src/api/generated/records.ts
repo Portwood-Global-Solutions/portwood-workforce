@@ -210,8 +210,10 @@ export interface ContactRecord {
   PW_Referred_By__c: SalesforceId | null;
   /** Chapter. The volunteer's home chapter. Chapter coordinators see the volunteers in their chapter. */
   PW_Chapter__c: SalesforceId | null;
-  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed link. The link itself is never stored. */
+  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored. */
   PW_Calendar_Feed_Digest__c: string | null;
+  /** Calendar Feed Made On. The day the volunteer made their current private calendar link. Blank when the link is off. */
+  PW_Calendar_Feed_Made_On__c: string | null;
   /** Photo File ID. ContentVersion ID of the photo printed on the volunteer badge. */
   PW_Photo_File_Id__c: string | null;
   /** Show on Leaderboard. Checked when the volunteer agreed to appear on the portal leaderboard. */
@@ -256,7 +258,7 @@ export interface ApplicationAnswerRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. */
+/** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. A39 (as RT-21): no person, and not the site guest, has Create on it, so the application saves an Outgoing Provider Request with Kind Application Submitted and publishOutboxEvents publishes this event as the Automated Process user. */
 export interface ApplicationSubmittedEvent {
   /** Application ID. The application submitted. */
   PW_Record_Id__c: string | null;
@@ -323,7 +325,7 @@ export interface ApplicationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. */
+/** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. A39: people have Read only, so a publish from a volunteer's or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface AssignmentChangedEvent {
   /** Assignment ID. The assignment that changed. */
   PW_Record_Id__c: string | null;
@@ -512,7 +514,7 @@ export const BACKGROUND_CHECK_STATUS_VALUES = [
 /** One Status value on Background Check. */
 export type BackgroundCheckStatus = (typeof BACKGROUND_CHECK_STATUS_VALUES)[number];
 
-/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. */
+/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. A38: Authorization Form and Authorized On are set only by recordCheckConsent, when the person signs the Background Check Form for this check on the portal. */
 export interface BackgroundCheckRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1596,6 +1598,16 @@ export interface IntakeFormRecord {
   PW_Seed_Ref__c: string | null;
 }
 
+/** Portwood Intake Setting (PW_Intake_Setting__c). Holds the form stamp key, a random value Portwood makes on first use to sign each public form's formStamp (INT-016). No permission set reads it; only Portwood Apex does, in system mode. */
+export interface IntakeSettingRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** The org, profile, or user the setting applies to. */
+  SetupOwnerId: SalesforceId;
+  /** Form Stamp Key. Random value made by Portwood on first use. Do not copy or change it; changing it only makes forms that are open right now ask to be sent again. */
+  PW_Form_Stamp_Key__c: string | null;
+}
+
 /** Invite (PW_Invite__c). Names a person or group invited to an Invite Only program, role, shift, or event. */
 export interface InviteRecord {
   /** Record Id. */
@@ -2263,7 +2275,15 @@ export interface ProviderAdapterMetadata {
   PW_Description__c: string | null;
 }
 
-/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. */
+/** Kind values on Outgoing Provider Request (PW_Provider_Outbox__c.PW_Kind__c). */
+export const PROVIDER_OUTBOX_KIND_VALUES = [
+  "Provider Request",
+  "Application Submitted",
+] as const;
+/** One Kind value on Outgoing Provider Request. */
+export type ProviderOutboxKind = (typeof PROVIDER_OUTBOX_KIND_VALUES)[number];
+
+/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. A39: it also carries the Portwood events no person may publish (Kind): an application saves a row with Kind Application Submitted, and publishOutboxEvents publishes PW_Application_Submitted__e from the same trigger, so one Change Data Capture entity serves both. */
 export interface ProviderOutboxRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -2271,6 +2291,8 @@ export interface ProviderOutboxRecord {
   Name: string;
   /** Owner. */
   OwnerId: SalesforceId;
+  /** Kind. What the row sends. A Provider Request goes to the slot's adapter, signed. Application Submitted publishes that event (A39). */
+  PW_Kind__c: ProviderOutboxKind | null;
   /** Slot. Background Check, Payment, Donation, or Stipend. */
   PW_Slot__c: string | null;
   /** Adapter Name. The adapter that was active for the slot when the request was saved. */
@@ -2953,6 +2975,8 @@ export interface SettingsMetadata {
   PW_Stipend_Year_Limit__c: number | null;
   /** Days to Wait After Notice. Days between a pre-adverse notice and a final background check decision. Check your local rules. */
   PW_Adverse_Wait_Days__c: number | null;
+  /** Background Check Form. The Series Code of the waiver people sign to allow a background check. Each check asks for its own signature. */
+  PW_Check_Form_Series__c: string | null;
   /** Nightly Auto-Fill On. Each night, emails the best-fit volunteers about open shifts that start soon. */
   PW_Auto_Fill_Enabled__c: boolean;
   /** Auto-Fill Window (Hours). The nightly auto-fill looks at open shifts that start within this many hours. */
@@ -3673,7 +3697,7 @@ export interface WaiverAcceptanceRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. */
+/** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. A39: people have Read only, so a publish from a volunteer's, a kiosk's, or a staff user's transaction is refused and dropped (the code ignores the result), and nothing in Portwood subscribes to it yet. A feature that needs it must first send it through the outbox, as Application Submitted does. */
 export interface WaiverAcceptedEvent {
   /** Waiver Signature ID. The waiver signature saved. */
   PW_Record_Id__c: string | null;
@@ -3794,6 +3818,7 @@ export const OBJECT_API_NAMES = {
   importRow: "PW_Import_Row__c",
   incident: "PW_Incident__c",
   intakeForm: "PW_Intake_Form__c",
+  intakeSetting: "PW_Intake_Setting__c",
   invite: "PW_Invite__c",
   kioskDevice: "PW_Kiosk_Device__c",
   location: "PW_Location__c",

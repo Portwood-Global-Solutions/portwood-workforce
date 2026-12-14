@@ -48,4 +48,11 @@ public inherited sharing class PW_IntakeFormViewDto {
      */
     @AuraEnabled
     public List<PW_FormQuestionViewDto> questions;
+
+    /**
+     * A41: when the server served this form, with a keyed check, for submitApplication (INT-016).
+     * Optional.
+     */
+    @AuraEnabled
+    public String formStamp;
 }

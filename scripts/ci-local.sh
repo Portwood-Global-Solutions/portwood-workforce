@@ -248,7 +248,7 @@ step "Generators (--check)" npm run --silent generate:check
 step "Contracts and task cards" npm run --silent contracts:validate
 step "Acceptance scenarios" npm run --silent acceptance:check
 step "Generator tests" npm run --silent test:tokens
-step "Regression generator tests" npm run --silent test:regression-tools
+step "Regression generator and helper tests" npm run --silent test:regression-tools
 step "CI script tests" npm run --silent test:ci-scripts
 step "Contracts generator tests" npm run --silent test:contracts
 step "Model generator tests" npm run --silent test:model

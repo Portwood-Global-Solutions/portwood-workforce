@@ -515,15 +515,26 @@ Feature: Assignment
     And Ana's Assignment has Status "Cancelled"
     And the shift shows 1 Open Spot
 
-  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @guest
+  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @guest
   Scenario: A volunteer adds their schedule to their phone calendar
-    Given a volunteer "Ana Ruiz" with two Confirmed Assignments, signed in to the portal
+    Given a volunteer "Ana Ruiz" with two Confirmed Assignments and no calendar link, signed in to the portal
     When Ana opens My Schedule and presses Add to my calendar
-    Then the page shows her private calendar link to copy or open
-    And Ana's Contact now has a Calendar Feed Digest
+    Then the page shows her private calendar link once, to copy or open, and says it is shown only once
+    And Ana's Contact now has a Calendar Feed Digest and Calendar Feed Made On today
       """
       Calendar Feed Digest = Contact.PW_Calendar_Feed_Digest__c (SHA-256 hex, never the link key itself)
       """
+    When Ana leaves My Schedule and comes back
+    Then the page says her calendar link is on, made today, with Get a new link and Turn off, and does not show the link
+
+  @card:ASG-005 @api @ui @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @guest @security
+  Scenario: A volunteer replaces or turns off their calendar link
+    Given a volunteer "Ana Ruiz" with a calendar link, signed in to the portal
+    When Ana opens My Schedule, presses Get a new link, and confirms that the old link will stop working
+    Then the page shows the new link once, and the old link answers 404
+    When Ana presses Turn off and confirms
+    Then the page says her calendar link is off and shows Add to my calendar
+    And the new link answers 404
 
   @card:ASG-005 @api @ui @op:Eligibility.getMyComplianceSummary @guest
   Scenario: A to-do shows a waiver to sign
@@ -801,13 +812,15 @@ Feature: Assignment
   Scenario: A link to one shift opens its details on the sign-up page
     Given an open public Shift "Monday Sort" on 2027-03-01 with 3 spots left
     And 20 other open public Shifts that day
-    When anyone opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
     Then the details of "Monday Sort" are open and in view, and its Sign up button has focus
+    When a volunteer who is not signed in opens the same link
+    Then the portal asks them to sign in first, and after Sign in the details of "Monday Sort" are open, as above
 
   @card:ASG-015 @ui @negative
   Scenario: A link to a shift that is no longer open says so
     Given a Shift "Monday Sort" on 2027-03-01 that is full
     And 2 other open public Shifts that day
-    When anyone opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
     Then a note says in plain words that this shift is no longer open
     And the 2 other shifts that day are listed

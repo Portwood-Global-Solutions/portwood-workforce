@@ -56,4 +56,11 @@ public inherited sharing class PW_ApplicationSubmissionDto {
      */
     @AuraEnabled
     public Datetime startedAt;
+
+    /**
+     * A41: the formStamp getPublicForm answered, sent back unchanged; Fastest Human Form is timed
+     * from it (INT-016). At most 255 characters. Optional.
+     */
+    @AuraEnabled
+    public String formStamp;
 }

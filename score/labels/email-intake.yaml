@@ -10,8 +10,8 @@ email.applicationApproved.subject:
 
 email.applicationApproved.body:
   customLabel: PW_Email_Application_Approved_Body
-  en: 'Good news. You are in! Use this link to sign in and pick your first shift: {link} The link works once and for a short time. If it stops working, ask for a new one on the sign-in page.'
-  es: 'Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {link} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.'
+  en: 'Good news. You are in! Use this link to sign in and pick your first shift: {loginLink} The link works once and for a short time. If it stops working, ask for a new one on the sign-in page.'
+  es: 'Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {loginLink} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.'
   es_review: true
   description: Body of the welcome email sent when an application is approved.
 

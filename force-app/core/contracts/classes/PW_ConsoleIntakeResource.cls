@@ -34,15 +34,23 @@ global with sharing class PW_ConsoleIntakeResource {
 
     /**
      * The JSON body of Intake.submitPaperApplication: staff type in a paper application; same
-     * matching rules, but staff see the duplicates. With Make Households on, inserting a Contact
-     * adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
-     * Person when the email matched a Contact already in the org. A36: the match runs in system
-     * mode, as the public form's does, so a paper application never makes a second Contact for
-     * someone the staff member cannot open; what comes back is read in user mode: such a Contact
-     * answers contactHidden true with a blank contactName, and duplicates list only Contacts the
-     * user can open.
+     * matching rules (A44: email only links; name and phone only flag), but staff see the
+     * duplicates. A45: the DML budget is 8, as submitApplication's: it saves the same rows (a new
+     * Contact counts 3 with the household step, then the application, answers, files, and outbox
+     * row) through the same save, which takes INT-012's savepoint. The old 6 was short by the files
+     * row before the savepoint; this is counted, not measured. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an
+     * Existing Person when the email matched a Contact already in the org. A36: the match runs in
+     * system mode, as the public form's does, so a paper application never makes a second Contact
+     * for someone the staff member cannot open; what comes back is read in user mode: such a
+     * Contact answers contactHidden true with a blank contactName, and duplicates list only
+     * Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff
+     * have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one
+     * Outgoing Provider Request per application with Kind Application Submitted (Record ID the
+     * application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and
+     * publishOutboxEvents publishes the event as the Automated Process user.
      *
-     * Callers: staff. Budget: 13 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
+     * Callers: staff. Budget: 13 SOQL, 8 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */
     public class SubmitPaperApplicationCall implements PW_ContractSupport.Call {
@@ -152,7 +160,10 @@ global with sharing class PW_ConsoleIntakeResource {
      * whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that
      * application, which stays as it was and sends nothing, while the rest go on.
      * mergeIntoContactId works with exactly one application; with more, the call is refused with
-     * PW_Error_Validation.
+     * PW_Error_Validation. A39: the follow-up enrolls through Screening.enrollApprovedVolunteers
+     * (system mode, so the same code works when auto-approve runs as the Automated Process user),
+     * and the sign-in link goes in the secret merge value loginLink, so it is never stored in the
+     * Message or held for quiet hours (RT-18).
      *
      * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason,

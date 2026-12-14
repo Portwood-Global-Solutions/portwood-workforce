@@ -894,7 +894,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'A22, A32, A33 (docs/security/m0-red-team.md RT-21): a site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, and no person may: no permission set has Create or Read on it. So every part saves an Outgoing Provider Request (PW_Provider_Outbox__c) and this card sends them. Build PW_ProviderSlotsRequestsService, implementing PW_IProviderSlotsRequestsService from score/contracts/provider-slots.yaml: publishProviderRequests publishes one signed event per unsent request, sets Sent On, and marks the record it is about sent (a Payment''s Request Sent On; a Background Check''s Status Requested and Requested On; a Payout''s Status Sent), in PW_ProviderSlotsRequestsSystem (without sharing, with a header comment saying why), with queries in PW_ProviderSlotsRequestsSelector; retryProviderRequests adds 1 to Send Attempts on requests still unsent after 15 minutes, keeps trying every hour until they are sent, and logs the fifth attempt once (A34). Build PW_ProviderRequestOutbox, the one helper every part calls to save a request (slot, the slot''s active adapter, action, record Id, details) with a new 128-bit random Correlation ID, which it answers. Build PW_ProviderRequestSigner: sign sets Signature to the HMAC-SHA256 hex of the slot, adapter name, action, record ID, Correlation ID, and details joined by new lines, keyed with the HMAC-SHA256 of the text provider-request under PW_IdentitySystem.pepper(), so the pepper itself signs nothing else; isValid checks a received event in constant time, for Apex adapters. A33: the record-triggered flow''s scheduled path runs as the user who saved the row (probed at API 67 and 54), so it is gone. Instead use Change Data Capture on PW_Provider_Outbox__c (a PlatformEventChannelMember on the ChangeEvents channel, kept out of the package since A34), and build the change-event trigger PW_ProviderOutboxChangeTrigger (after insert on PW_Provider_Outbox__ChangeEvent) with PW_ProviderOutboxChangeHandler: it takes the record Ids of CREATE and UPDATE changes (including gap and overflow events, which it answers by sweeping unsent rows), calls publishProviderRequests in chunks of 200, and sets a resume checkpoint so a retry starts after the last event handled. It runs as the Automated Process user: the probe on a scratch org showed isCreateable true on the event there with no permission set, publish sent, the subscriber saw CreatedById Automated Process, the signatures verified, and the delay was about 16 seconds. Build the hourly PW_ProviderRequestJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which calls retryProviderRequests and never publishes, so whoever schedules it needs no Create on the event. Change Data Capture on the outbox uses one of the org''s selected entities (5 by default): the README''s Install section says so. A34: an org with all 5 Change Data Capture entities in use refuses the channel member ("exceeded the maximum number of unique Change Data Capture selected entities"), which would fail the whole install or upgrade. So the channel member is not in the package: put it in force-app/scratch-only, a folder sfdx-project.json lists with no package, which scratch orgs and CI deploy (PLT-012''s runner and ci-local deploy it after force-app/core). retryProviderRequests keeps trying every hour until a request is sent and logs the fifth attempt once; Set up Portwood''s ProviderRequests step (SET-013, SET-014) tells the admin to add the object in Setup. In tests/regression/api/prv/PRV-013.spec.ts, the test for the scenario "The package never turns on Change Data Capture by itself" reads the repository files and fails when force-app/core or force-app/portal holds a PlatformEventChannelMember. The Apex tests use Test.enableChangeDataCapture(), which works in an org that has not selected the outbox, so package version creation still runs them.'
+    goal: 'A22, A32, A33 (docs/security/m0-red-team.md RT-21): a site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, and no person may: no permission set has Create or Read on it. So every part saves an Outgoing Provider Request (PW_Provider_Outbox__c) and this card sends them. Build PW_ProviderSlotsRequestsService, implementing PW_IProviderSlotsRequestsService from score/contracts/provider-slots.yaml: publishProviderRequests publishes one signed event per unsent request, sets Sent On, and marks the record it is about sent (a Payment''s Request Sent On; a Background Check''s Status Requested and Requested On; a Payout''s Status Sent), in PW_ProviderSlotsRequestsSystem (without sharing, with a header comment saying why), with queries in PW_ProviderSlotsRequestsSelector; retryProviderRequests adds 1 to Send Attempts on requests still unsent after 15 minutes, keeps trying every hour until they are sent, and logs the fifth attempt once (A34). Build PW_ProviderRequestOutbox, the one helper every part calls to save a request (slot, the slot''s active adapter, action, record Id, details) with a new 128-bit random Correlation ID, which it answers. Build PW_ProviderRequestSigner: sign sets Signature to the HMAC-SHA256 hex of the slot, adapter name, action, record ID, Correlation ID, and details joined by new lines, keyed with the HMAC-SHA256 of the text provider-request under PW_IdentitySystem.pepper(), so the pepper itself signs nothing else; isValid checks a received event in constant time, for Apex adapters. A33: the record-triggered flow''s scheduled path runs as the user who saved the row (probed at API 67 and 54), so it is gone. Instead use Change Data Capture on PW_Provider_Outbox__c (a PlatformEventChannelMember on the ChangeEvents channel, kept out of the package since A34), and build the change-event trigger PW_ProviderOutboxChangeTrigger (after insert on PW_Provider_Outbox__ChangeEvent) with PW_ProviderOutboxChangeHandler: it takes the record Ids of CREATE and UPDATE changes (including gap and overflow events, which it answers by sweeping unsent rows), calls publishProviderRequests in chunks of 200, and sets a resume checkpoint so a retry starts after the last event handled. It runs as the Automated Process user: the probe on a scratch org showed isCreateable true on the event there with no permission set, publish sent, the subscriber saw CreatedById Automated Process, the signatures verified, and the delay was about 16 seconds. Build the hourly PW_ProviderRequestJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which calls retryProviderRequests and never publishes, so whoever schedules it needs no Create on the event. Change Data Capture on the outbox uses one of the org''s selected entities (5 by default): the README''s Install section says so. A34: an org with all 5 Change Data Capture entities in use refuses the channel member ("exceeded the maximum number of unique Change Data Capture selected entities"), which would fail the whole install or upgrade. So the channel member is not in the package: put it in force-app/scratch-only, a folder sfdx-project.json lists with no package, which scratch orgs and CI deploy (PLT-012''s runner and ci-local deploy it after force-app/core). retryProviderRequests keeps trying every hour until a request is sent and logs the fifth attempt once; Set up Portwood''s ProviderRequests step (SET-013, SET-014) tells the admin to add the object in Setup. In tests/regression/api/prv/PRV-013.spec.ts, the test for the scenario "The package never turns on Change Data Capture by itself" reads the repository files and fails when force-app/core or force-app/portal holds a PlatformEventChannelMember. The Apex tests use Test.enableChangeDataCapture(), which works in an org that has not selected the outbox, so package version creation still runs them. A39: the outbox also carries Portwood events no person may publish (Kind); PRV-019 adds them, so keep the handler''s call to publishProviderRequests easy to sit beside a second call.'
     score_slices:
       - score/contracts/provider-slots.yaml#publishProviderRequests
       - score/contracts/provider-slots.yaml#retryProviderRequests
@@ -1067,7 +1067,7 @@ cards:
       check or package, or older, sends the consent form again and leaves the check at Consent Needed.
       (4) reviewBackgroundCheck and recordBackgroundCheckResults set Status with the guard on. A second
       Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and neither
-      restarts the wait nor emails again."
+      restarts the wait nor emails again. A38: the guard has no public hook; besides the services, only the packaged sample data loader (SET-016) and the scratch-only seed class PW_SeedGuardedRecords (SET-017) turn it on. The step where Cy Lane signs the Authorization Form for the Driving Record check stays test.fixme until PRV-020 and WVR-010 land; then it signs through Waiver.signWaiver with that check's Id."
     score_slices:
       - score/contracts/provider-slots.yaml#requestBackgroundChecks
       - score/contracts/provider-slots.yaml#reviewBackgroundCheck
@@ -1142,7 +1142,7 @@ cards:
       PW_Error_Rate_Limited. (5) decideExpenseClaims: the yearly-limit total is, for the calendar year
       of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a
       payout, plus the claims approved in this call; only an approval can need a note, never a
-      rejection; Status is set with the guard on and Approved By through the System class."
+      rejection; Status is set with the guard on and Approved By through the System class. A38: the guard has no public hook; besides the services, only the packaged sample data loader (SET-016) and the scratch-only seed class PW_SeedGuardedRecords (SET-017) turn it on."
     score_slices:
       - score/contracts/provider-slots.yaml#submitMyExpenseClaim
       - score/contracts/provider-slots.yaml#decideExpenseClaims
@@ -1293,6 +1293,59 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PRV-021
+    title: 'Find payout batches and read their payouts'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A45, from the PRV-018 builder: the Console could not find or read a batch (PayoutBatchView holds only counts, and no operation listed batches or returned their payouts), so Approve batch had nothing to show. Build PW_ProviderSlotsBatchesService, implementing PW_IProviderSlotsBatchesService from score/contracts/provider-slots.yaml: listPayoutBatches (newest first, at most 50) and getPayoutBatch (one batch and 200 payouts a page, keyed on Id, with nextPayoutId; filter Over Limit for the held ones). Queries go in PW_ProviderSlotsBatchesSelector with bind variables and WITH USER_MODE. The gate is Read on PW_Payout_Batch__c (a describe check, else PW_Error_Not_Authorized); PW_Manage_Payouts is only reported as canManage, because reading a batch changes nothing. A batch the caller cannot read answers PW_Error_Not_Found, as a missing one does. The operations are a part of their own (Batches), so the live Stipends service, which PRV-004, PRV-012, PRV-016, and PRV-017 share, gains no methods and a fresh build compiles before this card lands (the generated stub answers until then).'
+    score_slices:
+      - score/contracts/provider-slots.yaml#listPayoutBatches
+      - score/contracts/provider-slots.yaml#getPayoutBatch
+      - score/model/provider-slots.yaml#PW_Payout_Batch__c
+      - score/model/provider-slots.yaml#PW_Payout__c
+    implements:
+      - ProviderSlots.listPayoutBatches
+      - ProviderSlots.getPayoutBatch
+    consumes: []
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesSelector.cls
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesServiceTest.cls
+      - tests/regression/api/prv/PRV-021.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsService.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-004
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - 'Staff find payout batches, newest first'
+        - "A batch's payouts come 200 at a time, and the held ones on request"
+        - 'Someone who cannot read payout batches is refused'
+    test_plan:
+      unit:
+        - "listPayoutBatches answers the batches in the given statuses, newest first, at most 50, with each batch's over-limit count"
+        - 'getPayoutBatch answers the batch, its approval note, approver, and date, canManage, and its payouts with names, amounts, hours, status, and the over-limit flag'
+        - 'a payout whose person the caller cannot read answers a blank contactName, and the rest of the page still comes back'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'a batch of 250 payouts answers 200 with a nextPayoutId, then 50 with none, within 3 SOQL a call'
+      negative:
+        - 'a user without Read on Payout Batch gets PW_Error_Not_Authorized from both operations'
+        - 'a missing batch and one the caller cannot read both answer PW_Error_Not_Found'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-021.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PRV-018
     title: Approve a payout batch before it is paid
     section: screen
@@ -1305,16 +1358,24 @@ cards:
       the Yearly Stipend Limit marked in words and with an icon and held by default; Send the held ones too
       needs a note; the blue Approve and send button asks once, in words, then calls
       ProviderSlots.approvePayoutBatch and shows the batch as Approved. A follow-up of PRV-007: it changes that
-      card's stipends folder, screen, and labels after it merges."
+      card's stipends folder, screen, and labels after it merges. A45: the routes stay under /stipends, as PRV-007
+      built them (score/screens/stipends.yaml). Add /stipends/batches, the batch list from
+      ProviderSlots.listPayoutBatches (Draft first by default), and put Approve batch on /stipends/batch/:batchId,
+      which reads the batch with ProviderSlots.getPayoutBatch (200 payouts a page, the held ones with
+      filter Over Limit) and shows Approve only when canManage is true."
     score_slices:
       - score/contracts/provider-slots.yaml#approvePayoutBatch
       - score/contracts/provider-slots.yaml#buildPayoutBatch
+      - score/contracts/provider-slots.yaml#listPayoutBatches
+      - score/contracts/provider-slots.yaml#getPayoutBatch
       - score/screens/stipends.yaml
       - score/labels/stipends.yaml
     implements: []
     consumes:
       - ProviderSlots.approvePayoutBatch
       - ProviderSlots.buildPayoutBatch
+      - ProviderSlots.listPayoutBatches
+      - ProviderSlots.getPayoutBatch
     follows:
       - PRV-007
     files:
@@ -1338,6 +1399,7 @@ cards:
     depends_on:
       - PRV-007
       - PRV-017
+      - PRV-021
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
@@ -1348,10 +1410,11 @@ cards:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls ProviderSlots.approvePayoutBatch through the generated client and shows the batch as Approved
+        - lists batches from ProviderSlots.listPayoutBatches and opens one with getPayoutBatch; Approve shows only when canManage is true
         - an Over Yearly Limit payout is held by default and Send the held ones too needs a note
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - a Draft batch of 200 payouts stays usable when approving
+        - a Draft batch of 250 payouts shows its first 200, loads the rest with nextPayoutId, and lists every held payout
       negative:
         - shows the PW_Error_Prv_Needs_Note message in plain words next to the note when it is blank
         - shows the PW_Error_Prv_Bad_Status_Change message in plain words when the batch was already approved
@@ -1372,18 +1435,123 @@ cards:
         - pay-stipends-and-expenses
       next: index
       steps:
-        - do: Open Providers, click Stipends, and open the Draft batch.
+        - do: Open Stipends and expenses, click Payout batches, and open the Draft batch.
           screen: The Draft batch with its payouts
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
         - do: Check the payouts marked over the yearly limit, and add a note if you send them too.
           screen: A held payout with the note box
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
         - do: Click Approve and send.
           screen: The batch shown as Approved
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: PRV-019
+    title: 'Outbox: publish Portwood events as the Automated Process user'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A39, as RT-21, from the INT-009 builder: PW_Application_Submitted__e grants only Read, so EventBus.publish from the Apply page (the site guest) and from a paper application (a coordinator) is refused, and the code ignored the result, so the event never fired. No person, and not the guest, may get Create on a Portwood event, and a second Change Data Capture entity would cost the org another of its 5, so the outbox PRV-013 built carries Portwood events too. (1) Kind on PW_Provider_Outbox__c (generated from the score): Provider Request, the default, or Application Submitted. (2) Build PW_OutboxEvents, the one helper that saves an event row in system mode (without sharing, with a header comment saying why): queue(kind, recordId, details) saves Kind, Record ID, and the details as JSON, with no adapter, Correlation ID, or signature. (3) Build PW_ProviderSlotsOutboxService, implementing PW_IProviderSlotsOutboxService from score/contracts/provider-slots.yaml: publishOutboxEvents publishes one PW_Application_Submitted__e per unsent Application Submitted row and sets Sent On, through PW_ProviderSlotsOutboxSystem; it checks every publish result, and a refused one leaves its row unsent and is logged once in PW_ErrorLog. (4) PW_ProviderOutboxChangeHandler calls it with the same Ids it gives publishProviderRequests, and the PW_ProviderSlotsRequestsSelector query behind publishProviderRequests takes only Provider Request rows. retryProviderRequests already touches rows of every Kind. A follow-up of PRV-013.'
+    score_slices:
+      - score/contracts/provider-slots.yaml#publishOutboxEvents
+      - score/contracts/provider-slots.yaml#publishProviderRequests
+      - score/model/provider-slots.yaml#PW_Provider_Outbox__c
+      - score/model/platform.yaml#PW_Application_Submitted__e
+    implements:
+      - ProviderSlots.publishOutboxEvents
+    consumes: []
+    follows:
+      - PRV-013
+    files:
+      - force-app/core/providers/classes/PW_OutboxEvents.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsOutboxService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsOutboxSystem.cls
+      - force-app/core/providers/classes/PW_ProviderOutboxChangeHandler.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsRequestsSelector.cls
+    test_files:
+      - force-app/core/providers/classes/PW_OutboxEventsTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsOutboxServiceTest.cls
+      - tests/regression/api/prv/PRV-019.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutbox.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-013
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - 'A Portwood event saved to the outbox is published by the Automated Process user'
+    test_plan:
+      unit:
+        - 'publishOutboxEvents publishes one Application Submitted event per unsent row of that Kind, sets Sent On, and skips sent rows and Provider Request rows; budget 1 SOQL, 2 DML, 1000 ms CPU'
+        - 'publishProviderRequests skips Application Submitted rows'
+        - 'PW_OutboxEvents.queue saves Kind, Record ID, and the details, and no Portwood permission set or the site guest has Create on PW_Application_Submitted__e'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 Application Submitted rows from one change event go out in one publish call'
+      negative:
+        - 'a second change event for the same rows publishes nothing'
+        - 'a refused publish leaves its row unsent and logs once'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-019.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
+  - id: PRV-020
+    title: 'Background checks: record the signed form on its own check'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A38, from the PRV-015 builder: nothing records a signed Authorization Form on a check. Authorization Form (PW_Consent_Waiver__c) and Authorized On (PW_Consent_Given_On__c) are system-managed and no operation set them, so a check waited at Consent Needed for ever, and the PRV-015 step where Cy Lane signs the form stays fixme. Build PW_ProviderSlotsConsentService, implementing PW_IProviderSlotsConsentService from score/contracts/provider-slots.yaml: recordCheckConsent sets Authorization Form and Authorized On on each given check, through PW_ProviderSlotsConsentSystem (without sharing, with a header comment saying why) with PW_ProviderSlotsGuard on, and changes nothing else. A row whose check is not the given person's, or is past Consent Needed, fails alone with PW_Error_Not_Found. Waiver.signWaiver calls it (WVR-010). A follow-up of PRV-015."
+    score_slices:
+      - score/contracts/provider-slots.yaml#recordCheckConsent
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+    implements:
+      - ProviderSlots.recordCheckConsent
+    consumes: []
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsConsentService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsConsentSystem.cls
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsConsentServiceTest.cls
+      - tests/regression/api/prv/PRV-020.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-015
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - 'A signed background check form is recorded on its own check only'
+    test_plan:
+      unit:
+        - 'recordCheckConsent sets Authorization Form and Authorized On with the guard on and leaves Status at Consent Needed; budget 1 SOQL, 1 DML, 1000 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 consents in one call stay within the budget'
+      negative:
+        - "a row for another person's check, or a check past Consent Needed, fails alone with PW_Error_Not_Found"
+        - 'a Safety Officer still cannot edit Authorization Form or Authorized On straight on the record'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-020.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 180
+
   - id: PRV-010
     title: 'Catch up the PRV cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1413,6 +1581,9 @@ cards:
       - PRV-016
       - PRV-017
       - PRV-018
+      - PRV-019
+      - PRV-020
+      - PRV-021
     files: []
     test_files: []
     read_only:
@@ -1436,6 +1607,10 @@ cards:
       - PRV-016
       - PRV-017
       - PRV-018
+      - PRV-019
+      - PRV-020
+      - PRV-021
+      - PLT-019
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios: []
@@ -1459,6 +1634,11 @@ cards:
         - 'PRV-017: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls, PW_ProviderSlotsStipendsSystemTest.cls, PW_RecordPayoutActionTest.cls); regression scripts tests/regression/api/prv/PRV-017.spec.ts pass every scenario, with no fixme'
         - 'PRV-018: tests written apart from the code (ApprovePayoutBatch.test.tsx); regression scripts tests/regression/ui/prv/PRV-018.spec.ts and tests/regression/api/prv/PRV-018.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/approve-a-payout-batch.md with a screenshot of every step'
         - 'A32 red team (RT-19 to RT-29): re-run the PRV attacks in docs/security/m0-red-team.md against the merged PRV cards and record each as Fixed, verified'
+        - 'PRV-019: tests written apart from the code (PW_OutboxEventsTest.cls, PW_ProviderSlotsOutboxServiceTest.cls); regression scripts tests/regression/api/prv/PRV-019.spec.ts pass every scenario, with no fixme'
+        - 'PRV-020: tests written apart from the code (PW_ProviderSlotsConsentServiceTest.cls); regression scripts tests/regression/api/prv/PRV-020.spec.ts pass every scenario, with no fixme'
+        - 'PRV-021: tests written apart from the code (PW_ProviderSlotsBatchesServiceTest.cls); regression scripts tests/regression/api/prv/PRV-021.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): BackgroundCheckView.contactName (ProviderSlots.listBackgroundChecks, reviewBackgroundCheck; PW_ProviderSlotsChecksSelector) and ExpenseClaimView.contactName (listExpenseClaims; PW_ProviderSlotsStipendsSelector); move PRV-021's selectReadablePeople onto the shared helper come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): Graph Engine stops with an internal error on PW_RecordGiftAction.cls:18 (record), at the Boolean comparison on line 38 that it cannot type inside a method call. Restructure that line (work the comparison out into a local Boolean first, then pass the local) and confirm npm run scan finishes the path. Never add an engine directive to skip it: the engine's own message suggests one, and that is a suppression"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1467,4 +1647,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 6800
+      changed_lines: 8000

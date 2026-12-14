@@ -11,7 +11,9 @@
  */
 public interface PW_IIntakeFormsService {
     /**
-     * Read an active form by its web address, for the public Apply page.
+     * Read an active form by its web address, for the public Apply page. A41: it also answers
+     * formStamp, the time it served the form with a keyed check only Portwood code can make, which
+     * the page sends back (INT-016).
      *
      * Callers: public. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Int_Form_Closed.
      * @param slug Slug. At most 60 characters.

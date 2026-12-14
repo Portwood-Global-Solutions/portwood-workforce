@@ -142,7 +142,7 @@ export class EventRegistrationClient {
   }
 }
 
-/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. */
+/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. A46: every answer works a requirement's status out: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue when its due date has passed short of the target; otherwise Active. The letter still saves Met. */
 export class GroupsClient {
   private readonly transport: PwTransport;
 
@@ -150,12 +150,12 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. */
   saveGroup(input: InputOf<'Groups.saveGroup'>): Promise<OutputOf<'Groups.saveGroup'>> {
     return this.transport.invoke('Groups.saveGroup', input);
   }
 
-  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
   }
@@ -419,7 +419,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. */
+  /** Staff type in a paper application; same matching rules (A44: email only links; name and phone only flag), but staff see the duplicates. A45: the DML budget is 8, as submitApplication's: it saves the same rows (a new Contact counts 3 with the household step, then the application, answers, files, and outbox row) through the same save, which takes INT-012's savepoint. The old 6 was short by the files row before the savepoint; this is counted, not measured. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }
@@ -449,7 +449,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getApplicationDetail', input);
   }
 
-  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId works with exactly one application; with more, the call is refused with PW_Error_Validation. */
+  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId works with exactly one application; with more, the call is refused with PW_Error_Validation. A39: the follow-up enrolls through Screening.enrollApprovedVolunteers (system mode, so the same code works when auto-approve runs as the Automated Process user), and the sign-in link goes in the secret merge value loginLink, so it is never stored in the Message or held for quiet hours (RT-18). */
   decideApplications(input: InputOf<'Intake.decideApplications'>): Promise<OutputOf<'Intake.decideApplications'>> {
     return this.transport.invoke('Intake.decideApplications', input);
   }
@@ -627,7 +627,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.sendTestRequest', input);
   }
 
-  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. A38: the consent email's link is the portal's Waivers page ({{site}}/#/waivers), where the Background Check Form for this check waits (Waiver.listWaiversToSign); signing it records Authorization Form and Authorized On through recordCheckConsent, and the check is ordered when staff or Screening request it again. */
   requestBackgroundChecks(input: InputOf<'ProviderSlots.requestBackgroundChecks'>): Promise<OutputOf<'ProviderSlots.requestBackgroundChecks'>> {
     return this.transport.invoke('ProviderSlots.requestBackgroundChecks', input);
   }
@@ -660,6 +660,16 @@ export class ProviderSlotsClient {
   /** Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change. */
   approvePayoutBatch(input: InputOf<'ProviderSlots.approvePayoutBatch'>): Promise<OutputOf<'ProviderSlots.approvePayoutBatch'>> {
     return this.transport.invoke('ProviderSlots.approvePayoutBatch', input);
+  }
+
+  /** A45: the payout batches in the given statuses (every status when the list is empty), newest first, at most 50, for the Console's batch list. The caller needs Read on Payout Batch (a describe check, else PW_Error_Not_Authorized), not PW_Manage_Payouts: anyone who may read batches may see them, and only build and approve need the permission. Reads run in user mode (WITH USER_MODE); admins and coordinators have View All on batches. overYearLimit counts each batch's payouts with Over Yearly Limit checked. */
+  listPayoutBatches(input: InputOf<'ProviderSlots.listPayoutBatches'>): Promise<OutputOf<'ProviderSlots.listPayoutBatches'>> {
+    return this.transport.invoke('ProviderSlots.listPayoutBatches', input);
+  }
+
+  /** A45: one payout batch with a page of its payouts, for the Approve step. The same gate and user mode as listPayoutBatches; a batch the caller cannot read answers PW_Error_Not_Found, the same as one that does not exist. Payouts come 200 a page in Id order: pass the answer's nextPayoutId as afterPayoutId for the next page (blank on the last). Filter Over Limit answers only the payouts with Over Yearly Limit checked, so the held ones show however large the batch is. canManage says whether the caller holds PW_Manage_Payouts (FeatureManagement.checkPermission, no query). */
+  getPayoutBatch(input: InputOf<'ProviderSlots.getPayoutBatch'>): Promise<OutputOf<'ProviderSlots.getPayoutBatch'>> {
+    return this.transport.invoke('ProviderSlots.getPayoutBatch', input);
   }
 
   /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
@@ -808,7 +818,7 @@ export class SetupClient {
     this.transport = transport;
   }
 
-  /** Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. */
+  /** Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most. */
   getSetupStatus(): Promise<OutputOf<'Setup.getSetupStatus'>> {
     return this.transport.invoke('Setup.getSetupStatus', {});
   }
@@ -838,7 +848,7 @@ export class SetupClient {
     return this.transport.invoke('Setup.setFeatures', input);
   }
 
-  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use. */
+  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use. */
   verifySetupStep(input: InputOf<'Setup.verifySetupStep'>): Promise<OutputOf<'Setup.verifySetupStep'>> {
     return this.transport.invoke('Setup.verifySetupStep', input);
   }

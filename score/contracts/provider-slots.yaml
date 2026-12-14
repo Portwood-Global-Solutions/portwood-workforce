@@ -35,6 +35,9 @@ parts:
   Payments: Checkout requests and payment results for paid registrations.
   Requests: Send saved provider requests, signed, from the outbox change-event trigger as the Automated Process user (A22, A32, A33).
   Stipends: Expense claims, payout batches, and payout results.
+  Consent: Record a signed background check form on its own check (A38).
+  Outbox: Portwood events no person may publish, saved to the outbox and published from its change-event trigger as the Automated Process user (A39).
+  Batches: Find payout batches and read their payouts, for the Console (A45). A part of its own so the live Stipends service needs no new methods.
 
 objects:
   Contact: Contact
@@ -50,6 +53,7 @@ objects:
   Payout: PW_Payout__c
   ContentVersion: ContentVersion
   ProviderRequest: PW_Provider_Request__e
+  ApplicationSubmitted: PW_Application_Submitted__e
   ProviderOutbox: PW_Provider_Outbox__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
   Message: PW_Message__c
@@ -66,6 +70,7 @@ enums:
   PayoutStatus: [Pending, Sent, Paid, Failed]
   ClaimKind: [Mileage, Supplies, Meals, Other]
   ClaimStatus: [Submitted, Approved, Rejected, Paid]
+  PayoutFilter: [All, Over Limit]
 
 picklists:
   ProviderSlot: PW_Provider_Adapter__mdt.PW_Slot__c
@@ -79,6 +84,8 @@ picklists:
   PayoutStatus: PW_Payout__c.PW_Status__c
   ClaimKind: PW_Expense_Claim__c.PW_Category__c
   ClaimStatus: PW_Expense_Claim__c.PW_Status__c
+  # A45: which payouts getPayoutBatch answers, not a stored value.
+  PayoutFilter: none
 
 types:
   SlotStatus:
@@ -118,6 +125,13 @@ types:
       recordId: Id
       action: String
       published: Boolean
+  CheckConsent:
+    description: One signed Background Check Form, for the check it was signed for (A38).
+    fields:
+      checkId: Id
+      contactId: { type: Id, description: The person checked; a guardian may have signed for them }
+      acceptanceId: { type: Id, description: The Waiver Signature saved for the form }
+      signedOn: Datetime
   BackgroundCheckRequest:
     description: Order checks for volunteers. Consent comes first.
     fields:
@@ -211,6 +225,27 @@ types:
       total: Decimal
       overYearLimit: { type: Integer, description: How many payouts put a person over the Yearly Stipend Limit }
       status: PayoutBatchStatus
+  PayoutLine:
+    description: One payout in a batch (A45).
+    fields:
+      payoutId: Id
+      contactName: { type: String, optional: true, description: Blank when the caller cannot read that person }
+      amount: Decimal
+      hours: { type: Decimal, optional: true, description: Blank for a payout of expense claims only }
+      status: PayoutStatus
+      overYearLimit: Boolean
+  PayoutBatchDetail:
+    description: A payout batch with one page of its payouts (A45).
+    fields:
+      batch: PayoutBatchView
+      approvalNote: { type: String, optional: true }
+      approvedByName: { type: String, optional: true }
+      approvedOn: { type: Datetime, optional: true }
+      canManage:
+        { type: Boolean, description: 'True when the caller holds PW_Manage_Payouts, so the screen shows Approve' }
+      payouts: List<PayoutLine>
+      nextPayoutId:
+        { type: Id, optional: true, description: Pass as afterPayoutId for the next page; blank on the last page }
   PayoutResult:
     description: A payout result from the org's payment tool.
     fields:
@@ -285,7 +320,7 @@ operations:
       and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes
       nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's
       own Authorization Form was signed for this check's package within the last 30 days; consent from
-      another check or package, or older, sends the consent form again. The answer's published is false.
+      another check or package, or older, sends the consent form again. The answer's published is false. A38: the consent email's link is the portal's Waivers page ({{site}}/#/waivers), where the Background Check Form for this check waits (Waiver.listWaiversToSign); signing it records Authorization Form and Authorized On through recordCheckConsent, and the check is ordered when staff or Screening request it again.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
@@ -392,7 +427,7 @@ operations:
       on PW_Provider_Outbox__ChangeEvent (created and updated rows), which runs as the Automated Process user;
       a scratch-org probe showed that user may publish the event with no permission set, while a flow's
       scheduled path runs as the person who saved the row and cannot. Runs in PW_ProviderSlotsRequestsSystem.
-      Answers how many were sent.
+      Answers how many were sent. A39: it takes only rows with Kind Provider Request; the handler gives the same Ids to publishOutboxEvents, which publishes the rows of other kinds.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -413,7 +448,7 @@ operations:
       hour until the request is sent, so requests saved before an admin turns on Change Data Capture for the
       outbox go out once it is on; the fifth attempt is logged once in PW_ErrorLog for an admin, and Set up
       Portwood's ProviderRequests step reads Send Attempts to tell that Change Data Capture is off. Answers
-      how many it touched.
+      how many it touched. A39: rows of every Kind, so an Application Submitted row waiting for Change Data Capture goes out the same way.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -586,6 +621,45 @@ operations:
     reads: [PayoutBatch, Payout, ProviderAdapter]
     writes: [PayoutBatch, ProviderOutbox]
     budget: { soql: 3, dml: 2, cpuMs: 2000 }
+  listPayoutBatches:
+    part: Batches
+    summary: >-
+      A45: the payout batches in the given statuses (every status when the list is empty), newest first, at most
+      50, for the Console's batch list. The caller needs Read on Payout Batch (a describe check, else
+      PW_Error_Not_Authorized), not PW_Manage_Payouts: anyone who may read batches may see them, and only
+      build and approve need the permission. Reads run in user mode (WITH USER_MODE); admins and coordinators
+      have View All on batches. overYearLimit counts each batch's payouts with Over Yearly Limit checked.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: { type: List<PayoutBatchStatus>, maxItems: 5 }
+    output: List<PayoutBatchView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [PayoutBatch, Payout]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  getPayoutBatch:
+    part: Batches
+    summary: >-
+      A45: one payout batch with a page of its payouts, for the Approve step. The same gate and user mode as
+      listPayoutBatches; a batch the caller cannot read answers PW_Error_Not_Found, the same as one that does
+      not exist. Payouts come 200 a page in Id order: pass the answer's nextPayoutId as afterPayoutId for the
+      next page (blank on the last). Filter Over Limit answers only the payouts with Over Yearly Limit checked, so
+      the held ones show however large the batch is. canManage says whether the caller holds
+      PW_Manage_Payouts (FeatureManagement.checkPermission, no query).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      batchId: Id
+      afterPayoutId: { type: Id, optional: true }
+      filter: { type: PayoutFilter, optional: true, description: Blank is All }
+    output: PayoutBatchDetail
+    errors: [PW_Error_Not_Found, PW_Error_Not_Authorized]
+    reads: [PayoutBatch, Payout, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
   exportPayoutCsv:
     part: Stipends
     summary: >-
@@ -625,6 +699,47 @@ operations:
     writes: [Payout, PayoutBatch, ExpenseClaim, Assignment, Message]
     budget: { soql: 3, dml: 5, cpuMs: 1500 }
 
+  recordCheckConsent:
+    part: Consent
+    summary: >-
+      A38: record each signed Background Check Form on its check. Waiver.signWaiver calls it, as the system, in
+      the same transaction as the signature. It sets Authorization Form and Authorized On through
+      PW_ProviderSlotsConsentSystem with PW_ProviderSlotsGuard on and changes nothing else, so the check stays
+      at Consent Needed until it is requested again. A row whose check is not the given person's, or is past
+      Consent Needed, fails alone with PW_Error_Not_Found.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      consents: { type: List<CheckConsent>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found]
+    reads: [BackgroundCheck]
+    writes: [BackgroundCheck]
+    budget: { soql: 1, dml: 1, cpuMs: 1000 }
+
+  publishOutboxEvents:
+    part: Outbox
+    summary: >-
+      A39 (as RT-21): publish the Portwood events saved to the outbox. Each given Outgoing Provider Request with
+      Kind Application Submitted and Sent On blank becomes one PW_Application_Submitted__e (Application ID is
+      the row's Record ID; Person ID and Form ID come from its details), and Sent On is set. A row already sent
+      is skipped, so a second change event never publishes twice; a refused publish leaves its row unsent for
+      the hourly retry and is logged once in PW_ErrorLog. PW_ProviderOutboxChangeHandler calls it with the same
+      Ids it gives publishProviderRequests, from the change-event trigger that runs as the Automated Process
+      user, who may publish with no permission set; no person, and not the site guest, gets Create on the
+      event. PW_OutboxEvents.queue is the one helper that saves such rows, in system mode. Answers how many
+      were published.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      requestIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [ProviderOutbox]
+    writes: [ProviderOutbox]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 1, dml: 2, cpuMs: 1000 }
+
 jobs:
   PW_ProviderRequestJob: { schedule: 'hourly', calls: retryProviderRequests, batchSize: 200 }
 
@@ -637,10 +752,10 @@ guards:
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status and Person change only through Portwood code, and a check made outside Portwood code starts at
-      Consent Needed.
+      Consent Needed. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged. A40: in Apex tests, the generated test data factory also turns it on around its own inserts of this object (its classes are @IsTest, so only tests can run them), so a test can start a record at any status.
   PW_ExpenseClaimGuard:
     object: ExpenseClaim
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status, Person, and Date change only through Portwood code, and a claim made outside Portwood code
-      starts Submitted.
+      starts Submitted. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged. A40: in Apex tests, the generated test data factory also turns it on around its own inserts of this object (its classes are @IsTest, so only tests can run them), so a test can start a record at any status.

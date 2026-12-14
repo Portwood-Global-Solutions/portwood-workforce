@@ -423,12 +423,24 @@ cards:
     screens:
       - my-schedule
     goal: 'My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
-      shift.'
+      shift. A47: the calendar link is shown only once, so the page reads getMyCalendarFeed for whether it
+      is on. Off: an Add to my calendar button (newMyCalendarFeed) that shows the link once to copy or open,
+      with a note that it is shown only once. On: the day it was made, Get a new link (newMyCalendarFeed,
+      after a confirm that the old link stops working), and Turn off (turnOffMyCalendarFeed, after a
+      confirm). Labels in score/labels/my-schedule.yaml, English and Spanish: schedule.calendar.add (Add to
+      my calendar), schedule.calendar.shownOnce (Copy this link now. We show it only once.),
+      schedule.calendar.on (Your calendar link is on. You made it on {date}.), schedule.calendar.newLink
+      (Get a new link), schedule.calendar.newLinkConfirm (Your old link will stop working, and calendars
+      that use it will stop updating.), schedule.calendar.turnOff (Turn off), schedule.calendar.turnOffConfirm
+      (Calendars that use your link will stop updating.), schedule.calendar.off (Your calendar link is
+      off.).'
     score_slices:
       - score/contracts/assignment.yaml#listMySchedule
       - score/contracts/assignment.yaml#cancelMyAssignment
       - score/contracts/eligibility.yaml#getMyComplianceSummary
       - score/contracts/messaging.yaml#getMyCalendarFeed
+      - score/contracts/messaging.yaml#newMyCalendarFeed
+      - score/contracts/messaging.yaml#turnOffMyCalendarFeed
       - score/labels/my-schedule.yaml
     implements: []
     consumes:
@@ -436,6 +448,8 @@ cards:
       - Assignment.cancelMyAssignment
       - Eligibility.getMyComplianceSummary
       - Messaging.getMyCalendarFeed
+      - Messaging.newMyCalendarFeed
+      - Messaging.turnOffMyCalendarFeed
     files:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-schedule/
       - score/screens/my-schedule.yaml
@@ -462,6 +476,7 @@ cards:
       scenarios:
         - A volunteer cancels a shift and the spot opens
         - A volunteer adds their schedule to their phone calendar
+        - A volunteer replaces or turns off their calendar link
         - A to-do shows a waiver to sign
     test_plan:
       unit:
@@ -470,6 +485,7 @@ cards:
         - calls Assignment.cancelMyAssignment through the generated client and shows its answer
         - calls Eligibility.getMyComplianceSummary through the generated client and shows its answer
         - calls Messaging.getMyCalendarFeed through the generated client and shows its answer
+        - calls Messaging.newMyCalendarFeed and Messaging.turnOffMyCalendarFeed through the generated client, each after its confirm, and shows the link only in the answer of newMyCalendarFeed
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listMySchedule stays usable: paged, sorted, and reachable by keyboard'
@@ -484,6 +500,7 @@ cards:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
         - the session goes only in the POST body, never in a URL or a log line
+        - the calendar link is never stored in the browser (no local or session storage) and leaves the page when the person leaves it
         - the page works at 320 px wide and with the browser zoomed to 200%
       blue_button: []
       regression:
@@ -504,8 +521,11 @@ cards:
         - do: Click Cancel on a shift you cannot make.
           screen: The Cancel box
           link: '{{site}}/#/schedule'
-        - do: Click Add to my calendar.
+        - do: Click Add to my calendar, then copy the link into your calendar app. It is shown only once.
           screen: The calendar link box
+          link: '{{site}}/#/schedule'
+        - do: To stop the link, click Turn off. To replace it, click Get a new link.
+          screen: The calendar link on, with Get a new link and Turn off
           link: '{{site}}/#/schedule'
     budget:
       ci_attempts: 3
@@ -834,7 +854,7 @@ cards:
     user_facing: true
     screens:
       - sign-up-for-shifts
-    goal: "A31: the coverage and open-shift emails (SWP-006) link to {portal}/#/shifts?shift=<shiftId>&on=<YYYY-MM-DD>. Make the Sign Up for Shifts page that ASG-004 built read those two values: it asks ShiftGeneration.listOpenShifts for that one day, opens that shift's details with its Sign up button in focus, and, when the shift is gone, full, or no longer public, says so in plain words and shows the other shifts that day. Bad or missing values show the page as usual. A follow-up of ASG-004: it changes that card's sign-up-for-shifts folder after it merges."
+    goal: "A31: the coverage and open-shift emails (SWP-006) link to {portal}/#/shifts?shift=<shiftId>&on=<YYYY-MM-DD>. Make the Sign Up for Shifts page that ASG-004 built read those two values: it asks ShiftGeneration.listOpenShifts for that one day, opens that shift's details with its Sign up button in focus, and, when the shift is gone, full, or no longer public, says so in plain words and shows the other shifts that day. Bad or missing values show the page as usual. A follow-up of ASG-004: it changes that card's sign-up-for-shifts folder after it merges. A38: #/shifts stays a signed-in page. With no session, the link goes through Sign in and then opens the linked shift; the page does not run for people who are not signed in."
     score_slices:
       - score/contracts/shift-generation.yaml#listOpenShifts
       - score/templates/swaps.yaml
@@ -878,7 +898,7 @@ cards:
         - 'a shift that is full, cancelled, or no longer public shows the plain-words note and the other shifts that day'
         - "keyboard-only: the opened shift's Sign up button has visible focus; axe finds no WCAG 2.1 AA violations"
       guest:
-        - 'the page runs for anyone, signed in or not; the link carries only a shift Id and a date, and opening it reveals nothing listOpenShifts would not'
+        - 'the page stays signed-in: with no session the link goes through Sign in and then opens the linked shift; the link carries only a shift Id and a date, and opening it reveals nothing listOpenShifts would not'
       blue_button: []
       regression:
         ui: tests/regression/ui/asg/ASG-015.spec.ts
@@ -947,6 +967,7 @@ cards:
       - ASG-013
       - ASG-014
       - ASG-015
+      - PLT-019
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios: []
@@ -966,6 +987,7 @@ cards:
         - 'ASG-013: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-013.spec.ts pass every scenario, with no fixme; a red team pass over its portal operations'
         - 'ASG-014: tests written apart from the code (PW_AssignmentPortalServiceTest.cls); regression scripts tests/regression/api/asg/ASG-014.spec.ts pass every scenario, with no fixme; a red team pass over the lead path'
         - 'ASG-015: tests written apart from the code (OpenShiftFromLink.test.tsx); regression scripts tests/regression/ui/asg/ASG-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/open-a-shift-from-an-email.md with a screenshot of every step'
+        - "RT-45 (A46): AssignmentView.contactName (Assignment.listShiftRoster, listPersonSchedule; PW_AssignmentStaffSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

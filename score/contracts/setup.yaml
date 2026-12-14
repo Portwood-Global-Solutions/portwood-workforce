@@ -212,7 +212,7 @@ operations:
   getSetupStatus:
     part: Wizard
     summary: >-
-      Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most.
+      Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most.
     callers: [staff]
     exposure: [aura]
     inputs: {}
@@ -294,7 +294,7 @@ operations:
   verifySetupStep:
     part: Wizard
     summary: >-
-      Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use.
+      Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request still unsent after its first retry counts, whatever its Kind and whether or not a slot is active. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use.
     callers: [staff]
     exposure: [aura]
     inputs:

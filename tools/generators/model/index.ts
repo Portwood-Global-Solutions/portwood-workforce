@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { apexFiles } from './apex.ts';
+import { apexFiles, guardedObjects, presentGuards } from './apex.ts';
 import { METADATA_ROOT, PORTAL_METADATA_ROOT, metadataFiles } from './metadata.ts';
 import { ScoreError, compare, loadModel } from './model.ts';
 import { networkFiles } from './network.ts';
@@ -26,6 +26,8 @@ const OWNED_FOLDERS: readonly string[] = [
     `${PORTAL_METADATA_ROOT}/permissionsetgroups`,
     `${METADATA_ROOT}/globalValueSets`,
     `${METADATA_ROOT}/customMetadata`,
+    `${METADATA_ROOT}/customPermissions`,
+    `${METADATA_ROOT}/restrictionRules`,
     `${METADATA_ROOT}/classes`,
     'score/model/generated',
     MODEL_FRAGMENT_DIR
@@ -75,7 +77,7 @@ function buildOutputs(): Map<string, string> {
         metadataFiles(model),
         permissionFiles(ROOT, model),
         networkFiles(ROOT, model),
-        apexFiles(model),
+        apexFiles(model, presentGuards(ROOT, guardedObjects(ROOT))),
         typescriptFiles(model),
         sampleFiles(model)
     ];

@@ -15,7 +15,9 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
      * and unknown emails do the same database work, the rate-limit counts and one Login Challenge
      * insert; for an unknown email the challenge has no Contact, so it can never be traded for a
      * session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known
-     * address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated.
+     * address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when
+     * several Contacts share an email, the link is for the one made first (CreatedDate, then Id),
+     * whoever changed one last (IDN-014).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -94,7 +96,9 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
     /**
      * Not built yet: make one Login Challenge per person, so a welcome email can carry a link that
      * signs them in once. The link works for welcomeLinkDays (default 7). People with no email, or
-     * not Active, get no link and are left out of the answer.
+     * not Active, get no link and are left out of the answer. A39: it is system-only, so it reads
+     * Contacts in system mode: Intake's auto-approve calls it as the Automated Process user, who
+     * cannot read Contacts in user mode.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

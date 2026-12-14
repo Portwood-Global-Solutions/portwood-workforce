@@ -78,4 +78,30 @@ public inherited sharing class PW_ProviderSlotsServices {
     public static PW_IProviderSlotsStipendsService stipends() {
         return (PW_IProviderSlotsStipendsService) PW_ServiceRegistry.resolve('PW_ProviderSlotsStipendsService', PW_ProviderSlotsStipendsServiceStub.class);
     }
+
+    /**
+     * The Consent part: record a signed background check form on its own check (A38).
+     * @return PW_ProviderSlotsConsentService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsConsentService consent() {
+        return (PW_IProviderSlotsConsentService) PW_ServiceRegistry.resolve('PW_ProviderSlotsConsentService', PW_ProviderSlotsConsentServiceStub.class);
+    }
+
+    /**
+     * The Outbox part: portwood events no person may publish, saved to the outbox and published
+     * from its change-event trigger as the Automated Process user (A39).
+     * @return PW_ProviderSlotsOutboxService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsOutboxService outbox() {
+        return (PW_IProviderSlotsOutboxService) PW_ServiceRegistry.resolve('PW_ProviderSlotsOutboxService', PW_ProviderSlotsOutboxServiceStub.class);
+    }
+
+    /**
+     * The Batches part: find payout batches and read their payouts, for the Console (A45). A part
+     * of its own so the live Stipends service needs no new methods.
+     * @return PW_ProviderSlotsBatchesService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsBatchesService batches() {
+        return (PW_IProviderSlotsBatchesService) PW_ServiceRegistry.resolve('PW_ProviderSlotsBatchesService', PW_ProviderSlotsBatchesServiceStub.class);
+    }
 }

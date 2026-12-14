@@ -222,3 +222,55 @@ Feature: Platform: identity and sharing
     When the Code Analyzer scan runs with Portwood's custom rules
     Then the scan fails, naming the class, the line, and the rule
     And the same local in a class without that constant passes
+
+  @card:PLT-015 @api @security
+  Scenario: A shift lead cannot read another lead's Placement
+    Given Chapters is off
+    And "Leo Lead" and "Lee Lead" hold Portwood Shift Lead and are members of the PW_All_Staff group
+    And a Placement for "Ana Ruiz" with "Lee Lead" as Staff Supervisor, shared Read/Edit with PW_All_Staff for the reason All Staff
+    When Leo queries Placements in user mode, and opens Ana's Placement by its Id
+    Then Leo finds no Placement, and the record tells him he does not have access
+    And "Casey Coordinator" can still open and edit Ana's Placement
+
+  @card:PLT-015 @api @security
+  Scenario: Event staff cannot read or edit another event's Team Day Request
+    Given Chapters is on, and "Evan Events" holds Portwood Event Staff and is on the North chapter's staff
+    And a Team Day Request from "Acme Builders" for the "Spring Fun Run" event that other staff run, in the North chapter, shared Read/Edit with the North chapter's group and with PW_All_Staff
+    When Evan queries Team Day Requests in user mode, and saves a new Headcount on Acme's request
+    Then Evan finds no request, and the save is refused for lack of access
+    And "Casey Coordinator" can still open and edit Acme's request
+
+  @card:PLT-017 @api
+  Scenario: A fresh build compiles while some operations are not built yet
+    Given m1/integration with SET-011, SET-012, TRN-007, and ASG-014 merged
+    When the maintainer runs npm run contracts:gaps and deploys force-app/core to a fresh scratch org
+    Then no live service lacks an operation its contract declares, and the deploy compiles
+    And Hours.sumHours answers "PW_Error_Not_Implemented" until HRS-014 builds it
+
+  @card:PLT-018 @ui
+  Scenario: A persona opens a Console page with no password prompt
+    Given the persona users exist in a scratch org
+    When a script opens the Console as "Casey Coordinator"
+    Then the Console's first page shows, not Change Your Password
+    And no password, session, or frontdoor link appears in the report, the console, or any file
+
+  @card:PLT-018 @api @guest
+  Scenario: A full regression run signs in more than 30 times in 15 minutes
+    Given a scratch org
+    When scripts ask for 40 portal sessions within 15 minutes from one runner
+    Then every session is made, the helper clearing the rate-limit buckets when a sign-in answers "PW_Error_Rate_Limited"
+    And no Apex setting, flag, or allow list changes the limit
+
+  @card:PLT-018 @api @negative @security
+  Scenario: The limit reset refuses an org that is not a scratch org
+    Given an org alias that points at a sandbox or a production org
+    When the regression helper is asked to clear the rate-limit buckets there
+    Then it refuses before any query or delete, and says the org is not a scratch org
+
+  @card:PLT-019 @api @security
+  Scenario: A coordinator sees the names only of people they can open
+    Given a coordinator "Casey Coordinator" who can read Payouts but not the Contact "Hidden Person"
+    And a Payout for "Hidden Person" and one for "Ana Ruiz", whom Casey can read
+    When an operation that lists those Payouts answers Casey through PW_ReadableRecords
+    Then Ana's row has her name and Hidden Person's row has a blank name
+    And both rows come back

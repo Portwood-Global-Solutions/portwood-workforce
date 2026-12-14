@@ -14,9 +14,9 @@ private class PW_KioskContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_KioskDevicesService', new PW_KioskDevicesServiceStub());
-        PW_ServiceRegistry.setOverride('PW_KioskCheckInService', new PW_KioskCheckInServiceStub());
-        PW_ServiceRegistry.setOverride('PW_KioskOfflineService', new PW_KioskOfflineServiceStub());
+        for (String part : new List<String>{ 'Devices', 'CheckIn', 'Offline' }) {
+            PW_ServiceRegistry.setOverride('PW_Kiosk' + part + 'Service', Type.forName('PW_Kiosk' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

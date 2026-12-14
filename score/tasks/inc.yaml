@@ -548,6 +548,7 @@ cards:
       - INC-004
       - INC-005
       - INC-006
+      - PLT-019
     acceptance:
       feature: score/acceptance/inc.feature
       scenarios: []
@@ -559,6 +560,8 @@ cards:
         - 'INC-004: tests written apart from the code (SatisfactionScreen.test.tsx); regression scripts tests/regression/ui/inc/INC-004.spec.ts and tests/regression/api/inc/INC-004.spec.ts pass every scenario, with no fixme; the article see-how-volunteers-feel with a screenshot of every step'
         - 'INC-005: tests written apart from the code (SurveysScreen.test.tsx); regression scripts tests/regression/ui/inc/INC-005.spec.ts and tests/regression/api/inc/INC-005.spec.ts pass every scenario, with no fixme; the article tell-us-how-it-went with a screenshot of every step; a red team pass over its guest and public paths'
         - 'INC-006: tests written apart from the code (pwIncidentFollowUp.test.js); regression scripts tests/regression/ui/inc/INC-006.spec.ts and tests/regression/api/inc/INC-006.spec.ts pass every scenario, with no fixme; the article follow-up-an-incident-from-its-record with a screenshot of every step'
+        - "RT-45 (A46): IncidentView.eventName, shiftName, and reportedByName (Incidents.listIncidents, reportIncident, updateIncident; PW_IncidentsSafetySelector) and SurveyComment.volunteerName with the lead's and program's names in Incidents.getSatisfaction (PW_IncidentsSurveysSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): PMD's AvoidBooleanMethodParameters flags PW_IncidentUpdateDto.neededMedicalCare, because DTOs an LWC sends have { get; set; } properties (A36) and the setter takes a Boolean. In score/contracts/incidents.yaml change IncidentUpdate's neededMedicalCare: Boolean? to medicalCare: IncidentMedicalCare? with a new enum IncidentMedicalCare [Needed, Not_Needed] (IncidentView keeps its Boolean), regenerate, and switch PW_IncidentsSafetyService and the follow-up screen to it in the same change, so the contract and the code that reads it merge together"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

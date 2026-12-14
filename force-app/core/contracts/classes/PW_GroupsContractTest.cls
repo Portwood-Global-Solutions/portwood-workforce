@@ -14,12 +14,9 @@ private class PW_GroupsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_GroupsGroupsService', new PW_GroupsGroupsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new PW_GroupsDirectoryServiceStub());
-        PW_ServiceRegistry.setOverride('PW_GroupsRollupService', new PW_GroupsRollupServiceStub());
-        PW_ServiceRegistry.setOverride('PW_GroupsRosterService', new PW_GroupsRosterServiceStub());
-        PW_ServiceRegistry.setOverride('PW_GroupsTeamDaysService', new PW_GroupsTeamDaysServiceStub());
-        PW_ServiceRegistry.setOverride('PW_GroupsRequirementsService', new PW_GroupsRequirementsServiceStub());
+        for (String part : new List<String>{ 'Groups', 'Directory', 'Rollup', 'Roster', 'TeamDays', 'Requirements' }) {
+            PW_ServiceRegistry.setOverride('PW_Groups' + part + 'Service', Type.forName('PW_Groups' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

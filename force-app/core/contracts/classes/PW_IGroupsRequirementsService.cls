@@ -40,7 +40,10 @@ public interface PW_IGroupsRequirementsService {
     /**
      * Make the signed verification letter through the document provider (setting documentProvider)
      * once the hours are met, or return the letter already made. The letter comes back in the
-     * answer; the file is stored on the requirement for staff only.
+     * answer; the file is stored on the requirement for staff only. A46: someone else's requirement
+     * answers PW_Error_Not_Found (404), the same as one that does not exist, never
+     * PW_Error_Not_Authorized (401), so the volunteer stays signed in and learns nothing about the
+     * Id.
      *
      * Callers: guestToken. Budget: 5 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet,

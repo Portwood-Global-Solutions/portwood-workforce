@@ -203,7 +203,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["draft"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
   },
   "Groups.addMembers": {
     "service": "Groups",
@@ -212,7 +212,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["groupId", "members"],
-    "errors": ["PW_Error_Validation", "PW_Error_Grp_Minor_Needs_Guardian"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Grp_Minor_Needs_Guardian",
+      "PW_Error_Not_Found"
+    ]
   },
   "Groups.listGroups": {
     "service": "Groups",
@@ -990,6 +994,24 @@
       "PW_Error_Prv_Needs_Note",
       "PW_Error_Prv_Slot_Not_Ready"
     ]
+  },
+  "ProviderSlots.listPayoutBatches": {
+    "service": "ProviderSlots",
+    "operation": "listPayoutBatches",
+    "path": "/portwood/v1/console/provider-slots/listPayoutBatches",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "ProviderSlots.getPayoutBatch": {
+    "service": "ProviderSlots",
+    "operation": "getPayoutBatch",
+    "path": "/portwood/v1/console/provider-slots/getPayoutBatch",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["batchId", "afterPayoutId", "filter"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Not_Authorized"]
   },
   "ProviderSlots.exportPayoutCsv": {
     "service": "ProviderSlots",

@@ -565,6 +565,15 @@
           }
         },
         {
+          "apiName": "PW_Calendar_Feed_Made_On__c",
+          "type": "Date",
+          "required": false,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Photo_File_Id__c",
           "type": "Text",
           "length": 18,
@@ -2667,6 +2676,7 @@
         "type": "Text",
         "rule": {
           "kind": "list",
+          "unique": true,
           "values": [
             "Rivera Family",
             "Northside High Key Club",
@@ -2702,14 +2712,17 @@
             "Other"
           ],
           "rule": {
-            "kind": "pick",
-            "weights": [
-              35,
-              25,
-              15,
-              10,
-              10,
-              5
+            "kind": "list",
+            "unique": true,
+            "values": [
+              "Family",
+              "School",
+              "Company Team",
+              "Faith Group",
+              "Community Group",
+              "School",
+              "Company Team",
+              "Family"
             ]
           }
         },

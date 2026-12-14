@@ -15,10 +15,9 @@ private class PW_GuestMessagingResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new PW_MessagingSendsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingBroadcastsService', new PW_MessagingBroadcastsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingInboxService', new PW_MessagingInboxServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingPreferencesService', new PW_MessagingPreferencesServiceStub());
+        for (String part : new List<String>{ 'Sends', 'Broadcasts', 'Inbox', 'Preferences' }) {
+            PW_ServiceRegistry.setOverride('PW_Messaging' + part + 'Service', Type.forName('PW_Messaging' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -83,6 +82,30 @@ private class PW_GuestMessagingResourceTest {
                 RestResponse response = post('getMyCalendarFeed', new Map<String, Object>{ 'session' => sessionKey });
                 Assert.areEqual(401, response.statusCode, 'getMyCalendarFeed must refuse a request without a valid session');
                 Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused getMyCalendarFeed request must never reach the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void newMyCalendarFeedFailsClosed() {
+        useStub();
+        System.runAs(runner()) {
+            for (String sessionKey : SESSION_KEYS) {
+                RestResponse response = post('newMyCalendarFeed', new Map<String, Object>{ 'session' => sessionKey });
+                Assert.areEqual(401, response.statusCode, 'newMyCalendarFeed must refuse a request without a valid session');
+                Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused newMyCalendarFeed request must never reach the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void turnOffMyCalendarFeedFailsClosed() {
+        useStub();
+        System.runAs(runner()) {
+            for (String sessionKey : SESSION_KEYS) {
+                RestResponse response = post('turnOffMyCalendarFeed', new Map<String, Object>{ 'session' => sessionKey });
+                Assert.areEqual(401, response.statusCode, 'turnOffMyCalendarFeed must refuse a request without a valid session');
+                Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused turnOffMyCalendarFeed request must never reach the service');
             }
         }
     }

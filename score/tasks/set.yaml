@@ -817,7 +817,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A34: the package cannot select Outgoing Provider Request (PW_Provider_Outbox__c) for Change Data Capture, because an org with every entity in use would fail the install, so the admin adds it in Setup. Add the ProviderRequests step to getSetupStatus and verifySetupStep in PW_SetupWizardService, with its query in PW_SetupWizardSelector: the step is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), and done otherwise; setupUrl is /lightning/setup/CdcObjectEnablement/home. No callout, and at most one row read. Add the step's labels (its name, the passed message, and the failed message, which says to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use) to score/labels/setup-wizard.yaml. A follow-up of SET-001, SET-010, and SET-011."
+    goal: "A34: the package cannot select Outgoing Provider Request (PW_Provider_Outbox__c) for Change Data Capture, because an org with every entity in use would fail the install, so the admin adds it in Setup. Add the ProviderRequests step to getSetupStatus and verifySetupStep in PW_SetupWizardService, with its query in PW_SetupWizardSelector: the step is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), and done otherwise; setupUrl is /lightning/setup/CdcObjectEnablement/home. No callout, and at most one row read. Add the step's labels (its name, the passed message, and the failed message, which says to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use) to score/labels/setup-wizard.yaml. A follow-up of SET-001, SET-010, and SET-011. A39: applications use the outbox too (Kind Application Submitted), so the step counts any Outgoing Provider Request still unsent after its first retry, whatever its Kind and whether or not a slot is active."
     score_slices:
       - score/contracts/setup.yaml#getSetupStatus
       - score/contracts/setup.yaml#verifySetupStep
@@ -874,7 +874,7 @@ cards:
     user_facing: true
     screens:
       - setup-wizard
-    goal: "A34: add the Provider requests step to Set up Portwood (SET-004's wizard). It says in plain words that Portwood sends requests to a background check or payment provider through Change Data Capture on one of its objects, links to Setup, Change Data Capture (/lightning/setup/CdcObjectEnablement/home), asks the admin to add Outgoing Provider Request and save, explains that an org may select 5 objects by default and how to free one, and has a Check button that calls Setup.verifySetupStep with ProviderRequests and shows the answer. A follow-up of SET-004: it changes that card's setup-wizard folder after it merges."
+    goal: "A34: add the Provider requests step to Set up Portwood (SET-004's wizard). It says in plain words that Portwood sends requests to a background check or payment provider through Change Data Capture on one of its objects, links to Setup, Change Data Capture (/lightning/setup/CdcObjectEnablement/home), asks the admin to add Outgoing Provider Request and save, explains that an org may select 5 objects by default and how to free one, and has a Check button that calls Setup.verifySetupStep with ProviderRequests and shows the answer. A follow-up of SET-004: it changes that card's setup-wizard folder after it merges. A39: every org needs the step now, because applications reach auto-approve through the same outbox; the article says so."
     score_slices:
       - score/contracts/setup.yaml#verifySetupStep
       - score/contracts/setup.yaml#getSetupStatus
@@ -1006,7 +1006,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A35: give Load sample data in Set up Portwood the same three fixes the seed gets in SET-015, so both make the same believable data: every group's Leader is a Leader member of it; every Corporate Partner account gets 3 to 5 adult employees (not from a family household), including its Partner Contact, and its Company Team groups are made of them; and when the last object is loaded, the job runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry()) and then the group roll-up (Groups.recalculateGroupHours through PW_GroupsServices) over the loaded records, in steps within normal limits, so the Console shows hours at once instead of after the next night. Put the rules in a new PW_SampleDataStory, called by PW_SampleDataJob (SET-008) after the step that makes each object; a follow-up of SET-008 and SET-009."
+    goal: "A35: give Load sample data in Set up Portwood the same three fixes the seed gets in SET-015, so both make the same believable data: every group's Leader is a Leader member of it; every Corporate Partner account gets 3 to 5 adult employees (not from a family household), including its Partner Contact, and its Company Team groups are made of them; and when the last object is loaded, the job runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry()) and then the group roll-up (Groups.recalculateGroupHours through PW_GroupsServices) over the loaded records, in steps within normal limits, so the Console shows hours at once instead of after the next night. Put the rules in a new PW_SampleDataStory, called by PW_SampleDataJob (SET-008) after the step that makes each object; a follow-up of SET-008 and SET-009. A38: PW_SampleDataJob saves Background Checks and Expense Claims with PW_ProviderSlotsGuard on, so their sampled statuses save past the guard triggers (PRV-015, PRV-016); it may, because it is Portwood code, and there is no public hook."
     score_slices:
       - score/model/people.yaml#PW_Volunteer_Group__c
       - score/model/people.yaml#PW_Group_Member__c
@@ -1032,11 +1032,14 @@ cards:
       - tools/sample-data/partners.ts
       - tools/sample-data/story.ts
       - score/acceptance/set.feature
+      - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
     depends_on:
       - SET-008
       - SET-009
       - SET-015
       - GRP-012
+      - PRV-015
+      - PRV-016
     acceptance:
       feature: score/acceptance/set.feature
       scenarios:
@@ -1045,6 +1048,7 @@ cards:
       unit:
         - "PW_SampleDataStory makes each group's Leader a Leader member and gives each Corporate Partner 3 to 5 adult employees, the same for the same seed"
         - 'the last step runs the Contact and group roll-ups over the loaded records, then ends the chain'
+        - 'Background Checks and Expense Claims load with their sampled statuses while the guard triggers are on (A38)'
       bulk:
         - 'a Small load keeps every step within normal limits, roll-ups included'
       negative:
@@ -1056,6 +1060,66 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 260
+  - id: SET-017
+    title: 'Seed: save guarded records past the guard, from scratch-only code'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A38, from the PRV-015 builder: tools/sample-data/load.ts saves about 30 Background Checks, and the Expense Claims, over REST with sampled statuses, with Portwood triggers off through PW_Trigger_Setting__c. The guard triggers PW_BackgroundCheckGuard (PRV-015) and PW_ExpenseClaimGuard (PRV-016) ignore that setting on purpose and refuse any status but the first, so npm run seed --reset fails in any org that has them. Add a scratch-only Apex REST class, PW_SeedGuardedRecords, under force-app/scratch-only (listed in sfdx-project.json with no package since A34, so it is never packaged): POST /portwood/seed/guarded takes the loader's sObject Collections body for one object with a guard in score/contracts (today Background Check and Expense Claim) and an optional sample key field, turns PW_ProviderSlotsGuard on, inserts or upserts the records in system mode, and answers the per-record results in the sObject Collections shape, so the manifest takes the Ids as before. It answers 403 to a user without Modify All Data and 400 for any other object. load.ts sends the chunks of those objects to it and every other chunk to sObject Collections as before; when the class is not in the org, the seed stops before it loads anything and says to deploy force-app/scratch-only. The packaged Apex loader (SET-016) turns the guard on itself, because it is Portwood code; there is no public hook. Update docs/build/sample-data.md. A follow-up of SET-015."
+    score_slices:
+      - score/contracts/provider-slots.yaml#PW_BackgroundCheckGuard
+      - score/contracts/provider-slots.yaml#PW_ExpenseClaimGuard
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+      - score/model/provider-slots.yaml#PW_Expense_Claim__c
+    implements: []
+    consumes: []
+    follows:
+      - SET-015
+    files:
+      - force-app/scratch-only/main/default/classes/PW_SeedGuardedRecords.cls
+      - tools/sample-data/load.ts
+      - docs/build/sample-data.md
+    test_files:
+      - force-app/scratch-only/main/default/classes/PW_SeedGuardedRecordsTest.cls
+      - tools/sample-data/sample-data.test.ts
+      - tests/regression/api/set/SET-017.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - sfdx-project.json
+      - tools/sample-data/sf.ts
+      - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-015
+      - PLT-012
+      - PRV-013
+      - PRV-015
+      - PRV-016
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'The seed saves guarded records with their sampled statuses'
+        - 'Only the seed saves guarded records past the guard, and never from the package'
+    test_plan:
+      unit:
+        - 'load.ts sends Background Check and Expense Claim chunks to PW_SeedGuardedRecords and every other object to sObject Collections'
+        - 'PW_SeedGuardedRecords answers per-record results in the sObject Collections shape, and its upsert on the sample key keeps a second seed from making copies'
+        - 'PW_SeedGuardedRecordsTest gets its records from PW_TestDataFactory and names the class it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'the Large size loads its Background Checks and Expense Claims in about the time it took before'
+      negative:
+        - 'a user without Modify All Data gets 403, and an object with no guard gets 400; nothing is saved'
+        - 'when the class is not in the org, the seed stops before loading and says to deploy force-app/scratch-only'
+        - 'no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-017.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1083,6 +1147,7 @@ cards:
       - SET-014
       - SET-015
       - SET-016
+      - SET-017
     files: []
     test_files: []
     read_only:
@@ -1104,6 +1169,7 @@ cards:
       - SET-014
       - SET-015
       - SET-016
+      - SET-017
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -1124,6 +1190,7 @@ cards:
         - 'SET-014: tests written apart from the code (ProviderRequestsStep.test.tsx); regression scripts tests/regression/ui/set/SET-014.spec.ts and tests/regression/api/set/SET-014.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/turn-on-sending-to-providers.md with a screenshot of every step'
         - 'SET-015: tests written apart from the code (sample-data.test.ts); regression scripts tests/regression/api/set/SET-015.spec.ts pass every scenario, with no fixme'
         - 'SET-016: tests written apart from the code (PW_SampleDataStoryTest.cls, PW_SampleDataJobTest.cls); regression scripts tests/regression/api/set/SET-016.spec.ts pass every scenario, with no fixme'
+        - 'SET-017: tests written apart from the code (PW_SeedGuardedRecordsTest.cls, sample-data.test.ts); regression scripts tests/regression/api/set/SET-017.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1132,4 +1199,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 6000
+      changed_lines: 6400
