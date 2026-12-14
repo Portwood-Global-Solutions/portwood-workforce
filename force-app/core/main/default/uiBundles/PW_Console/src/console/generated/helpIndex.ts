@@ -560,6 +560,74 @@ const index = {
         }
       ]
     },
+    "import-volunteers-from-a-spreadsheet": {
+      "title": "Import volunteers from a spreadsheet",
+      "audience": "admin",
+      "module": "import",
+      "cards": [
+        "MIG-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_import_volunteers_from_a_spreadsheet",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Pick what the rows are",
+          "instruction": "Click Setup, then Import from a spreadsheet, pick what each row is, and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-01.png",
+          "alt": "Step 1: The import steps ask what each row in the file is.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 2,
+          "title": "Pick your file",
+          "instruction": "Pick your CSV file and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-02.png",
+          "alt": "Step 2: The import steps ask for the CSV file.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 3,
+          "title": "Match the columns",
+          "instruction": "Match each column to a field and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-03.png",
+          "alt": "Step 3: Each column of the file is shown with the field it fills.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 4,
+          "title": "Say what to do with matches",
+          "instruction": "Pick what happens when a row matches a person you have, then click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-04.png",
+          "alt": "Step 4: The step asks what to do when a row matches a person you already have.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 5,
+          "title": "Check the 10 trial rows",
+          "instruction": "Check how the 10 trial rows went and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-05.png",
+          "alt": "Step 5: The trial step shows how many rows were added, changed, or skipped.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 6,
+          "title": "Import the rest",
+          "instruction": "Check the summary and click Publish.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-06.png",
+          "alt": "Step 6: The last step sums up the import, with the Publish button.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        }
+      ]
+    },
     "make-an-impact-report-for-funders": {
       "title": "Make an impact report for funders",
       "audience": "coordinator",
@@ -1211,6 +1279,32 @@ const index = {
       {
         "slug": "make-an-impact-report-for-funders",
         "step": 3
+      }
+    ],
+    "/app/c__PW_Console#/import": [
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 1
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 2
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 3
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 4
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 5
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 6
       }
     ],
     "/app/c__PW_Console#/inbox": [
