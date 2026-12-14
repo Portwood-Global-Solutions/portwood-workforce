@@ -812,6 +812,140 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-013
+    title: 'Setup checks: provider requests need Change Data Capture'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A34: the package cannot select Outgoing Provider Request (PW_Provider_Outbox__c) for Change Data Capture, because an org with every entity in use would fail the install, so the admin adds it in Setup. Add the ProviderRequests step to getSetupStatus and verifySetupStep in PW_SetupWizardService, with its query in PW_SetupWizardSelector: the step is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), and done otherwise; setupUrl is /lightning/setup/CdcObjectEnablement/home. No callout, and at most one row read. Add the step's labels (its name, the passed message, and the failed message, which says to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use) to score/labels/setup-wizard.yaml. A follow-up of SET-001, SET-010, and SET-011."
+    score_slices:
+      - score/contracts/setup.yaml#getSetupStatus
+      - score/contracts/setup.yaml#verifySetupStep
+      - score/model/provider-slots.yaml#PW_Provider_Outbox__c
+    implements: []
+    consumes: []
+    follows:
+      - SET-001
+      - SET-010
+      - SET-011
+    files:
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+      - score/labels/setup-wizard.yaml
+    test_files:
+      - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
+      - tests/regression/api/set/SET-013.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-010
+      - SET-011
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'Provider requests are not ready when a request is still unsent after its first retry'
+        - 'The provider requests step is done when no request is waiting'
+    test_plan:
+      unit:
+        - 'ProviderRequests is not done only when an active slot exists and a request has Send Attempts 1 or more with Sent On blank'
+        - 'getSetupStatus 8 SOQL and verifySetupStep 4 SOQL; no callout'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'an org with 200 unsent requests answers the step from one row'
+      negative:
+        - 'with no active provider slot the step is done, whatever the outbox holds'
+        - 'a non-admin is refused with PW_Error_Set_Not_Admin, as for every step'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: SET-014
+    title: 'Turn on sending to providers in Set up Portwood'
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - setup-wizard
+    goal: "A34: add the Provider requests step to Set up Portwood (SET-004's wizard). It says in plain words that Portwood sends requests to a background check or payment provider through Change Data Capture on one of its objects, links to Setup, Change Data Capture (/lightning/setup/CdcObjectEnablement/home), asks the admin to add Outgoing Provider Request and save, explains that an org may select 5 objects by default and how to free one, and has a Check button that calls Setup.verifySetupStep with ProviderRequests and shows the answer. A follow-up of SET-004: it changes that card's setup-wizard folder after it merges."
+    score_slices:
+      - score/contracts/setup.yaml#verifySetupStep
+      - score/contracts/setup.yaml#getSetupStatus
+    implements: []
+    consumes:
+      - Setup.verifySetupStep
+      - Setup.getSetupStatus
+    follows:
+      - SET-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/
+      - score/screens/setup-wizard.yaml
+      - score/labels/setup-screen.yaml
+      - docs/how-to/turn-on-sending-to-providers.md
+      - docs/how-to/images/turn-on-sending-to-providers/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/ProviderRequestsStep.test.tsx
+      - tests/regression/ui/set/SET-014.spec.ts
+      - tests/regression/api/set/SET-014.spec.ts
+      - tests/journeys/docs/turn-on-sending-to-providers.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-004
+      - SET-013
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'The provider requests step sends the admin to Change Data Capture'
+    test_plan:
+      unit:
+        - 'renders from the generated fixtures on the mock transport'
+        - 'Check calls Setup.verifySetupStep with ProviderRequests through the generated client and shows its answer'
+        - 'every string comes from the message catalog; no hard-coded text'
+      bulk:
+        - 'the step reads the same in a wizard with every step done'
+      negative:
+        - 'a failed check shows its message in plain words next to the Setup link'
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - 'the blue Check button checks once and says what it found, in words'
+      regression:
+        ui: tests/regression/ui/set/SET-014.spec.ts
+        api: tests/regression/api/set/SET-014.spec.ts
+    article:
+      slug: turn-on-sending-to-providers
+      title: Turn on sending to providers
+      audience: admin
+      module: setup
+      prerequisites:
+        - set-up-portwood
+      next: connect-a-background-check-or-payment-provider
+      steps:
+        - do: 'Open Set up Portwood and go to the Provider requests step.'
+          screen: 'The Provider requests step'
+          link: '{{org}}/app/c__PW_Console#/setup'
+        - do: 'Click Open Change Data Capture, move Outgoing Provider Request to Selected Entities, and click Save. If 5 are already selected, remove one your org no longer uses first.'
+          screen: 'Change Data Capture with Outgoing Provider Request selected'
+          link: '{{org}}/lightning/setup/CdcObjectEnablement/home'
+        - do: 'Come back to the step and click Check.'
+          screen: 'The step showing it is ready'
+          link: '{{org}}/app/c__PW_Console#/setup'
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -835,6 +969,8 @@ cards:
       - SET-010
       - SET-011
       - SET-012
+      - SET-013
+      - SET-014
     files: []
     test_files: []
     read_only:
@@ -852,6 +988,8 @@ cards:
       - SET-010
       - SET-011
       - SET-012
+      - SET-013
+      - SET-014
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -868,6 +1006,8 @@ cards:
         - 'SET-010: tests written apart from the code (PW_SampleDataPlannerTest.cls); regression scripts tests/regression/api/set/SET-010.spec.ts pass every scenario, with no fixme'
         - 'SET-011: tests written apart from the code (PW_SetupWizardServiceTest.cls, PW_SetupWizardSelectorTest.cls); regression scripts tests/regression/api/set/SET-011.spec.ts pass every scenario, with no fixme'
         - 'SET-012: tests written apart from the code (PW_SetupSettingsSaveLogTest.cls); regression scripts tests/regression/api/set/SET-012.spec.ts pass every scenario, with no fixme'
+        - 'SET-013: tests written apart from the code (PW_SetupWizardServiceTest.cls); regression scripts tests/regression/api/set/SET-013.spec.ts pass every scenario, with no fixme'
+        - 'SET-014: tests written apart from the code (ProviderRequestsStep.test.tsx); regression scripts tests/regression/ui/set/SET-014.spec.ts and tests/regression/api/set/SET-014.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/turn-on-sending-to-providers.md with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -876,4 +1016,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 5200
