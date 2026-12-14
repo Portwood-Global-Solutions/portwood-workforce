@@ -20,7 +20,12 @@ import {
   SignUpForShiftsScreen,
   type GroupMember,
 } from './SignUpForShiftsScreen';
-import { formatShiftTime, safeActionUrl } from './shiftList';
+import {
+  formatShiftTime,
+  safeActionUrl,
+  shiftDay,
+  shiftHours,
+} from './shiftList';
 
 const SHIFT = sample('OpenShiftView', {
   shiftId: 'a0PPW0000000000001',
@@ -149,22 +154,61 @@ describe('SignUpForShiftsScreen', () => {
       key: 'ShiftGeneration.listOpenShifts',
       input: { query: { range: null, programIds: [], chapterIds: [] } },
     });
-    expect(document.body.textContent).toContain(
-      formatShiftTime(SHIFT.startsAt, SHIFT.endsAt, 'en')
-    );
+    // The short day, then the hours on a second, muted line (standard, section 7).
+    // Intl puts thin spaces in the range, so match the cell text exactly.
+    const exactly = (text: string) => (_: string, node: Element | null) =>
+      node?.textContent === text && node.children.length === 0;
+    expect(
+      screen.getByText(exactly(shiftDay(SHIFT.startsAt, 'en')))
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(exactly(shiftHours(SHIFT.startsAt, SHIFT.endsAt, 'en')))
+    ).toHaveClass('pw-signup__meta');
+    expect(screen.getByText('Open shifts (1)')).toBeInTheDocument();
   });
 
-  it('shows the empty message when no shift is open', async () => {
-    setup({
+  it('shows the empty message with a button that looks again', async () => {
+    let open: OpenShiftView[] = [];
+    const { transport, user } = setup({
       options: {
         handlers: {
-          'ShiftGeneration.listOpenShifts': () => Promise.resolve([]),
+          'ShiftGeneration.listOpenShifts': () => Promise.resolve(open),
         },
       },
     });
     expect(
       await screen.findByText(en['signUp.list.empty'])
     ).toBeInTheDocument();
+    open = [SHIFT];
+    await user.click(
+      screen.getByRole('button', { name: en['signUp.list.emptyAction'] })
+    );
+    expect(
+      await screen.findByRole('button', { name: SHIFT.roleName })
+    ).toBeInTheDocument();
+    expect(
+      transport.calls.filter(
+        call => call.key === 'ShiftGeneration.listOpenShifts'
+      )
+    ).toHaveLength(2);
+  });
+
+  it('follows the design standard: page header, How it works, one blue button per view', async () => {
+    const { user, view } = setup();
+    await screen.findByRole('button', { name: SHIFT.roleName });
+    const blue = () => view.container.querySelectorAll('[data-pw-action="go"]');
+    expect(view.container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByText(en['signUp.eyebrow'])).toBeInTheDocument();
+    expect(screen.getByText(en['signUp.intro'])).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: en['signUp.guide.title'] })
+    ).toBeInTheDocument();
+    expect(blue()).toHaveLength(0);
+    await openShift(user);
+    await screen.findByRole('button', { name: 'Sign up' });
+    expect(view.container.querySelectorAll('h1')).toHaveLength(1);
+    expect(screen.getByText(en['signUp.details.intro'])).toBeInTheDocument();
+    expect(blue()).toHaveLength(1);
   });
 
   it('A volunteer signs up for an open shift (Eligibility.checkMyEligibility, Assignment.claimShift)', async () => {
@@ -181,7 +225,10 @@ describe('SignUpForShiftsScreen', () => {
     ).toEqual({
       shiftIds: [SHIFT.shiftId],
     });
-    expect(document.activeElement).toHaveTextContent(en['signUp.title']);
+    await waitFor(() =>
+      expect(document.activeElement).toHaveTextContent(SHIFT.roleName)
+    );
+    expect(document.activeElement?.tagName).toBe('H1');
     await user.click(signUp);
     const title = await screen.findByText(en['signUp.done.title']);
     const notice = title.closest('.pw-notice');
@@ -544,6 +591,56 @@ describe('SignUpForShiftsScreen', () => {
       });
     });
 
+    it('shows why a member could not go, and an earlier request that still waits', async () => {
+      const { user } = setup({
+        members,
+        options: {
+          handlers: {
+            'Assignment.claimShiftForMembers': () =>
+              Promise.resolve([
+                sample('AssignmentResult', {
+                  contactId: members[0]!.contactId,
+                  assignmentId: null,
+                  status: 'Requested',
+                  reasons: [
+                    reason({
+                      code: 'MissingWaiver',
+                      actionUrl: '#/waivers/sign',
+                    }),
+                  ],
+                }),
+                sample('AssignmentResult', {
+                  contactId: members[1]!.contactId,
+                  assignmentId: 'a0QPW0000000000002',
+                  status: 'Requested',
+                  reasons: [],
+                }),
+              ]),
+          },
+        },
+      });
+      await openShift(user);
+      await user.click(
+        await screen.findByRole('checkbox', { name: 'Ben Cole' })
+      );
+      await user.click(screen.getByRole('checkbox', { name: 'Cal Diaz' }));
+      await user.click(
+        screen.getByRole('button', { name: en['signUp.group.action'] })
+      );
+      expect(
+        await screen.findByText('Ben Cole: not signed up yet')
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(en['signUp.reason.missingWaiver'])
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole('link', { name: en['signUp.reasonAction.waiver'] })
+      ).toHaveAttribute('href', '#/waivers/sign');
+      expect(
+        screen.getByText('Cal Diaz: waiting for a coordinator')
+      ).toBeInTheDocument();
+    });
+
     it('shows a group failure on the step', async () => {
       const { user } = setup({
         members,
@@ -676,23 +773,23 @@ describe('SignUpForShiftsScreen', () => {
         },
       });
       await screen.findByRole('button', { name: 'Shift 1' });
-      expect(screen.getAllByRole('row')).toHaveLength(21);
-      expect(screen.getByText('Page 1 of 10')).toBeInTheDocument();
+      expect(screen.getAllByRole('row')).toHaveLength(26);
+      expect(screen.getByText('Page 1 of 8')).toBeInTheDocument();
       expect(
         screen.getByRole('button', { name: 'Previous page' })
       ).toBeDisabled();
       await user.click(screen.getByRole('button', { name: 'Next page' }));
-      expect(screen.getByText('Page 2 of 10')).toBeInTheDocument();
+      expect(screen.getByText('Page 2 of 8')).toBeInTheDocument();
       expect(
-        screen.getByRole('button', { name: 'Shift 21' })
+        screen.getByRole('button', { name: 'Shift 26' })
       ).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Previous page' }));
       await user.selectOptions(screen.getByLabelText('Sort by date'), 'latest');
       expect(
         screen.getByRole('button', { name: 'Shift 200' })
       ).toBeInTheDocument();
-      expect(screen.getByText('Page 1 of 10')).toBeInTheDocument();
-      for (let page = 1; page < 10; page += 1) {
+      expect(screen.getByText('Page 1 of 8')).toBeInTheDocument();
+      for (let page = 1; page < 8; page += 1) {
         await user.click(screen.getByRole('button', { name: 'Next page' }));
       }
       expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled();
