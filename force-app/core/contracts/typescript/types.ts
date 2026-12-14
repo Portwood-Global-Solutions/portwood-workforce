@@ -187,6 +187,12 @@ export type OverLimitChoice = 'Hold' | 'Send';
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
 
+/** payout filter (from score/contracts/provider-slots.yaml). */
+export type PayoutFilter = 'All' | 'Over Limit';
+
+/** payout status (from score/contracts/provider-slots.yaml). */
+export type PayoutStatus = 'Pending' | 'Sent' | 'Paid' | 'Failed';
+
 /** placement end reason (from score/contracts/placements.yaml). */
 export type PlacementEndReason = 'Term Complete' | 'Moved Away' | 'Schedule Changed' | 'Personal Reasons' | 'Not a Good Fit' | 'Other';
 
@@ -2318,6 +2324,24 @@ export interface PartnerReportRow {
   matchingAmount: number;
 }
 
+/** A payout batch with one page of its payouts (A45). */
+export interface PayoutBatchDetail {
+  /** batch */
+  batch: PayoutBatchView;
+  /** approval note */
+  approvalNote?: string | null;
+  /** approved by name */
+  approvedByName?: string | null;
+  /** approved on */
+  approvedOn?: IsoDateTime | null;
+  /** True when the caller holds PW_Manage_Payouts, so the screen shows Approve */
+  canManage: boolean;
+  /** payouts (at most 200 items) */
+  payouts: PayoutLine[];
+  /** Pass as afterPayoutId for the next page; blank on the last page */
+  nextPayoutId?: RecordId | null;
+}
+
 /** A batch of payouts for a period. */
 export interface PayoutBatchView {
   /** batch id */
@@ -2332,6 +2356,22 @@ export interface PayoutBatchView {
   overYearLimit: number;
   /** status */
   status: PayoutBatchStatus;
+}
+
+/** One payout in a batch (A45). */
+export interface PayoutLine {
+  /** payout id */
+  payoutId: RecordId;
+  /** Blank when the caller cannot read that person */
+  contactName?: string | null;
+  /** amount */
+  amount: number;
+  /** Blank for a payout of expense claims only */
+  hours?: number | null;
+  /** status */
+  status: PayoutStatus;
+  /** over year limit */
+  overYearLimit: boolean;
 }
 
 /** A bulk send that is still held and can be stopped. */
@@ -4218,7 +4258,9 @@ export interface ContractTypes {
   OpenShiftView: OpenShiftView;
   OrgProfileInput: OrgProfileInput;
   PartnerReportRow: PartnerReportRow;
+  PayoutBatchDetail: PayoutBatchDetail;
   PayoutBatchView: PayoutBatchView;
+  PayoutLine: PayoutLine;
   PendingSend: PendingSend;
   PeoplePage: PeoplePage;
   PeopleQuery: PeopleQuery;

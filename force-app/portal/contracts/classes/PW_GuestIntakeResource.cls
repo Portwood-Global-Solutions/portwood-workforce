@@ -51,11 +51,12 @@ global without sharing class PW_GuestIntakeResource {
 
     /**
      * The JSON body of Intake.submitApplication: take a public application; match or create the
-     * Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and
-     * unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With
-     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
-     * here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in
-     * the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on
+     * Contact (a new one gets Volunteer Status Applicant; A44: it matches by email only, and a name
+     * and phone match only flags Possible Duplicate); the answer is the same for known and unknown
+     * emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make
+     * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here
+     * (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the
+     * org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on
      * PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider
      * Request per application with Kind Application Submitted (Record ID the application; details
      * the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes
@@ -68,9 +69,12 @@ global without sharing class PW_GuestIntakeResource {
      * File questions (INT-013). Known and unknown emails do the same queries and the same DML
      * (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing
      * removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is
-     * timed from formStamp, never from startedAt (INT-016).
+     * timed from formStamp, never from startedAt (INT-016). A45: the DML budget is 8, as measured
+     * in pwv-preview: the new Contact's insert counts 3 (the insert and the household step's 2),
+     * the application, its answers, its files, and the outbox row 1 each, and INT-012's savepoint 1
+     * (Database.setSavepoint counts as a DML statement).
      *
-     * Callers: public. Budget: 13 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
+     * Callers: public. Budget: 13 SOQL, 8 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */

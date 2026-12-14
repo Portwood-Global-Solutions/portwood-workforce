@@ -1498,6 +1498,14 @@
         <value>This form is not set to say yes on its own. Staff will decide.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Int_Possible_Duplicate</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-approve left a Possible Duplicate application for staff (A44).</shortDescription>
+        <value>This person may already be in Portwood. Staff will check before saying yes.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Int_Required_Answer</fullName>
         <categories>errors-intake</categories>
         <language>en_US</language>
