@@ -39,6 +39,17 @@ private class PW_ConsolePeopleResourceTest {
     }
 
     @IsTest
+    static void findStaffUsersAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('findStaffUsers', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'findStaffUsers should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_StaffPickDto>{ new PW_StaffPickDto() }), response.responseBody.toString(), 'findStaffUsers should answer with the JSON of its result');
+            Assert.areEqual('findStaffUsers', RECORDER.operation, 'The resource should hand findStaffUsers to its part');
+        }
+    }
+
+    @IsTest
     static void listPeopleAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -50,7 +61,7 @@ private class PW_ConsolePeopleResourceTest {
     }
 
     @IsTest
-    static void listPeopleKeepsEachErrorStatus() {
+    static void findStaffUsersKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Not_Authorized' => 401,
@@ -59,7 +70,7 @@ private class PW_ConsolePeopleResourceTest {
         System.runAs(runner()) {
             for (String labelKey : statusOf.keySet()) {
                 RECORDER.failure = new PW_Exception('Refused in a test').withLabelKey(labelKey);
-                RestResponse response = post('listPeople', new Map<String, Object>());
+                RestResponse response = post('findStaffUsers', new Map<String, Object>());
                 Assert.areEqual(statusOf.get(labelKey), response.statusCode, labelKey + ' should answer its own status');
                 Assert.areEqual(labelKey, PW_RestTestSupport.labelOf(response), 'The answer should carry the label key');
             }
@@ -67,6 +78,16 @@ private class PW_ConsolePeopleResourceTest {
     }
 
     private class DirectoryDouble implements PW_IPeopleDirectoryService {
+        /**
+         * Records People.findStaffUsers and answers with a sample.
+         * @param searchText At least 2 characters. At most 80 characters.
+         * @return one entry per item: one active staff user, for the boxes where staff pick a
+         *     supervisor or a chapter lead (A31).
+         */
+        public List<PW_StaffPickDto> findStaffUsers(String searchText) {
+            return (List<PW_StaffPickDto>) RECORDER.answer('findStaffUsers', new List<Object>{ searchText }, new List<PW_StaffPickDto>{ new PW_StaffPickDto() });
+        }
+
         /**
          * Records People.listPeople and answers with a sample.
          * @param query Query.

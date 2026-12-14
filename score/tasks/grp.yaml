@@ -758,7 +758,7 @@ cards:
     user_facing: true
     screens:
       - group-members-card
-    goal: A Group or Account record component to add members and open the partner report.
+    goal: 'A Group or Account record component to add members and open the partner report. A31: each card with a record-page component owns its record page (ASG-006 owns PW_Shift_Record_Page); this card owns PW_Volunteer_Group_Record_Page, with the component placed and the page left for the admin to activate.'
     score_slices:
       - score/contracts/groups.yaml#addMembers
       - score/contracts/groups.yaml#getPartnerReport
@@ -772,6 +772,7 @@ cards:
       - score/labels/group-members-card.yaml
       - docs/how-to/add-members-from-a-group-record.md
       - docs/how-to/images/add-members-from-a-group-record/
+      - force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
       - tests/regression/ui/grp/GRP-009.spec.ts
@@ -912,6 +913,7 @@ cards:
     read_only:
       - score/acceptance/grp.feature
     depends_on:
+      - PLT-012
       - GRP-001
       - GRP-002
       - GRP-003

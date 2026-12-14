@@ -182,3 +182,11 @@ Feature: Console shell
     When the person reaches the review step
     Then the blue button says "Start"
     And a wizard with no publishLabelKey still says "Publish"
+
+  @card:CON-007 @ui
+  Scenario: The Console menu hides parts that are turned off
+    Given Portwood Settings with Kiosk On unchecked
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group, signed in to the Console
+    When "Casey Coordinator" opens the Console
+    Then the menu has no Kiosk entry
+    And opening "#/kiosk" still shows that page

@@ -995,6 +995,7 @@ cards:
     read_only:
       - score/acceptance/idn.feature
     depends_on:
+      - PLT-012
       - IDN-001
       - IDN-002
       - IDN-003

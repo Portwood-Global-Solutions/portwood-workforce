@@ -11,8 +11,11 @@
 public interface PW_ISwapsCoverageService {
     /**
      * Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers.
+     * A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a
+     * transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's
+     * time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: staff. Budget: 10 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 12 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      * @param request Request.
      * @return a coverage request and how far the waves have gone.
@@ -21,9 +24,12 @@ public interface PW_ISwapsCoverageService {
 
     /**
      * A shift lead flags a gap on a shift they lead. A shift they do not lead answers
-     * PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed.
+     * PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. A31:
+     * claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a
+     * transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's
+     * time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: leadToken. Budget: 11 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 13 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
@@ -43,9 +49,14 @@ public interface PW_ISwapsCoverageService {
 
     /**
      * Send the next wave for open coverage requests whose wait has passed. Answers the number of
-     * waves sent.
+     * waves sent. A31: the pool is one read of up to 400 Active volunteers and one of their
+     * bookings, scored for every shift in the batch with one Matching.scoreForShifts call and sent
+     * with one Messaging.sendTemplated call. A31: claimLink and bookLink are the portal address
+     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
+     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
+     * which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: system. Budget: 12 SOQL, 2 DML, 8000 ms CPU.
+     * Callers: system. Budget: 14 SOQL, 2 DML, 10000 ms CPU.
      * @param asOf As of.
      * @return the integer result
      */
@@ -53,9 +64,14 @@ public interface PW_ISwapsCoverageService {
 
     /**
      * Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
-     * (PW_Open_Shift_Offer). Answers the number of emails queued.
+     * (PW_Open_Shift_Offer). Answers the number of emails queued. A31: the pool is one read of up
+     * to 400 Active volunteers and one of their bookings, scored for every shift in the batch with
+     * one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31:
+     * claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a
+     * transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's
+     * time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: system. Budget: 12 SOQL, 2 DML, 9000 ms CPU. Errors: PW_Error_Feature_Off.
+     * Callers: system. Budget: 14 SOQL, 2 DML, 10000 ms CPU. Errors: PW_Error_Feature_Off.
      * @param windowHours Window hours.
      * @return the integer result
      */

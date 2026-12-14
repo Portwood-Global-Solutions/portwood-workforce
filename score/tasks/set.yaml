@@ -532,7 +532,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records."
+    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records. A31: add PW_SampleDataJob.isRunning(), which SET-010 calls."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/generate.ts
@@ -598,6 +598,11 @@ cards:
       - force-app/core/setup/classes/PW_SampleDataPeople.cls
       - force-app/core/setup/classes/PW_SampleDataPlaces.cls
       - force-app/core/setup/classes/PW_SampleDataWords.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholds.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholdLayout.cls
+      - force-app/core/setup/classes/PW_SampleDataHouseholdNames.cls
+      - force-app/core/setup/classes/PW_SampleDataAges.cls
+      - force-app/core/setup/classes/PW_SampleDataLinks.cls
     test_files:
       - force-app/core/setup/classes/PW_SampleDataPeopleTest.cls
       - force-app/core/setup/classes/PW_SampleDataPlacesTest.cls
@@ -639,7 +644,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataPlanner: how many records of each object each size loads (Small about 500, Medium about 2,000, Large about 10,000), scaled from the plan's counts the way tools/sample-data/sizes.ts scales them, with fixed-count objects kept. Then finish Setup.loadSampleData in PW_SetupWizardService (a follow-up of SET-001): for an admin it answers the planned total and queues PW_SampleDataJob for that size, so the Load sample data button works end to end."
+    goal: "Build PW_SampleDataPlanner: how many records of each object each size loads (Small about 500, Medium about 2,000, Large about 10,000), scaled from the plan's counts the way tools/sample-data/sizes.ts scales them, with fixed-count objects kept. Then finish Setup.loadSampleData in PW_SetupWizardService (a follow-up of SET-001): for an admin it answers the planned total and queues PW_SampleDataJob for that size, so the Load sample data button works end to end. A31: the Load button asks PW_SampleDataJob.isRunning() (SET-008) and stays disabled while a load runs."
     score_slices:
       - score/contracts/setup.yaml#loadSampleData
       - tools/sample-data/sizes.ts
@@ -835,6 +840,7 @@ cards:
     read_only:
       - score/acceptance/set.feature
     depends_on:
+      - PLT-012
       - SET-001
       - SET-002
       - SET-003
