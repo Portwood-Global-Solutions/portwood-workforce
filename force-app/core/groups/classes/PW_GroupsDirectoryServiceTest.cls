@@ -90,11 +90,12 @@ private class PW_GroupsDirectoryServiceTest {
             Test.startTest();
             List<PW_GroupViewDto> views = SERVICE.listGroups('Largest', null);
             Integer queries = Limits.getQueries();
+            Integer dml = Limits.getDmlStatements();
             Integer rows = Limits.getQueryRows();
             Test.stopTest();
 
             Assert.areEqual(1, queries, 'A first page should take one SOQL query (budget 2)');
-            Assert.areEqual(0, Limits.getDmlStatements(), 'listGroups should not write');
+            Assert.areEqual(0, dml, 'listGroups should not write');
             Assert.areEqual(3 + 16, rows, 'The rows are the groups plus the members with hours');
             Assert.areEqual(
                 new List<String>{ 'Acme Team', 'Rivera Family', 'Book Club' },
@@ -219,10 +220,10 @@ private class PW_GroupsDirectoryServiceTest {
                     'The groups should be in name order'
                 );
             }
-            Assert.isTrue(queries <= 2, 'listGroups should stay within 2 SOQL queries');
+            Assert.areEqual(1, queries, 'A first page of 200 should take one SOQL query (budget 2)');
             Assert.areEqual(0, dml, 'listGroups should not write');
             Assert.isTrue(cpu <= 1500, 'listGroups should stay within 1500 ms of CPU');
-            Assert.isTrue(rows <= 2001, 'listGroups should stay within 2001 rows when no member has hours');
+            Assert.areEqual(200, rows, 'The rows should be the 200 groups when no member has hours (budget 2001)');
         }
     }
 
