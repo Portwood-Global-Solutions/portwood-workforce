@@ -57,6 +57,23 @@ public without sharing class PW_IntakeApplicationsSystem {
     }
 
     /**
+     * True when the person already has an application on this form that waits for a decision
+     * (A41, RT-37), whoever may see it. It runs for a new person too, with no Contact, so a known and
+     * an unknown email make the same queries.
+     * @param contactId the person, or null for someone new
+     * @param formId the form
+     * @return whether one is Submitted or In Review
+     */
+    public static Boolean hasWaiting(Id contactId, Id formId) {
+        return !Database.queryWithBinds(
+                PW_IntakeApplicationsSelector.WAITING_QUERY,
+                new Map<String, Object>{ 'contactId' => contactId, 'formId' => formId },
+                AccessLevel.SYSTEM_MODE
+            )
+            .isEmpty();
+    }
+
+    /**
      * The oldest of the Contacts a Block duplicate rule matched (A41, RT-30).
      * @param contactIds the matched Contacts
      * @return the oldest one's Id, or null when none is left

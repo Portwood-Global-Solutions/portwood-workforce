@@ -33,8 +33,12 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     public Boolean matchedExisting { get; private set; }
     /** Other Contacts that may be the same person, set by link. */
     public List<PW_DuplicateCandidateDto> duplicates { get; private set; }
-    /** True when one of the org's duplicate rules matched the new Contact (A41, RT-30). */
-    public Boolean ruleMatched { get; private set; }
+    /**
+     * True when the application is flagged Possible Duplicate for a reason beyond its duplicates:
+     * one of the org's duplicate rules matched the new Contact (A41, RT-30), or the person already
+     * has an application waiting on this form (A41, RT-37).
+     */
+    public Boolean flagged { get; private set; }
     private final Map<Id, PW_Form_Question__c> questionById = new Map<Id, PW_Form_Question__c>();
     // How this application is saved: SYSTEM_MODE for the public form, USER_MODE for staff.
     private AccessLevel mode = AccessLevel.USER_MODE;
@@ -122,7 +126,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         this.mode = mode;
         Contact sent = person();
         Contact existing = PW_IntakeApplicationsMatches.existingByEmail(sent, candidates);
-        ruleMatched = false;
+        // A41 (RT-37): one query for every applicant, known or not, so the work stays the same.
+        flagged = PW_IntakeApplicationsSystem.hasWaiting(existing?.Id, form.Id);
         matchedExisting = PW_IntakeApplicationsMatches.matchedByEmail(sent, existing);
         applicant = existing == null ? newContact(sent, new PW_IntakeApplicationsAnswers(mode)) : existing;
         Contact compared = sent.clone(false);
@@ -149,7 +154,7 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             PW_Source__c = source,
             PW_Submitted_On__c = Datetime.now(),
             PW_Matched_Existing__c = matchedExisting,
-            PW_Possible_Duplicate__c = ruleMatched || !duplicates.isEmpty()
+            PW_Possible_Duplicate__c = flagged || !duplicates.isEmpty()
         );
         PW_IntakeApplicationsSystem.insertApplication(application);
         // A41 (RT-34): where an unknown applicant's Contact is inserted, a known one's typed name and
@@ -178,7 +183,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     // changed; any other failure stops the save with its status code only.
     private void savePerson(Writer writer) {
         PW_IntakeApplicationsNewPerson.Result saved = writer.insertPerson(applicant);
-        ruleMatched = saved.duplicate;
+        // A new person has no waiting application, so only the rules decide the flag here.
+        flagged = saved.duplicate;
         if (!saved.saved) {
             applicant = new Contact(Id = PW_IntakeApplicationsNewPerson.blockedMatch(saved));
             matchedExisting = false;

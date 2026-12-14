@@ -3,8 +3,9 @@
  *
  * The public Apply page sends submitApplication with no session. Spam (the honeypot filled, or a
  * form sent faster than Fastest Human Form) gets the usual thank-you and saves nothing. Then the
- * fields are checked, Applications per Email per Day and Public Forms per Hour (One Address) are
- * counted through PW_RateLimiter (digests only), and the form, the matching Contacts, and the save
+ * fields are checked, Public Forms per Hour (One Address) is counted, the form and answers are
+ * checked, and only then is Applications per Email per Day counted, on the address without its plus
+ * part (A41, RT-37), through PW_RateLimiter (digests only); the form, the matching Contacts, and the save
  * go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
  * A41 (RT-30): both paths link by email only. The public form saves a new Contact past the org's Alert
  * duplicate rules, and answers the usual thank-you when the save fails for any other reason, after
@@ -61,12 +62,23 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
             return received();
         }
         PW_IntakeApplicationsSubmission application = new PW_IntakeApplicationsSubmission(submission);
-        countTry(application.input.email);
+        // A41 (RT-37): the network is counted first; the email only for a submission that would be
+        // saved, so a stranger cannot use up someone's applications with a closed or made-up form.
+        count(
+            'intake:address:' + PW_SourceNetwork.subject(null),
+            setting(settings?.PW_Forms_Per_Hour__c, DEFAULT_FORMS_PER_HOUR),
+            HOUR_SECONDS
+        );
         PW_Intake_Form__c form = PW_IntakeApplicationsSystem.formBySlug(application.input.formSlug);
         if (form?.PW_Active__c != true) {
             throw PW_Exception.validation(FORM_CLOSED, 'No active form at that address');
         }
         application.checkAnswers(form);
+        count(
+            'intake:email:' + emailKey(application.input.email),
+            setting(settings?.PW_Applications_Per_Day__c, DEFAULT_PER_EMAIL_PER_DAY),
+            DAY_SECONDS
+        );
         Savepoint beforeSave = Database.setSavepoint();
         try {
             application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.SYSTEM_MODE);
@@ -176,22 +188,26 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
         return detail;
     }
 
-    private static void countTry(String email) {
+    private static void count(String key, Integer max, Integer windowSeconds) {
         List<PW_RateLimiter.Rule> rules = new List<PW_RateLimiter.Rule>{
-            new PW_RateLimiter.Rule(
-                'intake:address:' + PW_SourceNetwork.subject(null),
-                setting(settings?.PW_Forms_Per_Hour__c, DEFAULT_FORMS_PER_HOUR),
-                HOUR_SECONDS
-            ),
-            new PW_RateLimiter.Rule(
-                'intake:email:' + email.trim().toLowerCase(),
-                setting(settings?.PW_Applications_Per_Day__c, DEFAULT_PER_EMAIL_PER_DAY),
-                DAY_SECONDS
-            )
+            new PW_RateLimiter.Rule(key, max, windowSeconds)
         };
         if (PW_RateLimiter.tryAcquire(rules).values().contains(false)) {
             throw PW_Exception.rateLimited('Too many applications');
         }
+    }
+
+    /**
+     * The address the per-email limit counts (A41, RT-37): lower-cased, with any part after a plus
+     * sign removed from the local part, so name+1@ and name+2@ share name@'s allowance. Dots are
+     * kept, because only some providers ignore them. The saved email stays as typed.
+     * @param email the address as typed
+     * @return the address to count
+     */
+    @TestVisible
+    private static String emailKey(String email) {
+        String address = email.trim().toLowerCase();
+        return address.substringBefore('@').substringBefore('+') + '@' + address.substringAfter('@');
     }
 
     private static Integer setting(Decimal configured, Integer fallback) {

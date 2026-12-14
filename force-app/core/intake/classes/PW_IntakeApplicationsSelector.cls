@@ -15,6 +15,10 @@ public inherited sharing class PW_IntakeApplicationsSelector {
         ' FROM PW_Questions__r ORDER BY PW_Order__c ASC, Id ASC)' +
         ' FROM PW_Intake_Form__c WHERE PW_Url_Slug__c = :slug LIMIT 1';
     /** Contacts with an email, phone, or last name in the binds, oldest first. */
+    /** One application by this person on this form that waits for a decision (A41, RT-37). */
+    public static final String WAITING_QUERY =
+        'SELECT Id FROM PW_Application__c WHERE PW_Contact__c = :contactId AND PW_Intake_Form__c = :formId' +
+        ' AND PW_Status__c IN (\'Submitted\', \'In Review\') LIMIT 1';
     /** The oldest Contact with exactly this email (A41, RT-33). */
     public static final String EMAIL_MATCH_QUERY =
         'SELECT Id, Name, FirstName, LastName, Email, Phone FROM Contact' +
