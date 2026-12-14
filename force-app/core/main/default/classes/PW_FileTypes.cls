@@ -70,7 +70,10 @@ public inherited sharing class PW_FileTypes {
                 return TYPE_BY_LEADING_HEX.get(leading);
             }
         }
-        Boolean heic = hex.length() >= 24 && hex.substring(8, 16) == FILE_TYPE_BOX;
-        return heic && HEIC_BRANDS.contains(hex.substring(16, 24)) ? HEIC : null;
+        Boolean heic =
+            hex.length() >= 24 &&
+            hex.substring(8, 16) == FILE_TYPE_BOX &&
+            HEIC_BRANDS.contains(hex.substring(16, 24));
+        return heic ? HEIC : null;
     }
 }
