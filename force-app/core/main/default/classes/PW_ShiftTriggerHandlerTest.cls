@@ -22,7 +22,7 @@ private class PW_ShiftTriggerHandlerTest {
             Integer queries = Limits.getQueries() - before;
             Test.stopTest();
 
-            Pattern code = Pattern.compile('[' + PW_ShiftDomain.ALPHABET + ']{8}');
+            Pattern code = Pattern.compile('[' + PW_ShiftDomain.ALPHABET + ']{' + PW_ShiftDomain.CODE_LENGTH + '}');
             Set<String> codes = new Set<String>();
             for (PW_Shift__c shift : [
                 SELECT PW_Check_In_Ref__c
@@ -30,11 +30,11 @@ private class PW_ShiftTriggerHandlerTest {
                 WHERE Id IN :inserted
                 WITH SYSTEM_MODE
             ]) {
-                Assert.isTrue(code.matcher(shift.PW_Check_In_Ref__c).matches(), 'Eight characters from the alphabet');
+                Assert.isTrue(code.matcher(shift.PW_Check_In_Ref__c).matches(), 'Twelve characters from the alphabet');
                 codes.add(shift.PW_Check_In_Ref__c);
             }
             Assert.areEqual(200, codes.size(), 'All different');
-            Assert.areEqual(1, queries, 'One query checks the codes');
+            Assert.areEqual(0, queries, 'The trigger reads nothing');
         }
     }
 
