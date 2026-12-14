@@ -5,7 +5,8 @@
  * as the user: hours, applications, swaps, held messages, unfinished wizards, and background
  * checks come from the services that own them, so a line always matches the list it opens; the
  * rest are counted here in user mode. A kind the user may not see, or whose service is not built
- * yet, is left out, as is any kind with nothing waiting.
+ * yet, is left out, as is any kind with nothing waiting. Incidents are never shared (A23), so the
+ * safety officer and admins count every open one and anyone else only those they reported.
  */
 public with sharing class PW_InsightsHomeService implements PW_IInsightsHomeService {
     /** Shifts starting within this many days count as short when they still have open spots. */
@@ -61,6 +62,9 @@ public with sharing class PW_InsightsHomeService implements PW_IInsightsHomeServ
             return 0;
         } catch (QueryException error) {
             // User mode refused the count: the user may not see these records.
+            return 0;
+        } catch (SecurityException error) {
+            // User mode refused the object: the user has no access to it.
             return 0;
         }
     }

@@ -70,6 +70,8 @@ private class PW_InsightsHomeServiceTest {
         PW_TestDataFactoryScheduling.assignment().withShift(monday.Id).withStatus('Confirmed').insertMany(2);
         PW_TestDataFactoryScheduling.assignment().withStatus('Completed').withHoursStatus('Pending').insertMany(4);
         PW_TestDataFactoryIntake.application().withStatus('Submitted').insertMany(3);
+        // Incidents are never shared (A23): Casey counts the one she reported, not the other.
+        PW_TestDataFactoryOperations.incident().put('OwnerId', casey.Id).insertOne();
         PW_TestDataFactoryOperations.incident().insertOne();
         List<PW_HomeTodoDto> todos;
         Map<String, Integer> expected;
@@ -92,7 +94,7 @@ private class PW_InsightsHomeServiceTest {
             Assert.areEqual(rows == 0 ? null : rows, byKind.get(kind), kind + ' matches its service');
         }
         Assert.areEqual(1, byKind.get('ShiftsShort'), 'Monday Sort needs 8 more');
-        Assert.areEqual(1, byKind.get('IncidentsOpen'), 'One open incident');
+        Assert.areEqual(1, byKind.get('IncidentsOpen'), 'Only the open incident Casey reported');
         Assert.isFalse(byKind.containsKey('ChecksToReview'), 'A coordinator cannot review background checks');
     }
 
@@ -136,7 +138,7 @@ private class PW_InsightsHomeServiceTest {
             );
         }
         PW_TestDataFactoryScheduling.shift().insertRows(shifts);
-        PW_TestDataFactoryOperations.incident().insertMany(200);
+        PW_TestDataFactoryOperations.incident().put('OwnerId', casey.Id).insertMany(200);
         PW_TestDataFactoryIntake.application().withStatus('Submitted').insertMany(200);
         System.runAs(casey) {
             Test.startTest();
@@ -146,7 +148,7 @@ private class PW_InsightsHomeServiceTest {
             Assert.isTrue(Limits.getCpuTime() <= 2000, 'At most 2 seconds of CPU: ' + Limits.getCpuTime());
             Test.stopTest();
             Assert.areEqual(200, byKind.get('ShiftsShort'), 'Every short shift');
-            Assert.areEqual(200, byKind.get('IncidentsOpen'), 'Every open incident');
+            Assert.areEqual(200, byKind.get('IncidentsOpen'), 'Every open incident she reported');
         }
     }
 }

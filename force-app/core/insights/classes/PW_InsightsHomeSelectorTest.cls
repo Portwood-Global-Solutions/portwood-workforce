@@ -58,11 +58,22 @@ private class PW_InsightsHomeSelectorTest {
                 selector.countShiftsShort(Datetime.now(), Datetime.now().addDays(3)),
                 'Open, soon, short'
             );
-            Assert.areEqual(2, selector.countIncidentsOpen(), 'Open and investigating');
+            Assert.areEqual(0, selector.countIncidentsOpen(), 'Incidents are never shared (A23): none she reported');
             Assert.areEqual(
                 1,
                 selector.countWaiversExpiring(Date.today(), Date.today().addDays(30)),
                 'Valid, expiring soon'
+            );
+        }
+        User sam = PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Safety_Officer' }
+        );
+        System.runAs(sam) {
+            Assert.areEqual(
+                2,
+                new PW_InsightsHomeSelector().countIncidentsOpen(),
+                'The safety officer sees open and investigating'
             );
         }
     }
