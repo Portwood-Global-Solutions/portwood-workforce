@@ -62,7 +62,7 @@ types:
       anyoneHurt: YesNoUnsure
       description: { type: String, maxLength: 32768, description: Saved as What Happened. }
       involvedContactId:
-        { type: Id, optional: true, description: The one person hurt or involved, if any (Person Involved). }
+        { type: Id, optional: true, description: 'The one person hurt or involved, if any (Person Involved).' }
       whatWasDone:
         {
           type: String,
@@ -89,7 +89,7 @@ types:
       whatWasDone: String?
       neededMedicalCare: Boolean?
       followUpNotes:
-        { type: String, optional: true, description: Every note, newest first, each with its date and author. }
+        { type: String, optional: true, description: 'Every note, newest first, each with its date and author.' }
       outcome: IncidentOutcome?
   IncidentFilter:
     description: Which incidents the Incidents screen shows.
@@ -139,7 +139,7 @@ types:
       responses: Integer
       averageRating: Decimal?
       suppressed: Boolean
-      comments: { type: List<SurveyComment>, maxItems: 50, description: The newest comments, at most 50. }
+      comments: { type: List<SurveyComment>, maxItems: 50, description: 'The newest comments, at most 50.' }
   SurveyComment:
     description: One survey comment. The name is blank when the volunteer asked to stay anonymous.
     fields:
