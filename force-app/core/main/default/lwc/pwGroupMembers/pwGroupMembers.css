@@ -1,0 +1,5 @@
+/* Keeps each row's Take out button on one line in a narrow card (GRP-015). */
+.pw-take-out {
+    white-space: nowrap;
+    text-align: right;
+}
