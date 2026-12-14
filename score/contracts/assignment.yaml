@@ -237,7 +237,7 @@ operations:
     exposure: [rest]
     inputs:
       fromDate: { type: Date, description: The first day (from is an Apex reserved word) }
-      toDate: { type: Date, description: The last day, at most 31 days after fromDate }
+      toDate: { type: Date, description: 'The last day, at most 31 days after fromDate' }
     output: List<ShiftView>
     errors: [PW_Error_Not_Authorized, PW_Error_Validation]
     reads: [Shift, Role, Location]

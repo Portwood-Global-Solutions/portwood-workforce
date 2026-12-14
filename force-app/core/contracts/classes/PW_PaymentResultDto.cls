@@ -26,7 +26,8 @@ public inherited sharing class PW_PaymentResultDto {
     public String status;
 
     /**
-     * Amount.
+     * What the payment app took (Paid) or gave back (Refunded). A Paid amount must equal the
+     * Payment's Amount; refunds may not add up to more than was paid (A32, RT-25). At least 0.
      */
     @AuraEnabled
     public Decimal amount;

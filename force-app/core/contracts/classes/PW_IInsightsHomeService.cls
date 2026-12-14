@@ -10,6 +10,17 @@
  */
 public interface PW_IInsightsHomeService {
     /**
+     * A31: which parts of Portwood are on, read once when the Console opens so its menu hides the
+     * parts that are off. Any Console user may call it; it answers only the switches, never other
+     * settings (Setup.getSettings stays admin-only).
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * @return one entry per item: one part of Portwood and whether it is on, for the Console menu
+     *     (A31).
+     */
+    List<PW_FeatureSwitchViewDto> getFeatureSwitches();
+
+    /**
      * What needs doing today, each with the wizard that does it, counted in user mode so each
      * person sees only their own work (a coordinator gets no ChecksToReview).
      *

@@ -137,7 +137,7 @@ cards:
       (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
       for; the generated PW_GuestSwapsResource already resolves the session. Also build the every 30 minutes
       job PW_CoverageWaveJob, the nightly 18:00 job PW_AutoFillJob. Calls Matching.scoreForShift,
-      Messaging.sendTemplated through the generated PW_*Services accessors."
+      Messaging.sendTemplated through the generated PW_*Services accessors. A31: the builder put the waves in PW_SwapsCoverageWaves (above). SWP-006 moves the jobs onto Matching.scoreForShifts and sets the portal link route; the budgets here are the new ones."
     score_slices:
       - score/contracts/swaps.yaml#Coverage
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -160,6 +160,7 @@ cards:
       - force-app/core/swaps/classes/PW_SwapsCoverageSystem.cls
       - force-app/core/swaps/classes/PW_CoverageWaveJob.cls
       - force-app/core/swaps/classes/PW_AutoFillJob.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageWaves.cls
     test_files:
       - force-app/core/swaps/classes/PW_SwapsCoverageServiceTest.cls
       - force-app/core/swaps/classes/PW_SwapsCoverageSelectorTest.cls
@@ -192,14 +193,14 @@ cards:
     test_plan:
       unit:
         - 'requestCoverage: Staff flag a gap; the first wave goes to the best-fit eligible volunteers; budget
-          10 SOQL, 2 DML, 5000 ms CPU'
-        - 'requestLedCoverage: A shift lead flags a gap on a shift they lead; budget 11 SOQL, 2 DML, 5000 ms
+          12 SOQL, 2 DML, 5000 ms CPU (A31)'
+        - 'requestLedCoverage: A shift lead flags a gap on a shift they lead; budget 13 SOQL, 2 DML, 5000 ms
           CPU'
         - 'listCoverage: Coverage requests and their waves; budget 2 SOQL, 0 DML, 500 ms CPU'
-        - 'sendCoverageWaves: Send the next wave for open coverage requests whose wait has passed; budget 12
-          SOQL, 2 DML, 8000 ms CPU'
+        - 'sendCoverageWaves: Send the next wave for open coverage requests whose wait has passed; budget 14
+          SOQL, 2 DML, 10000 ms CPU'
         - 'runAutoFill: Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked
-          waves; budget 12 SOQL, 2 DML, 9000 ms CPU'
+          waves; budget 14 SOQL, 2 DML, 10000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -416,6 +417,69 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SWP-006
+    title: 'Swaps service: coverage waves and auto-fill score in bulk, and links open the shift'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A31 follow-up of SWP-002. (1) sendCoverageWaves and runAutoFill score their whole batch at once: one read of up to 400 Active volunteers who are not already on or asked for the shifts, one read of their bookings, one Matching.scoreForShifts call for every shift in the batch (MAT-008), and one Messaging.sendTemplated call for every email; budgets 14 SOQL and 2 DML each, 10000 ms CPU. requestCoverage is 12 SOQL and requestLedCoverage 13, with real Messaging and the portal address. (2) claimLink and bookLink are PW_PortalAddress.baseUrl() (read once a transaction, PLT-011) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015), in place of the guessed /shifts/<shiftId>."
+    score_slices:
+      - score/contracts/swaps.yaml#sendCoverageWaves
+      - score/contracts/swaps.yaml#runAutoFill
+      - score/contracts/swaps.yaml#requestCoverage
+      - score/templates/swaps.yaml
+    implements: []
+    consumes:
+      - Matching.scoreForShifts
+      - Messaging.sendTemplated
+    follows:
+      - SWP-002
+    files:
+      - force-app/core/swaps/classes/PW_SwapsCoverageService.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSelector.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSystem.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageWaves.cls
+      - force-app/core/swaps/classes/PW_CoverageWaveJob.cls
+      - force-app/core/swaps/classes/PW_AutoFillJob.cls
+    test_files:
+      - force-app/core/swaps/classes/PW_SwapsCoverageServiceTest.cls
+      - force-app/core/swaps/classes/PW_CoverageWaveJobTest.cls
+      - force-app/core/swaps/classes/PW_AutoFillJobTest.cls
+      - tests/regression/api/swp/SWP-006.spec.ts
+    read_only:
+      - score/contracts/swaps.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_PortalAddress.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/swp.feature
+    depends_on:
+      - SWP-002
+      - MAT-008
+      - PLT-011
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - 'A coverage wave for 50 shifts scores them all in one call'
+        - 'A coverage email opens that shift on the portal'
+    test_plan:
+      unit:
+        - 'sendCoverageWaves and runAutoFill call Matching.scoreForShifts once per batch, never scoreForShift in a loop'
+        - 'claimLink and bookLink are the portal address, then /#/shifts?shift=<shiftId>&on=<date>'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'PW_CoverageWaveJob and PW_AutoFillJob over 50 shifts in one batch stay within 14 SOQL and 2 DML'
+      negative:
+        - 'a shift that is no longer open in a batch is skipped, and the rest still get their wave'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/swp/SWP-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: SWP-005
     title: 'Catch up the SWP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -432,15 +496,18 @@ cards:
       - SWP-002
       - SWP-003
       - SWP-004
+      - SWP-006
     files: []
     test_files: []
     read_only:
       - score/acceptance/swp.feature
     depends_on:
+      - PLT-012
       - SWP-001
       - SWP-002
       - SWP-003
       - SWP-004
+      - SWP-006
     acceptance:
       feature: score/acceptance/swp.feature
       scenarios: []
@@ -450,6 +517,7 @@ cards:
         - 'SWP-002: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_SwapsCoverageSelectorTest.cls, PW_SwapsCoverageSystemTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'SWP-003: tests written apart from the code (SwapsCoverageScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-003.spec.ts and tests/regression/api/swp/SWP-003.spec.ts pass every scenario, with no fixme; the article approve-swaps-and-find-cover with a screenshot of every step'
         - 'SWP-004: tests written apart from the code (SwapAShiftScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-004.spec.ts and tests/regression/api/swp/SWP-004.spec.ts pass every scenario, with no fixme; the article swap-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'SWP-006: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-006.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -458,4 +526,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2000

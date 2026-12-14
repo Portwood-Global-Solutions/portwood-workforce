@@ -16,7 +16,7 @@ cards:
       in PW_ProviderSlotsSlotsSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_ProviderSlotsSlotsSystem (without sharing, with a header comment), filtered to
       the resolved identity's Contact or what it may act for; the generated PW_GuestProviderSlotsResource
-      already resolves the session. Also build the Flow action PW_RecordGiftAction."
+      already resolves the session. Also build the Flow action PW_RecordGiftAction. A32 (RT-29): sendTestRequest is for admins only and goes through the outbox; PRV-014 makes that change, including the test that expected a direct publish."
     score_slices:
       - score/contracts/provider-slots.yaml#Slots
       - score/model/people.yaml#Contact
@@ -98,11 +98,11 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_ProviderSlotsChecksService, implementing PW_IProviderSlotsChecksService from
+    goal: "Build PW_ProviderSlotsChecksService, implementing PW_IProviderSlotsChecksService from
       score/contracts/provider-slots.yaml: request background checks, take results, and review them. Queries
       go in PW_ProviderSlotsChecksSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_RecordBackgroundCheckResultAction. Results come in only through invocable actions: there is no
-      REST resource and no shared secret. Keep status, dates, Provider Reference, and Request ID only. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). This card also adds the custom permission PW_Provider_Intake (granted to Admin through score/permissions/providers.yaml) and, in score/model/provider-slots.yaml, Create on PW_Provider_Request__e for staff and portal users, never the guest.'
+      REST resource and no shared secret. Keep status, dates, Provider Reference, and Request ID only. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). This card also adds the custom permission PW_Provider_Intake (granted to Admin through score/permissions/providers.yaml) and, in score/model/provider-slots.yaml, Create on PW_Provider_Request__e for staff and portal users, never the guest. A32 (docs/security/m0-red-team.md RT-21): the Create on PW_Provider_Request__e for staff and portal users is withdrawn; no person may create or read the event. When you merge, keep the event's access from m0/slice-plan (admin: none). Requests are saved as Outgoing Provider Requests and sent by PRV-013; PRV-015 changes requestBackgroundChecks to match."
     score_slices:
       - score/contracts/provider-slots.yaml#Checks
       - score/model/people.yaml#Contact
@@ -121,7 +121,7 @@ cards:
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSelector.cls
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSystem.cls
       - force-app/core/providers/customPermissions/PW_Provider_Intake.customPermission-meta.xml
-      - score/permissions/providers.yaml
+      - score/permissions/provider-slots.yaml
       - score/model/provider-slots.yaml
       - force-app/core/providers/classes/PW_RecordBackgroundCheckResultAction.cls
     test_files:
@@ -198,7 +198,7 @@ cards:
     goal: 'Build PW_ProviderSlotsPaymentsService, implementing PW_IProviderSlotsPaymentsService from
       score/contracts/provider-slots.yaml: checkout requests and payment results for paid registrations.
       Queries go in PW_ProviderSlotsPaymentsSelector with bind variables and WITH USER_MODE. Also build the
-      Flow action PW_RecordPaymentAction. PW_ProviderSlotsPaymentsSystem is without sharing (with a header comment), so a guest checkout from registerPublic (EVT-003) can save its Payment. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. A22: requestCheckout saves the Payment with its Request ID and does not publish, because a site guest cannot publish PW_Provider_Request__e even from system mode; PRV-013 sends saved requests from a flow that runs as the Automated Process user. Keep the Payment to data scoped to the resolved Contact (A14).'
+      Flow action PW_RecordPaymentAction. PW_ProviderSlotsPaymentsSystem is without sharing (with a header comment), so a guest checkout from registerPublic (EVT-003) can save its Payment. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. A22: requestCheckout saves the Payment with its Request ID and does not publish, because a site guest cannot publish PW_Provider_Request__e even from system mode; PRV-013 sends saved requests from a flow that runs as the Automated Process user. Keep the Payment to data scoped to the resolved Contact (A14). A32 (RT-21, RT-25): requestCheckout saves an Outgoing Provider Request and never publishes; PRV-014 makes that change and checks payment result amounts.'
     score_slices:
       - score/contracts/provider-slots.yaml#Payments
       - score/model/engagement.yaml#PW_Message__c
@@ -273,7 +273,7 @@ cards:
       PW_ProviderSlotsStipendsSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_ProviderSlotsStipendsSystem (without sharing, with a header comment), filtered
       to the resolved identity's Contact or what it may act for; the generated PW_GuestProviderSlotsResource
-      already resolves the session. Also build the Flow action PW_RecordPayoutAction. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). A claim may name an assignmentId, which must be the claimant's own; mileage uses the active Per Mile Stipend Rule of that assignment's program, otherwise the newest active Per Mile rule; the description is at most 255 characters; submitMyExpenseClaim may leave contactName blank. Hourly and per-shift stipends are PRV-012."
+      already resolves the session. Also build the Flow action PW_RecordPayoutAction. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). A claim may name an assignmentId, which must be the claimant's own; mileage uses the active Per Mile Stipend Rule of that assignment's program, otherwise the newest active Per Mile rule; the description is at most 255 characters; submitMyExpenseClaim may leave contactName blank. Hourly and per-shift stipends are PRV-012. A32 (RT-19, RT-20, RT-22 to RT-24, RT-28): PRV-016 and PRV-017 change expense claims and payouts after this card merges."
     score_slices:
       - score/contracts/provider-slots.yaml#Stipends
       - score/model/people.yaml#Contact
@@ -329,19 +329,19 @@ cards:
     test_plan:
       unit:
         - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
-          budget 3 SOQL, 3 DML, 1500 ms CPU'
+          budget 4 SOQL, 4 DML, 1500 ms CPU (A32)'
         - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
-        - 'decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'decideExpenseClaims: Approve or reject claims; budget 3 SOQL, 2 DML, 1000 ms CPU (A32)'
         - 'decideExpenseClaims: approving past the Yearly Stipend Limit with no note fails that row with
           PW_Error_Prv_Needs_Note; with a note it is saved as Decision Note'
         - 'buildPayoutBatch: a payout that takes the person past the Yearly Stipend Limit has Over Yearly Limit
           checked and counts in overYearLimit'
         - 'buildPayoutBatch: Gather approved stipends and claims for a period into payouts, checking
-          year-to-date thresholds; budget 5 SOQL, 3 DML, 6000 ms CPU'
+          year-to-date thresholds; budget 6 SOQL, 4 DML, 6000 ms CPU (A32)'
         - "exportPayoutCsv: A CSV of a payout batch for the org's accounts payable tool; budget 2 SOQL, 1 DML,
           3000 ms CPU"
-        - "recordPayoutResults: Store payout results from the org's payment tool; budget 2 SOQL, 3 DML, 1500
-          ms CPU"
+        - "recordPayoutResults: Store payout results from the org's payment tool; budget 3 SOQL, 5 DML, 1500
+          ms CPU (A32)"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -845,7 +845,7 @@ cards:
     user_facing: false
     goal: 'A follow-up of PRV-004 (A14): buildPayoutBatch also pays Per Hour and Per Shift Stipend Rules, from the
       approved hours and attended shifts on Assignments (D4; HRS-001), matching each rule by role, then program,
-      within its effective dates, and still checks the yearly stipend limit.'
+      within its effective dates, and still checks the yearly stipend limit. A32 (RT-20): PRV-017 replaces the batch-overlap check with Covered Period and the Stipend Paid In link on Assignment.'
     score_slices:
       - score/contracts/provider-slots.yaml#buildPayoutBatch
       - score/model/provider-slots.yaml#PW_Stipend_Rule__c
@@ -879,7 +879,7 @@ cards:
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - a batch over 200 assignments stays within the buildPayoutBatch budget of 5 SOQL and 4 DML
+        - a batch over 200 assignments stays within the buildPayoutBatch budget of 6 SOQL and 4 DML
       negative:
         - hours not yet approved, and no-shows, are not paid
       guest: []
@@ -890,44 +890,37 @@ cards:
       ci_attempts: 3
       changed_lines: 250
   - id: PRV-013
-    title: 'Provider slots service: send checkout requests from a flow'
+    title: 'Provider slots service: send every provider request from the outbox change-event trigger, signed'
     section: service
     effort: high
     user_facing: false
-    goal: 'A22: a site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, so guest
-      checkouts never reached the payment app. requestCheckout (PRV-003) now only saves a Pending Payment
-      with a Request ID. Build PW_ProviderSlotsCheckoutService, implementing
-      PW_IProviderSlotsCheckoutService from score/contracts/provider-slots.yaml: publishCheckoutRequests
-      publishes one event per unsent Payment and sets Request Sent On, in PW_ProviderSlotsCheckoutSystem
-      (without sharing, with a header comment saying why), with queries in
-      PW_ProviderSlotsCheckoutSelector. Build the invocable action PW_PublishCheckoutAction and the
-      packaged record-triggered flow PW_Payment_Request_Publish (PW_Payment__c created with Status Pending and
-      a Request ID; a scheduled path 0 minutes after the record is created calls the action). Build the hourly
-      PW_CheckoutRequestJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which sends Pending
-      Payments with a Request ID that are still unsent after 15 minutes. Scratch-org check first, before
-      building on the flow: as the site guest, book a paid ticket on the portal (a test with System.runAs
-      cannot prove this), wait for the scheduled path, and confirm the PW_Provider_Request__e was published by
-      the Automated Process user and the Payment has Request Sent On. Put the result in the pull request. If
-      the path does not run as Automated Process or cannot publish, ship the job alone, set the flow aside,
-      and tell the conductor.'
+    goal: "A22, A32, A33 (docs/security/m0-red-team.md RT-21): a site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, and no person may: no permission set has Create or Read on it. So every part saves an Outgoing Provider Request (PW_Provider_Outbox__c) and this card sends them. Build PW_ProviderSlotsRequestsService, implementing PW_IProviderSlotsRequestsService from score/contracts/provider-slots.yaml: publishProviderRequests publishes one signed event per unsent request, sets Sent On, and marks the record it is about sent (a Payment's Request Sent On; a Background Check's Status Requested and Requested On; a Payout's Status Sent), in PW_ProviderSlotsRequestsSystem (without sharing, with a header comment saying why), with queries in PW_ProviderSlotsRequestsSelector; retryProviderRequests adds 1 to Send Attempts on requests still unsent after 15 minutes, stops at 5, and logs those once. Build PW_ProviderRequestOutbox, the one helper every part calls to save a request (slot, the slot's active adapter, action, record Id, details) with a new 128-bit random Correlation ID, which it answers. Build PW_ProviderRequestSigner: sign sets Signature to the HMAC-SHA256 hex of the slot, adapter name, action, record ID, Correlation ID, and details joined by new lines, keyed with the HMAC-SHA256 of the text provider-request under PW_IdentitySystem.pepper(), so the pepper itself signs nothing else; isValid checks a received event in constant time, for Apex adapters. A33: the record-triggered flow's scheduled path runs as the user who saved the row (probed at API 67 and 54), so it is gone. Instead turn on Change Data Capture for PW_Provider_Outbox__c with a packaged PlatformEventChannelMember on the ChangeEvents channel, and build the change-event trigger PW_ProviderOutboxChangeTrigger (after insert on PW_Provider_Outbox__ChangeEvent) with PW_ProviderOutboxChangeHandler: it takes the record Ids of CREATE and UPDATE changes (including gap and overflow events, which it answers by sweeping unsent rows), calls publishProviderRequests in chunks of 200, and sets a resume checkpoint so a retry starts after the last event handled. It runs as the Automated Process user: the probe on a scratch org showed isCreateable true on the event there with no permission set, publish sent, the subscriber saw CreatedById Automated Process, the signatures verified, and the delay was about 16 seconds. Build the hourly PW_ProviderRequestJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which calls retryProviderRequests and never publishes, so whoever schedules it needs no Create on the event. Change Data Capture on the outbox uses one of the org's selected entities (5 by default): the README's Install section says so, and the setup assistant's checks should name it."
     score_slices:
-      - score/contracts/provider-slots.yaml#publishCheckoutRequests
-      - score/model/provider-slots.yaml#PW_Payment__c
+      - score/contracts/provider-slots.yaml#publishProviderRequests
+      - score/contracts/provider-slots.yaml#retryProviderRequests
+      - score/model/provider-slots.yaml#PW_Provider_Outbox__c
       - score/model/provider-slots.yaml#PW_Provider_Request__e
+      - score/model/provider-slots.yaml#PW_Payment__c
     implements:
-      - ProviderSlots.publishCheckoutRequests
+      - ProviderSlots.publishProviderRequests
+      - ProviderSlots.retryProviderRequests
     consumes: []
     files:
-      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutService.cls
-      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutSelector.cls
-      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutSystem.cls
-      - force-app/core/providers/classes/PW_PublishCheckoutAction.cls
-      - force-app/core/providers/classes/PW_CheckoutRequestJob.cls
-      - force-app/core/main/default/flows/PW_Payment_Request_Publish.flow-meta.xml
+      - force-app/core/providers/classes/PW_ProviderSlotsRequestsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsRequestsSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsRequestsSystem.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutbox.cls
+      - force-app/core/providers/classes/PW_ProviderRequestSigner.cls
+      - force-app/core/providers/classes/PW_ProviderOutboxChangeHandler.cls
+      - force-app/core/providers/classes/PW_ProviderRequestJob.cls
+      - force-app/core/providers/triggers/PW_ProviderOutboxChangeTrigger.trigger
+      - force-app/core/main/default/platformEventChannelMembers/ChangeEvents_PW_Provider_Outbox_ChangeEvent.platformEventChannelMember-meta.xml
     test_files:
-      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutServiceTest.cls
-      - force-app/core/providers/classes/PW_PublishCheckoutActionTest.cls
-      - force-app/core/providers/classes/PW_CheckoutRequestJobTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsRequestsServiceTest.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutboxTest.cls
+      - force-app/core/providers/classes/PW_ProviderRequestSignerTest.cls
+      - force-app/core/providers/classes/PW_ProviderOutboxChangeHandlerTest.cls
+      - force-app/core/providers/classes/PW_ProviderRequestJobTest.cls
       - tests/regression/api/prv/PRV-013.spec.ts
     read_only:
       - score/contracts/provider-slots.yaml
@@ -936,37 +929,458 @@ cards:
       - force-app/core/main/default/classes/PW_Exception.cls
       - force-app/core/main/default/classes/PW_ErrorLog.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
-      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSystem.cls
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
       - score/acceptance/prv.feature
     depends_on:
       - PRV-003
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
-        - A saved checkout request goes out from the flow as the Automated Process user
-        - The hourly job sends checkout requests the flow missed, once
-        - Send 200 saved checkout requests in one call
+        - A saved provider request goes out from the change-event trigger as the Automated Process user, signed
+        - The hourly job has provider requests the trigger missed sent again, once
+        - Send 200 saved provider requests in one call
+        - No person can create or read a Provider Request event
     test_plan:
       unit:
-        - 'publishCheckoutRequests: one event per unsent Pending Payment, Request Sent On set, a sent one
-          skipped; budget 2 SOQL, 2 DML, 1500 ms CPU'
+        - 'publishProviderRequests: one signed event per unsent request, Sent On set, the record it is about
+          marked sent, a sent one skipped; budget 5 SOQL, 4 DML, 2000 ms CPU'
+        - 'PW_ProviderRequestSigner: isValid is true for a signed event and false when any signed field or the
+          Signature changes; the key comes from the pepper and is never stored or logged'
+        - "PW_ProviderRequestOutbox: each saved request gets its own 128-bit random Correlation ID and the
+          slot's active adapter"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'retryProviderRequests: touches only requests unsent after 15 minutes, adds 1 to Send Attempts, leaves one at 5 alone and logs it once, and publishes nothing; budget 1 SOQL, 2 DML'
+        - 'PW_ProviderOutboxChangeHandler: CREATE and UPDATE changes become one publishProviderRequests call per 200 Ids; a gap or overflow event sweeps unsent rows; the resume checkpoint is set after each chunk'
       bulk:
-        - publishCheckoutRequests with 200 Payments in one call stays within its budget, and PW_CheckoutRequestJob
-          over 200 in one batch does the same
+        - publishProviderRequests with 200 requests (Payments, Background Checks, and Payouts mixed) in one call
+          stays within its budget, and a change-event batch of 2,000 changes is sent in chunks of 200 within the trigger's limits
       negative:
-        - a Payment already sent, or no longer Pending, is not sent again
+        - a request already sent is not sent again
         - more than 200 Ids are refused with PW_Error_Too_Many
-        - the Payments slot not ready refuses with PW_Error_Prv_Slot_Not_Ready and the Payments stay unsent
+        - no Portwood permission set grants Create or Read on PW_Provider_Request__e, so a person who posts one
+          through the API is refused
       guest:
-        - the scratch-org check above, recorded in the pull request
+        - "the A33 scratch-org probe, repeated on the built code: a guest's paid booking and a coordinator's approvePayoutBatch each publish signed events from the Automated Process user, and neither person has Create on the event"
       blue_button: []
       regression:
         api: tests/regression/api/prv/PRV-013.spec.ts
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PRV-014
+    title: 'Provider slots service: test requests for admins only, and checkouts and payment results checked'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A32 follow-up of PRV-001, PRV-011, and PRV-003 (docs/security/m0-red-team.md RT-25 and RT-29). (1)
+      sendTestRequest is for admins only: check FeatureManagement.checkPermission('PW_Manage_Setup')
+      first, with no query, and refuse anyone else with PW_Error_Not_Authorized; save the test as an
+      Outgoing Provider Request through PW_ProviderRequestOutbox (PRV-013) and never call
+      EventBus.publish. (2) requestCheckout no longer publishes (the built code did, against A22): it
+      saves the Payment and its Outgoing Provider Request (Action Checkout) through
+      PW_ProviderSlotsPaymentsSystem, takes the amount from the Registration's Amount Due, never the
+      caller, and saves a request only for a Registration with Payment Status Pending and no open
+      Payment. (3) recordPaymentResults refuses, for that row only and changing nothing, a negative
+      amount, a Paid amount that is not the Payment's Amount, and refunds that would add up to more than
+      Amount Received, each with PW_Error_Prv_Wrong_Amount; Paid keeps the amount in Amount Received
+      (PW_Paid_Amount__c), Refunded adds to Refunded Amount, and Amount is never written."
+    score_slices:
+      - score/contracts/provider-slots.yaml#sendTestRequest
+      - score/contracts/provider-slots.yaml#requestCheckout
+      - score/contracts/provider-slots.yaml#recordPaymentResults
+      - score/model/provider-slots.yaml#PW_Payment__c
+    implements: []
+    consumes: []
+    follows:
+      - PRV-001
+      - PRV-011
+      - PRV-003
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsSlotsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsSlotsSystem.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSystem.cls
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsSlotsServiceTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsServiceTest.cls
+      - force-app/core/providers/classes/PW_RecordPaymentActionTest.cls
+      - tests/regression/api/prv/PRV-014.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutbox.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-001
+      - PRV-011
+      - PRV-003
+      - PRV-013
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - Only admins send a test request, and it goes out through the outbox
+        - A checkout request is saved, never published, and priced from the registration
+        - A payment result must match the amount due
+    test_plan:
+      unit:
+        - "sendTestRequest: a Coordinator, Safety Officer, or Event Staff caller gets PW_Error_Not_Authorized and nothing is saved; an admin's test saves one Outgoing Provider Request with Action Test; budget 2 SOQL, 1 DML"
+        - 'requestCheckout: one Payment and one Outgoing Provider Request per Pending Registration, priced from Amount Due; a Registration that already has an open Payment, or is not Pending, gets nothing; no EventBus.publish in PW_ProviderSlotsPaymentsSystem'
+        - 'recordPaymentResults: a Paid result for 0.01 or -5 on a 40.00 Payment, or refunds of 30 and then 20 on it, fail with PW_Error_Prv_Wrong_Amount; Amount stays 40.00'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 'requestCheckout with 200 Registrations saves 200 Payments and 200 Outgoing Provider Requests within 3 SOQL and 2 DML'
+      negative:
+        - 'PRV-001 and PRV-003 tests that expected a direct publish are changed to expect an Outgoing Provider Request'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: PRV-015
+    title: 'Background checks: only Portwood code sets status, consent, and dates'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A32 follow-up of PRV-002 (docs/security/m0-red-team.md RT-27, and RT-21 for the request). (1) Build
+      PW_ProviderSlotsGuard: a transaction-scoped flag that Portwood code turns on only around its own
+      saves, and a check that adds PW_Error_Prv_Portwood_Only to any record whose guarded fields changed
+      while the flag is off, or that was inserted outside Portwood code with a status other than the
+      first. It reads nothing (rule D16) and ignores PW_Trigger_Setting__c, so no one can switch it off.
+      PRV-016 uses it for Expense Claims. (2) Add the before insert and before update trigger
+      PW_BackgroundCheckGuard: Status and Person change only through Portwood code, and a check made
+      outside Portwood starts at Consent Needed. Package, provider, consent, and dates are now
+      system-managed fields, so no one edits them by hand. (3) requestBackgroundChecks saves the check
+      and its Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem with the
+      guard on, and never publishes. Consent counts only when this check's own Authorization Form was
+      signed for this check's package within the last 30 days (Authorized On); consent from another
+      check or package, or older, sends the consent form again and leaves the check at Consent Needed.
+      (4) reviewBackgroundCheck and recordBackgroundCheckResults set Status with the guard on. A second
+      Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and neither
+      restarts the wait nor emails again."
+    score_slices:
+      - score/contracts/provider-slots.yaml#requestBackgroundChecks
+      - score/contracts/provider-slots.yaml#reviewBackgroundCheck
+      - score/contracts/provider-slots.yaml#recordBackgroundCheckResults
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+    implements: []
+    consumes: []
+    follows:
+      - PRV-002
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsChecksService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsChecksSystem.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
+      - force-app/core/providers/triggers/PW_BackgroundCheckGuard.trigger
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsChecksServiceTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsGuardTest.cls
+      - tests/regression/api/prv/PRV-015.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutbox.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-002
+      - PRV-013
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - "Only Portwood code changes a check's status, person, consent, or dates"
+        - Consent counts only for its own check and package, for 30 days
+        - A second pre-adverse notice is refused and starts no new wait
+    test_plan:
+      unit:
+        - "PW_BackgroundCheckGuard: a Safety Officer's or admin's direct change to Status or Person, or a new check saved by hand with Status Clear, fails with PW_Error_Prv_Portwood_Only; the same change from reviewBackgroundCheck saves"
+        - 'requestBackgroundChecks: consent signed 31 days ago, or for another package, sends the consent form again and saves no Outgoing Provider Request; budget 4 SOQL, 3 DML'
+        - 'reviewBackgroundCheck: Pre-Adverse Notice twice keeps the first Notice Sent On, sends one email, and the second call fails with PW_Error_Prv_Bad_Status_Change'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 'the guard checks 200 checks in one update with no query'
+      negative:
+        - 'the guard cannot be bypassed through PW_Trigger_Setting__c'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PRV-016
+    title: 'Expense claims: priced and checked by Portwood, and never rewritten by hand'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A32 follow-up of PRV-004 and PRV-012 (docs/security/m0-red-team.md RT-19, RT-22, RT-23, and RT-26). (1)
+      Add the before insert and before update trigger PW_ExpenseClaimGuard, through
+      PW_ProviderSlotsGuard (PRV-015): Status, Person, and Date change only through Portwood code, and a
+      claim made outside Portwood starts Submitted. Amount, the receipt, Approved By, and Payout are now
+      system-managed, and the portal has Read only on claims, so submitMyExpenseClaim saves through
+      PW_ProviderSlotsStipendsSystem with the guard on. (2) Mileage: the amount is always miles times
+      the rate of the Per Mile rule in effect on claimDate (the assignment's program's rule first, else
+      the newest active one); with none, refuse with PW_Error_Prv_No_Mileage_Rule; an amount sent with a
+      Mileage claim is ignored. claimDate runs from January 1 of last year to today, miles from 0.1 to
+      500, and other amounts from 0.01 to 1,000 with a receipt (PW_Error_Validation). (3) A receipt must
+      be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name; it is saved with the title Receipt
+      and the claim number, never the uploaded name. (4) PW_RateLimiter: at most 10 claims per person a
+      day and 30 per network address an hour, checked before anything is saved; past either,
+      PW_Error_Rate_Limited. (5) decideExpenseClaims: the yearly-limit total is, for the calendar year
+      of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a
+      payout, plus the claims approved in this call; only an approval can need a note, never a
+      rejection; Status is set with the guard on and Approved By through the System class."
+    score_slices:
+      - score/contracts/provider-slots.yaml#submitMyExpenseClaim
+      - score/contracts/provider-slots.yaml#decideExpenseClaims
+      - score/model/provider-slots.yaml#PW_Expense_Claim__c
+    implements: []
+    consumes: []
+    follows:
+      - PRV-004
+      - PRV-012
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSystem.cls
+      - force-app/core/providers/triggers/PW_ExpenseClaimGuard.trigger
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsServiceTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSystemTest.cls
+      - force-app/core/providers/classes/PW_ExpenseClaimGuardTest.cls
+      - tests/regression/api/prv/PRV-016.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsGuard.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-004
+      - PRV-012
+      - PRV-015
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - A portal login cannot approve or re-price its own claim
+        - Mileage is always priced by Portwood, and needs a rule in effect on its date
+        - A receipt must really be an image or a PDF, and claims are rate limited
+        - The yearly limit counts approved claims not yet paid
+        - Rejecting a claim never needs a note
+    test_plan:
+      unit:
+        - 'PW_ExpenseClaimGuard: a portal or coordinator change to Status, Person, or Date, or a hand-made claim saved as Approved, fails with PW_Error_Prv_Portwood_Only; decideExpenseClaims still approves'
+        - 'submitMyExpenseClaim: Mileage with miles 1 and amount 5000 saves miles times the rate; a claimDate before any Per Mile rule fails with PW_Error_Prv_No_Mileage_Rule; budget 4 SOQL, 4 DML'
+        - "submitMyExpenseClaim: a .jpg holding text fails with PW_Error_Validation; the saved file's title is Receipt and the claim number"
+        - 'decideExpenseClaims: with a 500.00 limit, two 400.00 claims approved in separate calls make the second need a note; budget 3 SOQL, 2 DML'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 'decideExpenseClaims with 200 claims across two calendar years stays within its budget'
+      negative:
+        - 'the 11th claim in a day from one person, and the 31st in an hour from one network address, fail with PW_Error_Rate_Limited and save nothing'
+      guest:
+        - 'submitMyExpenseClaim: the rate limit and the receipt check run before any record or file is saved'
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-016.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PRV-017
+    title: 'Payouts: one batch per period, approved before anything is sent, and never paid twice'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A32 follow-up of PRV-004, PRV-012, and PRV-016 (docs/security/m0-red-team.md RT-20, RT-24, RT-28, and
+      RT-29). Add the custom permission PW_Manage_Payouts and grant it to the coordinator and admin
+      personas in score/permissions/provider-slots.yaml (it replaces the Create, Edit, and Delete they
+      had on Payout Batches and Payouts, which are now Read only). (1) buildPayoutBatch checks
+      PW_Manage_Payouts first (FeatureManagement.checkPermission, no query), else
+      PW_Error_Not_Authorized, and saves through PW_ProviderSlotsStipendsSystem. Covered Period is the
+      range's first and last day and is unique: a second build of the same period, even at the same
+      moment, gets DUPLICATE_VALUE, answered as PW_Error_Prv_Period_Taken. It gathers, locked FOR
+      UPDATE, Approved claims dated up to the period's end with no Payout and attended Assignments up to
+      the period's end with no Stipend Paid In (PW_Assignment__c.PW_Payout__c), in place of the
+      batch-overlap check (coveredBefore), and links each claim and Assignment to its Payout. It never
+      publishes; the batch stays Draft. (2) Build approvePayoutBatch: PW_Manage_Payouts first; a Draft
+      batch only (else PW_Error_Prv_Bad_Status_Change); sets Approved, Approved By, and Approved On, and
+      saves one Outgoing Provider Request (Action Send) per Pending payout through
+      PW_ProviderRequestOutbox (PRV-013). Payouts with Over Yearly Limit are held unless
+      overLimit Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. (3)
+      recordPayoutResults: a Failed payout clears the payout link on its claims and Assignments, so the
+      next batch pays them; the batch is Completed once every payout has a result, and Failed only when
+      none was paid. (4) exportPayoutCsv writes no Request IDs into the CSV."
+    score_slices:
+      - score/contracts/provider-slots.yaml#buildPayoutBatch
+      - score/contracts/provider-slots.yaml#approvePayoutBatch
+      - score/contracts/provider-slots.yaml#recordPayoutResults
+      - score/contracts/provider-slots.yaml#exportPayoutCsv
+      - score/model/provider-slots.yaml#PW_Payout_Batch__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+    implements:
+      - ProviderSlots.approvePayoutBatch
+    consumes: []
+    follows:
+      - PRV-002
+      - PRV-004
+      - PRV-012
+      - PRV-016
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSystem.cls
+      - force-app/core/providers/customPermissions/PW_Manage_Payouts.customPermission-meta.xml
+      - score/permissions/provider-slots.yaml
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsServiceTest.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSystemTest.cls
+      - force-app/core/providers/classes/PW_RecordPayoutActionTest.cls
+      - tests/regression/api/prv/PRV-017.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderRequestOutbox.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-002
+      - PRV-004
+      - PRV-012
+      - PRV-013
+      - PRV-016
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - A payout batch is built once per period and nothing is sent until it is approved
+        - Approving a batch sends its payouts and holds the ones over the yearly limit
+        - Nothing is paid twice, and a failed payout is paid in the next batch
+        - Staff cannot change or delete a payout or a batch
+        - The payout CSV holds no request IDs
+    test_plan:
+      unit:
+        - 'buildPayoutBatch: a second build of the same period fails with PW_Error_Prv_Period_Taken; a caller without PW_Manage_Payouts gets PW_Error_Not_Authorized; no Outgoing Provider Request is saved; budget 6 SOQL, 4 DML'
+        - 'approvePayoutBatch: Pending payouts get one Outgoing Provider Request each; an Over Yearly Limit payout is held unless overLimit is Send with a note; a batch that is not Draft fails with PW_Error_Prv_Bad_Status_Change; budget 3 SOQL, 2 DML'
+        - 'recordPayoutResults: one Failed and one Paid payout leave the batch Completed, and the failed payouts claims and Assignments are picked up by the next periods batch; budget 3 SOQL, 5 DML'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 'buildPayoutBatch over 200 claims and 200 Assignments, and approvePayoutBatch over 200 payouts, stay within their budgets'
+      negative:
+        - 'an Assignment with Stipend Paid In, and a claim with a Payout, are never gathered again, even after their batch is Failed'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-017.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PRV-018
+    title: Approve a payout batch before it is paid
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - stipends
+    goal: "A32 (docs/security/m0-red-team.md RT-24): building a payout batch no longer sends anything. Add
+      Approve batch to the Stipends screen that PRV-007 built: a Draft batch shows its payouts, the ones over
+      the Yearly Stipend Limit marked in words and with an icon and held by default; Send the held ones too
+      needs a note; the blue Approve and send button asks once, in words, then calls
+      ProviderSlots.approvePayoutBatch and shows the batch as Approved. A follow-up of PRV-007: it changes that
+      card's stipends folder, screen, and labels after it merges."
+    score_slices:
+      - score/contracts/provider-slots.yaml#approvePayoutBatch
+      - score/contracts/provider-slots.yaml#buildPayoutBatch
+      - score/screens/stipends.yaml
+      - score/labels/stipends.yaml
+    implements: []
+    consumes:
+      - ProviderSlots.approvePayoutBatch
+      - ProviderSlots.buildPayoutBatch
+    follows:
+      - PRV-007
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/
+      - score/screens/stipends.yaml
+      - score/labels/stipends.yaml
+      - docs/how-to/approve-a-payout-batch.md
+      - docs/how-to/images/approve-a-payout-batch/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/ApprovePayoutBatch.test.tsx
+      - tests/regression/ui/prv/PRV-018.spec.ts
+      - tests/regression/api/prv/PRV-018.spec.ts
+      - tests/journeys/docs/approve-a-payout-batch.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-007
+      - PRV-017
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - A coordinator approves a payout batch and it is sent
+        - Payouts over the yearly limit stay held unless a note says why
+        - Approve batch works with the keyboard alone
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls ProviderSlots.approvePayoutBatch through the generated client and shows the batch as Approved
+        - an Over Yearly Limit payout is held by default and Send the held ones too needs a note
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - a Draft batch of 200 payouts stays usable when approving
+      negative:
+        - shows the PW_Error_Prv_Needs_Note message in plain words next to the note when it is blank
+        - shows the PW_Error_Prv_Bad_Status_Change message in plain words when the batch was already approved
+        - shows the PW_Error_Not_Authorized message in plain words for a user without PW_Manage_Payouts
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - the blue Approve and send button asks once, in words, before anything is sent
+      regression:
+        ui: tests/regression/ui/prv/PRV-018.spec.ts
+        api: tests/regression/api/prv/PRV-018.spec.ts
+    article:
+      slug: approve-a-payout-batch
+      title: Approve a payout batch
+      audience: coordinator
+      module: provider-slots
+      prerequisites:
+        - pay-stipends-and-expenses
+      next: index
+      steps:
+        - do: Open Providers, click Stipends, and open the Draft batch.
+          screen: The Draft batch with its payouts
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+        - do: Check the payouts marked over the yearly limit, and add a note if you send them too.
+          screen: A held payout with the note box
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+        - do: Click Approve and send.
+          screen: The batch shown as Approved
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: PRV-010
     title: 'Catch up the PRV cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -991,11 +1405,17 @@ cards:
       - PRV-011
       - PRV-012
       - PRV-013
+      - PRV-014
+      - PRV-015
+      - PRV-016
+      - PRV-017
+      - PRV-018
     files: []
     test_files: []
     read_only:
       - score/acceptance/prv.feature
     depends_on:
+      - PLT-012
       - PRV-001
       - PRV-002
       - PRV-003
@@ -1008,6 +1428,11 @@ cards:
       - PRV-011
       - PRV-012
       - PRV-013
+      - PRV-014
+      - PRV-015
+      - PRV-016
+      - PRV-017
+      - PRV-018
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios: []
@@ -1024,7 +1449,13 @@ cards:
         - 'PRV-009: tests written apart from the code (pwBackgroundCheckReview.test.js); regression scripts tests/regression/ui/prv/PRV-009.spec.ts and tests/regression/api/prv/PRV-009.spec.ts pass every scenario, with no fixme; the article review-a-background-check-result with a screenshot of every step'
         - 'PRV-011: tests written apart from the code (PW_RecordGiftActionTest.cls); regression scripts tests/regression/api/prv/PRV-011.spec.ts pass every scenario, with no fixme'
         - 'PRV-012: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls); regression scripts tests/regression/api/prv/PRV-012.spec.ts pass every scenario, with no fixme'
-        - 'PRV-013: tests written apart from the code (PW_ProviderSlotsCheckoutServiceTest.cls, PW_PublishCheckoutActionTest.cls, PW_CheckoutRequestJobTest.cls); regression scripts tests/regression/api/prv/PRV-013.spec.ts pass every scenario, with no fixme'
+        - 'PRV-013: tests written apart from the code (PW_ProviderSlotsRequestsServiceTest.cls, PW_ProviderRequestOutboxTest.cls, PW_ProviderRequestSignerTest.cls, PW_ProviderOutboxChangeHandlerTest.cls, PW_ProviderRequestJobTest.cls); regression scripts tests/regression/api/prv/PRV-013.spec.ts pass every scenario, with no fixme'
+        - 'PRV-014: tests written apart from the code (PW_ProviderSlotsSlotsServiceTest.cls, PW_ProviderSlotsPaymentsServiceTest.cls, PW_RecordPaymentActionTest.cls); regression scripts tests/regression/api/prv/PRV-014.spec.ts pass every scenario, with no fixme'
+        - 'PRV-015: tests written apart from the code (PW_ProviderSlotsChecksServiceTest.cls, PW_ProviderSlotsGuardTest.cls); regression scripts tests/regression/api/prv/PRV-015.spec.ts pass every scenario, with no fixme'
+        - 'PRV-016: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls, PW_ProviderSlotsStipendsSystemTest.cls, PW_ExpenseClaimGuardTest.cls); regression scripts tests/regression/api/prv/PRV-016.spec.ts pass every scenario, with no fixme'
+        - 'PRV-017: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls, PW_ProviderSlotsStipendsSystemTest.cls, PW_RecordPayoutActionTest.cls); regression scripts tests/regression/api/prv/PRV-017.spec.ts pass every scenario, with no fixme'
+        - 'PRV-018: tests written apart from the code (ApprovePayoutBatch.test.tsx); regression scripts tests/regression/ui/prv/PRV-018.spec.ts and tests/regression/api/prv/PRV-018.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/approve-a-payout-batch.md with a screenshot of every step'
+        - 'A32 red team (RT-19 to RT-29): re-run the PRV attacks in docs/security/m0-red-team.md against the merged PRV cards and record each as Fixed, verified'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1033,4 +1464,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 6800

@@ -774,7 +774,7 @@ cards:
       gives them to the next in line. Add PW_EventHoldJob, an hourly Schedulable that runs promoteEventWaitlists
       for events with an expired hold, registered in the job catalog. A paid result from the payment slot
       confirms the seat as for any paid booking. A follow-up of EVT-003 and EVT-010, in the online service
-      files. A25: cancelMyRegistration no longer promotes in its own transaction. It enqueues PW_EventWaitlistQueue for that event (check Limits.getQueueableJobs() first; with none left the hourly job fills the spot), which runs promoteEventWaitlists: a free ticket is booked, a paid one held. PW_EventHoldJob also finds events with a free spot and someone waiting, as the safety net. In a scratch org, check that the guest-token path enqueues it, and record the answer in the pull request. EVT-003's cancel scenario now checks Cara once the queued run finishes, so update its regression script (EVT-003.spec.ts, in your files) to wait for the run."
+      files. A25: cancelMyRegistration no longer promotes in its own transaction. It enqueues PW_EventWaitlistQueue for that event (check Limits.getQueueableJobs() first; with none left the hourly job fills the spot), which runs promoteEventWaitlists: a free ticket is booked, a paid one held. PW_EventHoldJob also finds events with a free spot and someone waiting, as the safety net. In a scratch org, check that the guest-token path enqueues it, and record the answer in the pull request. EVT-003's cancel scenario now checks Cara once the queued run finishes, so update its regression script (EVT-003.spec.ts, in your files) to wait for the run. A31: PW_EventHoldJob must be scheduled; the setup assistant schedules it with the other jobs (PW_JobCatalog)."
     score_slices:
       - score/contracts/event-registration.yaml#promoteEventWaitlists
       - score/model/events.yaml#PW_Registration__c
@@ -793,12 +793,14 @@ cards:
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
       - force-app/core/events/classes/PW_EventHoldJob.cls
       - force-app/core/events/classes/PW_EventWaitlistQueue.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineHolds.cls
     test_files:
       - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
       - force-app/core/events/classes/PW_EventHoldJobTest.cls
       - force-app/core/events/classes/PW_EventWaitlistQueueTest.cls
       - tests/regression/api/evt/EVT-011.spec.ts
       - tests/regression/api/evt/EVT-003.spec.ts
+      - force-app/core/events/classes/PW_EventRegistrationOnlineHoldsTest.cls
     read_only:
       - score/contracts/event-registration.yaml
       - force-app/core/contracts/classes/
@@ -870,6 +872,7 @@ cards:
     read_only:
       - score/acceptance/evt.feature
     depends_on:
+      - PLT-012
       - EVT-001
       - EVT-002
       - EVT-003

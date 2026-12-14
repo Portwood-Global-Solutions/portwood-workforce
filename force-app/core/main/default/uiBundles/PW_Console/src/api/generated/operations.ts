@@ -39,7 +39,7 @@ export type OperationMap = {
     input: { draft: T.ChapterDraft; };
     output: T.ChapterView;
   };
-  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. */
+  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013). */
   'Chapters.listChapters': {
     input: { range: T.DateRange; };
     output: T.ChapterView[];
@@ -149,7 +149,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
   };
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   'Hours.applyRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
@@ -159,12 +159,12 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   'Hours.closeOutShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
   };
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
   'Hours.logHours': {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
@@ -278,6 +278,11 @@ export type OperationMap = {
   'Incidents.getSatisfaction': {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
+  };
+  /** A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts that are off. Any Console user may call it; it answers only the switches, never other settings (Setup.getSettings stays admin-only). */
+  'Insights.getFeatureSwitches': {
+    input: Record<string, never>;
+    output: T.FeatureSwitchView[];
   };
   /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
   'Insights.getHomeTodos': {
@@ -404,6 +409,11 @@ export type OperationMap = {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
   };
+  /** A31: active Standard users (internal staff, never portal, guest, or integration users) whose name starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal user can already see. */
+  'People.findStaffUsers': {
+    input: { searchText: string; };
+    output: T.StaffPick[];
+  };
   /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
   'People.listPeople': {
     input: { query: T.PeopleQuery; };
@@ -444,12 +454,12 @@ export type OperationMap = {
     input: { input: T.SlotConfigInput; };
     output: T.SlotStatus;
   };
-  /** Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML. */
+  /** Send a test request through a slot and report whether a result came back. A32 (RT-29): admins only (the caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself; publishProviderRequests sends it. */
   'ProviderSlots.sendTestRequest': {
     input: { slot: T.ProviderSlot; };
     output: T.SlotStatus;
   };
-  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's own Authorization Form was signed for this check's package within the last 30 days; consent from another check or package, or older, sends the consent form again. The answer's published is false. */
   'ProviderSlots.requestBackgroundChecks': {
     input: { request: T.BackgroundCheckRequest; };
     output: T.ProviderRequestResult[];
@@ -459,7 +469,7 @@ export type OperationMap = {
     input: { statuses: T.BackgroundCheckStatus[]; };
     output: T.BackgroundCheckView[];
   };
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
   'ProviderSlots.reviewBackgroundCheck': {
     input: { review: T.CheckReview; };
     output: T.BackgroundCheckView;
@@ -469,17 +479,22 @@ export type OperationMap = {
     input: { statuses: T.ClaimStatus[]; };
     output: T.ExpenseClaimView[];
   };
-  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. */
+  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the total checked against the limit is, for the calendar year of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a payout, plus the claims approved in this call. Only an approval can need a note; a rejection never does. Status and Approved By are set only by Portwood code (PW_ExpenseClaimGuard refuses any other change). */
   'ProviderSlots.decideExpenseClaims': {
     input: { claimIds: T.RecordId[]; outcome: T.Decision; note?: string | null; };
     output: T.RecordResult[];
   };
-  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. */
+  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day; it is unique, so a second build of the same period, even at the same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the period's end with no payout and attended Assignments up to the period's end with no Stipend Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice; each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent until approvePayoutBatch. */
   'ProviderSlots.buildPayoutBatch': {
     input: { range: T.DateRange; };
     output: T.PayoutBatchView;
   };
-  /** A CSV of a payout batch for the org's accounts payable tool. */
+  /** Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change. */
+  'ProviderSlots.approvePayoutBatch': {
+    input: { batchId: T.RecordId; overLimit: T.OverLimitChoice; note?: string | null; };
+    output: T.PayoutBatchView;
+  };
+  /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
   'ProviderSlots.exportPayoutCsv': {
     input: { batchId: T.RecordId; };
     output: T.FileLink;
@@ -729,7 +744,7 @@ export type OperationMap = {
     input: { decision: T.SwapDecision; };
     output: T.RecordResult[];
   };
-  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   'Swaps.requestCoverage': {
     input: { request: T.CoverageRequestInput; };
     output: T.CoverageView;
@@ -819,7 +834,7 @@ export type OperationMap = {
     input: { query: T.WaiverRosterQuery; };
     output: T.WaiverRosterRow[];
   };
-  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction). */
   'Waiver.sendWaiverRequests': {
     input: { contactIds: T.RecordId[]; templateId: T.RecordId; };
     output: T.RecordResult[];

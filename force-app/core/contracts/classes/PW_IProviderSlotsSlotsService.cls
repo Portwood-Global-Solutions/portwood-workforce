@@ -31,10 +31,13 @@ public interface PW_IProviderSlotsSlotsService {
     PW_SlotStatusDto configureSlot(PW_SlotConfigInputDto input);
 
     /**
-     * Send a test request through a slot and report whether a result came back. A25: publishing the
-     * test PW_Provider_Request__e with EventBus.publish counts as 1 DML.
+     * Send a test request through a slot and report whether a result came back. A32 (RT-29): admins
+     * only (the caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets
+     * PW_Error_Not_Authorized. It saves one Outgoing Provider Request with Action Test (1 DML) and
+     * publishes nothing itself; publishProviderRequests sends it.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready.
+     * Callers: staff. Budget: 2 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready,
+     * PW_Error_Not_Authorized.
      * @param slot Slot. One of: Background Check, Payment, Donation, Stipend.
      * @return whether a slot is ready, and the reason in plain words when it isn't.
      */

@@ -119,9 +119,12 @@ global without sharing class PW_GuestSwapsResource {
     /**
      * The JSON body of Swaps.requestLedCoverage: a shift lead flags a gap on a shift they lead. A
      * shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the
-     * session itself failed.
+     * session itself failed. A31: claimLink and bookLink are the portal address
+     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
+     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
+     * which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: leadToken. Budget: 11 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 13 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
      */
     public class RequestLedCoverageCall implements PW_ContractSupport.Call {

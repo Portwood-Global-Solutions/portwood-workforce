@@ -298,6 +298,7 @@ cards:
     read_only:
       - score/acceptance/wtl.feature
     depends_on:
+      - PLT-012
       - WTL-001
       - WTL-002
       - WTL-003

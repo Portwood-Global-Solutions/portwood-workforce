@@ -97,7 +97,7 @@ Objects are named once, in the `objects:` map at the top of the file. If the dat
 | `List<T>` | `List<T>` | `T[]` |
 | `Map<String,T>` | `Map<String, T>` | `Record<string, T>` |
 
-- A field written as `name: Type` is required; `name: Type?` is optional. The long form is `name: { type: Type, optional: true, maxLength: 255, maxItems: 200, format: email, description: ... }`.
+- A field written as `name: Type` is required; `name: Type?` is optional. The long form is `name: { type: Type, optional: true, maxLength: 255, maxItems: 200, min: 0, max: 23, format: email, description: ... }`; `min` and `max` are for numbers. Quote a description that holds a comma (`description: "On or after earliestDate, at most 365 days out"`): inside `{ }` YAML ends a plain value at the first comma, and the loader refuses the stray key that the rest of the sentence would become (A30).
 - Every list input holds at most 200 items unless `maxItems` says otherwise, and every service method must stay inside its budget at that size.
 - Files travel as base64 strings with a file name (`fileName`, `fileBase64`); the service writes the ContentVersion.
 - Field names never contain Token, Signature, Hash, PIN, Secret, or Password (the validator's guard for Code Analyzer's sensitive-data rule). Use `inkImage`, `textDigest`, `unlockCode`. The inputs `session`, `sessionKey`, and `identity` are taken by the generated portal entry points.

@@ -9,9 +9,19 @@ summary: >-
   carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each
   slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
   only its status, dates, and the provider's reference, never a report or its summary. Background
-  checks belong to safety officers and admins; coordinators do not see them. Requests are published from
-  each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved
-  Contact. Results come in through the System classes: the Correlation ID must match an open request, only
+  checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set
+  creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c)
+  through its System class and never publishes; only publishProviderRequests publishes it, signed. A33: it
+  runs from the change-event trigger PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent
+  (Change Data Capture, about 16 seconds after the save), which runs as the Automated Process user, so no
+  person publishes and none needs Create on the event; the hourly PW_ProviderRequestJob only touches
+  requests still unsent after 15 minutes so their change event fires again, and never publishes itself.
+  Change Data Capture on the outbox uses one of the org's selected entities (5 by default). Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
+  Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks
+  the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record,
+  whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays
+  or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event.
+  Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only
   allowed status changes are taken, and every invocable result action needs the custom permission
   PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it).
 access: [Admin, Coordinator, SafetyOfficer, EventStaff]
@@ -20,7 +30,7 @@ parts:
   Slots: Slot setup, the test request, the Give link, and gifts.
   Checks: Request background checks, take results, and review them.
   Payments: Checkout requests and payment results for paid registrations.
-  Checkout: Send saved checkout requests to the payment app, as the Automated Process user (A22).
+  Requests: Send saved provider requests, signed, from the outbox change-event trigger as the Automated Process user (A22, A32, A33).
   Stipends: Expense claims, payout batches, and payout results.
 
 objects:
@@ -37,11 +47,14 @@ objects:
   Payout: PW_Payout__c
   ContentVersion: ContentVersion
   ProviderRequest: PW_Provider_Request__e
+  ProviderOutbox: PW_Provider_Outbox__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
   Message: PW_Message__c
   Settings: PW_Settings__mdt
 
 enums:
   ProviderSlot: [Background Check, Payment, Donation, Stipend]
+  OverLimitChoice: [Hold, Send]
   AdapterKind: [Manual, Flow, Apex, Event Only, Demo]
   BackgroundCheckStatus: [Consent Needed, Requested, In Progress, Clear, Needs Review, Not Eligible, Cancelled, Expired]
   CheckReviewOutcome: [Clear, Pre-Adverse Notice, Adverse Action]
@@ -84,8 +97,7 @@ types:
           type: String,
           optional: true,
           maxLength: 80,
-          description: The Flow API name or Apex class name,
-          saved as Handler Class
+          description: 'The Flow API name or Apex class name, saved as Handler Class'
         }
       giveUrl:
         {
@@ -93,8 +105,7 @@ types:
           optional: true,
           maxLength: 255,
           format: url,
-          description: For the Donation slot,
-          the org's donation page
+          description: "For the Donation slot, the org's donation page"
         }
   ProviderRequestResult:
     description: A published request and its Correlation ID, which the result must bring back.
@@ -146,7 +157,12 @@ types:
       requestKey: { type: String, maxLength: 64, description: The Correlation ID from the checkout request }
       registrationId: Id
       status: PaymentStatus
-      amount: Decimal
+      amount:
+        {
+          type: Decimal,
+          min: 0,
+          description: "What the payment app took (Paid) or gave back (Refunded). A Paid amount must equal the Payment's Amount; refunds may not add up to more than was paid (A32, RT-25)"
+        }
       providerReference: { type: String, maxLength: 255 }
   GiftInput:
     description: A gift from the donation slot (used only when neither NPSP nor Nonprofit Cloud is installed).
@@ -159,9 +175,16 @@ types:
     description: Mileage or an out-of-pocket cost with a receipt photo.
     fields:
       kind: ClaimKind
-      claimDate: Date
-      amount: Decimal?
-      miles: Decimal?
+      claimDate: { type: Date, description: 'From January 1 of last year to today (A32, RT-22)' }
+      amount:
+        {
+          type: Decimal,
+          optional: true,
+          min: 0.01,
+          max: 1000,
+          description: 'For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles (A32, RT-22)'
+        }
+      miles: { type: Decimal, optional: true, min: 0.1, max: 500, description: For Mileage }
       description: { type: String, maxLength: 255 }
       receipt: FileInput?
       assignmentId:
@@ -202,6 +225,10 @@ errors:
   PW_Error_Prv_Waiting_Period: The waiting period isn't over yet.
   PW_Error_Prv_Needs_Note: This puts them over the yearly stipend limit. Add a note to approve it.
   PW_Error_Prv_Bad_Status_Change: That status change isn't allowed for this record.
+  PW_Error_Prv_Portwood_Only: Only Portwood can change this. Use the Portwood screens instead.
+  PW_Error_Prv_No_Mileage_Rule: Mileage isn't set up for that date. Ask your coordinator.
+  PW_Error_Prv_Wrong_Amount: That amount doesn't match what Portwood asked for.
+  PW_Error_Prv_Period_Taken: Another payout batch already covers that period.
 
 operations:
   getSlotStatuses:
@@ -233,23 +260,29 @@ operations:
   sendTestRequest:
     part: Slots
     summary: >-
-      Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML.
+      Send a test request through a slot and report whether a result came back. A32 (RT-29): admins only (the
+      caller must hold PW_Manage_Setup, checked first, with no query); anyone else gets PW_Error_Not_Authorized.
+      It saves one Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself;
+      publishProviderRequests sends it.
     callers: [staff]
     exposure: [aura]
     inputs:
       slot: ProviderSlot
     output: SlotStatus
-    errors: [PW_Error_Prv_Slot_Not_Ready]
+    errors: [PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized]
     reads: [ProviderAdapter]
-    writes: []
-    publishes: [ProviderRequest]
+    writes: [ProviderOutbox]
     budget: { soql: 2, dml: 1, cpuMs: 1500 }
   requestBackgroundChecks:
     part: Checks
     summary: >-
       Start checks; volunteers without consent get the consent form first (template
       PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers
-      and admins; Screening calls it as the system for onboarding steps.
+      and admins; Screening calls it as the system for onboarding steps. A32 (RT-21, RT-27): it saves the check
+      and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes
+      nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's
+      own Authorization Form was signed for this check's package within the last 30 days; consent from
+      another check or package, or older, sends the consent form again. The answer's published is false.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
@@ -257,8 +290,7 @@ operations:
     output: List<ProviderRequestResult>
     errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized]
     reads: [Contact, BackgroundCheck, ProviderAdapter]
-    writes: [BackgroundCheck, Message]
-    publishes: [ProviderRequest]
+    writes: [BackgroundCheck, ProviderOutbox, Message]
     budget: { soql: 4, dml: 3, cpuMs: 2000 }
   recordBackgroundCheckResults:
     part: Checks
@@ -303,13 +335,23 @@ operations:
     summary: >-
       The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the
       person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to
-      Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action).
+      Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32:
+      Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a
+      second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never
+      restarts the wait or emails again.
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
       review: CheckReview
     output: BackgroundCheckView
-    errors: [PW_Error_Not_Found, PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized]
+    errors:
+      [
+        PW_Error_Not_Found,
+        PW_Error_Prv_Waiting_Period,
+        PW_Error_Validation,
+        PW_Error_Not_Authorized,
+        PW_Error_Prv_Bad_Status_Change
+      ]
     reads: [BackgroundCheck, Settings]
     writes: [BackgroundCheck, Message]
     budget: { soql: 2, dml: 2, cpuMs: 800 }
@@ -317,12 +359,15 @@ operations:
     part: Payments
     summary: >-
       Save a checkout request for paid registrations: one Payment per Registration, Status Pending, with a
-      new Correlation ID as Request ID and Request Sent On blank. A22: it does not publish. A site guest
-      cannot publish PW_Provider_Request__e, even from system-mode Apex, so the packaged flow
-      PW_Payment_Request_Publish sends each saved request from a scheduled path that runs as the Automated
-      Process user (publishCheckoutRequests), and the hourly PW_CheckoutRequestJob sends any the flow
-      missed. Every caller takes the same path, so staff and guest checkouts behave the same. The answer's
-      published is false; requestKey is the Correlation ID the result must bring back.
+      new Correlation ID as Request ID and Request Sent On blank, and one Outgoing Provider Request (Action
+      Checkout), both through PW_ProviderSlotsPaymentsSystem. A22, A32 (RT-29): it never publishes. A site guest
+      cannot publish PW_Provider_Request__e, even from system-mode Apex, and no person may, so
+      publishProviderRequests sends each saved request from the outbox's change-event trigger, which runs as
+      the Automated Process user (A33), and the hourly PW_ProviderRequestJob has any it missed sent again. Every caller takes the same path, so staff and guest checkouts behave the same. The
+      amount is the Registration's Amount Due, never the caller's, and only a Registration with Payment Status
+      Pending and no open Payment gets a request. The caller (EventRegistration) passes only Registrations of
+      the resolved Contact (A14). The answer's published is false; requestKey is the Correlation ID the result
+      must bring back.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -330,35 +375,57 @@ operations:
     output: List<ProviderRequestResult>
     errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
     reads: [Registration, ProviderAdapter]
-    writes: [Payment]
-    publishes: [ProviderRequest]
+    writes: [Payment, ProviderOutbox]
     budget: { soql: 3, dml: 2, cpuMs: 1500 }
-  publishCheckoutRequests:
-    part: Checkout
+  publishProviderRequests:
+    part: Requests
     summary: >-
-      Publish PW_Provider_Request__e for saved checkout requests (A22): each given Payment with Status
-      Pending, a Request ID, and Request Sent On blank gets one event with Slot Payment, its Record ID, and
-      its Request ID as Correlation ID, and Request Sent On is set. A Payment already sent, or no longer
-      Pending, is skipped, so a second run never sends twice. Called by the invocable action
-      PW_PublishCheckoutAction from the scheduled path of the flow PW_Payment_Request_Publish, which runs as
-      the Automated Process user, and by the hourly PW_CheckoutRequestJob for requests older than 15 minutes
-      that are still unsent. Runs in PW_ProviderSlotsCheckoutSystem. Answers how many were sent.
+      Publish saved provider requests, signed (A22, A32, A33, RT-21): each given Outgoing Provider Request with
+      Sent On blank becomes one PW_Provider_Request__e with its slot, adapter name, action, Record ID,
+      Correlation ID, details, and Signature (PW_ProviderRequestSigner), and Sent On is set. The record it is
+      about is marked sent: a Payment gets Request Sent On, a Background Check Status Requested and Requested
+      On, a Payout Status Sent. A request already sent is skipped, so a second change event never sends twice.
+      Called only by PW_ProviderOutboxChangeHandler from the change-event trigger PW_ProviderOutboxChangeTrigger
+      on PW_Provider_Outbox__ChangeEvent (created and updated rows), which runs as the Automated Process user;
+      a scratch-org probe showed that user may publish the event with no permission set, while a flow's
+      scheduled path runs as the person who saved the row and cannot. Runs in PW_ProviderSlotsRequestsSystem.
+      Answers how many were sent.
     callers: [system]
-    exposure: [invocable]
-    invocable: PW_PublishCheckoutAction
+    exposure: [internal]
     inputs:
-      paymentIds: { type: List<Id>, maxItems: 200 }
+      requestIds: { type: List<Id>, maxItems: 200 }
     output: Integer
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
-    reads: [Payment, ProviderAdapter]
-    writes: [Payment]
+    errors: [PW_Error_Too_Many]
+    reads: [ProviderOutbox, Payment, BackgroundCheck, Payout]
+    writes: [ProviderOutbox, Payment, BackgroundCheck, Payout]
     publishes: [ProviderRequest]
-    budget: { soql: 2, dml: 2, cpuMs: 1500 }
+    budget: { soql: 5, dml: 4, cpuMs: 2000 }
+
+  retryProviderRequests:
+    part: Requests
+    summary: >-
+      A33: the hourly catch-up. Adds 1 to Send Attempts on Outgoing Provider Requests still unsent 15 minutes
+      after they were saved, so their change event fires again and the trigger sends them; it never
+      publishes, so the user who scheduled the job needs no Create on the event. A request at 5 attempts is
+      left alone and logged once in PW_ErrorLog for an admin. Answers how many it touched.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      olderThanMinutes: { type: Integer, min: 15, max: 1440 }
+    output: Integer
+    errors: []
+    reads: [ProviderOutbox]
+    writes: [ProviderOutbox]
+    budget: { soql: 1, dml: 2, cpuMs: 1000 }
+
   recordPaymentResults:
     part: Payments
     summary: >-
       Store payment results and confirm or release the registrations, through the invocable action
-      only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
+      only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed. A32 (RT-25): a negative amount, a
+      Paid amount that is not the Payment's Amount, or refunds that would add up to more than Amount Received
+      fail that row with PW_Error_Prv_Wrong_Amount and change nothing. Paid keeps the amount in Amount
+      Received and Refunded adds to Refunded Amount; Amount never changes.
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordPaymentAction
@@ -371,7 +438,8 @@ operations:
         PW_Error_Prv_Unknown_Request,
         PW_Error_Prv_Replayed_Result,
         PW_Error_Not_Authorized,
-        PW_Error_Prv_Bad_Status_Change
+        PW_Error_Prv_Bad_Status_Change,
+        PW_Error_Prv_Wrong_Amount
       ]
     reads: [Payment, Registration]
     writes: [Payment, Registration, Message]
@@ -405,16 +473,30 @@ operations:
     summary: >-
       The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the
       claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is
-      given, otherwise the newest active Per Mile rule.
+      given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on
+      claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is
+      always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an
+      amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and
+      is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per
+      person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited.
+      The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       claim: ExpenseClaimInput
     output: ExpenseClaimView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found]
-    reads: [StipendRule, Assignment]
-    writes: [ExpenseClaim, ContentVersion]
-    budget: { soql: 3, dml: 3, cpuMs: 1500, heapKb: 6000 }
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Validation,
+        PW_Error_Feature_Off,
+        PW_Error_Not_Found,
+        PW_Error_Rate_Limited,
+        PW_Error_Prv_No_Mileage_Rule
+      ]
+    reads: [StipendRule, Assignment, RateLimitBucket]
+    writes: [ExpenseClaim, ContentVersion, RateLimitBucket]
+    budget: { soql: 4, dml: 4, cpuMs: 1500, heapKb: 6000 }
   listExpenseClaims:
     part: Stipends
     summary: Claims waiting for approval.
@@ -433,7 +515,11 @@ operations:
     summary: >-
       Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person
       over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with
-      PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected.
+      PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the
+      total checked against the limit is, for the calendar year of each claim's Date, the person's Sent and
+      Paid payouts, plus every Approved claim not yet in a payout, plus the claims approved in this call. Only
+      an approval can need a note; a rejection never does. Status and Approved By are set only by Portwood
+      code (PW_ExpenseClaimGuard refuses any other change).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -444,26 +530,61 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Prv_Needs_Note]
     reads: [ExpenseClaim, Payout, Settings]
     writes: [ExpenseClaim, Message]
-    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+    budget: { soql: 3, dml: 2, cpuMs: 1000 }
   buildPayoutBatch:
     part: Stipends
     summary: >-
       Gather approved stipends and claims for a period into payouts, checking each person's year-to-date
       total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any
-      payout that goes over.
+      payout that goes over. A32 (RT-20, RT-24): only callers holding PW_Manage_Payouts (else
+      PW_Error_Not_Authorized), and everything is saved through PW_ProviderSlotsStipendsSystem. The batch's
+      Covered Period is the range's first and last day; it is unique, so a second build of the same period,
+      even at the same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE,
+      Approved claims dated up to the period's end with no payout and attended Assignments up to the period's
+      end with no Stipend Paid In, so anything left out of an earlier batch is picked up and nothing is paid
+      twice; each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent until
+      approvePayoutBatch.
     callers: [staff]
     exposure: [aura]
     inputs:
       range: DateRange
     output: PayoutBatchView
-    errors: [PW_Error_Validation, PW_Error_Prv_Slot_Not_Ready]
-    reads: [StipendRule, ExpenseClaim, Contact, Payout, Settings]
-    writes: [PayoutBatch, Payout, ExpenseClaim]
-    publishes: [ProviderRequest]
-    budget: { soql: 5, dml: 4, cpuMs: 6000 }
+    errors: [PW_Error_Validation, PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized, PW_Error_Prv_Period_Taken]
+    reads: [StipendRule, ExpenseClaim, Assignment, Contact, Payout, Settings]
+    writes: [PayoutBatch, Payout, ExpenseClaim, Assignment]
+    budget: { soql: 6, dml: 4, cpuMs: 6000 }
+  approvePayoutBatch:
+    part: Stipends
+    summary: >-
+      Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts (else
+      PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through
+      PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per Pending payout,
+      which publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay Pending
+      and are not sent) unless overLimit is Send, which needs a note (PW_Error_Prv_Needs_Note), kept as
+      Approval Note. A batch that is not Draft is refused with PW_Error_Prv_Bad_Status_Change.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+      overLimit: OverLimitChoice
+      note: { type: String, optional: true, maxLength: 255 }
+    output: PayoutBatchView
+    errors:
+      [
+        PW_Error_Not_Found,
+        PW_Error_Not_Authorized,
+        PW_Error_Prv_Bad_Status_Change,
+        PW_Error_Prv_Needs_Note,
+        PW_Error_Prv_Slot_Not_Ready
+      ]
+    reads: [PayoutBatch, Payout, ProviderAdapter]
+    writes: [PayoutBatch, ProviderOutbox]
+    budget: { soql: 3, dml: 2, cpuMs: 2000 }
   exportPayoutCsv:
     part: Stipends
-    summary: A CSV of a payout batch for the org's accounts payable tool.
+    summary: >-
+      A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation
+      IDs (Request IDs), only the person, amount, hours, and status of each payout.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -475,7 +596,11 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 3000 }
   recordPayoutResults:
     part: Stipends
-    summary: Store payout results from the org's payment tool, through the invocable action only. Paid sends PW_Payout_Paid.
+    summary: >-
+      Store payout results from the org's payment tool, through the invocable action only. Paid sends
+      PW_Payout_Paid. A32 (RT-20): a Failed payout frees its claims and Assignments (Portwood clears their
+      payout link) so the next batch pays them. The batch is Completed once every payout has a result, and
+      Failed only when none was paid.
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordPayoutAction
@@ -490,9 +615,26 @@ operations:
         PW_Error_Not_Authorized,
         PW_Error_Prv_Bad_Status_Change
       ]
-    reads: [Payout, PayoutBatch]
-    writes: [Payout, PayoutBatch, Message]
-    budget: { soql: 2, dml: 3, cpuMs: 1500 }
+    reads: [Payout, PayoutBatch, ExpenseClaim, Assignment]
+    writes: [Payout, PayoutBatch, ExpenseClaim, Assignment, Message]
+    budget: { soql: 3, dml: 5, cpuMs: 1500 }
 
 jobs:
-  PW_CheckoutRequestJob: { schedule: 'hourly', calls: publishCheckoutRequests, batchSize: 200 }
+  PW_ProviderRequestJob: { schedule: 'hourly', calls: retryProviderRequests, batchSize: 200 }
+
+# A32 (docs/security/m0-red-team.md RT-19, RT-27): required fields can't be locked with field
+# permissions, so these before-save triggers refuse a change that did not come through Portwood code.
+# They read nothing and can't be switched off with PW_Trigger_Setting__c.
+guards:
+  PW_BackgroundCheckGuard:
+    object: BackgroundCheck
+    error: PW_Error_Prv_Portwood_Only
+    summary: >-
+      Status and Person change only through Portwood code, and a check made outside Portwood code starts at
+      Consent Needed.
+  PW_ExpenseClaimGuard:
+    object: ExpenseClaim
+    error: PW_Error_Prv_Portwood_Only
+    summary: >-
+      Status, Person, and Date change only through Portwood code, and a claim made outside Portwood code
+      starts Submitted.

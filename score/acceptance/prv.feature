@@ -2,9 +2,11 @@
 # Contract: score/contracts/provider-slots.yaml. Cards: score/tasks/prv.yaml.
 # Tags and step conventions: score/acceptance/README.md.
 #
-# Portwood never calls an outside service. When a slot needs outside work it publishes a
-# Provider Request event (PW_Provider_Request__e); results come back only through the slot's
-# invocable action. There is no inbound endpoint and no shared secret. Every scenario
+# Portwood never calls an outside service. When a slot needs outside work it saves an Outgoing
+# Provider Request, which Portwood publishes, signed, as a Provider Request event
+# (PW_Provider_Request__e) from the outbox's change-event trigger as the Automated Process user (A32, A33);
+# results come back only through the
+# slot's invocable action. There is no inbound endpoint and no shared secret. Every scenario
 # here runs inside the org: the "Demo" adapter imitates a provider by answering the request event
 # with the slot's result action. Manual entry always works.
 
@@ -113,7 +115,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
     When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Background Check"
-    Then a "Provider Request" event (PW_Provider_Request__e) is published with:
+    Then an Outgoing Provider Request (PW_Provider_Outbox__c) is saved, and once publishProviderRequests runs a signed "Provider Request" event (PW_Provider_Request__e) is published with:
       | field                      | value            |
       | Slot (PW_Slot__c)          | Background Check |
       | Adapter Name (PW_Adapter_Name__c) | Demo      |
@@ -247,9 +249,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       { "request": { "contactIds": ["{Contact Ben Ortiz}", "{Contact Ava Reed}"], "packageName": "Standard County" } }
       """
     Then the call returns 2 ProviderRequestResults
-    And "Ben Ortiz" has a Background Check (PW_Background_Check__c) with Status "Requested", Check Package "Standard County", and Requested On now
-    And a "Provider Request" event (PW_Provider_Request__e) is published for "Ben Ortiz"'s Background Check with Slot "Background Check" and a Correlation ID equal to its requestKey
-    And "Ava Reed" has a Background Check with Status "Consent Needed" and no Provider Request event was published for it
+    And "Ben Ortiz" has a Background Check (PW_Background_Check__c) with Check Package "Standard County", which has Status "Requested" and Requested On set once its request is sent
+    And an Outgoing Provider Request is saved for "Ben Ortiz"'s Background Check with Slot "Background Check", Action "Order", and a Correlation ID equal to its requestKey, and publishProviderRequests sends it (A32)
+    And "Ava Reed" has a Background Check with Status "Consent Needed" and no Outgoing Provider Request was saved for it
     And a Message is logged for "Ava Reed" with a link to the consent form
 
   @card:PRV-002 @api @op:ProviderSlots.requestBackgroundChecks @negative
@@ -571,33 +573,46 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     Then 200 Payments are saved with Status "Pending", each with its own Request ID, and no event is published by this call
     And the call uses at most 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
-  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system
-  Scenario: A saved checkout request goes out from the flow as the Automated Process user
+  @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @security
+  Scenario: A saved provider request goes out from the change-event trigger as the Automated Process user, signed
     Given the Payments slot uses the "Demo" adapter
     And no session
-    When anyone books one paid ticket on the portal, which saves a Pending Payment "P-1" with a Request ID
-    And the scheduled path of the flow PW_Payment_Request_Publish runs
+    When anyone books one paid ticket on the portal, which saves a Pending Payment "P-1" with a Request ID and an Outgoing Provider Request for it
+    And the change event for that Outgoing Provider Request reaches PW_ProviderOutboxChangeTrigger
       """
-      PW_Payment__c (PW_Status__c, PW_Request_Id__c, PW_Request_Sent_On__c); PW_Provider_Request__e
+      PW_Provider_Outbox__c (PW_Correlation_Id__c, PW_Sent_On__c, PW_Attempts__c); PW_Payment__c (PW_Request_Sent_On__c); PW_Provider_Request__e (PW_Signature__c)
       """
     Then one PW_Provider_Request__e is published by the Automated Process user, with Slot "Payment", Record ID of "P-1", and its Request ID as Correlation ID
-    And "P-1" has Request Sent On set
+    And PW_ProviderRequestSigner.isValid is true for it, and false once any of its fields is changed
+    And the Outgoing Provider Request has Sent On set, and "P-1" has Request Sent On set
+    And the site guest has no Create on PW_Provider_Request__e
 
-  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system @negative
-  Scenario: The hourly job sends checkout requests the flow missed, once
-    Given a Pending Payment "P-2" with a Request ID, saved 20 minutes ago, with Request Sent On blank
-    And a Pending Payment "P-3" with Request Sent On set an hour ago, and a Paid Payment "P-4" never sent
-    When PW_CheckoutRequestJob runs twice
-    Then exactly one PW_Provider_Request__e is published, for "P-2"
-    And "P-2" has Request Sent On set, and "P-3" and "P-4" are unchanged
+  @card:PRV-013 @api @op:ProviderSlots.retryProviderRequests @system @negative
+  Scenario: The hourly job has provider requests the trigger missed sent again, once
+    Given an Outgoing Provider Request "Q-2" for a Pending Payment, saved 20 minutes ago, with Sent On blank and Send Attempts 0
+    And an Outgoing Provider Request "Q-3" with Sent On set an hour ago
+    And an Outgoing Provider Request "Q-4", unsent, with Send Attempts 5
+    When PW_ProviderRequestJob runs
+    Then "Q-2" has Send Attempts 1, and its change event has the trigger publish exactly one PW_Provider_Request__e for it
+    And the job itself publishes nothing
+    And "Q-3" is unchanged, and "Q-4" is unchanged and logged once in the error log
 
-  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system @bulk
-  Scenario: Send 200 saved checkout requests in one call
-    Given the Payments slot uses the "Demo" adapter
-    And 200 Pending Payments with a Request ID and Request Sent On blank
-    When the system calls ProviderSlots.publishCheckoutRequests with all 200 paymentIds
-    Then the answer is 200, and 200 Provider Request events are published
-    And the call uses at most 2 SOQL queries, 2 DML statements, and 1500 ms of CPU
+  @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @bulk
+  Scenario: Send 200 saved provider requests in one call
+    Given the Payments, Background Checks, and Stipends slots use the "Demo" adapter
+    And 200 unsent Outgoing Provider Requests for Pending Payments, Background Checks waiting to be ordered, and Pending Payouts of an approved batch
+    When the system calls ProviderSlots.publishProviderRequests with all 200 requestIds
+    Then the answer is 200, and 200 signed Provider Request events are published
+    And each Payment has Request Sent On, each Background Check has Status "Requested" and Requested On, and each Payout has Status "Sent"
+    And the call uses at most 5 SOQL queries, 4 DML statements, and 2000 ms of CPU
+
+  @card:PRV-013 @api @negative @security
+  Scenario: No person can create or read a Provider Request event
+    Given staff users with the "Portwood Admin", "Portwood Coordinator", "Portwood Safety Officer", and "Portwood Event Staff" permission set groups, and a portal login
+    When each of them posts to sobjects/PW_Provider_Request__e with Slot "Stipend", a made-up Record ID and Correlation ID, and details {"amount":5000}
+    Then each is refused for lack of access, and no event is published
+    And none of them can subscribe to or query PW_Provider_Request__e
+    And no Portwood permission set grants Create or Read on PW_Provider_Request__e
 
   @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults
   Scenario: Store payment results and confirm or release the registrations
@@ -871,7 +886,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And 200 Expense Claims with Status "Submitted"
     When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with all 200 claimIds and outcome "Approved"
     Then the call returns 200 RecordResults with success true
-    And the call uses at most 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+    And the call uses at most 3 SOQL queries, 2 DML statements, and 1000 ms of CPU
 
   @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch
   Scenario: Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds
@@ -999,7 +1014,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a Payout Batch with 200 Payouts with Status "Sent" and known requestKeys
     When the system calls ProviderSlots.recordPayoutResults with a Paid result for each
     Then the call returns 200 RecordResults with success true
-    And the call uses at most 2 SOQL queries, 3 DML statements, and 1500 ms of CPU
+    And the call uses at most 3 SOQL queries, 5 DML statements, and 1500 ms of CPU
 
   # ---------------------------------------------------------------------------
   # PRV-005: Connect a background check or payment provider (Console screen "provider-slots")
@@ -1017,7 +1032,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Adrian Admin" is signed in to the Console
     When "Adrian Admin" opens the Console at "#/provider-slots", opens the Background Checks slot, picks the "Demo" adapter, clicks the blue button on the review step, and clicks Send a test request
     Then the slot shows as ready, in words and with an icon, with the time of the last test
-    And a "Provider Request" event (PW_Provider_Request__e) with Slot "Background Check" and Action "Test" was published
+    And a signed "Provider Request" event (PW_Provider_Request__e) with Slot "Background Check" and Action "Test" was published from the outbox
     And ProviderSlots.getSlotStatuses shows the Background Checks slot on the Demo adapter
 
   @card:PRV-005 @api @ui @op:ProviderSlots.getSlotStatuses
@@ -1112,7 +1127,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Sam Safety" is signed in to the Console
     When "Sam Safety" opens the Console at "#/background-checks", starts Request checks, picks "Ben Ortiz" and "Cy Lane", picks the package "Standard County", and clicks the blue button on the review step
     Then the list shows both people with status "Requested"
-    And 2 Provider Request events with Slot "Background Check" were published
+    And 2 Outgoing Provider Requests with Slot "Background Check" were saved and sent
     And after the Demo adapter answers, the list shows both people with a result
 
   @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck @negative
@@ -1561,5 +1576,215 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Ava Reed" has 3 approved hours as a "Tutor" and one attended "Events" shift in the period, and one no-show
     When a coordinator builds the payout batch for the period
     Then Ava's Payout is 95.00 (3 hours at 15 and one shift at 50), and the no-show pays nothing
-    And the call stays within 5 SOQL queries and 4 DML statements
+    And the call stays within 6 SOQL queries and 4 DML statements
 
+  # ---------------------------------------------------------------------------
+  # A32 red team follow-ups (docs/security/m0-red-team.md RT-19 to RT-29)
+  # ---------------------------------------------------------------------------
+
+  @card:PRV-014 @api @op:ProviderSlots.sendTestRequest @negative @security
+  Scenario: Only admins send a test request, and it goes out through the outbox
+    Given the Background Checks slot uses the "Demo" adapter
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Erin Events" with the "Portwood Event Staff" permission set group
+    When "Erin Events" calls ProviderSlots.sendTestRequest with slot "Background Check"
+    Then the call is refused with "PW_Error_Not_Authorized"
+    And no Outgoing Provider Request is saved
+    When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Background Check"
+    Then one Outgoing Provider Request (PW_Provider_Outbox__c) is saved with Slot "Background Check", Adapter Name "Demo", and Action "Test"
+    And the call itself publishes no PW_Provider_Request__e
+
+  @card:PRV-014 @api @op:ProviderSlots.requestCheckout @system @security
+  Scenario: A checkout request is saved, never published, and priced from the registration
+    Given the Payments slot uses the "Demo" adapter
+    And "Ava Reed" has a Registration "R-1" with Amount Due 40.00 and Payment Status "Pending"
+    And "Ava Reed" has a Registration "R-2" with Payment Status "Pending" and an open Pending Payment
+    And "Ava Reed" has a Registration "R-3" with Payment Status "Paid"
+    When the system calls ProviderSlots.requestCheckout with "R-1", "R-2", and "R-3"
+    Then one Payment is saved, for "R-1", with Amount 40.00, and one Outgoing Provider Request with Action "Checkout" for it
+    And "R-2" and "R-3" get no new Payment and no request
+    And the call publishes no PW_Provider_Request__e
+
+  @card:PRV-014 @api @op:ProviderSlots.recordPaymentResults @system @negative @security
+  Scenario: A payment result must match the amount due
+    Given "Ava Reed" has a Payment "P-1" with Amount 40.00, Status "Pending", and request key "{request key 4}"
+    And a user who holds PW_Provider_Intake runs the Record Payment action
+    And these cases, each tried on its own:
+      | result                                                    |
+      | Paid with amount 0.01                                     |
+      | Paid with amount -5.00                                    |
+      | Paid with amount 400.00                                   |
+    When the action records the case's result for "{request key 4}"
+    Then that result fails with "PW_Error_Prv_Wrong_Amount"
+    And "P-1" keeps Amount 40.00 and Status "Pending", and the Registration is not confirmed
+    When the action records Paid with amount 40.00, then Refunded with amount 30.00, then Refunded with amount 20.00
+    Then "P-1" has Amount Received 40.00 and Refunded Amount 30.00, Amount stays 40.00, and the last result fails with "PW_Error_Prv_Wrong_Amount"
+
+  @card:PRV-015 @api @op:ProviderSlots.reviewBackgroundCheck @negative @security
+  Scenario: Only Portwood code changes a check's status, person, consent, or dates
+    Given a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And "Ben Ortiz" has a Background Check "BC-2" with Status "Requested"
+    When "Sam Safety" saves Status "Clear" on "BC-2" straight to the record
+    Then the save is refused with "PW_Error_Prv_Portwood_Only"
+    When "Sam Safety" saves "BC-2" straight to the record with Person "Ava Reed"
+    Then the save is refused with "PW_Error_Prv_Portwood_Only"
+    When "Sam Safety" creates a Background Check for "Ava Reed" straight to the record with Status "Clear"
+    Then the save is refused with "PW_Error_Prv_Portwood_Only"
+    And "Sam Safety" cannot edit Authorized On, Authorization Form, Check Package, Requested On, Completed On, or Expires On on any check
+    And "BC-2" still has Status "Requested", and "Ava Reed" has no Background Check
+
+  @card:PRV-015 @api @op:ProviderSlots.requestBackgroundChecks @security
+  Scenario: Consent counts only for its own check and package, for 30 days
+    Given the Background Checks slot uses the "Demo" adapter
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And "Ben Ortiz" signed the Authorization Form for a "Standard County" check 31 days ago
+    And "Cy Lane" signed the Authorization Form for a "Standard County" check 2 days ago
+    When "Sam Safety" calls ProviderSlots.requestBackgroundChecks for "Ben Ortiz" and "Cy Lane" with package "Driving Record"
+    Then both get a Background Check with Status "Consent Needed" and a Message with a link to the consent form
+    And no Outgoing Provider Request is saved
+    When "Cy Lane" signs the Authorization Form for that "Driving Record" check, and "Sam Safety" requests it again
+    Then one Outgoing Provider Request with Action "Order" is saved, for "Cy Lane"'s "Driving Record" check
+
+  @card:PRV-015 @api @op:ProviderSlots.reviewBackgroundCheck @negative
+  Scenario: A second pre-adverse notice is refused and starts no new wait
+    Given a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And "Ben Ortiz" has a Background Check "BC-3" with Status "Needs Review"
+    And "Sam Safety" sent a Pre-Adverse Notice for "BC-3" 3 days ago
+    When "Sam Safety" calls ProviderSlots.reviewBackgroundCheck for "BC-3" with outcome "Pre-Adverse Notice" and a note
+    Then the call is refused with "PW_Error_Prv_Bad_Status_Change"
+    And "BC-3" keeps its Pre-Adverse Notice Sent On from 3 days ago, and no new email is sent
+
+  @card:PRV-016 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
+  Scenario: A portal login cannot approve or re-price its own claim
+    Given Portwood Settings Stipends On is checked
+    And "Ava Reed" is a portal login (large org mode) with a Submitted Expense Claim "EXP-1" for 12.00
+    When "Ava Reed" updates "EXP-1" through the UI API with Status "Approved" and Amount 5000.00
+    Then the update is refused, and "EXP-1" keeps Status "Submitted" and Amount 12.00
+    When "Ava Reed" creates an Expense Claim through the UI API
+    Then the create is refused for lack of access
+    And a coordinator who saves Status "Approved" or a new Date on "EXP-1" straight to the record is refused with "PW_Error_Prv_Portwood_Only"
+
+  @card:PRV-016 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
+  Scenario: Mileage is always priced by Portwood, and needs a rule in effect on its date
+    Given Portwood Settings Stipends On is checked
+    And a Stipend Rule "Driver mileage" with Paid By "Per Mile", Rate 0.50, and Effective From the first day of last month
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim a Mileage claim for yesterday with miles 10 and amount 5000
+    Then the claim is saved with Amount 5.00
+    When "Ava Reed" posts a Mileage claim dated before the rule's Effective From
+    Then the answer is HTTP 400 with "PW_Error_Prv_No_Mileage_Rule", and nothing is saved
+    When "Ava Reed" posts a claim dated January 1 two years ago, or tomorrow, or with miles 501
+    Then each answer is HTTP 400 with "PW_Error_Validation", and nothing is saved
+
+  @card:PRV-016 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
+  Scenario: A receipt must really be an image or a PDF, and claims are rate limited
+    Given Portwood Settings Stipends On is checked
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts a Supplies claim for 20.00 with a receipt "receipt.jpg" whose bytes are plain text
+    Then the answer is HTTP 400 with "PW_Error_Validation", and no claim or file is saved
+    When "Ava Reed" posts a Supplies claim for 20.00 with a real JPEG named "../../evil<script>.jpg"
+    Then the claim is saved, and its file's title is "Receipt" and the claim number
+    When "Ava Reed" posts 10 more claims today
+    Then the 11th answer is HTTP 429 with "PW_Error_Rate_Limited", and nothing is saved for it
+
+  @card:PRV-016 @api @op:ProviderSlots.decideExpenseClaims @negative
+  Scenario: The yearly limit counts approved claims not yet paid
+    Given Portwood Settings Yearly Stipend Limit is 500.00
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And "Ava Reed" has two Submitted Expense Claims this year, "EXP-2" and "EXP-3", for 400.00 each
+    When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims to approve "EXP-2" with no note
+    Then "EXP-2" is Approved
+    When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims to approve "EXP-3" with no note
+    Then that row fails with "PW_Error_Prv_Needs_Note", because "EXP-2" counts toward this year though it is not paid yet
+    And an Approved claim dated last December counts toward last year's total, not this year's
+
+  @card:PRV-016 @api @op:ProviderSlots.decideExpenseClaims
+  Scenario: Rejecting a claim never needs a note
+    Given Portwood Settings Yearly Stipend Limit is 500.00
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And "Ava Reed" was paid 600.00 this year and has a Submitted Expense Claim "EXP-4" for 20.00
+    When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims to reject "EXP-4" with no note
+    Then "EXP-4" has Status "Rejected", and the row succeeds
+
+  @card:PRV-017 @api @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.approvePayoutBatch @security
+  Scenario: A payout batch is built once per period and nothing is sent until it is approved
+    Given the Stipends slot uses the "Demo" adapter
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And "Ava Reed" has 2 approved Expense Claims last month for 12.00 and 18.00
+    When "Casey Coordinator" calls ProviderSlots.buildPayoutBatch for last month
+    Then the batch has Status "Draft", Covered Period of last month's first and last day, and a Payout of 30.00 for "Ava Reed"
+    And no Outgoing Provider Request is saved, and no PW_Provider_Request__e is published
+    When "Casey Coordinator" calls ProviderSlots.buildPayoutBatch for last month again, twice at the same moment
+    Then each call is refused with "PW_Error_Prv_Period_Taken", and there is still one batch for last month
+    And a staff user with the "Portwood Event Staff" permission set group who calls ProviderSlots.buildPayoutBatch is refused with "PW_Error_Not_Authorized"
+
+  @card:PRV-017 @api @op:ProviderSlots.approvePayoutBatch
+  Scenario: Approving a batch sends its payouts and holds the ones over the yearly limit
+    Given the Stipends slot uses the "Demo" adapter
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Draft Payout Batch "PB-2" with a Pending Payout of 30.00 for "Ava Reed" and a Pending Payout of 900.00 for "Ben Ortiz" with Over Yearly Limit checked
+    When "Casey Coordinator" calls ProviderSlots.approvePayoutBatch for "PB-2" with overLimit "Hold"
+    Then "PB-2" has Status "Approved", Approved By "Casey Coordinator", and Approved On now
+    And one Outgoing Provider Request with Action "Send" is saved, for "Ava Reed"'s Payout, and "Ben Ortiz"'s Payout stays Pending and unsent
+    When "Casey Coordinator" calls ProviderSlots.approvePayoutBatch for "PB-2" again
+    Then the call is refused with "PW_Error_Prv_Bad_Status_Change"
+    And for a second Draft batch with an Over Yearly Limit payout, overLimit "Send" with no note is refused with "PW_Error_Prv_Needs_Note", and with a note sends every payout and keeps the note as Approval Note
+
+  @card:PRV-017 @api @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.recordPayoutResults @security
+  Scenario: Nothing is paid twice, and a failed payout is paid in the next batch
+    Given the Stipends slot uses the "Demo" adapter
+    And a Stipend Rule "Event day flat" Per Shift 50 for Program "Events"
+    And "Ava Reed" attended one "Events" shift last month and "Ben Ortiz" attended one "Events" shift last month
+    And last month's batch was built and approved, with a Payout for each, and each attended Assignment points at its Payout in Stipend Paid In
+    When the payment tool records Paid for "Ava Reed"'s Payout and Failed for "Ben Ortiz"'s Payout
+    Then last month's batch has Status "Completed", not "Failed"
+    And "Ben Ortiz"'s Assignment no longer has a Stipend Paid In
+    When "Casey Coordinator" builds this month's batch
+    Then it pays "Ben Ortiz" 50.00 for last month's shift, and pays "Ava Reed" nothing for it
+
+  @card:PRV-017 @api @negative @security
+  Scenario: Staff cannot change or delete a payout or a batch
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a Completed Payout Batch "PB-3" with a Paid Payout of 30.00 for "Ava Reed"
+    When "Casey Coordinator" or "Adrian Admin" edits the Payout's Amount, Person, or Status, or the batch's Status, straight to the record
+    Then each save is refused for lack of access
+    When either deletes the Payout or the batch
+    Then each delete is refused for lack of access
+    And neither can create a Payout or a Payout Batch by hand
+
+  @card:PRV-017 @api @op:ProviderSlots.exportPayoutCsv @security
+  Scenario: The payout CSV holds no request IDs
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And an approved Payout Batch "PB-4" with Payouts for "Ava Reed" and "Ben Ortiz", each with a Request ID
+    When "Casey Coordinator" calls ProviderSlots.exportPayoutCsv with the Id of "PB-4"
+    Then the CSV has a header row and 2 payout rows
+    And no Request ID or Correlation ID appears anywhere in the CSV
+
+  @card:PRV-018 @api @ui @op:ProviderSlots.approvePayoutBatch
+  Scenario: A coordinator approves a payout batch and it is sent
+    Given the Stipends slot uses the "Demo" adapter
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Draft Payout Batch "PB-5" with Pending Payouts for "Ava Reed" and "Ben Ortiz"
+    And "Casey Coordinator" is signed in to the Console
+    When "Casey Coordinator" opens the Console at "#/providers/stipends", opens "PB-5", and clicks the blue Approve and send button, and confirms
+    Then the batch shows as Approved, in words and with an icon
+    And ProviderSlots.approvePayoutBatch was called once, and 2 Outgoing Provider Requests with Action "Send" are saved
+
+  @card:PRV-018 @ui @op:ProviderSlots.approvePayoutBatch @negative
+  Scenario: Payouts over the yearly limit stay held unless a note says why
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Draft Payout Batch "PB-6" with a Payout for "Ben Ortiz" that has Over Yearly Limit checked
+    And "Casey Coordinator" is signed in to the Console
+    When "Casey Coordinator" opens "PB-6" on the Stipends screen
+    Then "Ben Ortiz"'s payout is marked over the yearly limit, in words and with an icon, and held
+    When "Casey Coordinator" checks Send the held ones too and leaves the note blank, then clicks Approve and send
+    Then the PW_Error_Prv_Needs_Note message shows in plain words next to the note, and nothing is sent
+
+  @card:PRV-018 @ui @op:ProviderSlots.approvePayoutBatch @a11y
+  Scenario: Approve batch works with the keyboard alone
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Draft Payout Batch "PB-7" with 200 Pending Payouts
+    And "Casey Coordinator" is signed in to the Console
+    When "Casey Coordinator" opens "PB-7" and approves it using only the keyboard
+    Then every control is reachable with visible focus, the list of 200 payouts stays usable, and axe finds no WCAG 2.1 AA violations
