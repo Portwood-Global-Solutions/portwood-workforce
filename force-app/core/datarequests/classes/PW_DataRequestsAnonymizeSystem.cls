@@ -109,7 +109,10 @@ public without sharing class PW_DataRequestsAnonymizeSystem {
         PW_AnonymizeResultDto result = new PW_AnonymizeResultDto();
         result.contactId = person.Id;
         result.anonymized = false;
-        result.hoursKept = person.PW_Lifetime_Hours__c == null ? 0 : person.PW_Lifetime_Hours__c;
+        result.hoursKept = person.PW_Lifetime_Hours__c;
+        if (result.hoursKept == null) {
+            result.hoursKept = 0;
+        }
         result.sessionsRevoked = 0;
         result.waiversKept = 0;
         resultOf.put(person.Id, result);

@@ -97,21 +97,29 @@ private class PW_DataRequestsAnonymizeSystemTest {
             Assert.isNull(now.PW_Emergency_Contact_Name__c, 'No emergency contact');
             Assert.isNull(now.PW_Emergency_Contact_Phone__c, 'No emergency phone');
             Assert.isTrue(now.PW_Lifetime_Hours__c == 40, 'Her Lifetime Hours stay');
-            Assert.areEqual(
-                0,
-                [SELECT COUNT() FROM PW_Application_Answer__c WHERE PW_Answer_Text__c != NULL WITH SYSTEM_MODE],
-                'No answer text'
-            );
-            Assert.areEqual(
-                0,
-                [
-                    SELECT COUNT()
-                    FROM PW_Message__c
-                    WHERE PW_Subject__c != NULL OR PW_Body__c != NULL OR PW_Email_Address__c != NULL
-                    WITH SYSTEM_MODE
-                ],
-                'No subject, body, or address on her messages'
-            );
+            // Long text cannot be filtered in a query, so each record is checked here.
+            List<PW_Application_Answer__c> answers = [
+                SELECT PW_Answer_Text__c
+                FROM PW_Application_Answer__c
+                WHERE PW_Application__r.PW_Contact__c = :ana.Id
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual(5, answers.size(), 'Her 5 answers are still there');
+            for (PW_Application_Answer__c answer : answers) {
+                Assert.isNull(answer.PW_Answer_Text__c, 'With no answer text');
+            }
+            List<PW_Message__c> messages = [
+                SELECT PW_Subject__c, PW_Body__c, PW_Email_Address__c
+                FROM PW_Message__c
+                WHERE PW_Contact__c = :ana.Id
+                WITH SYSTEM_MODE
+            ];
+            Assert.isTrue(messages.size() >= 3, 'Her 3 messages are still there');
+            for (PW_Message__c message : messages) {
+                Assert.isNull(message.PW_Subject__c, 'With no subject');
+                Assert.isNull(message.PW_Body__c, 'No body');
+                Assert.isNull(message.PW_Email_Address__c, 'And no address');
+            }
             Assert.areEqual(
                 2,
                 [SELECT COUNT() FROM PW_Portal_Session__c WHERE PW_Revoked__c = TRUE WITH SYSTEM_MODE],

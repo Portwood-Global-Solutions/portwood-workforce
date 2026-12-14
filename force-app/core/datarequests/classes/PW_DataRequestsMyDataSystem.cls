@@ -316,7 +316,7 @@ public without sharing class PW_DataRequestsMyDataSystem {
             Object value = populated.get(field);
             if (value instanceof SObject) {
                 values.put(field, row((SObject) value));
-            } else if (!(value instanceof Id) && !(value instanceof List<SObject>)) {
+            } else if (!(value instanceof Id) && !field.endsWith('__r')) {
                 values.put(field, value);
             }
         }

@@ -38,7 +38,7 @@ private class PW_DataRequestsRequestsSystemTest {
         }
     }
 
-    private static Outbox outbox() {
+    private static Outbox recordEmails() {
         Outbox box = new Outbox();
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', box);
         return box;
@@ -104,7 +104,7 @@ private class PW_DataRequestsRequestsSystemTest {
     @IsTest
     static void aSignedInVolunteerAsksForDeletionWithinBudget() {
         Contact ana = person('Ana Ruiz');
-        Outbox box = outbox();
+        Outbox box = recordEmails();
         PW_SubmitResultDto result;
         Integer usedQueries;
         Integer usedStatements;
@@ -142,7 +142,7 @@ private class PW_DataRequestsRequestsSystemTest {
     @IsTest
     static void aCorrectionSavesWhatToFixAndNeedsDetails() {
         Contact ana = person('Ana Ruiz');
-        Outbox box = outbox();
+        Outbox box = recordEmails();
         System.runAs(portalGuest()) {
             Test.startTest();
             Assert.areEqual(
@@ -172,7 +172,7 @@ private class PW_DataRequestsRequestsSystemTest {
             .put('PW_Request_Type__c', COPY)
             .put('PW_Status__c', 'Received')
             .insertOne();
-        Outbox box = outbox();
+        Outbox box = recordEmails();
         System.runAs(portalGuest()) {
             Test.startTest();
             Assert.areEqual(
@@ -198,7 +198,7 @@ private class PW_DataRequestsRequestsSystemTest {
             .put('PW_Request_Type__c', COPY)
             .put('PW_Status__c', 'Completed')
             .insertOne();
-        outbox();
+        recordEmails();
         System.runAs(portalGuest()) {
             Test.startTest();
             PW_SubmitResultDto result = service().requestMyDataAction(signedIn(ana.Id), ask(COPY, null));
@@ -213,7 +213,7 @@ private class PW_DataRequestsRequestsSystemTest {
     @IsTest
     static void aRequestThatFailsACheckIsRefused() {
         Contact ana = person('Ana Ruiz');
-        outbox();
+        recordEmails();
         System.runAs(portalGuest()) {
             Test.startTest();
             Assert.areEqual('PW_Error_Validation', refusalOf(signedIn(ana.Id), null), 'No request');
@@ -239,7 +239,7 @@ private class PW_DataRequestsRequestsSystemTest {
             null,
             new PW_Identity(ana.Id, PW_Identity.MODE_KIOSK, null)
         };
-        Outbox box = outbox();
+        Outbox box = recordEmails();
         System.runAs(portalGuest()) {
             Test.startTest();
             for (PW_Identity identity : refused) {
@@ -370,9 +370,9 @@ private class PW_DataRequestsRequestsSystemTest {
         Assert.isTrue(file.fileName.endsWith('.json'), 'A JSON file name');
         Assert.areEqual('application/json', file.mimeType, 'A JSON file');
         Map<String, Object> data = (Map<String, Object>) JSON.deserializeUntyped(file.content);
-        Map<String, Object> contact = (Map<String, Object>) data.get('contact');
-        Assert.areEqual('Ana', contact.get('FirstName'), 'Her Contact details');
-        Assert.areEqual('ana.ruiz@example.org', contact.get('Email'), 'With her email');
+        Map<String, Object> details = (Map<String, Object>) data.get('contact');
+        Assert.areEqual('Ana', details.get('FirstName'), 'Her Contact details');
+        Assert.areEqual('ana.ruiz@example.org', details.get('Email'), 'With her email');
         List<Object> applications = (List<Object>) data.get('applications');
         Assert.areEqual(1, applications.size(), 'Her Application');
         Assert.areEqual(

@@ -39,7 +39,7 @@ private class PW_DataRequestsRequestsServiceTest {
         }
     }
 
-    private static Outbox outbox() {
+    private static Outbox recordEmails() {
         Outbox box = new Outbox();
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', box);
         PW_DataRequestsDecisionEmails.portalOverride = PORTAL;
@@ -251,7 +251,7 @@ private class PW_DataRequestsRequestsServiceTest {
             PW_Portal_Session__c session = PW_TestDataFactoryPlatform.portalSession()
                 .withContact(pair[0].Id)
                 .insertOne();
-            Outbox box = outbox();
+            Outbox box = recordEmails();
             Test.startTest();
             List<PW_RecordResultDto> approved = service()
                 .decideDataRequests(decision(new List<Id>{ asks[0].Id }, 'Approved', null));
@@ -317,16 +317,16 @@ private class PW_DataRequestsRequestsServiceTest {
         User admin = staff('PW_Admin');
         System.runAs(admin) {
             List<Contact> pair = people(new List<String>{ 'Ana Ruiz', 'Ben Cole' });
-            PW_Data_Request__c copy = requests(new List<Contact>{ pair[0] }, COPY, RECEIVED)[0];
+            PW_Data_Request__c copyAsk = requests(new List<Contact>{ pair[0] }, COPY, RECEIVED)[0];
             PW_Data_Request__c fix = requests(new List<Contact>{ pair[1] }, CORRECT, 'In Progress')[0];
-            Outbox box = outbox();
+            Outbox box = recordEmails();
             Test.startTest();
             List<PW_RecordResultDto> results = service()
-                .decideDataRequests(decision(new List<Id>{ copy.Id, fix.Id }, 'Approved', null));
+                .decideDataRequests(decision(new List<Id>{ copyAsk.Id, fix.Id }, 'Approved', null));
             Test.stopTest();
             Assert.isTrue(results[0].success, 'The copy is approved');
             Assert.isTrue(results[1].success, 'The correction is approved');
-            for (Id requestId : new List<Id>{ copy.Id, fix.Id }) {
+            for (Id requestId : new List<Id>{ copyAsk.Id, fix.Id }) {
                 PW_Data_Request__c done = saved(requestId);
                 Assert.areEqual('Completed', done.PW_Status__c, 'Completed');
                 Assert.areEqual(Date.today(), done.PW_Completed_On__c, 'Today');
@@ -355,15 +355,15 @@ private class PW_DataRequestsRequestsServiceTest {
     @IsTest
     static void linkEmailsWaitForThePortalAddressButDecisionsAreSaved() {
         System.runAs(staff('PW_Admin')) {
-            PW_Data_Request__c copy = requests(people(new List<String>{ 'Ana Ruiz' }), COPY, RECEIVED)[0];
-            Outbox box = outbox();
+            PW_Data_Request__c copyAsk = requests(people(new List<String>{ 'Ana Ruiz' }), COPY, RECEIVED)[0];
+            Outbox box = recordEmails();
             PW_DataRequestsDecisionEmails.portalOverride = '';
             Test.startTest();
             List<PW_RecordResultDto> results = service()
-                .decideDataRequests(decision(new List<Id>{ copy.Id }, 'Approved', null));
+                .decideDataRequests(decision(new List<Id>{ copyAsk.Id }, 'Approved', null));
             Test.stopTest();
             Assert.isTrue(results[0].success, 'Approved');
-            Assert.areEqual('Completed', saved(copy.Id).PW_Status__c, 'Completed');
+            Assert.areEqual('Completed', saved(copyAsk.Id).PW_Status__c, 'Completed');
             Assert.isTrue(box.sent.isEmpty(), 'With no portal address the link cannot work, so nothing is sent');
         }
     }
@@ -382,7 +382,7 @@ private class PW_DataRequestsRequestsServiceTest {
                 .put('PW_Accepted_On__c', signedOn)
                 .put('PW_Text_Digest__c', 'd'.repeat(64))
                 .insertOne();
-            Outbox box = outbox();
+            Outbox box = recordEmails();
             Test.startTest();
             List<PW_RecordResultDto> results = service()
                 .decideDataRequests(decision(new List<Id>{ ask.Id }, 'Approved', null));
@@ -418,7 +418,7 @@ private class PW_DataRequestsRequestsServiceTest {
         }
         List<PW_RecordResultDto> results;
         System.runAs(coordinator) {
-            outbox();
+            recordEmails();
             Test.startTest();
             results = service()
                 .decideDataRequests(decision(new List<Id>{ fromPortal.Id, fromColleague.Id }, 'Approved', null));
@@ -447,7 +447,7 @@ private class PW_DataRequestsRequestsServiceTest {
             List<Contact> pair = people(new List<String>{ 'Ana Ruiz', 'Ben Cole' });
             PW_Data_Request__c done = requests(new List<Contact>{ pair[0] }, COPY, 'Completed')[0];
             PW_Data_Request__c open = requests(new List<Contact>{ pair[1] }, COPY, RECEIVED)[0];
-            outbox();
+            recordEmails();
             Test.startTest();
             List<PW_RecordResultDto> results = service()
                 .decideDataRequests(decision(new List<Id>{ done.Id, pair[0].Id, open.Id }, 'Approved', null));

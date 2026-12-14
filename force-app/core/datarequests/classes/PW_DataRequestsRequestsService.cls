@@ -22,7 +22,7 @@ public with sharing class PW_DataRequestsRequestsService implements PW_IDataRequ
     /** The kinds of data request. */
     public static final Set<String> KINDS = new Set<String>{ KIND_COPY, KIND_CORRECT, KIND_DELETE };
     /** Every data request status. */
-    public static final Set<String> STATUSES = new Set<String>{
+    public static final Set<String> ALL_STATUSES = new Set<String>{
         'Received',
         'Verifying',
         'In Progress',
@@ -108,9 +108,9 @@ public with sharing class PW_DataRequestsRequestsService implements PW_IDataRequ
         if (!Schema.SObjectType.PW_Data_Request__c.isAccessible()) {
             throw noAccess();
         }
-        Set<String> wanted = statuses == null || statuses.isEmpty() ? STATUSES : new Set<String>(statuses);
+        Set<String> wanted = statuses == null || statuses.isEmpty() ? ALL_STATUSES : new Set<String>(statuses);
         requireAtMost(statuses == null ? 0 : statuses.size());
-        if (!STATUSES.containsAll(wanted)) {
+        if (!ALL_STATUSES.containsAll(wanted)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown data request status');
         }
         List<PW_DataRequestViewDto> views = new List<PW_DataRequestViewDto>();
