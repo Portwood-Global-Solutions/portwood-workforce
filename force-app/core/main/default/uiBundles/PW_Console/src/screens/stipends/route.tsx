@@ -3,7 +3,8 @@ import type { ConsoleScreenRoute } from '@/console/navigation';
 import { PayoutBatchesScreen } from './PayoutBatchesScreen';
 import { PayoutBatchScreen } from './PayoutBatchScreen';
 import { PayoutWizardScreen } from './PayoutWizardScreen';
-import { APPROVE_HELP, PAYOUT_WIZARD_ID, STIPENDS_HELP } from './stipends';
+import { APPROVE_HELP } from './approveHelp';
+import { PAYOUT_WIZARD_ID, STIPENDS_HELP } from './stipends';
 import { StipendsScreen } from './StipendsScreen';
 
 function Claims() {

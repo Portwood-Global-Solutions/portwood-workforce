@@ -18,7 +18,6 @@ export const STIPENDS_ROUTE = '/stipends';
 export const PAYOUT_ROUTE = '/stipends/payout';
 export const BATCHES_ROUTE = '/stipends/batches';
 export const STIPENDS_HELP = 'pay-stipends-and-expenses';
-export const APPROVE_HELP = 'approve-a-payout-batch';
 export const PAYOUT_WIZARD_ID = 'prv-payout-wizard';
 /** Rows per page. */
 export const PAGE_SIZE = 25;

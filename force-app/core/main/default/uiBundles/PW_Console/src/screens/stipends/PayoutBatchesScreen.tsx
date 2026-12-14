@@ -15,13 +15,8 @@ import {
   type TableColumn,
   type TableState,
 } from '@/ui';
-import {
-  APPROVE_HELP,
-  BATCH_STATUS,
-  batchRoute,
-  money,
-  STIPENDS_ROUTE,
-} from './stipends';
+import { APPROVE_HELP } from './approveHelp';
+import { BATCH_STATUS, batchRoute, money, STIPENDS_ROUTE } from './stipends';
 import './stipends.css';
 
 type Show = 'draft' | 'all';
