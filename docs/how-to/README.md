@@ -88,6 +88,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Create an event](create-an-event.md) | coordinator | events | 7 |
 | [Fill a shift](fill-a-shift.md) | coordinator | assignment | 4 |
 | [Find your way around the Console](find-your-way-around-the-console.md) | coordinator | console | 3 |
+| [Import volunteers from a spreadsheet](import-volunteers-from-a-spreadsheet.md) | admin | import | 6 |
 | [Manage shifts on the Calendar](manage-shifts-on-the-calendar.md) | coordinator | scheduling | 5 |
 | [Make a shift schedule (practice run)](new-shift-schedule.md) | coordinator | console | 10 |
 | [Plan a recurring schedule](plan-a-recurring-schedule.md) | coordinator | scheduling | 4 |

@@ -443,7 +443,7 @@ importWizard.undo.confirm:
   en: 'Undo import'
   es: 'Deshacer importación'
   es_review: true
-  description: 'Blue button in the Undo box.'
+  description: 'Red button in the Undo box that removes what the import added.'
 
 importWizard.undo.working:
   en: 'Undoing'
@@ -456,3 +456,39 @@ importWizard.undo.done:
   es: 'Deshecho: {created} quitadas, {updated} devueltas.'
   es_review: true
   description: 'Toast after an import is undone.'
+
+importWizard.intro:
+  en: 'Bring people, shifts, or hours in from a CSV file. You try 10 rows first.'
+  es: 'Trae personas, turnos u horas desde un archivo CSV. Primero pruebas 10 filas.'
+  es_review: true
+  description: 'One-line intro under the import page title.'
+
+importWizard.how.title:
+  en: 'How an import works'
+  es: 'Cómo funciona una importación'
+  es_review: true
+  description: 'Heading of the short steps under the import intro.'
+
+importWizard.how.file:
+  en: 'Pick what the rows are and your CSV file.'
+  es: 'Elige qué son las filas y tu archivo CSV.'
+  es_review: true
+  description: 'Step 1 of How an import works.'
+
+importWizard.how.match:
+  en: 'Match each column to a field.'
+  es: 'Une cada columna con un campo.'
+  es_review: true
+  description: 'Step 2 of How an import works.'
+
+importWizard.how.try:
+  en: 'We try 10 rows. If they look right, import the rest.'
+  es: 'Probamos 10 filas. Si se ven bien, importa el resto.'
+  es_review: true
+  description: 'Step 3 of How an import works.'
+
+importWizard.how.undo:
+  en: 'Made a mistake? You can undo the import for a while after.'
+  es: '¿Te equivocaste? Puedes deshacer la importación por un tiempo.'
+  es_review: true
+  description: 'Step 4 of How an import works.'

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ConsoleClient } from '@/api/generated';
 import { useI18n } from '@/i18n';
-import { Button, Dialog, Icon, Notice, Page, useToast } from '@/ui';
+import { Button, Dialog, HowItWorks, Icon, Notice, Page, useToast } from '@/ui';
 import {
   useWizardAdapters,
   Wizard,
@@ -81,7 +81,22 @@ export function ImportWizardScreen({ client }: { client: ConsoleClient }) {
   };
 
   return (
-    <Page title={t('importWizard.menu.title')} width="measure">
+    <Page
+      title={t('importWizard.menu.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="upload"
+      intro={t('importWizard.intro')}
+      width="measure"
+    >
+      <HowItWorks
+        title={t('importWizard.how.title')}
+        steps={[
+          t('importWizard.how.file'),
+          t('importWizard.how.match'),
+          t('importWizard.how.try'),
+          t('importWizard.how.undo'),
+        ]}
+      />
       {draft === undefined ? (
         <p role="status" className="pw-muted">
           <Icon name="loading" size="sm" />
@@ -102,7 +117,7 @@ export function ImportWizardScreen({ client }: { client: ConsoleClient }) {
         description={t('importWizard.undo.body')}
         actions={
           <Button
-            variant="go"
+            variant="stop"
             icon="retry"
             label={t('importWizard.undo.confirm')}
             busy={undoing}

@@ -361,11 +361,12 @@ describe('Import wizard (MIG-003)', () => {
     const dialog = await screen.findByRole('dialog', {
       name: en['importWizard.undo.title'],
     });
-    await user.click(
-      within(dialog).getByRole('button', {
-        name: en['importWizard.undo.confirm'],
-      })
-    );
+    const confirm = within(dialog).getByRole('button', {
+      name: en['importWizard.undo.confirm'],
+    });
+    // Undo removes records, so its confirm is the red danger button.
+    expect(confirm).toHaveAttribute('data-pw-action', 'stop');
+    await user.click(confirm);
     await waitFor(() =>
       expect(calls(transport, 'Import.undoImport')).toHaveLength(1)
     );
