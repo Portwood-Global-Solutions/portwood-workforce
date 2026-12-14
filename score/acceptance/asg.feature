@@ -326,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security
