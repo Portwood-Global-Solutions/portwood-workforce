@@ -11,10 +11,13 @@ private class PW_IntakeFormStampTest {
     private static final String FAKE_MAC = '0'.repeat(64);
 
     // Call it inside System.runAs as the site guest.
-    private static Integer applicationsAfter(PW_ApplicationSubmissionDto sent) {
+    private static void send(PW_ApplicationSubmissionDto sent) {
         PW_SubmitResultDto answer = new PW_IntakeApplicationsService().submitApplication(sent);
         Assert.isTrue(answer.accepted, 'The usual thank-you');
-        return [SELECT COUNT() FROM PW_Application__c WHERE PW_Intake_Form__c != NULL];
+    }
+
+    private static Integer savedFor(String email) {
+        return [SELECT COUNT() FROM PW_Application__c WHERE PW_Contact__r.Email = :email];
     }
 
     private static PW_ApplicationSubmissionDto stamped(Id formId, String email, Datetime issued) {
@@ -27,8 +30,6 @@ private class PW_IntakeFormStampTest {
     static void aStampFromGetPublicFormTimesTheFormAndStartedAtIsIgnored() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
         PW_IntakeFormViewDto view;
-        Integer afterFresh;
-        Integer afterOld;
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
             view = new PW_IntakeFormsService().getPublicForm(PW_IntakeApplicationsTestData.SLUG);
             PW_ApplicationSubmissionDto sentNow = PW_IntakeApplicationsTestData.submission(
@@ -37,12 +38,16 @@ private class PW_IntakeFormStampTest {
             );
             sentNow.formStamp = view.formStamp;
             sentNow.startedAt = Datetime.now().addMinutes(-2);
-            afterFresh = applicationsAfter(sentNow);
-            afterOld = applicationsAfter(stamped(form.Id, 'ben@example.org', Datetime.now().addSeconds(-6)));
+            send(sentNow);
+            send(stamped(form.Id, 'ben@example.org', Datetime.now().addSeconds(-6)));
         }
         Assert.isTrue(view.formStamp.startsWith(String.valueOf(form.Id) + '.'), 'The form and the time');
-        Assert.areEqual(0, afterFresh, 'One second after the stamp is automated, whatever startedAt says');
-        Assert.areEqual(1, afterOld, 'Six seconds after the stamp is saved');
+        Assert.areEqual(
+            0,
+            savedFor('ava@example.org'),
+            'Sent at once after the stamp: automated, whatever startedAt says'
+        );
+        Assert.areEqual(1, savedFor('ben@example.org'), 'Six seconds after the stamp is saved');
     }
 
     @IsTest
@@ -75,7 +80,6 @@ private class PW_IntakeFormStampTest {
             FAKE_MAC,
             null
         };
-        List<Integer> counts = new List<Integer>();
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
             for (Integer i = 0; i < stamps.size(); i++) {
                 PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission(
@@ -83,10 +87,14 @@ private class PW_IntakeFormStampTest {
                     'ava' + i + '@example.org'
                 );
                 sent.formStamp = stamps[i];
-                counts.add(applicationsAfter(sent));
+                send(sent);
             }
         }
-        Assert.areEqual(new List<Integer>{ 0, 0, 0, 0, 0, 0, 0, 0 }, counts, 'Nothing saved for any of them');
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM PW_Application__c WHERE PW_Intake_Form__c != NULL],
+            'Nothing saved for any of them'
+        );
         Assert.areEqual(0, [SELECT COUNT() FROM Contact], 'No Contact either');
         Assert.isNotNull(PW_IntakeFormStamp.issuedAt(good, form.Id), 'The untouched stamp still passes');
     }
