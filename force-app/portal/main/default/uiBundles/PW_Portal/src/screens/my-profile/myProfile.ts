@@ -1,7 +1,7 @@
 // My profile (IDN-005): the rules behind the page, apart from React so they
 // are easy to test.
 import { PwApiError, type OutputOf, type InputOf } from '@/api/generated';
-import { keyByCustomLabel } from '@/i18n/generated/catalog';
+import { labeledErrorKey } from '@/wizard';
 import type { MessageKey } from '@/i18n';
 
 export type MyProfile = OutputOf<'PortalIdentity.getMyProfile'>;
@@ -10,7 +10,7 @@ export type DeviceSession = OutputOf<'PortalIdentity.listMySessions'>[number];
 export type Referral = InputOf<'PortalIdentity.referFriend'>['referral'];
 
 export const MY_PROFILE_PATH = 'profile';
-export const DEVICES_PAGE_SIZE = 10;
+export const DEVICES_PAGE_SIZE = 25;
 export const EMAIL_TAKEN = 'PW_Error_Idn_Email_Taken';
 /** saveMyProfile's messageKey when the save started an email change. */
 export const EMAIL_CHECK_CURRENT = 'myProfile.email.checkCurrent';
@@ -127,7 +127,14 @@ export function labelKeyOf(error: unknown): string | undefined {
   return error instanceof PwApiError ? error.labelKey : undefined;
 }
 
-/** The catalog key for a failed call, so it shows in plain words. */
-export function messageKeyFor(error: unknown): MessageKey {
-  return keyByCustomLabel[labelKeyOf(error) ?? ''] ?? 'common.error.generic';
+/**
+ * The catalog key for a failed call, so it shows in plain words: the
+ * service's own label, or the part's own "we couldn't" words when the page
+ * cannot name the problem.
+ */
+export function messageKeyFor(
+  error: unknown,
+  fallback: MessageKey
+): MessageKey {
+  return labeledErrorKey(error) ?? fallback;
 }

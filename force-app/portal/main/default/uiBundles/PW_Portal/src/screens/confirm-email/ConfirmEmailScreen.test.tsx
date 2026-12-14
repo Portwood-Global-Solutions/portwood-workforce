@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { en } from '@/i18n/generated/catalog';
@@ -55,6 +55,59 @@ const confirmCalls = (transport: {
 afterEach(() => clearConfirmation());
 
 describe('Confirm email (IDN-008)', () => {
+  it('opens like every page: eyebrow, title, one-line intro, and the three steps of a new email', async () => {
+    openLink(() => ({ messageKey: 'myProfile.email.checkNew' }));
+    expect(screen.getByText(en['confirmEmail.eyebrow'])).toBeInTheDocument();
+    expect(screen.getByText(en['confirmEmail.intro'])).toBeInTheDocument();
+    const how = screen.getByRole('region', {
+      name: en['confirmEmail.howItWorks.title'],
+    });
+    expect(
+      within(how)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual([
+      en['confirmEmail.howItWorks.step1'],
+      en['confirmEmail.howItWorks.step2'],
+      en['confirmEmail.howItWorks.step3'],
+    ]);
+    await screen.findByText(en['myProfile.email.checkNew']);
+  });
+
+  it.each([
+    [
+      'checkNew',
+      () => ({ messageKey: 'myProfile.email.checkNew' }),
+      undefined,
+      0,
+    ],
+    [
+      'changed',
+      () => ({ messageKey: 'myProfile.email.changed' }),
+      undefined,
+      1,
+    ],
+    [
+      'failed',
+      () => ({ messageKey: '' }),
+      { 'PortalIdentity.confirmEmailChange': 'PW_Error_Idn_Link_Expired' },
+      0,
+    ],
+  ] as const)(
+    'shows at most one blue button when the link is %s',
+    async (_, answer, failures, blue) => {
+      const { container } = openLink(answer, { failures });
+      await screen.findByText(
+        failures
+          ? en['confirmEmail.failed']
+          : en[answer().messageKey as keyof typeof en]
+      );
+      expect(
+        container.querySelectorAll('main [data-pw-action="go"]')
+      ).toHaveLength(blue);
+    }
+  );
+
   it('sends the key in the body once and asks to check the new email after the current one said yes', async () => {
     const { transport, container } = openLink(() => ({
       messageKey: 'myProfile.email.checkNew',

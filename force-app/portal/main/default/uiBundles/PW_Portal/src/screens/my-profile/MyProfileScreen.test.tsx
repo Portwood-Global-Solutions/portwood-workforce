@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createFetchTransport, OPERATIONS } from '@/api/generated';
+import { createFetchTransport, OPERATIONS, PwApiError } from '@/api/generated';
 import { sample, type MockTransportOptions } from '@/api/mocks';
 import { en } from '@/i18n/generated/catalog';
 import { PortalProviders } from '../../App';
@@ -428,13 +428,137 @@ describe('My profile (IDN-005)', () => {
       screen.getByText(
         en['myProfile.devices.page']
           .replace('{page}', '2')
-          .replace('{pages}', '20')
+          .replace(
+            '{pages}',
+            String(Math.ceil(many.length / DEVICES_PAGE_SIZE))
+          )
       )
     ).toBeInTheDocument();
     expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
       sorted[DEVICES_PAGE_SIZE]!.deviceLabel
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('opens like every page, with one blue button and the device count in the heading', async () => {
+    const { container } = setup();
+    await loaded();
+    expect(screen.getByText(en['myProfile.eyebrow'])).toBeInTheDocument();
+    expect(screen.getByText(en['myProfile.intro'])).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: en['myProfile.devices.titleCount'].replace('{count}', '2'),
+      })
+    ).toBeInTheDocument();
+    expect(
+      container.querySelectorAll('main [data-pw-action="go"]')
+    ).toHaveLength(1);
+  });
+
+  it('shows when a device was last used as a short date and time', async () => {
+    setup({
+      handlers: {
+        'PortalIdentity.listMySessions': () => [
+          LAPTOP,
+          { ...PHONE, lastUsedAt: null },
+        ],
+      },
+    });
+    const table = await screen.findByRole('table');
+    const laptopRow = (await within(table).findByText("Ana's laptop")).closest(
+      'tr'
+    )!;
+    expect(laptopRow).toHaveTextContent(
+      new Intl.DateTimeFormat('en', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(LAPTOP.lastUsedAt!))
+    );
+    const phoneRow = within(table).getByText("Ana's phone").closest('tr')!;
+    expect(phoneRow).toHaveTextContent(en['myProfile.devices.notUsed']);
+  });
+
+  it('says it could not get the profile, and Try again loads it', async () => {
+    let tries = 0;
+    const { user } = setup({
+      handlers: {
+        'PortalIdentity.getMyProfile': () => {
+          tries += 1;
+          if (tries === 1) throw new PwApiError('PW_Error_Unexpected', 'x');
+          return structuredClone(ANA);
+        },
+      },
+    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      en['myProfile.loadFailed']
+    );
+    await user.click(
+      screen.getByRole('button', { name: en['common.action.retry'] })
+    );
+    await loaded();
+    expect(tries).toBe(2);
+  });
+
+  it('says what to do when no devices come back, and Check again keeps what was typed', async () => {
+    let lists = 0;
+    const { user, transport } = setup({
+      handlers: {
+        'PortalIdentity.listMySessions': () => {
+          lists += 1;
+          return lists === 1 ? [] : [LAPTOP];
+        },
+      },
+    });
+    await loaded();
+    await user.clear(box('myProfile.field.phone'));
+    await user.type(box('myProfile.field.phone'), '555-0199');
+    expect(
+      await screen.findByText(en['myProfile.devices.empty'])
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: en['myProfile.devices.emptyAction'] })
+    );
+    expect(await screen.findByText("Ana's laptop")).toBeInTheDocument();
+    expect(box('myProfile.field.phone')).toHaveValue('555-0199');
+    expect(calls(transport, 'PortalIdentity.getMyProfile')).toHaveLength(1);
+  });
+
+  it.each([
+    ['PortalIdentity.saveMyProfile', 'myProfile.save', 'myProfile.saveFailed'],
+    [
+      'PortalIdentity.referFriend',
+      'myProfile.refer.send',
+      'myProfile.refer.failed',
+    ],
+  ] as const)(
+    'names the part that failed when %s fails for a reason the page cannot name',
+    async (operation, button, words) => {
+      const { user } = setup({
+        failures: { [operation]: 'PW_Error_Unknown_To_The_Page' },
+      });
+      await loaded();
+      if (operation === 'PortalIdentity.referFriend') {
+        await user.type(box('myProfile.refer.name'), 'Dev Shah');
+        await user.type(box('myProfile.refer.email'), 'dev.shah@example.org');
+      }
+      await user.click(screen.getByRole('button', { name: en[button] }));
+      expect(await screen.findByRole('alert')).toHaveTextContent(en[words]);
+    }
+  );
+
+  it('names the device sign-out when it fails for a reason the page cannot name', async () => {
+    const { user } = setup({
+      failures: {
+        'PortalIdentity.revokeMySession': 'PW_Error_Unknown_To_The_Page',
+      },
+    });
+    await user.click(
+      await screen.findByRole('button', { name: /Ana's phone/ })
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      en['myProfile.devices.signOutFailed']
+    );
   });
 
   it('trims answers and sends blank optional answers as null', () => {

@@ -48,11 +48,12 @@ const NO_REFERRAL: Referral = { friendName: '', friendEmail: '', note: '' };
  */
 export function MyProfileScreen() {
   const client = usePortalClient();
-  const { t, has, formatDate, formatTime } = useI18n();
+  const { t, has, formatDateTime } = useI18n();
 
   const [saved, setSaved] = useState<MyProfile>();
   const [profile, setProfile] = useState<MyProfile>();
   const [profileState, setProfileState] = useState<TableState>('loading');
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const [fieldErrors, setFieldErrors] = useState<
     Partial<Record<ProfileField, string>>
   >({});
@@ -61,9 +62,9 @@ export function MyProfileScreen() {
 
   const [devices, setDevices] = useState<DeviceSession[]>([]);
   const [deviceState, setDeviceState] = useState<TableState>('loading');
+  const [deviceAttempt, setDeviceAttempt] = useState(0);
   const [deviceMessage, setDeviceMessage] = useState<Message>();
   const [page, setPage] = useState(0);
-  const [attempt, setAttempt] = useState(0);
 
   const [referral, setReferral] = useState<Referral>(NO_REFERRAL);
   const [referralErrors, setReferralErrors] = useState<
@@ -90,7 +91,7 @@ export function MyProfileScreen() {
     return () => {
       active = false;
     };
-  }, [client, attempt]);
+  }, [client, profileAttempt]);
 
   useEffect(() => {
     let active = true;
@@ -106,12 +107,17 @@ export function MyProfileScreen() {
     return () => {
       active = false;
     };
-  }, [client, attempt]);
+  }, [client, deviceAttempt]);
 
-  const retry = () => {
+  // Each part reloads on its own, so checking the devices again never wipes
+  // what someone has typed in the form.
+  const retryProfile = () => {
     setProfileState('loading');
+    setProfileAttempt(n => n + 1);
+  };
+  const retryDevices = () => {
     setDeviceState('loading');
-    setAttempt(n => n + 1);
+    setDeviceAttempt(n => n + 1);
   };
 
   const required = t('myProfile.required');
@@ -139,7 +145,7 @@ export function MyProfileScreen() {
       setProfile(clean);
       setProfileMessage(savedMessage(answer));
     } catch (error) {
-      const text = t(messageKeyFor(error));
+      const text = t(messageKeyFor(error, 'myProfile.saveFailed'));
       if (labelKeyOf(error) === EMAIL_TAKEN) {
         setFieldErrors({ email: text });
       } else if (labelKeyOf(error) !== NOT_AUTHORIZED) {
@@ -183,7 +189,10 @@ export function MyProfileScreen() {
       });
     } catch (error) {
       if (labelKeyOf(error) !== NOT_AUTHORIZED) {
-        setDeviceMessage({ tone: 'danger', text: t(messageKeyFor(error)) });
+        setDeviceMessage({
+          tone: 'danger',
+          text: t(messageKeyFor(error, 'myProfile.devices.signOutFailed')),
+        });
       }
     }
   };
@@ -213,7 +222,10 @@ export function MyProfileScreen() {
       setReferral(NO_REFERRAL);
     } catch (error) {
       if (labelKeyOf(error) !== NOT_AUTHORIZED) {
-        setReferralMessage({ tone: 'danger', text: t(messageKeyFor(error)) });
+        setReferralMessage({
+          tone: 'danger',
+          text: t(messageKeyFor(error, 'myProfile.refer.failed')),
+        });
       }
     } finally {
       setSending(false);
@@ -223,12 +235,10 @@ export function MyProfileScreen() {
   const setField = (field: keyof MyProfile) => (value: string) =>
     setProfile(current => current && { ...current, [field]: value });
 
-  const lastUsed = (device: DeviceSession) => {
-    if (!device.lastUsedAt) return t('myProfile.devices.notUsed');
-    const at = new Date(device.lastUsedAt);
-    const time = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-    return `${formatDate(at)} ${formatTime(time)}`;
-  };
+  const lastUsed = (device: DeviceSession) =>
+    device.lastUsedAt
+      ? formatDateTime(device.lastUsedAt)
+      : t('myProfile.devices.notUsed');
 
   const pages = Math.max(1, Math.ceil(devices.length / DEVICES_PAGE_SIZE));
   const shown = devices.slice(
@@ -266,6 +276,8 @@ export function MyProfileScreen() {
 
   return (
     <Page
+      icon="people"
+      eyebrow={t('myProfile.eyebrow')}
       title={t('myProfile.title')}
       intro={t('myProfile.intro')}
       width="measure"
@@ -279,11 +291,11 @@ export function MyProfileScreen() {
           )}
           {profileState === 'error' && (
             <Notice tone="danger" role="alert">
-              {t('common.error.generic')}
+              {t('myProfile.loadFailed')}
               <Button
                 icon="retry"
                 label={t('common.action.retry')}
-                onClick={retry}
+                onClick={retryProfile}
               />
             </Notice>
           )}
@@ -341,7 +353,14 @@ export function MyProfileScreen() {
           )}
         </Card>
 
-        <Card title={t('myProfile.devices.title')} icon="clock">
+        <Card
+          title={
+            deviceState === 'ready'
+              ? t('myProfile.devices.titleCount', { count: devices.length })
+              : t('myProfile.devices.title')
+          }
+          icon="clock"
+        >
           <p>{t('myProfile.devices.intro')}</p>
           {deviceMessage && (
             <Notice
@@ -353,12 +372,20 @@ export function MyProfileScreen() {
           )}
           <Table
             caption={t('myProfile.devices.caption')}
+            captionHidden
             columns={columns}
             rows={shown}
             rowKey={device => device.sessionId}
             state={deviceState}
             emptyMessage={t('myProfile.devices.empty')}
-            onRetry={retry}
+            emptyAction={
+              <Button
+                icon="retry"
+                label={t('myProfile.devices.emptyAction')}
+                onClick={retryDevices}
+              />
+            }
+            onRetry={retryDevices}
           />
           {pages > 1 && (
             <nav

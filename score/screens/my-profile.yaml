@@ -18,7 +18,7 @@ routes:
       - PortalIdentity.revokeMySession
       - PortalIdentity.referFriend
     shows: >-
-      Your details (Save), the devices you are signed in on, this one first, 10 a page, each with Sign
+      Your details (Save), the devices you are signed in on, this one first, 25 a page, each with Sign
       out, and Refer a friend. Sign out of this device is the shell's (POR-001, PortalIdentity.signOut).
     session: >-
       Signed-in calls carry the session in the POST body only. A 401 clears it and the route guard shows

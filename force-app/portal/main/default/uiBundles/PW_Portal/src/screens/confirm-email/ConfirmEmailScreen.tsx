@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { usePortalClient, useSessionStore } from '@/api/ApiProvider';
 import { useI18n, type MessageKey } from '@/i18n';
 import { SIGN_IN_PATH } from '@/portal/session';
-import { ButtonLink, Notice, Page } from '@/ui';
+import { ButtonLink, HowItWorks, Notice, Page } from '@/ui';
 import { labelKeyOf, MY_PROFILE_PATH } from '../my-profile/myProfile';
 import { confirmOnce, EMAIL_CHANGED, RATE_LIMITED } from './confirmEmail';
 
@@ -62,7 +62,21 @@ export function ConfirmEmailScreen() {
   }, [client, session, has]);
 
   return (
-    <Page title={t('confirmEmail.title')} width="measure">
+    <Page
+      icon="message"
+      eyebrow={t('confirmEmail.eyebrow')}
+      title={t('confirmEmail.title')}
+      intro={t('confirmEmail.intro')}
+      width="measure"
+    >
+      <HowItWorks
+        title={t('confirmEmail.howItWorks.title')}
+        steps={[
+          t('confirmEmail.howItWorks.step1'),
+          t('confirmEmail.howItWorks.step2'),
+          t('confirmEmail.howItWorks.step3'),
+        ]}
+      />
       {outcome.state === 'checking' && (
         <Notice tone="info" role="status">
           {t('confirmEmail.checking')}
@@ -74,13 +88,15 @@ export function ConfirmEmailScreen() {
             {t(outcome.key)}
           </Notice>
           {outcome.changed && (
-            <ButtonLink
-              to={SIGN_IN_PATH}
-              variant="go"
-              icon="next"
-              iconPosition="end"
-              label={t('portal.shell.signIn')}
-            />
+            <div>
+              <ButtonLink
+                to={SIGN_IN_PATH}
+                variant="go"
+                icon="next"
+                iconPosition="end"
+                label={t('portal.shell.signIn')}
+              />
+            </div>
           )}
         </>
       )}
@@ -89,11 +105,13 @@ export function ConfirmEmailScreen() {
           <Notice tone="danger" role="alert">
             {t(outcome.key)}
           </Notice>
-          <ButtonLink
-            to={`/${MY_PROFILE_PATH}`}
-            icon="people"
-            label={t('confirmEmail.toProfile')}
-          />
+          <div>
+            <ButtonLink
+              to={`/${MY_PROFILE_PATH}`}
+              icon="people"
+              label={t('confirmEmail.toProfile')}
+            />
+          </div>
         </>
       )}
     </Page>

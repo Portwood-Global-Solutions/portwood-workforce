@@ -7,9 +7,15 @@ myProfile.title:
   es_review: true
   description: Heading of the My profile page and its menu item.
 
+myProfile.eyebrow:
+  en: Your account
+  es: Tu cuenta
+  es_review: true
+  description: Short line above the My profile heading.
+
 myProfile.intro:
-  en: Keep your details up to date.
-  es: Mantén tus datos al día.
+  en: Keep your details up to date and see where you are signed in.
+  es: Mantén tus datos al día y mira dónde tienes la sesión abierta.
   es_review: true
   description: Line under the My profile heading.
 
@@ -18,6 +24,18 @@ myProfile.loading:
   es: Buscando tu perfil
   es_review: true
   description: Shown while the profile loads.
+
+myProfile.loadFailed:
+  en: "We couldn't get your profile. Check your connection and press Try again."
+  es: No pudimos traer tu perfil. Revisa tu conexión y pulsa Intentar de nuevo.
+  es_review: true
+  description: Shown when the profile does not load.
+
+myProfile.saveFailed:
+  en: "We couldn't save your profile. Check your connection and press Save again."
+  es: No pudimos guardar tu perfil. Revisa tu conexión y pulsa Guardar otra vez.
+  es_review: true
+  description: Shown when saving the profile fails for a reason the page cannot name.
 
 myProfile.details.title:
   en: Your details
@@ -145,6 +163,12 @@ myProfile.devices.title:
   es_review: true
   description: Heading of the devices list.
 
+myProfile.devices.titleCount:
+  en: 'Devices ({count})'
+  es: 'Equipos ({count})'
+  es_review: true
+  description: Heading of the devices list once it loads, with how many there are.
+
 myProfile.devices.intro:
   en: You are signed in on these. Sign out one you lost or no longer use.
   es: Tienes la sesión abierta en estos. Cierra la de uno que perdiste o ya no usas.
@@ -194,10 +218,22 @@ myProfile.devices.signedOut:
   description: Message after a device is signed out.
 
 myProfile.devices.empty:
-  en: You are not signed in on any other device.
-  es: No tienes la sesión abierta en otro equipo.
+  en: We found no devices. Press Check again to look one more time.
+  es: No encontramos equipos. Pulsa Revisar otra vez para buscar de nuevo.
   es_review: true
   description: Shown when the devices list is empty.
+
+myProfile.devices.emptyAction:
+  en: Check again
+  es: Revisar otra vez
+  es_review: true
+  description: Button in the empty devices list that loads it again.
+
+myProfile.devices.signOutFailed:
+  en: "We couldn't sign out that device. Press Sign out again."
+  es: No pudimos cerrar la sesión en ese equipo. Pulsa Cerrar sesión otra vez.
+  es_review: true
+  description: Shown when signing out a device fails for a reason the page cannot name.
 
 myProfile.devices.previous:
   en: Previous
@@ -270,3 +306,9 @@ myProfile.refer.sent:
   es: '¡Gracias! Le mandamos una invitación a tu amigo.'
   es_review: true
   description: Message after an invite is sent.
+
+myProfile.refer.failed:
+  en: "We couldn't send your invite. Press Send again."
+  es: No pudimos mandar tu invitación. Pulsa Enviar otra vez.
+  es_review: true
+  description: Shown when sending an invite fails for a reason the page cannot name.
