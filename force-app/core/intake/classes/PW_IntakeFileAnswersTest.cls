@@ -41,7 +41,13 @@ private class PW_IntakeFileAnswersTest {
         }
         Assert.isNull(answer, 'Taken');
         String applicationNumber = [SELECT Name FROM PW_Application__c].Name;
-        ContentVersion saved = [SELECT Title, PathOnClient, FileExtension FROM ContentVersion];
+        Id documentId = [SELECT PW_File_Id__c FROM PW_Application_Answer__c WHERE PW_File_Id__c != NULL].PW_File_Id__c;
+        ContentVersion saved = [
+            SELECT Title, PathOnClient, FileExtension
+            FROM ContentVersion
+            WHERE ContentDocumentId = :documentId
+            WITH SYSTEM_MODE
+        ];
         Assert.areEqual('Your resume ' + applicationNumber, saved.Title, 'The question and the application number');
         Assert.areEqual('pdf', saved.FileExtension, 'The extension of the type found');
         Assert.isFalse(saved.PathOnClient.containsIgnoreCase('exe'), 'Never the uploaded name');
