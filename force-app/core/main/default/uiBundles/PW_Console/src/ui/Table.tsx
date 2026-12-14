@@ -101,6 +101,7 @@ export function Table<Row>({
               key={column.id}
               scope="row"
               className={cx(column.align === 'end' && 'pw-table__cell--end')}
+              data-label={column.header}
             >
               {column.cell(row)}
             </th>
@@ -108,6 +109,7 @@ export function Table<Row>({
             <td
               key={column.id}
               className={cx(column.align === 'end' && 'pw-table__cell--end')}
+              data-label={column.header}
             >
               {column.cell(row)}
             </td>

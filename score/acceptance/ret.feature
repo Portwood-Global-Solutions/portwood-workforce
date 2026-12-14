@@ -365,7 +365,7 @@ Feature: Retention
   Scenario: A coordinator sees people with no shift in 60 days
     Given a coordinator has the Console open on Retention
       """
-      {{org}}/lightning/n/PW_Console#/retention
+      {{org}}/app/c__PW_Console#/retention
       """
     And a volunteer "Ana Ruiz" with Lapse Risk "High" and Last Shift Date 61 days ago
     And a volunteer "Ben Cole" with Lapse Risk "Medium", Last Shift Date 20 days ago, and 4 No-Shows

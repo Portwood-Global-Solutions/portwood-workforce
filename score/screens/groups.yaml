@@ -1,0 +1,48 @@
+# Screen: Groups (the list), New group (the wizard), and one group with its people and leader
+# (card GRP-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/groups/
+key: groups
+card: GRP-004
+labels: score/labels/groups.yaml
+article: manage-groups-and-families
+routes:
+  - path: /groups
+    title: groups.menu
+    kind: list
+    menu: { section: people, label: groups.menu, icon: people }
+    calls: [Groups.listGroups]
+    shows: >-
+      Every group, 25 a page, in the order picked (name, newest, or most people; the service sorts):
+      name, kind, leader (or "No leader yet"), people, hours this year, and Open. New group starts the
+      wizard.
+  - path: /groups/new
+    title: groups.wizard.title
+    kind: wizard
+    wizard: grp-new-group
+    opens_with: ?draft=<draftId>
+    calls: [People.listPeople, Groups.saveGroup, Groups.addMembers, Setup.saveWizardDraft]
+    steps:
+      - { id: details, fields: [groupName, kind], required: true, default: kind Family, checks: [at most 80 letters] }
+      - {
+          id: members,
+          content: 'find a person (People.listPeople) or type someone new, pick their part, and Add',
+          checks: [at least one person, one leader at most, no one twice, a new minor has a birthdate],
+          note: a person filled in but not added yet counts when Next is pressed
+        }
+      - { id: review, publish: [saveGroup, addMembers, saveGroup again when the leader is someone new] }
+    stop: Saves the wizard draft (Setup.saveWizardDraft); nothing is made until Publish.
+    errors:
+      PW_Error_Validation: details
+      PW_Error_Grp_Minor_Needs_Guardian: members
+    whats_next: [/groups/view?group=<groupId>, /groups]
+  - path: /groups/view
+    title: groups.menu
+    kind: detail
+    opens_with: ?group=<groupId>
+    calls: [Groups.getGroup, Groups.saveGroup, Groups.addMembers, People.listPeople]
+    shows: >-
+      The group's leader (who can sign up members in the portal) with Save leader; its people, 25 a page,
+      with part and waiver; and Add a person (find or someone new, with their part).
+    errors:
+      PW_Error_Not_Found: the page says the group is gone, with a link back
+      PW_Error_Grp_Minor_Needs_Guardian: shown under Add a person

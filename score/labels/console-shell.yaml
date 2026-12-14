@@ -1,0 +1,78 @@
+# Words of the Console shell (CON-001): the menu sections and Home's task list.
+# The frame itself (skip link, Help, Home, not found) uses common.yaml.
+
+console.menu.section.shifts:
+  en: Shifts
+  es: Turnos
+  es_review: true
+  note: Menu section for programs, schedules, and shifts.
+console.menu.section.events:
+  en: Events
+  es: Eventos
+  es_review: true
+  note: Menu section for events.
+console.menu.section.people:
+  en: People
+  es: Personas
+  es_review: true
+  note: Menu section for volunteers, groups, and applicants.
+console.menu.section.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  note: Menu section for check-in and hours.
+console.menu.section.messages:
+  en: Messages
+  es: Mensajes
+  es_review: true
+  note: Menu section for emails and texts.
+console.menu.section.reports:
+  en: Reports
+  es: Informes
+  es_review: true
+  note: Menu section for reports and impact.
+console.menu.section.setup:
+  en: Setup
+  es: Configuración
+  es_review: true
+  note: Menu section for settings.
+console.home.tasks.title:
+  en: Start a task
+  es: Empieza una tarea
+  es_review: true
+  note: Heading over the links that start each task on Home, by menu section.
+console.home.tasks.empty:
+  en: No tasks are ready yet.
+  es: Todavía no hay tareas listas.
+  es_review: true
+  note: Shown on Home when no screen has a menu entry.
+console.home.drafts.noScreen:
+  en: You can't open this one here yet.
+  es: Todavía no puedes abrir este aquí.
+  es_review: true
+  note: Shown beside a draft whose wizard is not in this Console.
+console.home.primary:
+  en: Check people in today
+  es: Registrar llegadas hoy
+  es_review: true
+  note: The one blue button on Home. It opens Today.
+console.home.how.title:
+  en: How Home works
+  es: Cómo funciona Inicio
+  es_review: true
+  note: Heading of the three short steps under the Home intro.
+console.home.how.todos:
+  en: Start with your to-do list. Each line opens the screen that does it.
+  es: Empieza con tu lista de pendientes. Cada línea abre la pantalla que lo hace.
+  es_review: true
+  note: Step 1 of How Home works.
+console.home.how.drafts:
+  en: Pick up anything you stopped under Finish what you started.
+  es: Retoma lo que dejaste en Termina lo que empezaste.
+  es_review: true
+  note: Step 2 of How Home works.
+console.home.how.menu:
+  en: Use the menu at the top, or Start a task, for everything else.
+  es: Usa el menú de arriba, o Empieza una tarea, para todo lo demás.
+  es_review: true
+  note: Step 3 of How Home works.

@@ -1,0 +1,560 @@
+# Strings of Team days, Make shift, and the Partner report (card GRP-005, screen team-days).
+# Format: score/labels/README.md.
+
+teamDays.menu:
+  en: 'Team days'
+  es: 'Días de equipo'
+  es_review: true
+  description: 'Menu item and heading of the Team days list.'
+
+teamDays.intro:
+  en: 'Companies ask to bring a team. Make each request a shift, then share their hours.'
+  es: 'Las empresas piden traer un equipo. Haz de cada pedido un turno y luego comparte sus horas.'
+  es_review: true
+  description: 'Line under the Team days heading.'
+
+teamDays.how.title:
+  en: 'How team days work'
+  es: 'Cómo funcionan los días de equipo'
+  es_review: true
+  description: 'Heading of the How it works band on Team days.'
+
+teamDays.how.pick:
+  en: 'Find a request to plan.'
+  es: 'Busca un pedido para planear.'
+  es_review: true
+  description: 'How it works, step 1.'
+
+teamDays.how.make:
+  en: 'Press Make shift and pick the day, time, and spots.'
+  es: 'Presiona Hacer turno y elige el día, la hora y los lugares.'
+  es_review: true
+  description: 'How it works, step 2.'
+
+teamDays.how.report:
+  en: 'After the day, open the partner report to share their hours.'
+  es: 'Después del día, abre el informe de socios para compartir sus horas.'
+  es_review: true
+  description: 'How it works, step 3.'
+
+teamDays.list.report:
+  en: 'Partner report'
+  es: 'Informe de socios'
+  es_review: true
+  description: 'Plain button on Team days that opens the partner report.'
+
+teamDays.list.show:
+  en: 'Show'
+  es: 'Mostrar'
+  es_review: true
+  description: 'Label of the filter above the requests table.'
+
+teamDays.list.show.open:
+  en: 'Requests to plan'
+  es: 'Pedidos por planear'
+  es_review: true
+  description: 'Filter choice: New and In Review requests.'
+
+teamDays.list.show.all:
+  en: 'All requests'
+  es: 'Todos los pedidos'
+  es_review: true
+  description: 'Filter choice: every request.'
+
+teamDays.list.sort.soonest:
+  en: 'Dates, soonest first'
+  es: 'Fechas, primero las más cercanas'
+  es_review: true
+  description: 'Sort button when the soonest dates are first.'
+
+teamDays.list.sort.latest:
+  en: 'Dates, latest first'
+  es: 'Fechas, primero las más lejanas'
+  es_review: true
+  description: 'Sort button when the latest dates are first.'
+
+teamDays.list.caption:
+  en: 'Team day requests ({count})'
+  es: 'Pedidos de días de equipo ({count})'
+  es_review: true
+  description: 'Caption of the requests table, with how many there are.'
+
+teamDays.list.company:
+  en: 'Company'
+  es: 'Empresa'
+  es_review: true
+  description: 'Column: the company that asked.'
+
+teamDays.list.people:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Column: how many people are coming.'
+
+teamDays.list.dates:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Column: the dates the company can come.'
+
+teamDays.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: where the request is.'
+
+teamDays.list.action:
+  en: 'Next step'
+  es: 'Siguiente paso'
+  es_review: true
+  description: "Column: the row's button."
+
+teamDays.list.dateRange:
+  en: '{start} to {end}'
+  es: '{start} a {end}'
+  es_review: true
+  description: 'The dates a company can come.'
+
+teamDays.list.noDates:
+  en: 'Any date'
+  es: 'Cualquier fecha'
+  es_review: true
+  description: 'The request names no dates.'
+
+teamDays.list.closed:
+  en: 'Closed {date}: {reason}'
+  es: 'Cerrado el {date}: {reason}'
+  es_review: true
+  description: 'Flag on a request whose dates include a closed date, with its reason.'
+
+teamDays.list.closedNoReason:
+  en: 'Closed {date}'
+  es: 'Cerrado el {date}'
+  es_review: true
+  description: 'Flag on a request whose dates include a closed date with no reason.'
+
+teamDays.list.makeShift:
+  en: 'Make shift'
+  es: 'Hacer turno'
+  es_review: true
+  description: 'Row button that opens the Make shift steps.'
+
+teamDays.list.makeShiftFor:
+  en: 'Make shift for {company}'
+  es: 'Hacer turno para {company}'
+  es_review: true
+  description: 'Spoken name of the Make shift button.'
+
+teamDays.list.openEvent:
+  en: 'Open event'
+  es: 'Abrir evento'
+  es_review: true
+  description: 'Row link to the event made for the request.'
+
+teamDays.list.openEventFor:
+  en: 'Open event for {company}'
+  es: 'Abrir evento de {company}'
+  es_review: true
+  description: 'Spoken name of the Open event link.'
+
+teamDays.list.empty:
+  en: 'No team day requests to plan. When a company asks on your website, the request shows here.'
+  es: 'No hay pedidos de días de equipo por planear. Cuando una empresa pide uno en tu sitio web, aparece aquí.'
+  es_review: true
+  description: 'The requests table has no rows.'
+
+teamDays.list.empty.all:
+  en: 'Show all requests'
+  es: 'Mostrar todos los pedidos'
+  es_review: true
+  description: 'Button in the empty table that shows every request.'
+
+teamDays.list.empty.retry:
+  en: 'Check again'
+  es: 'Revisar de nuevo'
+  es_review: true
+  description: 'Button in the empty table that loads the requests again.'
+
+teamDays.list.pager:
+  en: 'Pages of team day requests'
+  es: 'Páginas de pedidos de días de equipo'
+  es_review: true
+  description: 'Name of the pager under the table.'
+
+teamDays.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Where you are in the pages.'
+
+teamDays.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Pager button.'
+
+teamDays.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Pager button.'
+
+teamDays.status.new:
+  en: 'New'
+  es: 'Nuevo'
+  es_review: true
+  description: 'Request status New.'
+
+teamDays.status.inReview:
+  en: 'In review'
+  es: 'En revisión'
+  es_review: true
+  description: 'Request status In Review.'
+
+teamDays.status.scheduled:
+  en: 'Scheduled'
+  es: 'Programado'
+  es_review: true
+  description: 'Request status Scheduled.'
+
+teamDays.status.declined:
+  en: 'Declined'
+  es: 'Rechazado'
+  es_review: true
+  description: 'Request status Declined.'
+
+teamDays.status.completed:
+  en: 'Completed'
+  es: 'Completado'
+  es_review: true
+  description: 'Request status Completed.'
+
+teamDays.wizard.title:
+  en: 'Make a team day shift'
+  es: 'Hacer un turno de día de equipo'
+  es_review: true
+  description: 'Heading of the Make shift steps.'
+
+teamDays.wizard.intro:
+  en: "Turn one company's request into a shift with spots saved for their team."
+  es: 'Convierte el pedido de una empresa en un turno con lugares guardados para su equipo.'
+  es_review: true
+  description: 'Line under the Make shift heading.'
+
+teamDays.wizard.for:
+  en: 'For {company}, {people} people'
+  es: 'Para {company}, {people} personas'
+  es_review: true
+  description: 'Line that says which request the steps are for.'
+
+teamDays.wizard.gone:
+  en: "We couldn't find that request. Someone may have removed it. Go back to the list and pick another."
+  es: 'No encontramos ese pedido. Puede que alguien lo haya quitado. Vuelve a la lista y elige otro.'
+  es_review: true
+  description: 'The request in the link no longer exists.'
+
+teamDays.wizard.planned:
+  en: 'This request already has a shift. Open its event to see it.'
+  es: 'Este pedido ya tiene un turno. Abre su evento para verlo.'
+  es_review: true
+  description: 'The request was already made into a shift.'
+
+teamDays.wizard.back:
+  en: 'Back to team days'
+  es: 'Volver a días de equipo'
+  es_review: true
+  description: 'Link from the Make shift page to the list.'
+
+teamDays.wizard.defaultName:
+  en: '{company} team day'
+  es: 'Día de equipo de {company}'
+  es_review: true
+  description: 'The event name filled in first.'
+
+teamDays.wizard.stopped:
+  en: 'Saved. You can finish this shift from Home.'
+  es: 'Guardado. Puedes terminar este turno desde Inicio.'
+  es_review: true
+  description: 'Toast after Stop saves a draft.'
+
+teamDays.wizard.program.name:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Step name.'
+
+teamDays.wizard.program.question:
+  en: 'Which program is this team day for?'
+  es: '¿Para qué programa es este día de equipo?'
+  es_review: true
+  description: 'Step question.'
+
+teamDays.wizard.program.hint:
+  en: 'The shift goes in this program, so its leads see the team.'
+  es: 'El turno va en este programa, así sus líderes ven al equipo.'
+  es_review: true
+  description: 'Step hint.'
+
+teamDays.wizard.program.field:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Field name, read by screen readers.'
+
+teamDays.wizard.program.none:
+  en: 'No programs are running. Start a program first, then come back.'
+  es: 'No hay programas activos. Primero inicia un programa y luego vuelve.'
+  es_review: true
+  description: 'No active program to pick.'
+
+teamDays.wizard.role.name:
+  en: 'Role'
+  es: 'Puesto'
+  es_review: true
+  description: 'Step name.'
+
+teamDays.wizard.role.question:
+  en: 'What will the team do?'
+  es: '¿Qué hará el equipo?'
+  es_review: true
+  description: 'Step question.'
+
+teamDays.wizard.role.hint:
+  en: 'Pick a role in the program you chose.'
+  es: 'Elige un puesto del programa que elegiste.'
+  es_review: true
+  description: 'Step hint.'
+
+teamDays.wizard.role.field:
+  en: 'Role'
+  es: 'Puesto'
+  es_review: true
+  description: 'Field name, read by screen readers.'
+
+teamDays.wizard.role.notInProgram:
+  en: 'Pick a role from this program.'
+  es: 'Elige un puesto de este programa.'
+  es_review: true
+  description: 'The role is not in the picked program.'
+
+teamDays.wizard.when.name:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Step name.'
+
+teamDays.wizard.when.question:
+  en: 'When will the team come?'
+  es: '¿Cuándo vendrá el equipo?'
+  es_review: true
+  description: 'Step question.'
+
+teamDays.wizard.when.hint:
+  en: 'We start with the first open day the company asked for.'
+  es: 'Empezamos con el primer día abierto que pidió la empresa.'
+  es_review: true
+  description: 'Step hint.'
+
+teamDays.wizard.when.date:
+  en: 'Day'
+  es: 'Día'
+  es_review: true
+  description: 'Field label.'
+
+teamDays.wizard.when.start:
+  en: 'Starts'
+  es: 'Empieza'
+  es_review: true
+  description: 'Field label.'
+
+teamDays.wizard.when.end:
+  en: 'Ends'
+  es: 'Termina'
+  es_review: true
+  description: 'Field label.'
+
+teamDays.wizard.when.closed:
+  en: '{date} is a closed day: {reason}. Pick another day.'
+  es: '{date} es un día cerrado: {reason}. Elige otro día.'
+  es_review: true
+  description: 'The picked day is closed.'
+
+teamDays.wizard.spots.name:
+  en: 'Spots'
+  es: 'Lugares'
+  es_review: true
+  description: 'Step name.'
+
+teamDays.wizard.spots.question:
+  en: 'How many spots should we save for the team?'
+  es: '¿Cuántos lugares guardamos para el equipo?'
+  es_review: true
+  description: 'Step question.'
+
+teamDays.wizard.spots.hint:
+  en: 'We start with how many people the company said. You can save up to 500.'
+  es: 'Empezamos con las personas que dijo la empresa. Puedes guardar hasta 500.'
+  es_review: true
+  description: 'Step hint.'
+
+teamDays.wizard.spots.field:
+  en: 'Spots'
+  es: 'Lugares'
+  es_review: true
+  description: 'Field name, read by screen readers.'
+
+teamDays.wizard.eventName.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Step name.'
+
+teamDays.wizard.eventName.question:
+  en: 'What should we call the event?'
+  es: '¿Cómo llamamos al evento?'
+  es_review: true
+  description: 'Step question.'
+
+teamDays.wizard.eventName.hint:
+  en: 'People see this name on their schedule.'
+  es: 'La gente ve este nombre en su horario.'
+  es_review: true
+  description: 'Step hint.'
+
+teamDays.wizard.eventName.field:
+  en: 'Event name'
+  es: 'Nombre del evento'
+  es_review: true
+  description: 'Field name, read by screen readers.'
+
+teamDays.wizard.review.company:
+  en: '{company} brings a team.'
+  es: '{company} trae un equipo.'
+  es_review: true
+  description: 'Review sentence.'
+
+teamDays.wizard.review.program:
+  en: 'They help as {role} in {program}.'
+  es: 'Ayudan como {role} en {program}.'
+  es_review: true
+  description: 'Review sentence.'
+
+teamDays.wizard.review.when:
+  en: 'They come on {date}, {time}.'
+  es: 'Vienen el {date}, {time}.'
+  es_review: true
+  description: 'Review sentence.'
+
+teamDays.wizard.review.spots:
+  en: 'We save {spots} spots for them.'
+  es: 'Guardamos {spots} lugares para ellos.'
+  es_review: true
+  description: 'Review sentence.'
+
+teamDays.wizard.review.eventName:
+  en: 'The event is called {name}.'
+  es: 'El evento se llama {name}.'
+  es_review: true
+  description: 'Review sentence.'
+
+teamDays.wizard.done:
+  en: "{company}'s team day is on the schedule."
+  es: 'El día de equipo de {company} está en el horario.'
+  es_review: true
+  description: 'Message after Publish.'
+
+teamDays.wizard.next.event:
+  en: 'Open the event'
+  es: 'Abrir el evento'
+  es_review: true
+  description: 'Button after Publish that opens the new event.'
+
+teamDays.wizard.next.list:
+  en: 'See all team days'
+  es: 'Ver todos los días de equipo'
+  es_review: true
+  description: 'Button after Publish that goes back to the list.'
+
+teamDays.report.title:
+  en: 'Partner report'
+  es: 'Informe de socios'
+  es_review: true
+  description: 'Menu item and heading of the partner report.'
+
+teamDays.report.intro:
+  en: 'Hours each partner company gave, and the amount each one matches.'
+  es: 'Las horas que dio cada empresa socia y el monto que cada una iguala.'
+  es_review: true
+  description: 'Line under the Partner report heading.'
+
+teamDays.report.from:
+  en: 'From'
+  es: 'Desde'
+  es_review: true
+  description: 'Start date field.'
+
+teamDays.report.to:
+  en: 'To'
+  es: 'Hasta'
+  es_review: true
+  description: 'End date field.'
+
+teamDays.report.badRange:
+  en: 'The To date must be on or after the From date.'
+  es: 'La fecha Hasta debe ser igual o posterior a la fecha Desde.'
+  es_review: true
+  description: 'The dates are in the wrong order.'
+
+teamDays.report.caption:
+  en: 'Partner hours ({count})'
+  es: 'Horas de socios ({count})'
+  es_review: true
+  description: 'Caption of the report table, with the number of companies.'
+
+teamDays.report.company:
+  en: 'Company'
+  es: 'Empresa'
+  es_review: true
+  description: 'Column.'
+
+teamDays.report.volunteers:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Column: how many people gave hours.'
+
+teamDays.report.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Column.'
+
+teamDays.report.rate:
+  en: 'Match per hour'
+  es: 'Igualación por hora'
+  es_review: true
+  description: 'Column.'
+
+teamDays.report.amount:
+  en: 'Match amount'
+  es: 'Monto a igualar'
+  es_review: true
+  description: 'Column.'
+
+teamDays.report.empty:
+  en: 'No partner hours in these dates. Try this month, or pick other dates.'
+  es: 'No hay horas de socios en estas fechas. Prueba este mes o elige otras fechas.'
+  es_review: true
+  description: 'The report has no rows.'
+
+teamDays.report.thisMonth:
+  en: 'Show this month'
+  es: 'Mostrar este mes'
+  es_review: true
+  description: 'Button that sets the dates to this month.'
+
+teamDays.report.back:
+  en: 'Team days'
+  es: 'Días de equipo'
+  es_review: true
+  description: 'Link from the partner report back to the list.'

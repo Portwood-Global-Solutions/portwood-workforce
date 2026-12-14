@@ -1,0 +1,10 @@
+/* Keeps each row's Take out button on one line in a narrow card (GRP-015): the button's own
+   styles let its words wrap, so its box takes the width of the icon and both words on one line. */
+.pw-take-out {
+    text-align: right;
+}
+
+.pw-take-out-button {
+    display: inline-block;
+    width: max-content;
+}

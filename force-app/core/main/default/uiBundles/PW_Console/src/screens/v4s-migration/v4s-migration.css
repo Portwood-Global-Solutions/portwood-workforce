@@ -1,0 +1,5 @@
+.pw-v4s__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-3);
+}

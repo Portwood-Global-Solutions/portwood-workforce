@@ -1,0 +1,12 @@
+/* Home to-do list: the page controls under the table. */
+.pw-home-todos__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin-top: var(--pw-space-4);
+}
+
+.pw-home-todos__pages p {
+  margin: 0;
+}
