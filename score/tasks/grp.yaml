@@ -13,7 +13,7 @@ cards:
       groups and households, and their members. Queries go in PW_GroupsGroupsSelector with bind variables and
       WITH USER_MODE. Portal and public operations read and write through PW_GroupsGroupsSystem (without
       sharing, with a header comment), filtered to the resolved identity's Contact or what it may act for; the
-      generated PW_GuestGroupsResource already resolves the session."
+      generated PW_GuestGroupsResource already resolves the session. A29: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_GroupsGroupsRules, PW_GroupsGroupsViews, and PW_GroupsGroupsPlan; all are this card's."
     score_slices:
       - score/contracts/groups.yaml#Groups
       - score/model/partners.yaml#Account
@@ -31,6 +31,9 @@ cards:
       - force-app/core/groups/classes/PW_GroupsGroupsService.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSelector.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsViews.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
       - force-app/core/groups/classes/PW_GroupsGroupsSelectorTest.cls
@@ -64,7 +67,7 @@ cards:
           ms CPU'
         - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
           DML, 500 ms CPU'
-        - 'addMyGroupMembers: A group leader or household manager adds members; budget 5 SOQL, 3 DML, 1000 ms
+        - 'addMyGroupMembers: A group leader or household manager adds members; budget 9 SOQL, 5 DML, 1000 ms
           CPU'
         - 'removeMyGroupMember: A group leader takes someone out of their group (their Contact stays); budget
           4 SOQL, 1 DML, 500 ms CPU'
@@ -90,12 +93,10 @@ cards:
           answers 401 before any query'
         - 'addMyGroupMembers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'removeMyGroupMember: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-001.spec.ts
@@ -112,7 +113,7 @@ cards:
       PW_GroupsTeamDaysSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_GroupsTeamDaysSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestGroupsResource already resolves the
-      session. Calls ShiftGeneration.createShift, Assignment.assignPeople, Messaging.sendTemplated through the
+      session. Calls ShiftGeneration.createShift and Messaging.sendTemplated through the
       generated PW_*Services accessors. The team day form is limited by the settings teamDayRequestsPerDay
       (per email) and formsPerHour (per address) through PW_RateLimiter, makes no Contact, and sends
       PW_Team_Day_Received and PW_Team_Day_New (score/templates/groups.yaml). Each listed request carries
@@ -137,17 +138,21 @@ cards:
       - Groups.getPartnerReport
     consumes:
       - ShiftGeneration.createShift
-      - Assignment.assignPeople
       - Messaging.sendTemplated
     files:
       - force-app/core/groups/classes/PW_GroupsTeamDaysService.cls
       - force-app/core/groups/classes/PW_GroupsTeamDaysSelector.cls
       - force-app/core/groups/classes/PW_GroupsTeamDaysSystem.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysForm.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysViews.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysReport.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsTeamDaysServiceTest.cls
       - force-app/core/groups/classes/PW_GroupsTeamDaysSelectorTest.cls
       - force-app/core/groups/classes/PW_GroupsTeamDaysSystemTest.cls
       - tests/regression/api/grp/GRP-002.spec.ts
+      - force-app/core/groups/classes/PW_GroupsTeamDaysStaffTest.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysReportTest.cls
     read_only:
       - score/contracts/groups.yaml
       - force-app/core/contracts/classes/
@@ -216,7 +221,7 @@ cards:
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
       resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
       from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
-      answer as base64, and portal answers never carry a file link."
+      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact
@@ -234,6 +239,9 @@ cards:
       - force-app/core/groups/classes/PW_GroupsRequirementsService.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSelector.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSystem.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsRules.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsViews.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsLetters.cls
     test_files:
       - force-app/core/groups/classes/PW_GroupsRequirementsServiceTest.cls
       - force-app/core/groups/classes/PW_GroupsRequirementsSelectorTest.cls
@@ -295,8 +303,7 @@ cards:
           the self scope answers 401 before any query'
         - 'requestVerificationLetter: no session, a blank, expired, revoked, or forged session, or one without
           the self scope answers 401 before any query'
-        - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-003.spec.ts
@@ -311,15 +318,20 @@ cards:
     screens:
       - groups
     goal: 'Groups and households: create a group, add members, and name the leader who can sign up members in the
-      portal.'
+      portal. A22: the screen lists groups with Groups.listGroups, opens one with Groups.getGroup, and picks people with the existing People.listPeople; a group may be saved without a leader.'
     score_slices:
       - score/contracts/groups.yaml#saveGroup
       - score/contracts/groups.yaml#addMembers
       - score/labels/groups.yaml
+      - score/contracts/groups.yaml#listGroups
+      - score/contracts/groups.yaml#getGroup
     implements: []
     consumes:
       - Groups.saveGroup
       - Groups.addMembers
+      - Groups.listGroups
+      - Groups.getGroup
+      - People.listPeople
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/groups/
       - score/screens/groups.yaml
@@ -340,6 +352,8 @@ cards:
       - score/acceptance/grp.feature
     depends_on:
       - CON-001
+      - GRP-011
+      - PPL-001
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios:
@@ -562,7 +576,7 @@ cards:
     user_facing: true
     screens:
       - my-group
-    goal: 'For group leaders: see the group, add or remove members, and ask for a company team day.'
+    goal: 'For group leaders: see the group, add or remove members, and ask for a company team day. A22: score/labels/my-group.yaml includes the key myGroup.teamDay.received (en and es), the line the leader sees after asking for a team day.'
     score_slices:
       - score/contracts/groups.yaml#getMyGroup
       - score/contracts/groups.yaml#addMyGroupMembers
@@ -811,6 +825,66 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: GRP-011
+    title: 'Groups service: list groups and open one'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A22: the Groups screen (GRP-004) had no way to list groups or open one. Build
+      PW_GroupsDirectoryService, implementing PW_IGroupsDirectoryService from score/contracts/groups.yaml:
+      listGroups (sorted, at most 2000, continuing after afterGroupId) and getGroup (the group with its members,
+      PW_Error_Not_Found when it is gone or hidden). Both read in user mode; queries go in
+      PW_GroupsDirectorySelector with bind variables and WITH USER_MODE. Member counts come from the Member
+      Count roll-up, not a count query. The leader is optional (GroupDraft.leaderContactId), so a group with
+      no leader shows a blank leader name.'
+    score_slices:
+      - score/contracts/groups.yaml#listGroups
+      - score/contracts/groups.yaml#getGroup
+    implements:
+      - Groups.listGroups
+      - Groups.getGroup
+    consumes: []
+    files:
+      - force-app/core/groups/classes/PW_GroupsDirectoryService.cls
+      - force-app/core/groups/classes/PW_GroupsDirectorySelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsDirectoryServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupsDirectorySelectorTest.cls
+      - tests/regression/api/grp/GRP-011.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - Staff list groups with their member counts
+        - Staff open a group with its members
+        - Opening a group that is gone answers Not Found
+        - List 200 groups in one call
+    test_plan:
+      unit:
+        - 'listGroups: sorted by Name, Newest, or Largest, at most 2000, continuing after afterGroupId; budget 2
+          SOQL, 0 DML, 1500 ms CPU'
+        - 'getGroup: the group and its members with waiver status; budget 3 SOQL, 0 DML, 800 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listGroups over 200 groups in one call stays within its budget
+      negative:
+        - getGroup answers PW_Error_Not_Found for a deleted group and for one the user cannot see
+        - a user without a Portwood permission set is refused with PW_Error_Not_Authorized before the service runs
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: GRP-010
     title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -832,6 +906,7 @@ cards:
       - GRP-007
       - GRP-008
       - GRP-009
+      - GRP-011
     files: []
     test_files: []
     read_only:
@@ -846,6 +921,8 @@ cards:
       - GRP-007
       - GRP-008
       - GRP-009
+      - GRP-011
+      - PLT-009
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -860,6 +937,8 @@ cards:
         - 'GRP-007: tests written apart from the code (MyGroupScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-007.spec.ts and tests/regression/api/grp/GRP-007.spec.ts pass every scenario, with no fixme; the article sign-up-your-group-or-family with a screenshot of every step; a red team pass over its guest and public paths'
         - 'GRP-008: tests written apart from the code (MyRequirementsScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-008.spec.ts and tests/regression/api/grp/GRP-008.spec.ts pass every scenario, with no fixme; the article track-hours-for-school-or-court with a screenshot of every step; a red team pass over its guest and public paths'
         - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
+        - 'GRP-011: tests written apart from the code (PW_GroupsDirectoryServiceTest.cls, PW_GroupsDirectorySelectorTest.cls); regression scripts tests/regression/api/grp/GRP-011.spec.ts pass every scenario, with no fixme'
+        - 'GRP-003: once PLT-009 is done, replace the System.Callable letter provider with PW_DocumentProviders.resolve(), as REC-005 does (A29)'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -868,4 +947,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 4000

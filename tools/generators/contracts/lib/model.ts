@@ -61,6 +61,10 @@ export interface Field {
     optional: boolean;
     maxLength?: number;
     maxItems?: number;
+    /** The smallest number allowed, for a number field. */
+    min?: number;
+    /** The largest number allowed, for a number field. */
+    max?: number;
     format?: string;
     description?: string;
 }
@@ -119,9 +123,39 @@ export interface Job {
     batchSize?: number;
 }
 
+/** A before-save trigger that refuses changes made outside Portwood code (A32). */
+export interface Guard {
+    name: string;
+    object: string;
+    error: string;
+    summary: string;
+}
+
 export interface Part {
     name: string;
     summary: string;
+}
+
+/** One method of a provider interface; types are plain Apex types, such as Id or Map<String, String>. */
+export interface ProviderMethod {
+    name: string;
+    summary: string;
+    params: { name: string; type: string; description: string }[];
+    returns: { type: string; description: string };
+}
+
+/**
+ * An extension point (A22): an Apex interface that another class implements, named in a Portwood
+ * Settings field. The generator writes the interface and a resolver that reads the setting.
+ */
+export interface Provider {
+    name: string;
+    summary: string;
+    /** The PW_Settings__mdt field that names the implementing class. */
+    setting: string;
+    /** The label key the resolver throws when the setting is blank or names no implementation. */
+    error: string;
+    methods: ProviderMethod[];
 }
 
 export const DEFAULT_PART = 'Core';
@@ -140,6 +174,8 @@ export interface Contract {
     errors: Record<string, string>;
     operations: Operation[];
     jobs: Job[];
+    guards: Guard[];
+    providers: Provider[];
 }
 
 export interface Problem {
@@ -202,12 +238,27 @@ function parseBody(body: string): TypeRef {
     return { kind: 'unknown', name: body };
 }
 
-function parseField(name: string, spec: unknown, file: string, problems: Problem[]): Field {
+/**
+ * The keys a field map may have. Anything else is a mistake, most often a description with a comma in
+ * a `{ ... }` map: YAML ends a plain value there at the first ", ", so the rest of the sentence becomes
+ * a stray key the generators never see (A30).
+ */
+const FIELD_KEYS = new Set(['type', 'optional', 'maxLength', 'maxItems', 'min', 'max', 'format', 'description']);
+
+function parseField(name: string, spec: unknown, file: string, problems: Problem[], where: string): Field {
     if (typeof spec === 'string') {
         const { ref, optional } = parseTypeText(spec);
         return { name, type: ref, raw: spec, optional };
     }
     if (isRecord(spec) && typeof spec.type === 'string') {
+        for (const key of Object.keys(spec).filter((key) => !FIELD_KEYS.has(key))) {
+            problems.push({
+                file,
+                message:
+                    `${where}.${name} has an unknown key "${key}"; a description with a comma in a { } map ` +
+                    'needs quotes, or YAML cuts it at the comma'
+            });
+        }
         const { ref, optional } = parseTypeText(spec.type);
         const field: Field = { name, type: ref, raw: spec.type, optional: optional || spec.optional === true };
         if (typeof spec.maxLength === 'number') {
@@ -215,6 +266,12 @@ function parseField(name: string, spec: unknown, file: string, problems: Problem
         }
         if (typeof spec.maxItems === 'number') {
             field.maxItems = spec.maxItems;
+        }
+        if (typeof spec.min === 'number') {
+            field.min = spec.min;
+        }
+        if (typeof spec.max === 'number') {
+            field.max = spec.max;
         }
         if (typeof spec.format === 'string') {
             field.format = spec.format;
@@ -228,8 +285,8 @@ function parseField(name: string, spec: unknown, file: string, problems: Problem
     return { name, type: { kind: 'unknown', name: String(spec) }, raw: String(spec), optional: false };
 }
 
-function parseFields(value: unknown, file: string, problems: Problem[]): Field[] {
-    return Object.entries(asRecord(value)).map(([name, spec]) => parseField(name, spec, file, problems));
+function parseFields(value: unknown, file: string, problems: Problem[], where: string): Field[] {
+    return Object.entries(asRecord(value)).map(([name, spec]) => parseField(name, spec, file, problems, where));
 }
 
 /**
@@ -275,7 +332,7 @@ function parseOperation(
         callers,
         exposure,
         cacheable: spec.cacheable === true,
-        inputs: parseFields(spec.inputs, file, problems),
+        inputs: parseFields(spec.inputs, file, problems, `${name} input`),
         output: parseTypeText(outputRaw || 'String').ref,
         outputRaw,
         errors: asStringList(spec.errors),
@@ -316,7 +373,7 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         return {
             name,
             description: typeof body.description === 'string' ? body.description : '',
-            fields: parseFields(body.fields, file, problems),
+            fields: parseFields(body.fields, file, problems, name),
             source: file
         };
     });
@@ -347,6 +404,54 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         }
         return job;
     });
+    const guards: Guard[] = Object.entries(asRecord(doc.guards)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        return { name, object: text(body.object), error: text(body.error), summary: text(body.summary) };
+    });
+    const providers: Provider[] = Object.entries(asRecord(doc.providers)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        const provider: Provider = {
+            name,
+            summary: text(body.summary),
+            setting: text(body.setting),
+            error: text(body.error),
+            methods: Object.entries(asRecord(body.methods)).map(([methodName, methodSpec]) => {
+                const method = asRecord(methodSpec);
+                const returns = asRecord(method.returns);
+                return {
+                    name: methodName,
+                    summary: text(method.summary),
+                    params: Object.entries(asRecord(method.params)).map(([paramName, paramSpec]) => {
+                        const param = asRecord(paramSpec);
+                        return { name: paramName, type: text(param.type), description: text(param.description) };
+                    }),
+                    returns: { type: text(returns.type), description: text(returns.description) }
+                };
+            })
+        };
+        const where = `providers.${name}`;
+        if (!/^PW_[A-Za-z]+$/.test(name) || name.length > 39) {
+            problems.push({ file, message: `${where}: name it PW_<Words>, at most 39 characters` });
+        }
+        if (!/^PW_\w+__c$/.test(provider.setting)) {
+            problems.push({ file, message: `${where}.setting: name the PW_Settings__mdt field (PW_..._c)` });
+        }
+        if (!(provider.error in errors) && !/^PW_Error_/.test(provider.error)) {
+            problems.push({ file, message: `${where}.error: give the PW_Error_ label key the resolver throws` });
+        }
+        if (provider.summary === '' || provider.methods.length === 0) {
+            problems.push({ file, message: `${where}: needs a summary and at least one method` });
+        }
+        for (const method of provider.methods) {
+            const types = [...method.params.map((param) => param.type), method.returns.type];
+            if (types.some((type) => !/^[A-Z][A-Za-z]*(<[A-Za-z, ]+>)?$/.test(type))) {
+                problems.push({ file, message: `${where}.${method.name}: each type must be a plain Apex type` });
+            }
+        }
+        return provider;
+    });
     return {
         file,
         service,
@@ -360,7 +465,9 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         types,
         errors,
         operations,
-        jobs
+        jobs,
+        guards,
+        providers
     };
 }
 

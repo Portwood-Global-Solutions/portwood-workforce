@@ -11,7 +11,8 @@
  */
 public interface PW_IShiftGenerationCalendarService {
     /**
-     * Make one shift by hand.
+     * Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked,
+     * People Needed is saved as 0, and nobody is ever waitlisted.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Ends_Before_Start.
@@ -33,7 +34,10 @@ public interface PW_IShiftGenerationCalendarService {
     /**
      * Change time, place, capacity, role, or visibility for many shifts at once (also drag to
      * reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed.
-     * Raising People Needed calls Waitlist.promoteNext for that shift.
+     * Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the
+     * save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and
+     * hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a
+     * limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled).
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.

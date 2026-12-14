@@ -58,6 +58,7 @@ enums:
 
 picklists:
   QuestionType: PW_Form_Question__c.PW_Answer_Type__c
+  ContactField: PW_Form_Question__c.PW_Maps_To_Field__c
   ApplicationStatus: PW_Application__c.PW_Status__c
   ReviewOutcome: { field: PW_Application__c.PW_Status__c, subset: true }
 
@@ -76,8 +77,7 @@ types:
         {
           type: ContactField,
           optional: true,
-          description: The Contact field the answer fills in. Only these fields; any other (OwnerId,
-          for one) is refused.
+          description: 'The Contact field the answer fills in. Only these fields; any other (OwnerId, for one) is refused.'
         }
   IntakeFormView:
     description: A form, ready to render.
@@ -102,7 +102,13 @@ types:
     description: One answer on a submitted form.
     fields:
       questionId: Id
-      value: { type: String, optional: true, maxLength: 32768 }
+      value:
+        {
+          type: String,
+          optional: true,
+          maxLength: 32768,
+          description: 'A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select'
+        }
       file: FileInput?
   ApplicationSubmission:
     description: >-
@@ -135,12 +141,17 @@ types:
       status: ApplicationStatus
       submittedOn: Datetime
       possibleDuplicates: Integer
+      matchedExisting:
+        {
+          type: Boolean,
+          description: 'A22: Matched an Existing Person; true when the email matched a Contact already in the org'
+        }
       reviewerName: String?
   AnswerView:
     description: A question and its answer, read back for review.
     fields:
       questionLabel: String
-      value: String?
+      value: { type: String, optional: true, description: 'A Multi-Select answer is its choices joined by ;' }
       file: FileLink?
   DuplicateCandidate:
     description: An existing Contact that may be the same person.
@@ -190,7 +201,8 @@ operations:
     summary: >-
       Take a public application; match or create the Contact (a new one gets Volunteer Status
       Applicant); the answer is the same for known and unknown emails, and for spam caught by the
-      honeypot or the Fastest Human Form setting.
+      honeypot or the Fastest Human Form setting. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -200,10 +212,12 @@ operations:
     reads: [IntakeForm, FormQuestion, Contact, RateLimitBucket, Settings]
     writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket]
     publishes: [ApplicationSubmitted]
-    budget: { soql: 8, dml: 5, cpuMs: 2000, heapKb: 6000 }
+    budget: { soql: 12, dml: 7, cpuMs: 2000, heapKb: 6000 }
   submitPaperApplication:
     part: Applications
-    summary: Staff type in a paper application; same matching rules, but staff see the duplicates.
+    summary: >-
+      Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -213,7 +227,7 @@ operations:
     reads: [IntakeForm, FormQuestion, Contact]
     writes: [Contact, Application, ApplicationAnswer, ContentVersion]
     publishes: [ApplicationSubmitted]
-    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+    budget: { soql: 12, dml: 6, cpuMs: 2000 }
   listForms:
     part: Forms
     summary: List forms for the Form Builder.

@@ -51,12 +51,12 @@ public inherited sharing class PW_FormQuestionViewDto {
     public List<String> options;
 
     /**
-     * The Contact field the answer fills in. Only these fields; any other (OwnerId. One of: Email,
-     * Phone, MobilePhone, Birthdate, MailingStreet, MailingCity, MailingState, MailingPostalCode,
-     * MailingCountry, PW_Emergency_Contact_Name__c, PW_Emergency_Contact_Phone__c,
-     * PW_Emergency_Contact_Relation__c, PW_Preferred_Language__c, PW_Email_Opt_In__c,
-     * PW_Age_Range__c, PW_Gender__c, PW_Race_Ethnicity__c, PW_Veteran_Status__c,
-     * PW_Disability_Status__c. Optional.
+     * The Contact field the answer fills in. Only these fields; any other (OwnerId, for one) is
+     * refused. One of: Email, Phone, MobilePhone, Birthdate, MailingStreet, MailingCity,
+     * MailingState, MailingPostalCode, MailingCountry, PW_Emergency_Contact_Name__c,
+     * PW_Emergency_Contact_Phone__c, PW_Emergency_Contact_Relation__c, PW_Preferred_Language__c,
+     * PW_Email_Opt_In__c, PW_Age_Range__c, PW_Gender__c, PW_Race_Ethnicity__c,
+     * PW_Veteran_Status__c, PW_Disability_Status__c. Optional.
      */
     @AuraEnabled
     public String mapsToField;

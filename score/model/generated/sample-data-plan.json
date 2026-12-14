@@ -7,7 +7,7 @@
     "blank is the chance a value is left empty; derived values are set by Portwood jobs, formulas, or rollups.",
     "currentUser means the user running the load.",
     "sampleKey is the loader's own key for the record (PW_Seed_Ref__c, External ID): upsert on it, and find the records to remove by it.",
-    "household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`.",
+    "household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`. With `solo: true` everyone else gets a household Account of their own and manages it.",
     "guardian is set only for a minor (younger than `minorBelow` years by `birthdate`): the adult who manages their household, else an adult made earlier.",
     "byAge follows the `minor` rule when the Contact in the `contact` field is younger than `minorBelow` years, else the `adult` rule.",
     "copy takes the value of `field` from the record the `from` lookup points at.",
@@ -164,6 +164,15 @@
           }
         },
         {
+          "apiName": "MobilePhone",
+          "type": "Phone",
+          "required": false,
+          "rule": {
+            "kind": "phone",
+            "blank": 0.5
+          }
+        },
+        {
           "apiName": "Birthdate",
           "type": "Date",
           "required": false,
@@ -171,7 +180,7 @@
             "kind": "date",
             "days": [
               -27000,
-              -4800
+              -6600
             ]
           }
         },
@@ -200,11 +209,12 @@
           "referenceTo": "Account",
           "rule": {
             "kind": "household",
-            "share": 0.1,
+            "share": 0.2,
             "size": [
               2,
               4
             ],
+            "solo": true,
             "accountName": "{LastName} Household",
             "accountFlag": "PW_Is_Household__c",
             "managerFlag": "PW_Manages_Household__c"
@@ -491,6 +501,16 @@
           "apiName": "PW_Reminder_Lead_Hours__c",
           "type": "Number",
           "precision": 3,
+          "scale": 0,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Max_Distance_Km__c",
+          "type": "Number",
+          "precision": 5,
           "scale": 0,
           "required": false,
           "rule": {
@@ -1392,6 +1412,16 @@
           }
         },
         {
+          "apiName": "PW_Matched_Existing__c",
+          "type": "Checkbox",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Program__c",
           "type": "Lookup",
           "required": false,
@@ -1580,9 +1610,29 @@
         },
         {
           "apiName": "PW_Maps_To_Field__c",
-          "type": "Text",
-          "length": 80,
+          "type": "Picklist",
           "required": false,
+          "values": [
+            "Email",
+            "Phone",
+            "MobilePhone",
+            "Birthdate",
+            "MailingStreet",
+            "MailingCity",
+            "MailingState",
+            "MailingPostalCode",
+            "MailingCountry",
+            "PW_Emergency_Contact_Name__c",
+            "PW_Emergency_Contact_Phone__c",
+            "PW_Emergency_Contact_Relation__c",
+            "PW_Preferred_Language__c",
+            "PW_Email_Opt_In__c",
+            "PW_Age_Range__c",
+            "PW_Gender__c",
+            "PW_Race_Ethnicity__c",
+            "PW_Veteran_Status__c",
+            "PW_Disability_Status__c"
+          ],
           "rule": {
             "kind": "blank"
           }
@@ -2254,6 +2304,15 @@
           }
         },
         {
+          "apiName": "PW_Open_Ended__c",
+          "type": "Checkbox",
+          "required": false,
+          "rule": {
+            "kind": "bool",
+            "p": 0.03
+          }
+        },
+        {
           "apiName": "PW_Starts_On__c",
           "type": "Date",
           "required": true,
@@ -2561,7 +2620,7 @@
           "unique": true,
           "rule": {
             "kind": "code",
-            "length": 8
+            "length": 12
           }
         },
         {
@@ -2995,6 +3054,17 @@
           }
         },
         {
+          "apiName": "PW_Payout__c",
+          "type": "Lookup",
+          "required": false,
+          "referenceTo": "PW_Payout__c",
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Seed_Ref__c",
           "type": "Text",
           "length": 40,
@@ -3082,6 +3152,15 @@
           "required": false,
           "systemManaged": true,
           "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Scope_Json__c",
+          "type": "LongText",
+          "length": 32768,
+          "required": false,
           "rule": {
             "kind": "blank"
           }
@@ -3786,9 +3865,10 @@
           "type": "Text",
           "length": 40,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "const",
-            "value": "Manual"
+            "kind": "blank"
           }
         },
         {
@@ -3796,10 +3876,10 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "code",
-            "length": 12,
-            "blank": 0.3
+            "kind": "blank"
           }
         },
         {
@@ -3807,29 +3887,20 @@
           "type": "Text",
           "length": 80,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "list",
-            "values": [
-              "Basic",
-              "Basic plus Driving",
-              "Youth Program"
-            ]
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Consent_Given_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "datetime",
-            "days": [
-              -400,
-              -1
-            ],
-            "hours": [
-              8,
-              21
-            ]
+            "kind": "blank"
           }
         },
         {
@@ -3837,6 +3908,8 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "PW_Waiver_Acceptance__c",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -3845,42 +3918,30 @@
           "apiName": "PW_Requested_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "datetime",
-            "days": [
-              -400,
-              -1
-            ],
-            "hours": [
-              8,
-              18
-            ]
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Completed_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "offset",
-            "from": "PW_Requested_On__c",
-            "days": [
-              1,
-              10
-            ],
-            "blank": 0.2
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Expires_On__c",
           "type": "Date",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "date",
-            "days": [
-              30,
-              700
-            ]
+            "kind": "blank"
           }
         },
         {
@@ -4109,6 +4170,22 @@
               5,
               70,
               5
+            ]
+          }
+        },
+        {
+          "apiName": "PW_Kind__c",
+          "type": "Picklist",
+          "required": false,
+          "values": [
+            "Operational",
+            "News"
+          ],
+          "rule": {
+            "kind": "pick",
+            "weights": [
+              75,
+              25
             ]
           }
         },
@@ -5310,11 +5387,10 @@
           "precision": 10,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "number",
-            "min": 5,
-            "max": 120,
-            "scale": 2
+            "kind": "blank"
           }
         },
         {
@@ -5345,6 +5421,8 @@
           "type": "Text",
           "length": 18,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -5383,9 +5461,10 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "User",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "currentUser",
-            "blank": 0.4
+            "kind": "blank"
           }
         },
         {
@@ -5402,6 +5481,8 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "PW_Payout__c",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7156,11 +7237,25 @@
           }
         },
         {
+          "apiName": "PW_Paid_Amount__c",
+          "type": "Currency",
+          "precision": 10,
+          "scale": 2,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Refunded_Amount__c",
           "type": "Currency",
           "precision": 10,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7213,6 +7308,16 @@
           "length": 64,
           "required": false,
           "unique": true,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Request_Sent_On__c",
+          "type": "DateTime",
+          "required": false,
           "systemManaged": true,
           "writable": false,
           "rule": {
@@ -7313,15 +7418,41 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "User",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "currentUser",
-            "blank": 0.3
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Approved_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Approval_Note__c",
+          "type": "Text",
+          "length": 255,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Covered_Period__c",
+          "type": "Text",
+          "length": 21,
+          "required": false,
+          "unique": true,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7331,9 +7462,10 @@
           "type": "Text",
           "length": 40,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "const",
-            "value": "Manual"
+            "kind": "blank"
           }
         },
         {
@@ -7341,6 +7473,8 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7351,8 +7485,9 @@
           "length": 40,
           "required": false,
           "unique": true,
+          "writable": false,
           "rule": {
-            "kind": "sampleKey"
+            "kind": "blank"
           }
         }
       ]
@@ -7409,12 +7544,10 @@
           "precision": 8,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "number",
-            "min": 2,
-            "max": 30,
-            "scale": 1,
-            "blank": 0.4
+            "kind": "blank"
           }
         },
         {
@@ -7442,6 +7575,8 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7472,6 +7607,8 @@
           "apiName": "PW_Paid_On__c",
           "type": "Date",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7482,8 +7619,9 @@
           "length": 40,
           "required": false,
           "unique": true,
+          "writable": false,
           "rule": {
-            "kind": "sampleKey"
+            "kind": "blank"
           }
         }
       ]

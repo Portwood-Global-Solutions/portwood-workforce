@@ -26,7 +26,7 @@ public inherited sharing class PW_GroupDraftDto {
     public String kind;
 
     /**
-     * Leader contact id.
+     * A22: optional; a group can be saved before it has a leader. Optional.
      */
     @AuraEnabled
     public Id leaderContactId;

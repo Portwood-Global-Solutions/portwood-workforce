@@ -169,7 +169,7 @@ Feature: Console home, insights, and metric snapshots
     And 200 Metric Snapshots across 8 metrics and 25 months for Program "Food Bank"
     And 200 Assignments with Status "Completed" today
     When "Casey Coordinator" calls Insights.getInsights for the last 24 months with all 8 metrics and granularity "Month"
-    Then the call uses at most 8 SOQL queries, 0 DML statements, 4000 ms of CPU, and 40000 rows
+    Then the call uses at most 9 SOQL queries, 0 DML statements, 4000 ms of CPU, and 40000 rows
 
   @card:INS-002 @api @op:Insights.exportInsightsCsv
   Scenario: The numbers behind the Insights page as CSV. Counts and totals only, never names

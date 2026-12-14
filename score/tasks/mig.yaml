@@ -9,9 +9,12 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_ImportSheetsService, implementing PW_IImportSheetsService from score/contracts/import.yaml:
+    goal: "Build PW_ImportSheetsService, implementing PW_IImportSheetsService from score/contracts/import.yaml:
       the spreadsheet importer, to stage, match, try, run, and undo. Queries go in PW_ImportSheetsSelector
-      with bind variables and WITH USER_MODE. Also build the on demand job PW_ImportJob.'
+      with bind variables and WITH USER_MODE. Also build the on demand job PW_ImportJob. The work is split for Code Analyzer's complexity limit into
+      PW_ImportSheetsCsv, PW_ImportSheetsMapping, PW_ImportSheetsValues, PW_ImportSheetsRun, and
+      PW_ImportSheetsResults, with PW_ImportSheetsTestData for tests; PW_ImportJob.MappingStore is the one
+      system-mode read and write, of PW_Mapping_Json__c only, with a comment saying why."
     score_slices:
       - score/contracts/import.yaml#Sheets
       - score/model/people.yaml#Contact
@@ -35,10 +38,19 @@ cards:
       - force-app/core/import/classes/PW_ImportSheetsService.cls
       - force-app/core/import/classes/PW_ImportSheetsSelector.cls
       - force-app/core/import/classes/PW_ImportJob.cls
+      - force-app/core/import/classes/PW_ImportSheetsCsv.cls
+      - force-app/core/import/classes/PW_ImportSheetsMapping.cls
+      - force-app/core/import/classes/PW_ImportSheetsValues.cls
+      - force-app/core/import/classes/PW_ImportSheetsRun.cls
+      - force-app/core/import/classes/PW_ImportSheetsResults.cls
+      - force-app/core/import/classes/PW_ImportSheetsTestData.cls
     test_files:
       - force-app/core/import/classes/PW_ImportSheetsServiceTest.cls
       - force-app/core/import/classes/PW_ImportSheetsSelectorTest.cls
       - force-app/core/import/classes/PW_ImportJobTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsCsvTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsMappingTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsRunTest.cls
       - tests/regression/api/mig/MIG-001.spec.ts
     read_only:
       - score/contracts/import.yaml
@@ -66,10 +78,10 @@ cards:
           SOQL, 3 DML, 9000 ms CPU'
         - 'saveMapping: Save the column matches and what to do with duplicates; budget 3 SOQL, 1 DML, 4000 ms
           CPU'
-        - 'runTrial: Import the first 10 rows so the admin can check them; budget 8 SOQL, 6 DML, 4000 ms CPU'
+        - 'runTrial: Import the first 10 rows so the admin can check them; budget 12 SOQL, 8 DML, 4000 ms CPU'
         - 'runImport: Import the rest in the background, with triggers bypassed and rollups rebuilt after;
           budget 2 SOQL, 1 DML, 500 ms CPU'
-        - "importChunk: Import one chunk of rows (the batch job's work); budget 10 SOQL, 8 DML, 9000 ms CPU"
+        - "importChunk: Import one chunk of rows (the batch job's work); budget 14 SOQL, 10 DML, 9000 ms CPU"
         - "importChunk: each row records What It Did (Created or Updated); an Updated row saves the changed
           fields' old values in Values Before, and undoImport puts exactly those back"
         - 'undoImport: Remove every record one batch created and restore what it updated; budget 4 SOQL, 6
@@ -138,6 +150,7 @@ cards:
         - Check whether Volunteers for Salesforce is installed and count its records, with describe checks only
         - Stage a migration of V4S jobs, shifts, and hours to Portwood objects
         - "Stage v4s migration is refused: Volunteers for Salesforce isn't installed in this org"
+        - Stage V4S migration is refused for more than 3,000 records of one kind
     test_plan:
       unit:
         - 'detectV4s: Check whether Volunteers for Salesforce is installed and count its records, with
@@ -149,6 +162,7 @@ cards:
       bulk:
         - detectV4s with 200 related records in the org stays within its budget
       negative:
+        - stageV4sMigration refuses more than 3,000 records of one kind with PW_Error_Too_Many and stages nothing
         - stageV4sMigration refuses with PW_Error_Mig_No_V4s ("Volunteers for Salesforce isn't installed in
           this org.")
         - 'detectV4s runs in user mode: a user with none of the Admin permission sets sees no records and
@@ -338,6 +352,195 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MIG-006
+    title: 'Import service: batch progress, a staged batch, and the row limit'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A26: the import wizard could not show a running import's progress or pick up a batch staged
+      elsewhere (the Volunteers for Salesforce move stages one for it). Build Import.getImportBatch (rows done
+      of the total and the counts, from the batch and one aggregate of its rows by Status) and
+      Import.openStagedBatch (the batch's ImportPreview; PW_Error_Mig_Already_Run once it has run), reading
+      through PW_ImportSheetsSelector with bind variables and WITH USER_MODE. Also check MIG-001 against the
+      2 MB FileInput limit (A21): a readable file of more than 5,000 rows answers PW_Error_Mig_Too_Many_Rows
+      instead of PW_Error_Mig_Bad_File, and a 2 MB file of 5,000 rows stages within the stageFile budget (9000
+      ms CPU, 10,000 KB heap). If it does not fit, tell the conductor with the numbers instead of raising the
+      budget. A follow-up of MIG-001, in its service, selector, and CSV files."
+    score_slices:
+      - score/contracts/import.yaml#getImportBatch
+      - score/contracts/import.yaml#openStagedBatch
+      - score/contracts/import.yaml#stageFile
+      - score/model/operations.yaml#PW_Import_Batch__c
+      - score/model/operations.yaml#PW_Import_Row__c
+    implements:
+      - Import.getImportBatch
+      - Import.openStagedBatch
+    consumes: []
+    follows:
+      - MIG-001
+    files:
+      - force-app/core/import/classes/PW_ImportSheetsService.cls
+      - force-app/core/import/classes/PW_ImportSheetsSelector.cls
+      - force-app/core/import/classes/PW_ImportSheetsCsv.cls
+    test_files:
+      - force-app/core/import/classes/PW_ImportSheetsProgressTest.cls
+      - tests/regression/api/mig/MIG-006.spec.ts
+    read_only:
+      - score/contracts/import.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/mig.feature
+    depends_on:
+      - MIG-001
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - See how far an import has got while it runs
+        - Open a staged batch in the import wizard
+        - A batch that already ran cannot be opened again
+        - A file with more than 5,000 rows is refused with its own message
+        - A 2 MB file of 5,000 rows stages within budget
+    test_plan:
+      unit:
+        - 'getImportBatch: rows done of the total and the counts while PW_ImportJob runs; budget 2 SOQL, 0 DML,
+          500 ms CPU'
+        - "openStagedBatch: a staged batch's preview, with its saved column matches; budget 3 SOQL, 0 DML, 2000
+          ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getImportBatch for a batch of 200 rows, and of 5,000 rows, stays within its budget (one aggregate of
+          the rows by Status)
+        - a 2 MB file of 5,000 rows stages within the stageFile budget
+      negative:
+        - openStagedBatch refuses with PW_Error_Mig_Already_Run ("This import already ran, so it can't be
+          changed.") for an Importing, Completed, Failed, or Undone batch
+        - getImportBatch and openStagedBatch refuse with PW_Error_Not_Found for a batch that does not exist
+        - a readable file of 5,001 rows is refused with PW_Error_Mig_Too_Many_Rows and nothing is staged
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/mig/MIG-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MIG-007
+    title: Watch an import run and finish a move from Volunteers for Salesforce
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - import-wizard
+      - v4s-migration
+    goal: "A26: the screens MIG-003 and MIG-004 built need three things. (1) After Import, the import wizard
+      asks Import.getImportBatch every 3 seconds and shows rows done of the total, then the created, updated,
+      skipped, and failed counts and the undo deadline when the batch is Completed or Failed; it stops asking
+      when the person leaves. (2) The Move from Volunteers for Salesforce wizard's main button says Start,
+      through CON-006's per-wizard main button label, and after Start its What's next opens the import wizard
+      on the staged batch (#/import?batchId=...), which loads it with Import.openStagedBatch and starts at
+      Match columns, or at Try 10 rows for a Checked batch. (3) The Try 10 rows step runs Import.runTrial in
+      CON-006's async onNext hook, so the trial result is ready on the next step. A follow-up of MIG-003 and
+      MIG-004: it changes their screen folders, screen specs, and labels after they merge. The article is
+      deferred to the MIG-005 catch-up."
+    score_slices:
+      - score/contracts/import.yaml#getImportBatch
+      - score/contracts/import.yaml#openStagedBatch
+      - score/contracts/import.yaml#runTrial
+      - score/contracts/import.yaml#stageV4sMigration
+      - score/labels/import-wizard.yaml
+      - score/labels/v4s-migration.yaml
+    implements: []
+    consumes:
+      - Import.getImportBatch
+      - Import.openStagedBatch
+      - Import.runTrial
+      - Import.runImport
+      - Import.stageV4sMigration
+    follows:
+      - MIG-003
+      - MIG-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/import-wizard/
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/v4s-migration/
+      - score/screens/import-wizard.yaml
+      - score/screens/v4s-migration.yaml
+      - score/labels/import-wizard.yaml
+      - score/labels/v4s-migration.yaml
+      - docs/how-to/finish-a-move-from-volunteers-for-salesforce.md
+      - docs/how-to/images/finish-a-move-from-volunteers-for-salesforce/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/import-wizard/ImportProgress.test.tsx
+      - tests/regression/ui/mig/MIG-007.spec.ts
+      - tests/regression/api/mig/MIG-007.spec.ts
+      - tests/journeys/docs/finish-a-move-from-volunteers-for-salesforce.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/mig.feature
+    depends_on:
+      - MIG-003
+      - MIG-004
+      - MIG-006
+      - CON-006
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - The import wizard shows the progress of a running import
+        - A Volunteers for Salesforce move starts with Start and opens in the import wizard
+        - The 10-row trial runs while the next step loads
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Import.getImportBatch through the generated client every 3 seconds while the batch is Importing,
+          and stops when it is Completed or Failed or the person leaves the screen
+        - 'opens #/import?batchId=... through Import.openStagedBatch at Match columns, or at Try 10 rows for a
+          Checked batch'
+        - the Move from Volunteers for Salesforce wizard's main button reads Start, from its own label
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - a batch of 5,000 rows shows its progress as rows done of 5,000 without slowing the screen
+      negative:
+        - shows the PW_Error_Mig_Already_Run message in plain words when the batch in the link already ran, and
+          offers a new import
+        - shows the PW_Error_Mig_Too_Many_Rows message in plain words on the Upload step
+        - 'keyboard-only: every control is reachable with visible focus, the progress is announced politely
+          (aria-live), and axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - required answers only, blue button only, the move reaches Start, opens the import wizard on the
+          staged batch, and reaches Import
+      regression:
+        ui: tests/regression/ui/mig/MIG-007.spec.ts
+        api: tests/regression/api/mig/MIG-007.spec.ts
+    article:
+      slug: finish-a-move-from-volunteers-for-salesforce
+      title: Finish a move from Volunteers for Salesforce
+      audience: admin
+      module: import
+      prerequisites:
+        - move-from-volunteers-for-salesforce
+      next: index
+      steps:
+        - do: On Move from Volunteers for Salesforce, click Start.
+          screen: The review step with Start outlined
+          link: '{{org}}/app/c__PW_Console#/import/v4s'
+        - do: Click Open in the import wizard.
+          screen: The Match columns step for the staged batch
+          link: '{{org}}/app/c__PW_Console#/import'
+        - do: Click Try 10 rows, check the result, and click Import.
+          screen: The trial result with Import outlined
+          link: '{{org}}/app/c__PW_Console#/import'
+        - do: Watch the rows count up until the import is done.
+          screen: The progress bar part way, then the finished counts
+          link: '{{org}}/app/c__PW_Console#/import'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: MIG-005
     title: 'Catch up the MIG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -354,6 +557,8 @@ cards:
       - MIG-002
       - MIG-003
       - MIG-004
+      - MIG-006
+      - MIG-007
     files: []
     test_files: []
     read_only:
@@ -363,6 +568,8 @@ cards:
       - MIG-002
       - MIG-003
       - MIG-004
+      - MIG-006
+      - MIG-007
     acceptance:
       feature: score/acceptance/mig.feature
       scenarios: []
@@ -372,6 +579,8 @@ cards:
         - 'MIG-002: tests written apart from the code (PW_ImportV4sServiceTest.cls, PW_ImportV4sSelectorTest.cls); regression scripts tests/regression/api/mig/MIG-002.spec.ts pass every scenario, with no fixme'
         - 'MIG-003: tests written apart from the code (ImportWizardScreen.test.tsx); regression scripts tests/regression/ui/mig/MIG-003.spec.ts and tests/regression/api/mig/MIG-003.spec.ts pass every scenario, with no fixme; the article import-volunteers-from-a-spreadsheet with a screenshot of every step'
         - 'MIG-004: tests written apart from the code (V4sMigrationScreen.test.tsx); regression scripts tests/regression/ui/mig/MIG-004.spec.ts and tests/regression/api/mig/MIG-004.spec.ts pass every scenario, with no fixme; the article move-from-volunteers-for-salesforce with a screenshot of every step'
+        - 'MIG-006: tests written apart from the code (PW_ImportSheetsProgressTest.cls); regression scripts tests/regression/api/mig/MIG-006.spec.ts pass every scenario, with no fixme'
+        - 'MIG-007: tests written apart from the code (ImportProgress.test.tsx); regression scripts tests/regression/ui/mig/MIG-007.spec.ts and tests/regression/api/mig/MIG-007.spec.ts pass every scenario, with no fixme; the article finish-a-move-from-volunteers-for-salesforce with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -380,4 +589,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2400

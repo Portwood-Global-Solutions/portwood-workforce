@@ -304,7 +304,8 @@ Every name that differs from the names used in planning, with the label it keeps
   user or a group; with Contact sharing Controlled by Parent, ContactShare and
   `AccountShare.ContactAccessLevel` cannot be written, and Contact access follows `AccountAccessLevel`.
   So every volunteer gets an Account (`People.assignHouseholds`: one household Account per person, never
-  one shared Account, unless the org has Person Accounts or NPSP households), and
+  one shared Account; Person Account orgs get business household Accounts too, and NPSP household orgs
+  are skipped), and
   `Chapters.shareChapterRecords` shares each volunteer with `PW_All_Staff` and with their chapter's
   group: a Manual ContactShare (Read/Edit), or under Controlled by Parent a Manual AccountShare on their
   household Account. Portwood never grants View All on Contact in its own sets: it would open every

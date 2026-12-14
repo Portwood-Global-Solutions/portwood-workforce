@@ -49,6 +49,15 @@
     "inputs": ["range"],
     "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
   },
+  "Assignment.listMyLedShifts": {
+    "service": "Assignment",
+    "operation": "listMyLedShifts",
+    "path": "/portwood/v1/assignment/listMyLedShifts",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["fromDate", "toDate"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
   "Assignment.listLedRoster": {
     "service": "Assignment",
     "operation": "listLedRoster",
@@ -56,7 +65,11 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": ["shiftId"],
-    "errors": ["PW_Error_Not_Authorized", "PW_Error_Not_Found"]
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Hrs_Not_Your_Shift"
+    ]
   },
   "Chapters.listPublicChapters": {
     "service": "Chapters",
@@ -181,7 +194,8 @@
       "PW_Error_Evt_Sold_Out",
       "PW_Error_Evt_Registration_Closed",
       "PW_Error_Evt_Too_Young",
-      "PW_Error_Evt_Session_Full"
+      "PW_Error_Evt_Session_Full",
+      "PW_Error_Not_Found"
     ]
   },
   "EventRegistration.cancelMyRegistration": {
@@ -222,7 +236,8 @@
       "PW_Error_Not_Authorized",
       "PW_Error_Grp_Not_Leader",
       "PW_Error_Grp_Too_Young",
-      "PW_Error_Validation"
+      "PW_Error_Validation",
+      "PW_Error_Not_Found"
     ]
   },
   "Groups.removeMyGroupMember": {
@@ -338,7 +353,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Hrs_Hours_Too_High"
+      "PW_Error_Hrs_Hours_Too_High",
+      "PW_Error_Not_Found"
     ]
   },
   "Hours.listMyHours": {
@@ -421,7 +437,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Hrs_Not_Your_Shift",
-      "PW_Error_Validation"
+      "PW_Error_Validation",
+      "PW_Error_Not_Found"
     ]
   },
   "Incidents.listMySurveys": {
@@ -443,7 +460,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Inc_Already_Answered",
-      "PW_Error_Inc_Bad_Rating"
+      "PW_Error_Inc_Bad_Rating",
+      "PW_Error_Not_Found"
     ]
   },
   "Insights.getLedTeamSummary": {
@@ -543,7 +561,11 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": ["ticketCode"],
-    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Ksk_Not_Here"
+    ]
   },
   "Kiosk.kioskEquipment": {
     "service": "Kiosk",
@@ -662,7 +684,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Rate_Limited"
+      "PW_Error_Rate_Limited",
+      "PW_Error_Not_Found"
     ]
   },
   "Messaging.getMyPreferences": {
@@ -720,7 +743,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Plc_Ended",
-      "PW_Error_Hrs_Hours_Too_High"
+      "PW_Error_Hrs_Hours_Too_High",
+      "PW_Error_Not_Found"
     ]
   },
   "PortalIdentity.requestSignIn": {
@@ -859,7 +883,10 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Feature_Off"
+      "PW_Error_Feature_Off",
+      "PW_Error_Not_Found",
+      "PW_Error_Rate_Limited",
+      "PW_Error_Prv_No_Mileage_Rule"
     ]
   },
   "Recognition.getMyRecognition": {
@@ -973,7 +1000,8 @@
       "PW_Error_Swp_Own_Offer",
       "PW_Error_Swp_Too_Late",
       "PW_Error_Asg_Not_Eligible",
-      "PW_Error_Asg_Overlap"
+      "PW_Error_Asg_Overlap",
+      "PW_Error_Not_Found"
     ]
   },
   "Swaps.withdrawMyOffer": {
@@ -1018,7 +1046,11 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": ["enrollmentId"],
-    "errors": ["PW_Error_Not_Authorized", "PW_Error_Trn_Quiz_Closed"]
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Trn_Quiz_Closed",
+      "PW_Error_Not_Found"
+    ]
   },
   "Training.submitQuiz": {
     "service": "Training",
@@ -1030,7 +1062,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Trn_Quiz_Closed",
-      "PW_Error_Trn_Answers_Missing"
+      "PW_Error_Trn_Answers_Missing",
+      "PW_Error_Not_Found"
     ]
   },
   "Training.uploadCredential": {
@@ -1071,7 +1104,11 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": ["forContactId"],
-    "errors": ["PW_Error_Not_Authorized"]
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Ksk_Not_Here"
+    ]
   },
   "Waiver.signWaiver": {
     "service": "Waiver",
@@ -1085,7 +1122,9 @@
       "PW_Error_Wvr_Text_Changed",
       "PW_Error_Wvr_Consent_Missing",
       "PW_Error_Wvr_Not_Scrolled",
-      "PW_Error_Wvr_Guardian_Required"
+      "PW_Error_Wvr_Guardian_Required",
+      "PW_Error_Not_Found",
+      "PW_Error_Ksk_Not_Here"
     ]
   },
   "Waiver.listMySignedWaivers": {

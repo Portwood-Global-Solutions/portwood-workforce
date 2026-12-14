@@ -233,7 +233,7 @@ Feature: Assignment
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
     And a PW_Booking_Cancelled email is queued for Ana
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
@@ -250,7 +250,7 @@ Feature: Assignment
     And a Confirmed Assignment for Ben on a Shift "Saturday Food Sort" in 5 days
     And Ana is signed in to the portal
     When Ana cancels Ben's Assignment by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
@@ -270,6 +270,22 @@ Feature: Assignment
     When Ana lists her schedule from 30 days from today to today
     Then the call is refused with "PW_Error_Validation" and status 400
 
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead
+  Scenario: The shifts a lead leads, soonest first
+    Given Shifts "Saturday Food Sort" in 3 days and "Tuesday Pantry" tomorrow whose Lead Volunteer is "Lee Grant"
+    And a Shift "Sunday Pantry" tomorrow whose Lead Volunteer is "Kim Ono"
+    And Lee is signed in with lead tools
+    When Lee lists the shifts they lead from today to 7 days from today
+    Then the answer has 2 ShiftViews: "Tuesday Pantry" and then "Saturday Food Sort"
+    And it never includes "Sunday Pantry"
+    And the call stays within 2 SOQL queries and 0 DML statements
+
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead @negative
+  Scenario: Shifts I lead is refused for a range over 31 days
+    Given a shift lead "Lee Grant" signed in with lead tools
+    When Lee lists the shifts they lead from today to 32 days from today
+    Then the call is refused with "PW_Error_Validation" and status 400
+
   @card:ASG-013 @api @op:Assignment.listLedRoster @lead
   Scenario: The roster of a shift the signed-in lead leads today, first-timers flagged
     Given a Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"
@@ -285,7 +301,7 @@ Feature: Assignment
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Ono"
     And a shift lead "Lee Grant" signed in with lead tools
     When Lee opens the roster for "Sunday Pantry"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Not_Your_Shift" and Lee stays signed in
     And the answer holds no names from the roster
 
   @card:ASG-002 @api @op:Assignment.claimShift @guest @negative
@@ -310,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security

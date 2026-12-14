@@ -144,6 +144,19 @@ private class PW_AssignmentContractTest {
     }
 
     @IsTest
+    static void listMyLedShiftsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_AssignmentServices.portal().listMyLedShifts(null, null, null);
+                Assert.fail('listMyLedShifts should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Assignment.listMyLedShifts', PW_ContractSupport.lastNotImplemented, 'The Portal part should answer listMyLedShifts');
+            }
+        }
+    }
+
+    @IsTest
     static void listLedRosterReachesItsPart() {
         useStub();
         System.runAs(runner()) {
