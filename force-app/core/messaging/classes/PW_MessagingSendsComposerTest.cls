@@ -137,11 +137,14 @@ private class PW_MessagingSendsComposerTest {
             Test.startTest();
             PW_MessagingSendsComposer composer = new PW_MessagingSendsComposer(sends, Datetime.now());
             Integer framed = 0;
+            Integer queriesAfterFirst;
             for (PW_TemplatedSendDto item : sends) {
                 String body = composer.compose(item).message.PW_Body__c;
                 framed += body.startsWith('Hi Ava') || body.endsWith(unsubscribeIn('en_US')) ? 1 : 0;
+                queriesAfterFirst = queriesAfterFirst ?? Limits.getQueries();
             }
-            Assert.isTrue(Limits.getQueries() <= 2, 'The people are read once');
+            Assert.areEqual(queriesAfterFirst, Limits.getQueries(), 'Nothing is read again for each email');
+            Assert.isTrue(Limits.getQueries() <= 4, 'The people and the portal address fit the sendTemplated budget');
             Assert.isTrue(Limits.getCpuTime() < 3000, 'Framing 200 emails stays fast');
             Test.stopTest();
             Assert.areEqual(200, framed, 'Every email is framed');
