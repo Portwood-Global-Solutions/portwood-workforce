@@ -20,13 +20,15 @@ public inherited sharing class PW_SlotConfigInputDto {
     public String adapterKind;
 
     /**
-     * The Flow API name or Apex class name. At most 80 characters. Optional.
+     * The Flow API name or Apex class name, saved as Handler Class. At most 80 characters.
+     * Optional.
      */
     @AuraEnabled
     public String adapterName;
 
     /**
-     * For the Donation slot. At most 255 characters. Format: url. Optional.
+     * For the Donation slot, the org's donation page. At most 255 characters. Format: url.
+     * Optional.
      */
     @AuraEnabled
     public String giveUrl;

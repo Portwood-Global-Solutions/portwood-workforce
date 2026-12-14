@@ -24,7 +24,7 @@ import {
     lowerFirst,
     reachableTypes
 } from './model.ts';
-import { consolePath, restPath, SESSION_FIELD } from './apex.ts';
+import { consolePath, numberRange, restPath, SESSION_FIELD } from './apex.ts';
 import { GENERATOR, stableHash } from './text.ts';
 
 export interface Bundle {
@@ -151,6 +151,9 @@ function describe(field: Field): string {
     const limits: string[] = [];
     if (field.maxLength) {
         limits.push(`at most ${field.maxLength} characters`);
+    }
+    if (numberRange(field)) {
+        limits.push(numberRange(field));
     }
     if (field.type.kind === 'list') {
         limits.push(`at most ${field.maxItems ?? 200} items`);
