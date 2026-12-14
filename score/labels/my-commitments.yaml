@@ -1,0 +1,224 @@
+# Strings of the My roles portal page (card PLC-003, screen my-commitments).
+# Format: score/labels/README.md.
+
+myCommitments.menu:
+  en: 'My roles'
+  es: 'Mis roles'
+  es_review: true
+  description: 'Portal menu entry and heading of the My roles page.'
+
+myCommitments.eyebrow:
+  en: 'Roles that last'
+  es: 'Roles que duran'
+  es_review: true
+  description: 'Short line above the My roles heading.'
+
+myCommitments.intro:
+  en: 'Your ongoing roles, like mentor or driver. Log your hours here.'
+  es: 'Tus roles continuos, como mentor o chofer. Anota tus horas aquí.'
+  es_review: true
+  description: 'Line under the My roles heading.'
+
+myCommitments.caption:
+  en: 'My roles ({count})'
+  es: 'Mis roles ({count})'
+  es_review: true
+  description: 'Caption of the roles table, with how many there are.'
+
+myCommitments.role:
+  en: 'Role'
+  es: 'Rol'
+  es_review: true
+  description: 'Column header: the role.'
+
+myCommitments.schedule:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Column header: when the person helps.'
+
+myCommitments.dates:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Column header: when the role starts and ends.'
+
+myCommitments.statusHeader:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: "Column header: the role's status."
+
+myCommitments.hours:
+  en: 'Hours so far'
+  es: 'Horas hasta ahora'
+  es_review: true
+  description: 'Column header: hours logged in this role.'
+
+myCommitments.log:
+  en: 'Log hours'
+  es: 'Anotar horas'
+  es_review: true
+  description: 'Column header and row button that opens the Log hours box.'
+
+myCommitments.logFor:
+  en: 'Log hours for {role}'
+  es: 'Anotar horas de {role}'
+  es_review: true
+  description: 'Screen reader name of the Log hours button on a row; starts with its visible words.'
+
+myCommitments.closed:
+  en: 'No new hours'
+  es: 'Sin horas nuevas'
+  es_review: true
+  description: 'Shown instead of Log hours on a role that has ended.'
+
+myCommitments.from:
+  en: 'From {start}'
+  es: 'Desde {start}'
+  es_review: true
+  description: 'Dates of a role with no end date.'
+
+myCommitments.fromTo:
+  en: '{start} to {end}'
+  es: '{start} a {end}'
+  es_review: true
+  description: 'Dates of a role with an end date.'
+
+myCommitments.status.proposed:
+  en: 'Not started'
+  es: 'Sin empezar'
+  es_review: true
+  description: 'Status of a role that is proposed.'
+
+myCommitments.status.active:
+  en: 'Active'
+  es: 'Activo'
+  es_review: true
+  description: 'Status of an active role.'
+
+myCommitments.status.paused:
+  en: 'Paused'
+  es: 'En pausa'
+  es_review: true
+  description: 'Status of a paused role.'
+
+myCommitments.status.completed:
+  en: 'Done'
+  es: 'Terminado'
+  es_review: true
+  description: 'Status of a role whose term is done.'
+
+myCommitments.status.ended:
+  en: 'Ended'
+  es: 'Terminó'
+  es_review: true
+  description: 'Status of a role that ended early.'
+
+myCommitments.empty:
+  en: 'You have no ongoing roles yet. Find a shift to start helping.'
+  es: 'Todavía no tienes roles continuos. Busca un turno para empezar a ayudar.'
+  es_review: true
+  description: 'Shown when the person has no roles: what this is and what to do.'
+
+myCommitments.emptyAction:
+  en: 'Find a shift'
+  es: 'Buscar un turno'
+  es_review: true
+  description: 'Button in the empty table that opens Find a shift.'
+
+myCommitments.pager:
+  en: 'Pages of roles'
+  es: 'Páginas de roles'
+  es_review: true
+  description: 'Screen reader name of the pager under the roles table.'
+
+myCommitments.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of roles is showing.'
+
+myCommitments.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Pager button: the page before.'
+
+myCommitments.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Pager button: the page after.'
+
+myCommitments.form.title:
+  en: 'Log hours for {role}'
+  es: 'Anotar horas de {role}'
+  es_review: true
+  description: 'Title of the Log hours box.'
+
+myCommitments.form.description:
+  en: 'Your supervisor checks your hours.'
+  es: 'Tu supervisor revisa tus horas.'
+  es_review: true
+  description: 'Line under the Log hours box title.'
+
+myCommitments.form.date:
+  en: 'Day you helped'
+  es: 'Día que ayudaste'
+  es_review: true
+  description: 'Field in the Log hours box: the day.'
+
+myCommitments.form.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Field in the Log hours box: how many hours.'
+
+myCommitments.form.what:
+  en: 'What did you do?'
+  es: '¿Qué hiciste?'
+  es_review: true
+  description: 'Field in the Log hours box: what the person did.'
+
+myCommitments.form.needDate:
+  en: 'Pick the day you helped.'
+  es: 'Elige el día que ayudaste.'
+  es_review: true
+  description: 'Error when the day is empty.'
+
+myCommitments.form.future:
+  en: 'Pick today or a day before.'
+  es: 'Elige hoy o un día anterior.'
+  es_review: true
+  description: 'Error when the day is in the future.'
+
+myCommitments.form.needHours:
+  en: 'Type how many hours, more than 0.'
+  es: 'Escribe cuántas horas, más de 0.'
+  es_review: true
+  description: 'Error when hours are empty or 0.'
+
+myCommitments.form.needWhat:
+  en: 'Say what you did.'
+  es: 'Di lo que hiciste.'
+  es_review: true
+  description: 'Error when the description is empty.'
+
+myCommitments.form.go:
+  en: 'Log hours'
+  es: 'Anotar horas'
+  es_review: true
+  description: 'Blue button in the Log hours box.'
+
+myCommitments.form.busy:
+  en: 'Logging'
+  es: 'Anotando'
+  es_review: true
+  description: 'Blue button in the Log hours box while it works.'
+
+myCommitments.thanks:
+  en: 'Thanks, {name}! Your {hours} hours on {date} are waiting for approval.'
+  es: '¡Gracias, {name}! Tus {hours} horas del {date} esperan aprobación.'
+  es_review: true
+  description: 'Message after hours are logged.'
