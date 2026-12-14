@@ -308,15 +308,19 @@ public without sharing class PW_DataRequestsMyDataSystem {
     }
 
     // The record's queried fields by API name, with a related record's fields nested under its
-    // relationship name. Ids are left out; child lists are added by the caller.
+    // relationship name. Ids are left out; child lists are added by the caller. A child list
+    // also passes "instanceof SObject", so lists are checked first.
     private static Map<String, Object> row(SObject record) {
         Map<String, Object> values = new Map<String, Object>();
         Map<String, Object> populated = record.getPopulatedFieldsAsMap();
         for (String field : populated.keySet()) {
             Object value = populated.get(field);
+            if (value instanceof List<Object> || value instanceof Id) {
+                continue;
+            }
             if (value instanceof SObject) {
                 values.put(field, row((SObject) value));
-            } else if (!(value instanceof Id) && !field.endsWith('__r')) {
+            } else {
                 values.put(field, value);
             }
         }
