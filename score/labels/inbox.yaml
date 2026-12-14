@@ -1,0 +1,176 @@
+# Strings of the inbox (card MSG-005, screen inbox).
+# Format: score/labels/README.md.
+
+inbox.menu:
+  en: 'Inbox'
+  es: 'Bandeja de entrada'
+  es_review: true
+  description: 'Menu item that opens the inbox of volunteer messages.'
+
+inbox.title:
+  en: 'Messages from volunteers'
+  es: 'Mensajes de voluntarios'
+  es_review: true
+  description: 'Heading of the inbox.'
+
+inbox.intro:
+  en: 'Read what people wrote and answer them. New messages come first.'
+  es: 'Lee lo que la gente escribió y respóndeles. Los mensajes nuevos van primero.'
+  es_review: true
+  description: 'Line under the inbox heading.'
+
+inbox.search:
+  en: 'Find a person or subject'
+  es: 'Busca una persona o un asunto'
+  es_review: true
+  description: 'Label of the search box.'
+
+inbox.unreadOnly:
+  en: 'Only show unread'
+  es: 'Mostrar solo los no leídos'
+  es_review: true
+  description: 'Check box that shows only threads with unread messages.'
+
+inbox.find:
+  en: 'Find'
+  es: 'Buscar'
+  es_review: true
+  description: 'Button that runs the search.'
+
+inbox.caption:
+  en: 'Conversations, newest first'
+  es: 'Conversaciones, primero las más nuevas'
+  es_review: true
+  description: 'Caption of the table of conversations.'
+
+inbox.empty:
+  en: 'No messages yet. Replies from volunteers show up here.'
+  es: 'Aún no hay mensajes. Las respuestas de los voluntarios aparecen aquí.'
+  es_review: true
+  description: 'Shown when there are no conversations.'
+
+inbox.person:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Header of the column with the volunteer name.'
+
+inbox.latest:
+  en: 'Latest message'
+  es: 'Último mensaje'
+  es_review: true
+  description: 'Header of the column with the newest message.'
+
+inbox.when:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Header of the column with the date of the newest message.'
+
+inbox.unread:
+  plural:
+    one: { en: '1 new', es: '1 nuevo' }
+    other: { en: '{count} new', es: '{count} nuevos' }
+  description: 'How many messages in a thread nobody has read.'
+
+inbox.read:
+  en: 'Read'
+  es: 'Leído'
+  es_review: true
+  description: 'Shown for a thread with no unread messages.'
+
+inbox.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Header of the column that shows if a thread is unread.'
+
+inbox.open:
+  en: 'Open the messages with {name}'
+  es: 'Abrir los mensajes con {name}'
+  es_review: true
+  description: 'Button that opens one conversation.'
+
+inbox.thread.title:
+  en: 'Messages with {name}'
+  es: 'Mensajes con {name}'
+  es_review: true
+  description: 'Heading of an open conversation.'
+
+inbox.thread.fromThem:
+  en: '{name} wrote'
+  es: '{name} escribió'
+  es_review: true
+  description: 'Says the volunteer wrote this message.'
+
+inbox.thread.fromUs:
+  en: 'We wrote'
+  es: 'Nosotros escribimos'
+  es_review: true
+  description: 'Says the org wrote this message.'
+
+inbox.thread.close:
+  en: 'Close'
+  es: 'Cerrar'
+  es_review: true
+  description: 'Button that closes the open conversation.'
+
+inbox.reply.label:
+  en: 'Your answer'
+  es: 'Tu respuesta'
+  es_review: true
+  description: 'Label of the box where staff type a reply.'
+
+inbox.reply.hint:
+  en: 'It goes to them by email.'
+  es: 'Le llega por correo electrónico.'
+  es_review: true
+  description: 'Hint under the reply box.'
+
+inbox.reply.required:
+  en: 'Type an answer first.'
+  es: 'Escribe una respuesta primero.'
+  es_review: true
+  description: 'Error when Send is clicked with an empty reply.'
+
+inbox.reply.send:
+  en: 'Send'
+  es: 'Enviar'
+  es_review: true
+  description: 'Blue button that sends the reply.'
+
+inbox.reply.sending:
+  en: 'Sending'
+  es: 'Enviando'
+  es_review: true
+  description: 'Shown on the Send button while the reply goes out.'
+
+inbox.reply.sent:
+  en: 'Your answer to {name} was sent.'
+  es: 'Tu respuesta a {name} se envió.'
+  es_review: true
+  description: 'Shown after a reply is sent.'
+
+inbox.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Says which page of conversations is shown.'
+
+inbox.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button that shows the previous page.'
+
+inbox.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button that shows the next page.'
+
+inbox.openHeader:
+  en: 'Open'
+  es: 'Abrir'
+  es_review: true
+  description: 'Header of the column with the button that opens a conversation.'

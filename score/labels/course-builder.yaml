@@ -1,0 +1,400 @@
+# Strings of the Training list and the New course wizard (card TRN-003, screen course-builder).
+# Format: score/labels/README.md.
+
+courses.menu.list:
+  en: 'Training'
+  es: 'Formación'
+  es_review: true
+  description: 'Menu item and heading of the Training list.'
+
+courses.menu.new:
+  en: 'New course'
+  es: 'Nuevo curso'
+  es_review: true
+  description: 'Menu item that opens the New course wizard.'
+
+courses.list.intro:
+  en: 'Courses people take before some roles.'
+  es: 'Cursos que la gente toma antes de algunos puestos.'
+  es_review: true
+  description: 'Line under the Training heading.'
+
+courses.list.new:
+  en: 'New course'
+  es: 'Nuevo curso'
+  es_review: true
+  description: 'Blue button that starts the New course wizard.'
+
+courses.list.caption:
+  en: 'Your courses, by name'
+  es: 'Tus cursos, por nombre'
+  es_review: true
+  description: 'Caption of the courses table.'
+
+courses.list.empty:
+  en: 'You have no courses yet.'
+  es: 'Todavía no tienes cursos.'
+  es_review: true
+  description: 'The courses table has no rows.'
+
+courses.list.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Column header for the course name.'
+
+courses.list.delivery:
+  en: 'How it is taught'
+  es: 'Cómo se enseña'
+  es_review: true
+  description: 'Column header for the delivery.'
+
+courses.list.questions:
+  en: 'Quiz questions'
+  es: 'Preguntas'
+  es_review: true
+  description: 'Column header for the number of quiz questions.'
+
+courses.list.enrolled:
+  en: 'Enrolled'
+  es: 'Inscritos'
+  es_review: true
+  description: 'Column header for the number of people enrolled.'
+
+courses.list.passed:
+  en: 'Passed'
+  es: 'Aprobados'
+  es_review: true
+  description: 'Column header for the number of people who passed.'
+
+courses.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of courses is showing.'
+
+courses.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Button that shows the page before.'
+
+courses.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Button that shows the next page.'
+
+courses.list.pager:
+  en: 'Pages of courses'
+  es: 'Páginas de cursos'
+  es_review: true
+  description: 'Name of the page buttons, read aloud.'
+
+courses.delivery.video:
+  en: 'Video'
+  es: 'Video'
+  es_review: true
+  description: 'Delivery choice: a video.'
+
+courses.delivery.reading:
+  en: 'Reading'
+  es: 'Lectura'
+  es_review: true
+  description: 'Delivery choice: something to read.'
+
+courses.delivery.inPerson:
+  en: 'In person'
+  es: 'En persona'
+  es_review: true
+  description: 'Delivery choice: a class in person.'
+
+courses.delivery.quizOnly:
+  en: 'Quiz only'
+  es: 'Solo prueba'
+  es_review: true
+  description: 'Delivery choice: only a quiz.'
+
+courses.wizard.title:
+  en: 'New course'
+  es: 'Nuevo curso'
+  es_review: true
+  description: 'Heading of the New course wizard.'
+
+courses.wizard.stopped:
+  en: 'We saved your course as a draft.'
+  es: 'Guardamos tu curso como borrador.'
+  es_review: true
+  description: 'Toast after Stop.'
+
+courses.wizard.name.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Progress list name of the Name step.'
+
+courses.wizard.name.question:
+  en: 'What is the course called?'
+  es: '¿Cómo se llama el curso?'
+  es_review: true
+  description: 'Question of the Name step.'
+
+courses.wizard.name.hint:
+  en: 'People see this name in the portal.'
+  es: 'La gente ve este nombre en el portal.'
+  es_review: true
+  description: 'Hint of the Name step.'
+
+courses.wizard.name.field:
+  en: 'Course name'
+  es: 'Nombre del curso'
+  es_review: true
+  description: 'Label of the course name box.'
+
+courses.wizard.content.name:
+  en: 'Content'
+  es: 'Contenido'
+  es_review: true
+  description: 'Progress list name of the Content step.'
+
+courses.wizard.content.question:
+  en: 'How do people take it?'
+  es: '¿Cómo lo toma la gente?'
+  es_review: true
+  description: 'Question of the Content step.'
+
+courses.wizard.content.hint:
+  en: 'Add a link to the video or reading, if there is one.'
+  es: 'Agrega un enlace al video o la lectura, si hay uno.'
+  es_review: true
+  description: 'Hint of the Content step.'
+
+courses.wizard.content.delivery:
+  en: 'How it is taught'
+  es: 'Cómo se enseña'
+  es_review: true
+  description: 'Label of the delivery choices.'
+
+courses.wizard.content.link:
+  en: 'Link to the content'
+  es: 'Enlace al contenido'
+  es_review: true
+  description: 'Label of the content link box.'
+
+courses.wizard.content.badLink:
+  en: 'Use a web address that starts with https://'
+  es: 'Usa una dirección web que empiece con https://'
+  es_review: true
+  description: 'The content link is not a web address.'
+
+courses.wizard.quiz.name:
+  en: 'Quiz'
+  es: 'Prueba'
+  es_review: true
+  description: 'Progress list name of the Quiz step.'
+
+courses.wizard.quiz.question:
+  en: 'Does it end with a quiz?'
+  es: '¿Termina con una prueba?'
+  es_review: true
+  description: 'Question of the Quiz step.'
+
+courses.wizard.quiz.hint:
+  en: 'People pass the quiz in the portal to finish.'
+  es: 'La gente aprueba la prueba en el portal para terminar.'
+  es_review: true
+  description: 'Hint of the Quiz step.'
+
+courses.wizard.quiz.field:
+  en: 'Quiz'
+  es: 'Prueba'
+  es_review: true
+  description: 'Label of the quiz yes or no choice.'
+
+courses.wizard.quiz.yes:
+  en: 'Yes, add questions'
+  es: 'Sí, agregar preguntas'
+  es_review: true
+  description: 'Choice: the course has a quiz.'
+
+courses.wizard.quiz.no:
+  en: 'No quiz'
+  es: 'Sin prueba'
+  es_review: true
+  description: 'Choice: the course has no quiz.'
+
+courses.wizard.question.name:
+  en: 'Question'
+  es: 'Pregunta'
+  es_review: true
+  description: 'Progress list name of a question step.'
+
+courses.wizard.question.question:
+  en: 'What is the question?'
+  es: '¿Cuál es la pregunta?'
+  es_review: true
+  description: 'Question of a quiz question step.'
+
+courses.wizard.question.hint:
+  en: 'Write the answers one a line, then pick the right one.'
+  es: 'Escribe las respuestas una por línea y elige la correcta.'
+  es_review: true
+  description: 'Hint of a quiz question step.'
+
+courses.wizard.question.prompt:
+  en: 'Question'
+  es: 'Pregunta'
+  es_review: true
+  description: 'Label of the question box.'
+
+courses.wizard.question.options:
+  en: 'Answers, one a line'
+  es: 'Respuestas, una por línea'
+  es_review: true
+  description: 'Label of the answers box.'
+
+courses.wizard.question.right:
+  en: 'Right answer'
+  es: 'Respuesta correcta'
+  es_review: true
+  description: 'Label of the right answer choice.'
+
+courses.wizard.question.more:
+  en: 'Add another question'
+  es: 'Agregar otra pregunta'
+  es_review: true
+  description: 'Checkbox that adds one more question step.'
+
+courses.wizard.question.fewOptions:
+  en: 'Write 2 to 10 answers, one a line.'
+  es: 'Escribe de 2 a 10 respuestas, una por línea.'
+  es_review: true
+  description: 'A question has too few or too many answers.'
+
+courses.wizard.score.name:
+  en: 'Passing'
+  es: 'Aprobar'
+  es_review: true
+  description: 'Progress list name of the Passing step.'
+
+courses.wizard.score.question:
+  en: 'What score passes?'
+  es: '¿Qué puntaje aprueba?'
+  es_review: true
+  description: 'Question of the Passing step.'
+
+courses.wizard.score.hint:
+  en: 'A percent from 0 to 100. Most use 80.'
+  es: 'Un porcentaje de 0 a 100. La mayoría usa 80.'
+  es_review: true
+  description: 'Hint of the Passing step.'
+
+courses.wizard.score.field:
+  en: 'Passing score (%)'
+  es: 'Puntaje para aprobar (%)'
+  es_review: true
+  description: 'Label of the passing score box.'
+
+courses.wizard.valid.name:
+  en: 'Lasts'
+  es: 'Dura'
+  es_review: true
+  description: 'Progress list name of the Lasts step.'
+
+courses.wizard.valid.question:
+  en: 'How long does a pass count?'
+  es: '¿Cuánto tiempo cuenta un aprobado?'
+  es_review: true
+  description: 'Question of the Lasts step.'
+
+courses.wizard.valid.hint:
+  en: 'Leave it blank if it never runs out.'
+  es: 'Déjalo en blanco si nunca vence.'
+  es_review: true
+  description: 'Hint of the Lasts step.'
+
+courses.wizard.valid.field:
+  en: 'Months'
+  es: 'Meses'
+  es_review: true
+  description: 'Label of the months box.'
+
+courses.wizard.review.name:
+  en: '{name}.'
+  es: '{name}.'
+  es_review: true
+  description: 'Review sentence: the course name.'
+
+courses.wizard.review.delivery:
+  en: 'Taught by: {delivery}.'
+  es: 'Se enseña por: {delivery}.'
+  es_review: true
+  description: 'Review sentence: the delivery.'
+
+courses.wizard.review.noQuiz:
+  en: 'No quiz.'
+  es: 'Sin prueba.'
+  es_review: true
+  description: 'Review sentence: the course has no quiz.'
+
+courses.wizard.review.score:
+  en: 'Pass at {score}%.'
+  es: 'Se aprueba con {score}%.'
+  es_review: true
+  description: 'Review sentence: the passing score.'
+
+courses.wizard.review.forever:
+  en: 'A pass never runs out.'
+  es: 'Un aprobado nunca vence.'
+  es_review: true
+  description: 'Review sentence: no expiry.'
+
+courses.wizard.done:
+  en: '{name} is ready. People can take it now.'
+  es: '{name} está listo. La gente ya puede tomarlo.'
+  es_review: true
+  description: 'Done message after Publish.'
+
+courses.wizard.next.list:
+  en: 'See all courses'
+  es: 'Ver todos los cursos'
+  es_review: true
+  description: 'What next: open the Training list.'
+
+courses.wizard.next.another:
+  en: 'Make another course'
+  es: 'Crear otro curso'
+  es_review: true
+  description: 'What next: start another course.'
+
+courses.wizard.review.questions:
+  plural:
+    one: { en: '1 quiz question.', es: '1 pregunta.' }
+    other: { en: '{count} quiz questions.', es: '{count} preguntas.' }
+  es_review: true
+  description: 'Review sentence: how many quiz questions.'
+
+courses.wizard.review.months:
+  plural:
+    one: { en: 'A pass counts for 1 month.', es: 'Un aprobado cuenta por 1 mes.' }
+    other: { en: 'A pass counts for {count} months.', es: 'Un aprobado cuenta por {count} meses.' }
+  es_review: true
+  description: 'Review sentence: how long a pass counts.'
+
+courses.wizard.right.name:
+  en: 'Right answer'
+  es: 'Respuesta correcta'
+  es_review: true
+  description: 'Progress list name of a right answer step.'
+
+courses.wizard.right.question:
+  en: 'Which answer is right?'
+  es: '¿Qué respuesta es la correcta?'
+  es_review: true
+  description: 'Question of a right answer step.'
+
+courses.wizard.right.hint:
+  en: 'People must pick this one to get the question right.'
+  es: 'La gente debe elegir esta para acertar la pregunta.'
+  es_review: true
+  description: 'Hint of a right answer step.'

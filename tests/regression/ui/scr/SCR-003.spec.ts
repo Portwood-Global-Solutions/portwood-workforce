@@ -11,7 +11,7 @@ test.describe('SCR-003 Set up screening steps', () => {
         // Tags: @card:SCR-003 @api @ui @op:Screening.savePlan
         // Given an admin has the Console open on New Plan
         //   """
-        //   {{org}}/lightning/n/PW_Console#/screening/plans/new
+        //   {{org}}/app/c__PW_Console#/screening/plans/new
         //   """
         // And a program "Youth Mentoring" with a role "Mentor"
         // When the admin names the plan "Mentor Screening", adds an Interview step and a Reference step needing 2 references, picks the role "Mentor", and clicks Save on the review step

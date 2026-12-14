@@ -514,7 +514,7 @@ Feature: Swaps
   Scenario: A coordinator approves a swap and both schedules change
     Given a coordinator has the Console open on Swaps
       """
-      {{org}}/lightning/n/PW_Console#/swaps
+      {{org}}/app/c__PW_Console#/swaps
       """
     And a volunteer "Ben Cole" whose "Saturday Food Sort" offer was claimed by "Ana Ruiz", who is eligible
     When the coordinator checks Ben's swap and clicks Approve

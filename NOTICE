@@ -4,3 +4,7 @@ Copyright 2026 Portwood LLC
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 The Portwood name and logo are trademarks of Portwood LLC and are not
 licensed under the Apache License.
+
+Third-party components bundled in the Console and the volunteer portal:
+- lean-qr 2.7.4, MIT License, https://www.npmjs.com/package/lean-qr (see third_party/licenses/lean-qr-2.7.4-LICENSE)
+- jsQR 1.4.0, Apache License 2.0, https://www.npmjs.com/package/jsqr (see third_party/licenses/jsqr-1.4.0-LICENSE)
