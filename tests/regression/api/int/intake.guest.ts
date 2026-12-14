@@ -114,7 +114,8 @@ export async function deleteMany(api: OrgApi, ids: string[]): Promise<void> {
 export async function portalSite(api: OrgApi): Promise<string> {
     const [row] = await query<{ Domain: { Domain: string }; PathPrefix: string }>(
         api,
-        "SELECT Domain.Domain, PathPrefix FROM DomainSite WHERE Site.Name = 'PW_Volunteer_Portal' AND PathPrefix != null LIMIT 1"
+        "SELECT Domain.Domain, PathPrefix FROM DomainSite WHERE Site.Name LIKE 'PW_Volunteer_Portal%' " +
+            "AND PathPrefix != null AND (NOT PathPrefix LIKE '%vforcesite') LIMIT 1"
     );
     expect(row, 'The portal site is published').toBeTruthy();
     return `https://${row.Domain.Domain}${row.PathPrefix}`;
@@ -136,7 +137,8 @@ export async function makeForm(
         PW_Url_Slug__c: options.slug,
         PW_Program__c: programId,
         PW_Purpose__c: 'Volunteer Application',
-        PW_Auto_Approve__c: options.autoApprove ?? false
+        PW_Auto_Approve__c: options.autoApprove ?? false,
+        PW_Active__c: false
     });
     await insertMany(
         api,
@@ -242,7 +244,8 @@ export async function contactsWithEmail(api: OrgApi, email: string): Promise<num
 
 /**
  * Deletes this network's Public Forms per Hour bucket, found as PW_SourceNetwork finds it from the
- * admin's own source address (the runner sends both the admin's and the guest's calls).
+ * admin's own source address (the runner sends both the admin's and the guest's calls), through
+ * PW_RateLimitSystem.readBuckets.
  */
 export function resetNetworkLimit(api: OrgApi): Promise<void> {
     return runApex(
@@ -250,10 +253,9 @@ export function resetNetworkLimit(api: OrgApi): Promise<void> {
         [
             "String ip = (String) Auth.SessionManagement.getCurrentSession().get('SourceIp');",
             "String digest = PW_Digest.sha256Hex('intake:address:' + PW_SourceNetwork.subject(ip));",
-            'List<SObject> buckets = Database.queryWithBinds(',
-            "    'SELECT Id FROM PW_Rate_Limit_Bucket__c WHERE PW_Bucket_Digest__c = :digest',",
-            "    new Map<String, Object>{ 'digest' => digest }, AccessLevel.SYSTEM_MODE);",
-            'Database.delete(buckets, AccessLevel.SYSTEM_MODE);'
+            // The digest field is Apex-only and anonymous Apex may not use SYSTEM_MODE, so the bucket
+            // is found through the rate limiter's own system class.
+            'delete PW_RateLimitSystem.readBuckets(new Set<String>{ digest });'
         ].join('\n')
     );
 }
@@ -278,4 +280,25 @@ export async function eventually(what: string, check: () => Promise<boolean>, ti
         expect(Date.now() < until, `${what} within ${timeoutMs / 1000} seconds`).toBe(true);
         await pause(3_000);
     }
+}
+
+/** When the run started, for the lost-application check. */
+export const RUN_STARTED = new Date();
+
+/**
+ * Fails when the intake service logged any public application it could not save since the run
+ * started. The guest still gets the usual thank-you for those (the contract's RT-30 rule), so the
+ * error log is the only place a lost application shows.
+ */
+export async function expectNoLostApplications(api: OrgApi): Promise<void> {
+    const since = RUN_STARTED.toISOString().replace(/\.\d+Z$/, 'Z');
+    const lost = await query<{ PW_Message__c: string }>(
+        api,
+        "SELECT PW_Message__c FROM PW_Error_Log__c WHERE PW_Source__c = 'PW_IntakeApplicationsService' " +
+            `AND PW_Message__c LIKE 'An application on form %' AND CreatedDate >= ${since}`
+    );
+    expect(
+        lost.map((entry) => entry.PW_Message__c),
+        'No public application was lost'
+    ).toEqual([]);
 }

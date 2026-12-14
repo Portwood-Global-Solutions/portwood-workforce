@@ -22,6 +22,7 @@ import {
     sendExpectingThanks,
     setting,
     submissionFor
+    expectNoLostApplications,
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';
@@ -29,6 +30,10 @@ const WHY = 'Why do you want to help?';
 test.describe('INT-016 Intake: the form clock comes from the server, and the spam path looks like a real one', () => {
     test.beforeEach(async ({ orgApi }) => {
         await resetNetworkLimit(orgApi);
+    });
+
+    test.afterEach(async ({ orgApi }) => {
+        await expectNoLostApplications(orgApi);
     });
 
     test(
@@ -110,7 +115,7 @@ test.describe('INT-016 Intake: the form clock comes from the server, and the spa
             // Then the application is saved, timed from the stamp getPublicForm gave the page
             const body = (await sent).postDataJSON() as { submission: { formStamp: string } };
             expect(body.submission.formStamp).toBe(given.formStamp);
-            await expect(page.getByRole('heading', { name: label('apply.thanks.title') })).toBeVisible();
+            await expect(page.getByRole('status').getByText(label('apply.thanks.title'))).toBeVisible();
             expect(await applicationsFor(orgApi, email)).toHaveLength(1);
         }
     );

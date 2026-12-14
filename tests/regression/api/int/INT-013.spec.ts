@@ -22,6 +22,7 @@ import {
     sendExpectingThanks,
     submissionFor,
     waitLikeAPerson
+    expectNoLostApplications,
 } from './intake.guest.ts';
 
 const RESUME = 'Your resume';
@@ -32,6 +33,10 @@ const SMALL_PDF = Buffer.from('%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EO
 test.describe('INT-013 Intake: the public form takes only document and picture files, and only on File questions', () => {
     test.beforeEach(async ({ orgApi }) => {
         await resetNetworkLimit(orgApi);
+    });
+
+    test.afterEach(async ({ orgApi }) => {
+        await expectNoLostApplications(orgApi);
     });
 
     test(

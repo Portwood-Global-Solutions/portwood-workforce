@@ -25,6 +25,7 @@ import {
     setting,
     submissionFor,
     waitLikeAPerson
+    expectNoLostApplications,
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';
@@ -62,6 +63,10 @@ function workIn(log: string): Work {
 test.describe('INT-014 Intake: the same database work for known and unknown emails, and staff can see new applicants', () => {
     test.beforeEach(async ({ orgApi }) => {
         await resetNetworkLimit(orgApi);
+    });
+
+    test.afterEach(async ({ orgApi }) => {
+        await expectNoLostApplications(orgApi);
     });
 
     test(

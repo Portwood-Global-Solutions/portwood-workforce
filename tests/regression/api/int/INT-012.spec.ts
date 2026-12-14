@@ -24,6 +24,7 @@ import {
     sendExpectingThanks,
     submissionFor,
     waitLikeAPerson
+    expectNoLostApplications,
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';
@@ -31,6 +32,10 @@ const WHY = 'Why do you want to help?';
 test.describe("INT-012 Intake: public applications get past the org's duplicate rules, and the email match comes first", () => {
     test.beforeEach(async ({ orgApi }) => {
         await resetNetworkLimit(orgApi);
+    });
+
+    test.afterEach(async ({ orgApi }) => {
+        await expectNoLostApplications(orgApi);
     });
 
     test(

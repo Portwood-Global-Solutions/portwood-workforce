@@ -23,6 +23,7 @@ import {
     setting,
     submissionFor,
     waitLikeAPerson
+    expectNoLostApplications,
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';
@@ -30,6 +31,10 @@ const WHY = 'Why do you want to help?';
 test.describe("INT-015 Intake: rate limits a stranger can't burn for someone else, and one per person whatever the plus sign", () => {
     test.beforeEach(async ({ orgApi }) => {
         await resetNetworkLimit(orgApi);
+    });
+
+    test.afterEach(async ({ orgApi }) => {
+        await expectNoLostApplications(orgApi);
     });
 
     test(
