@@ -115,7 +115,9 @@ private class PW_ProviderSlotsGuardTest {
         System.runAs(safety) {
             Test.startTest();
             try {
+                // As a person would save it by hand: the factory leaves the guard off for this insert (A40).
                 PW_TestDataFactoryProviderSlots.backgroundCheck()
+                    .unguarded()
                     .insertRows(
                         new List<Map<SObjectField, Object>>{
                             new Map<SObjectField, Object>{ PW_Background_Check__c.PW_Status__c => 'Clear' }
