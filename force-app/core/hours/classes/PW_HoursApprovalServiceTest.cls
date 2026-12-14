@@ -144,6 +144,10 @@ public class PW_HoursApprovalServiceTest {
             );
             Assert.areEqual('TimeEntry', byPerson.get(dee.PW_Contact__c).source, 'Dee\'s line is a Time Entry');
             Assert.isNull(byPerson.get(dee.PW_Contact__c).expectedHours, 'A Time Entry has no expected hours');
+            Assert.areEqual(pantry.Id, byPerson.get(ana.Id).programId, 'Shift hours name the shift\'s program');
+            Assert.areEqual('Food Pantry', byPerson.get(ana.Id).programName, 'With its name');
+            Assert.areEqual(pantry.Id, byPerson.get(dee.PW_Contact__c).programId, 'Logged hours name their program');
+            Assert.areEqual('Food Pantry', byPerson.get(dee.PW_Contact__c).programName, 'With its name');
             Assert.isFalse(byPerson.containsKey(eli.PW_Contact__c), 'Eli\'s approved entry is not listed');
             Assert.isTrue(queries <= 4, 'Within 4 SOQL queries: ' + queries);
             Assert.areEqual(0, statements, 'No DML');

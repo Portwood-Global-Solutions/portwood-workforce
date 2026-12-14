@@ -29,6 +29,8 @@ public with sharing class PW_HoursApprovalItems {
         item.contactId = shift.PW_Contact__c;
         item.contactName = shift.PW_Contact__r?.Name;
         item.shiftName = shift.PW_Shift__r?.Name;
+        item.programId = shift.PW_Shift__r?.PW_Role__r?.PW_Program__c;
+        item.programName = shift.PW_Shift__r?.PW_Role__r?.PW_Program__r?.Name;
         item.workDate = shift.PW_Shift__r?.PW_Start__c?.date();
         item.hours = shift.PW_Hours__c;
         item.expectedHours = lengthOf(shift.PW_Shift__r);
@@ -47,6 +49,8 @@ public with sharing class PW_HoursApprovalItems {
         item.source = 'TimeEntry';
         item.contactId = entry.PW_Contact__c;
         item.contactName = entry.PW_Contact__r?.Name;
+        item.programId = entry.PW_Program__c;
+        item.programName = entry.PW_Program__r?.Name;
         item.workDate = entry.PW_Date__c;
         item.hours = entry.PW_Hours__c;
         flag(item);

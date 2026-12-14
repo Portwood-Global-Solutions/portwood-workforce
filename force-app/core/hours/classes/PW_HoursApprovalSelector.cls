@@ -6,10 +6,12 @@ public with sharing class PW_HoursApprovalSelector {
     private static final Integer MAX_ROWS = 5000;
     private static final String SHIFT_FIELDS =
         'SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Hours__c, PW_Hours_Status__c, PW_Shift__c, ' +
-        'PW_Shift__r.Name, PW_Shift__r.PW_Start__c, PW_Shift__r.PW_End__c FROM PW_Assignment__c ' +
+        'PW_Shift__r.Name, PW_Shift__r.PW_Start__c, PW_Shift__r.PW_End__c, PW_Shift__r.PW_Role__r.PW_Program__c, ' +
+        'PW_Shift__r.PW_Role__r.PW_Program__r.Name FROM PW_Assignment__c ' +
         'WHERE PW_Hours__c != NULL AND (PW_Hours_Status__c = \'Pending\' OR PW_Hours_Status__c = NULL)';
     private static final String ENTRY_FIELDS =
-        'SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Hours__c, PW_Date__c, PW_Status__c ' +
+        'SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Hours__c, PW_Date__c, PW_Status__c, PW_Program__c, ' +
+        'PW_Program__r.Name ' +
         'FROM PW_Time_Entry__c WHERE PW_Status__c = \'Pending\'';
 
     /**
