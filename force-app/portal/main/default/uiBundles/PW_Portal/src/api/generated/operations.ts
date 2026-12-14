@@ -494,12 +494,12 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; };
     output: T.MyWaitlistPlace;
   };
-  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. */
+  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed. */
   'Waiver.listWaiversToSign': {
     input: { forContactId?: T.RecordId | null; };
     output: T.WaiverToSign[];
   };
-  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. */
+  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active Background Check Form, and the check must be the signer's or their minor's and at Consent Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs a Background Check Form. */
   'Waiver.signWaiver': {
     input: { request: T.SignWaiverRequest; };
     output: T.SignWaiverResult;

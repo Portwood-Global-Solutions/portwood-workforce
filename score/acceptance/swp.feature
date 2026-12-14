@@ -690,7 +690,7 @@ Feature: Swaps
   @card:SWP-007 @api @op:Swaps.runAutoFill @system
   Scenario: Auto-fill skips shifts the portal does not show
     Given auto-fill is turned on in Portwood Settings
-    And shifts with open spots in the next 72 hours: "Sunday Pantry" (its program and role show on the portal, Public), "Board Prep" (its program does not show on the portal), and "Donor Gala" (its role is Invite Only)
+    And shifts with open spots in the next 72 hours: "Sunday Pantry" (its program and role show on the portal, Public), "Board Prep" (its program does not show on the portal), "Donor Gala" (its role is Invite Only), and "Coat Drive" (the shift itself is Invite Only)
     And Matching.scoreForShift ranks "Ana Ruiz" as a best-fit eligible volunteer for each of them
     When the system runs auto-fill for the next 72 hours
     Then Ana gets an "Open shift near you" email (PW_Open_Shift_Offer) about "Sunday Pantry" only

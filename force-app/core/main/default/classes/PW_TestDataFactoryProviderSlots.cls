@@ -74,7 +74,9 @@ public class PW_TestDataFactoryProviderSlots {
      * @description Builds Background Check records (PW_Background_Check__c). One background check
      * and its result. Only safety officers and admins see the result details. A32 (RT-27): Status
      * and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015);
-     * the package, provider, consent, and dates are system-managed.
+     * the package, provider, consent, and dates are system-managed. A38: Authorization Form and
+     * Authorized On are set only by recordCheckConsent, when the person signs the Background Check
+     * Form for this check on the portal.
      */
     public class BackgroundCheckBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Background_Check__c.SObjectType)

@@ -3199,6 +3199,7 @@ export const settingsFixtures: readonly SettingsMetadata[] = [
     PW_Welcome_Link_Days__c: 7,
     PW_Stipend_Year_Limit__c: null,
     PW_Adverse_Wait_Days__c: 5,
+    PW_Check_Form_Series__c: "background-check-authorization",
     PW_Auto_Fill_Enabled__c: false,
     PW_Auto_Fill_Hours__c: 72,
     PW_Sender_Email__c: null,

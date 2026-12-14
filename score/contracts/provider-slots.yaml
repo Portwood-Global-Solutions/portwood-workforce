@@ -35,6 +35,7 @@ parts:
   Payments: Checkout requests and payment results for paid registrations.
   Requests: Send saved provider requests, signed, from the outbox change-event trigger as the Automated Process user (A22, A32, A33).
   Stipends: Expense claims, payout batches, and payout results.
+  Consent: Record a signed background check form on its own check (A38).
   Outbox: Portwood events no person may publish, saved to the outbox and published from its change-event trigger as the Automated Process user (A39).
 
 objects:
@@ -120,6 +121,13 @@ types:
       recordId: Id
       action: String
       published: Boolean
+  CheckConsent:
+    description: One signed Background Check Form, for the check it was signed for (A38).
+    fields:
+      checkId: Id
+      contactId: { type: Id, description: The person checked; a guardian may have signed for them }
+      acceptanceId: { type: Id, description: The Waiver Signature saved for the form }
+      signedOn: Datetime
   BackgroundCheckRequest:
     description: Order checks for volunteers. Consent comes first.
     fields:
@@ -287,7 +295,7 @@ operations:
       and one Outgoing Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes
       nothing; publishProviderRequests sends it and sets Requested On. Consent counts only when this check's
       own Authorization Form was signed for this check's package within the last 30 days; consent from
-      another check or package, or older, sends the consent form again. The answer's published is false.
+      another check or package, or older, sends the consent form again. The answer's published is false. A38: the consent email's link is the portal's Waivers page ({{site}}/#/waivers), where the Background Check Form for this check waits (Waiver.listWaiversToSign); signing it records Authorization Form and Authorized On through recordCheckConsent, and the check is ordered when staff or Screening request it again.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
@@ -627,6 +635,24 @@ operations:
     writes: [Payout, PayoutBatch, ExpenseClaim, Assignment, Message]
     budget: { soql: 3, dml: 5, cpuMs: 1500 }
 
+  recordCheckConsent:
+    part: Consent
+    summary: >-
+      A38: record each signed Background Check Form on its check. Waiver.signWaiver calls it, as the system, in
+      the same transaction as the signature. It sets Authorization Form and Authorized On through
+      PW_ProviderSlotsConsentSystem with PW_ProviderSlotsGuard on and changes nothing else, so the check stays
+      at Consent Needed until it is requested again. A row whose check is not the given person's, or is past
+      Consent Needed, fails alone with PW_Error_Not_Found.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      consents: { type: List<CheckConsent>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found]
+    reads: [BackgroundCheck]
+    writes: [BackgroundCheck]
+    budget: { soql: 1, dml: 1, cpuMs: 1000 }
+
   publishOutboxEvents:
     part: Outbox
     summary: >-
@@ -662,10 +688,10 @@ guards:
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status and Person change only through Portwood code, and a check made outside Portwood code starts at
-      Consent Needed.
+      Consent Needed. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged.
   PW_ExpenseClaimGuard:
     object: ExpenseClaim
     error: PW_Error_Prv_Portwood_Only
     summary: >-
       Status, Person, and Date change only through Portwood code, and a claim made outside Portwood code
-      starts Submitted.
+      starts Submitted. A38: no setting, permission, or invocable turns the guard on or off. Only Portwood Apex turns PW_ProviderSlotsGuard on around its own saves: the services, the packaged sample data loader (SET-016), and the scratch-only seed class PW_SeedGuardedRecords (SET-017), which is never packaged.
