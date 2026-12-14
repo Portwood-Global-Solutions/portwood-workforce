@@ -328,10 +328,18 @@ private class PW_ProviderSlotsStipendsServiceTest {
     @IsTest
     static void staffListClaimsByStatus() {
         stubOut(true, null);
-        List<Contact> people = PW_TestDataFactory.createContacts(3);
+        User casey = staff('PW_Coordinator');
+        // Casey can read these people, as chapter sharing lets staff read theirs: a name shows only
+        // for people the caller can read (RT-45).
+        List<Contact> people = PW_TestDataFactory.createContacts(
+            new List<Map<SObjectField, Object>>{
+                new Map<SObjectField, Object>{ Contact.OwnerId => casey.Id },
+                new Map<SObjectField, Object>{ Contact.OwnerId => casey.Id },
+                new Map<SObjectField, Object>{ Contact.OwnerId => casey.Id }
+            }
+        );
         claims(new List<Contact>{ people[0], people[1] }, 'Submitted', Date.today());
         claims(new List<Contact>{ people[2] }, 'Approved', Date.today());
-        User casey = staff('PW_Coordinator');
         User una = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(casey) {
             Assert.areEqual(2, SERVICE.listExpenseClaims(new List<String>{ 'Submitted' }).size(), 'Submitted');
@@ -642,16 +650,22 @@ private class PW_ProviderSlotsStipendsServiceTest {
     @IsTest
     static void aBatchExportsAsCsv() {
         stubOut(true, null);
+        User adrian = staff('PW_Admin');
+        // Adrian can read these people, so their names are in the file (RT-45).
         List<Contact> people = PW_TestDataFactory.createContacts(
             new List<Map<SObjectField, Object>>{
-                new Map<SObjectField, Object>{ Contact.LastName => 'Reed' },
-                new Map<SObjectField, Object>{ Contact.FirstName => null, Contact.LastName => '=SUM(A1)' }
+                new Map<SObjectField, Object>{ Contact.LastName => 'Reed', Contact.OwnerId => adrian.Id },
+                new Map<SObjectField, Object>{
+                    Contact.FirstName => null,
+                    Contact.LastName => '=SUM(A1)',
+                    Contact.OwnerId => adrian.Id
+                }
             }
         );
         Id batchId = sentPayouts(people, 30)[0].PW_Payout_Batch__c;
         PW_FileLinkDto link;
         String refused;
-        System.runAs(staff('PW_Admin')) {
+        System.runAs(adrian) {
             link = SERVICE.exportPayoutCsv(batchId);
             try {
                 SERVICE.exportPayoutCsv(people[0].Id);
