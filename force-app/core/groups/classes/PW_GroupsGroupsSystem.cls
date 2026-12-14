@@ -31,8 +31,8 @@ public without sharing class PW_GroupsGroupsSystem {
     }
 
     /**
-     * Finds a Group Member in the leader's group. One in another group is refused as not
-     * authorized; one that no longer exists is refused as not found.
+     * Finds a Group Member in the leader's group. One in another group answers exactly as one that
+     * no longer exists, Not Found, with no query to tell them apart (red team RT-41).
      * @param ledGroup the leader's group, with its members
      * @param memberId the Group Member Id the browser sent
      * @return the Group Member
@@ -43,10 +43,7 @@ public without sharing class PW_GroupsGroupsSystem {
                 return member;
             }
         }
-        if (membersById(new Set<Id>{ memberId }).isEmpty()) {
-            throw new PW_Exception('The Group Member no longer exists').withLabelKey('PW_Error_Not_Found');
-        }
-        throw PW_Exception.notAuthorized('The Group Member is in another group');
+        throw PW_GroupsGroupsRules.notFound('The Group Member is not in the leader\'s group');
     }
 
     /**
@@ -65,6 +62,7 @@ public without sharing class PW_GroupsGroupsSystem {
                 PW_Leader__r.Name,
                 PW_Leader__r.AccountId,
                 PW_Leader__r.Birthdate,
+                PW_Leader__r.PW_Guardian__c,
                 PW_Leader__r.PW_Manages_Household__c,
                 PW_Account__c,
                 PW_Active__c,
@@ -114,6 +112,16 @@ public without sharing class PW_GroupsGroupsSystem {
                 WITH SYSTEM_MODE
             ]
         );
+    }
+
+    /**
+     * Says whether any Contact uses one of these emails. Read in system mode, so a Contact the
+     * leader cannot see still counts (red team RT-39).
+     * @param normalizedEmails lowercase, trimmed emails
+     * @return true when at least one Contact has one of them
+     */
+    public static Boolean anyContactUses(Set<String> normalizedEmails) {
+        return ![SELECT Id FROM Contact WHERE Email IN :normalizedEmails WITH SYSTEM_MODE LIMIT 1].isEmpty();
     }
 
     /**

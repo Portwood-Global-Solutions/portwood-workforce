@@ -31,6 +31,7 @@ public inherited sharing class PW_GroupsGroupsRules {
     private static final Integer DEFAULT_GUARDIAN_AGE = 18;
     private static final String EMAIL_FORMAT = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+';
     private static final String SETTINGS_RECORD = 'Default';
+    private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
 
     @TestVisible
     private static Integer guardianAgeOverride;
@@ -140,6 +141,16 @@ public inherited sharing class PW_GroupsGroupsRules {
      */
     public static Boolean isMinor(Date birthdate) {
         return isUnder(birthdate, guardianAge());
+    }
+
+    /**
+     * The Not Found error for a record outside the caller's reach, the same answer as for one that
+     * does not exist (A21), so it tells nothing about the Id and never signs anyone out.
+     * @param detail technical detail for logs
+     * @return the exception to throw
+     */
+    public static PW_Exception notFound(String detail) {
+        return new PW_Exception(detail).withLabelKey(LABEL_NOT_FOUND);
     }
 
     /**

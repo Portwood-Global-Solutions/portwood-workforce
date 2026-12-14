@@ -5,7 +5,8 @@
  * Staff operations run in user mode through PW_GroupsGroupsSelector. Portal operations act for the
  * resolved identity only: the group it leads, and the people it is guardian for or shares a managed
  * household with. They read and write through PW_GroupsGroupsSystem. The input and age rules are in
- * PW_GroupsGroupsRules, the guardian rules in PW_GroupsGroupsPlan, and the answers in
+ * PW_GroupsGroupsRules, the portal-only rules (emails in use, adult leaders) in
+ * PW_GroupsGroupsPortalRules, the guardian rules in PW_GroupsGroupsPlan, and the answers in
  * PW_GroupsGroupsViews.
  */
 public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsService {
@@ -25,7 +26,7 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         PW_GroupsGroupsRules.checkDraft(draft);
         Id leaderId = draft.leaderContactId;
         if (leaderId != null && selector.contactsById(new Set<Id>{ leaderId }).isEmpty()) {
-            throw PW_GroupsGroupsRules.invalid('The leader is not a Contact the user can see');
+            throw PW_GroupsGroupsRules.notFound('The leader is not a Contact the user can see');
         }
         Set<Id> memberContactIds = memberContactsOf(draft.groupId);
         PW_Volunteer_Group__c record = new PW_Volunteer_Group__c(
@@ -64,14 +65,17 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
      */
     public List<PW_GroupMemberViewDto> addMembers(Id groupId, List<PW_MemberInputDto> members) {
         PW_GroupsGroupsRules.checkMembers(members, MAX_STAFF_MEMBERS);
+        if (!PW_GroupsGroupsRules.isIdOf(groupId, PW_Volunteer_Group__c.SObjectType)) {
+            throw PW_GroupsGroupsRules.invalid('A Volunteer Group Id is required');
+        }
         List<PW_Volunteer_Group__c> groups = selector.groupsWithMembers(new Set<Id>{ groupId });
         if (groups.isEmpty()) {
-            throw PW_GroupsGroupsRules.invalid('The group is missing or not one the user can see');
+            throw PW_GroupsGroupsRules.notFound('The group is missing or not one the user can see');
         }
         Set<Id> askedIds = PW_GroupsGroupsRules.contactIdsOf(members);
         Map<Id, Contact> known = selector.contactsById(askedIds);
         if (!known.keySet().containsAll(askedIds)) {
-            throw PW_GroupsGroupsRules.invalid('A member is not a Contact the user can see');
+            throw PW_GroupsGroupsRules.notFound('A member is not a Contact the user can see');
         }
         PW_GroupsGroupsPlan plan = new PW_GroupsGroupsPlan(groups[0]).include(members, known);
         plan.requireGuardians();
@@ -97,8 +101,10 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
 
     /**
      * Adds people to the group the signed-in volunteer leads. Existing people may be added only when
-     * the leader is their guardian or manages their household. New minors get the leader as their
-     * guardian, and new people join the household the leader manages.
+     * the leader is their guardian or manages their household; any other Id answers Not Found. New
+     * minors get the leader as their guardian when the leader is an adult, and new people join the
+     * household the leader manages. A new person's email that any Contact already uses is refused,
+     * and those refusals are limited per leader (red team RT-39 to RT-41).
      * @param identity the resolved portal identity
      * @param members the people to add, at most 20
      * @return one entry per person
@@ -112,14 +118,16 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         askedIds.remove(identity.contactId);
         Map<Id, Contact> known = PW_GroupsGroupsSystem.contactsInLeaderScope(askedIds, identity.contactId, householdId);
         if (!known.keySet().containsAll(askedIds)) {
-            throw PW_Exception.notAuthorized('A member Id is outside the leader\'s group and household');
+            throw PW_GroupsGroupsRules.notFound('A member Id is outside the leader\'s group and household');
         }
         known.put(identity.contactId, leader);
+        Id guardianId = PW_GroupsGroupsPortalRules.isAdultLeader(leader) ? identity.contactId : null;
         PW_GroupsGroupsPlan plan = new PW_GroupsGroupsPlan(ledGroup)
-            .forNewPeople(householdId, identity.contactId)
+            .forNewPeople(householdId, guardianId)
             .include(members, known);
         plan.refuseYoungAccounts();
         plan.requireGuardians();
+        PW_GroupsGroupsPortalRules.refuseTakenEmails(identity.contactId, members);
         PW_GroupsGroupsSystem.insertContacts(plan.newContacts());
         PW_GroupsGroupsSystem.insertMembers(plan.newMembers());
         return plan.views(PW_GroupsGroupsSystem.contactsWithCurrentWaiver(plan.contactIds()));
@@ -151,7 +159,7 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         }
         List<PW_Volunteer_Group__c> existing = selector.groupsWithMembers(new Set<Id>{ groupId });
         if (existing.isEmpty()) {
-            throw PW_GroupsGroupsRules.invalid('The group is not one the user can see');
+            throw PW_GroupsGroupsRules.notFound('The group is not one the user can see');
         }
         return PW_GroupsGroupsViews.contactIdsOf(existing[0].PW_Members__r);
     }

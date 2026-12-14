@@ -7,6 +7,7 @@ private class PW_GroupsGroupsServiceTest {
     private static final String TOO_YOUNG = 'PW_Error_Grp_Too_Young';
     private static final String VALIDATION = PW_Exception.LABEL_VALIDATION;
     private static final String NOT_AUTHORIZED = PW_Exception.LABEL_NOT_AUTHORIZED;
+    private static final String NOT_FOUND = 'PW_Error_Not_Found';
 
     private static final PW_GroupsGroupsService SERVICE = new PW_GroupsGroupsService();
 
@@ -258,9 +259,14 @@ private class PW_GroupsGroupsServiceTest {
                 'A leader that is not a Contact Id should be refused'
             );
             Assert.areEqual(
-                VALIDATION,
+                NOT_FOUND,
                 refusal('saveGroup', unseen, null),
-                'A group the user cannot see should be refused'
+                'A group the user cannot see should be not found'
+            );
+            Assert.areEqual(
+                NOT_FOUND,
+                refusal('saveGroup', draft('Rivera Family', 'Family', fakeId(Contact.SObjectType)), null),
+                'A leader the user cannot see should be not found'
             );
             Assert.areEqual(0, [SELECT COUNT() FROM PW_Volunteer_Group__c], 'No group should be made');
         }
@@ -411,8 +417,7 @@ private class PW_GroupsGroupsServiceTest {
                 new List<PW_MemberInputDto>{ badEmail },
                 new List<PW_MemberInputDto>{ future },
                 new List<PW_MemberInputDto>{ newPerson('Leo', 'Rivera', 'Minor') },
-                new List<PW_MemberInputDto>{ existing(team.Id, 'Member') },
-                new List<PW_MemberInputDto>{ existing(fakeId(Contact.SObjectType), 'Member') }
+                new List<PW_MemberInputDto>{ existing(team.Id, 'Member') }
             };
             for (List<PW_MemberInputDto> members : cases) {
                 Assert.areEqual(
@@ -425,6 +430,24 @@ private class PW_GroupsGroupsServiceTest {
                 VALIDATION,
                 refusal('addMembers', null, new List<PW_MemberInputDto>{ newPerson('Ben', 'Cole', 'Member') }),
                 'A group is required'
+            );
+            Assert.areEqual(
+                NOT_FOUND,
+                refusal(
+                    'addMembers',
+                    team.Id,
+                    new List<PW_MemberInputDto>{ existing(fakeId(Contact.SObjectType), 'Member') }
+                ),
+                'A Contact the user cannot see should be not found'
+            );
+            Assert.areEqual(
+                NOT_FOUND,
+                refusal(
+                    'addMembers',
+                    fakeId(PW_Volunteer_Group__c.SObjectType),
+                    new List<PW_MemberInputDto>{ newPerson('Ben', 'Cole', 'Member') }
+                ),
+                'A group the user cannot see should be not found'
             );
             Assert.areEqual(0, membersOf(team.Id), 'Nobody should join');
         }
@@ -551,7 +574,7 @@ private class PW_GroupsGroupsServiceTest {
                 'A child under 13 cannot be a member'
             );
             Assert.areEqual(
-                NOT_AUTHORIZED,
+                NOT_FOUND,
                 refusal(
                     'addMyGroupMembers',
                     signedIn(maria.Id),
@@ -637,9 +660,9 @@ private class PW_GroupsGroupsServiceTest {
         PW_Identity identity = signedIn(maria.Id);
         System.runAs(userWith(new List<String>())) {
             Assert.areEqual(
-                NOT_AUTHORIZED,
+                NOT_FOUND,
                 refusal('removeMyGroupMember', identity, lin.Id),
-                'Lin is in another group'
+                'Lin is in another group, which looks the same as a gone member'
             );
             Assert.areEqual(
                 'PW_Error_Not_Found',
