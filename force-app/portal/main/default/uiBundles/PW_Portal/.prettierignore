@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+coverage
+*.map
+package-lock.json
+src/styles/tokens.css
+src/styles/theme.css
+src/styles/theme.json
+src/api/generated
+src/api/mocks
+src/i18n/generated

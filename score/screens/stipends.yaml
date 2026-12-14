@@ -1,0 +1,39 @@
+# Screen: Stipends and expenses (card PRV-007).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/
+key: stipends
+card: PRV-007
+labels: score/labels/stipends.yaml
+article: pay-stipends-and-expenses
+routes:
+  - path: /stipends
+    title: stipendsScreen.list.title
+    kind: list
+    menu: { section: setup, label: stipendsScreen.menu, icon: check }
+    calls: [ProviderSlots.listExpenseClaims, ProviderSlots.decideExpenseClaims]
+    shows: >-
+      Every Submitted expense claim, 25 a page, sorted by date, person, or amount, with the person, kind,
+      date, and amount. A check box picks rows; Approve or Reject decides up to 200 at once, with an
+      optional note. Build a payout opens the payout wizard.
+    errors:
+      PW_Error_Too_Many: list
+      PW_Error_Prv_Needs_Note: list
+  - path: /stipends/payout
+    title: stipendsScreen.payout.title
+    kind: wizard
+    wizard: prv-payout-wizard
+    calls: [ProviderSlots.buildPayoutBatch]
+    steps:
+      - { id: range, fields: [startDate, endDate], default: last month, checks: [end not before start] }
+      - { id: review, publish: [buildPayoutBatch] }
+    stop: Saves the wizard draft.
+    errors:
+      PW_Error_Validation: range
+      PW_Error_Prv_Slot_Not_Ready: review
+    whats_next: [/stipends/batch/<id>, /stipends]
+  - path: /stipends/batch/:batchId
+    title: stipendsScreen.batch.title
+    kind: detail
+    calls: [ProviderSlots.exportPayoutCsv]
+    shows: Download CSV makes the batch's CSV for the payment tool and links to the file.
+    errors:
+      PW_Error_Not_Found: detail

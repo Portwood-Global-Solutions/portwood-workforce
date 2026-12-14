@@ -6,7 +6,8 @@ export interface TextFieldProps extends FieldBaseProps {
   onChange: (value: string) => void;
   maxLength?: number;
   autoComplete?: HTMLInputAutoCompleteAttribute;
-  type?: 'text' | 'email' | 'tel' | 'url';
+  /** A search box never says "(optional)". */
+  type?: 'text' | 'email' | 'tel' | 'url' | 'search';
 }
 
 export function TextField({
@@ -19,7 +20,7 @@ export function TextField({
 }: TextFieldProps) {
   const ids = useFieldIds(field);
   return (
-    <Field ids={ids} {...field}>
+    <Field ids={ids} {...field} hideOptional={type === 'search'}>
       <input
         id={ids.inputId}
         name={field.name}

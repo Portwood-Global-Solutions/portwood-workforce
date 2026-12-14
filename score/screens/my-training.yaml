@@ -1,0 +1,42 @@
+# Portal page: My training (card TRN-005).
+# Code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-training/
+key: my-training
+card: TRN-005
+labels: score/labels/my-training.yaml
+article: take-a-training-course
+routes:
+  - path: /training
+    title: myTraining.title
+    kind: page
+    access: signedIn
+    menu: { label: myTraining.menu, icon: list, order: 50 }
+    calls: [Training.listMyCourses, Training.listMyCredentials]
+    shows: >-
+      My courses (to take first, then by name, 25 a page) with status, Good until, the course link,
+      and Take the quiz; then My credentials with their status. Upload opens the Upload box.
+    panels:
+      - id: quiz
+        opens_from: Take the quiz
+        calls: [Training.getQuiz, Training.submitQuiz]
+        shows: one question at a time in a list, one answer each (never the right answers)
+        result: passed with the score and Good until, or the score and Try again
+        errors:
+          PW_Error_Trn_Quiz_Closed: quiz
+          PW_Error_Trn_Answers_Missing: quiz
+    dialogs:
+      - id: upload
+        opens_from: Upload
+        calls: [Training.uploadCredential]
+        fields:
+          - { field: credentialType, default: Certification, options: [Certification, License, Other] }
+          - { field: name, required: true, max: 80 }
+          - { field: issuedOn, required: true }
+          - { field: expiresOn, checks: [not before Issued On] }
+          - { field: file, required: true, checks: [up to 3 MB] }
+        errors:
+          PW_Error_Validation: upload
+          PW_Error_Trn_File_Too_Big: upload
+    guest:
+      signed_out: goes to Sign in and calls nothing signed-in
+      expired: PW_Error_Not_Authorized clears the stored session and shows Sign in
+      session: only in the POST body

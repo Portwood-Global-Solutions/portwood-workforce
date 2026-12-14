@@ -14,7 +14,7 @@ test.describe('TRN-004 Check uploaded credentials', () => {
             // Tags: @card:TRN-004 @api @ui @op:Training.listCredentialsToVerify @op:Training.decideCredentials
             // Given a coordinator has the Console open on Credentials to check
             //   """
-            //   {{org}}/lightning/n/PW_Console#/training/credentials
+            //   {{org}}/app/c__PW_Console#/training/credentials
             //   """
             // And "Ana Ruiz" uploaded a Pending "First Aid Card" with a proof file and no expiry date
             // When the coordinator clicks Ana's row, looks at the file, sets the expiry date to one year from today, and clicks Approve

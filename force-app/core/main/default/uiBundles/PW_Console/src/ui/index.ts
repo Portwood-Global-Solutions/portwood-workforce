@@ -11,12 +11,20 @@ export { Dialog } from './Dialog';
 export type { DialogProps } from './Dialog';
 export { Heading } from './Heading';
 export type { HeadingLevel } from './Heading';
+export { HowItWorks } from './HowItWorks';
+export type { HowItWorksProps } from './HowItWorks';
 export { Icon, ICONS } from './Icon';
 export type { IconName } from './Icon';
 export { Notice } from './Notice';
 export type { NoticeProps } from './Notice';
-export { Page, PageShell } from './PageShell';
-export type { PageProps, PageShellProps, ShellNavItem } from './PageShell';
+export { activeGroup, Page, PageShell, pathMatches } from './PageShell';
+export type {
+  PageProps,
+  PageShellProps,
+  ShellNavEntry,
+  ShellNavGroup,
+  ShellNavItem,
+} from './PageShell';
 export { StatTile } from './StatTile';
 export type { StatTileProps } from './StatTile';
 export { StatusBadge } from './StatusBadge';

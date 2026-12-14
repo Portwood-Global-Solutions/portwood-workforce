@@ -1,0 +1,53 @@
+# Screen: Chapters (the chapter list with its Move box) and the New chapter wizard (card CHP-002).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/chapters/
+key: chapters
+card: CHP-002
+labels: score/labels/chapters.yaml
+article: set-up-chapters
+routes:
+  - path: /chapters
+    title: chapters.menu
+    kind: list
+    menu: { section: people, label: chapters.menu, icon: place }
+    calls: [Chapters.listChapters, Chapters.assignToChapter, ShiftGeneration.listPrograms, People.listPeople]
+    shows: >-
+      Each chapter's scorecard for this calendar year (area, chapter lead, volunteers, programs, hours, spots
+      filled), 25 a page, sorted by name, most volunteers, or most hours. Each row has a Move into button
+      that opens the Move box: pick open programs and find people by name or email, then Move them
+      (assignToChapter, which shares them with the chapter's group). A chapter lead sees only their chapters.
+    errors:
+      PW_Error_Feature_Off: the list
+      PW_Error_Too_Many: the Move box
+      PW_Error_Chp_Wrong_Object: the Move box
+  - path: /chapters/new
+    query: { draft: resumes a wizard draft }
+    title: chapters.wizard.title
+    kind: wizard
+    wizard: chapter-wizard
+    calls:
+      [
+        ShiftGeneration.listPrograms,
+        Setup.listStaffUsers,
+        Chapters.saveChapter,
+        Chapters.assignToChapter,
+        Setup.saveWizardDraft
+      ]
+    steps:
+      - { id: name, field: name, required: true, checks: [at most 80 letters] }
+      - { id: region, field: region, optional: true }
+      - {
+          id: lead,
+          field: coordinatorUserId,
+          optional: true,
+          note: active staff users by name (listStaffUsers; admins only)
+        }
+      - { id: programs, fields: one checkbox per open program, optional: true }
+      - { id: review, publish: [saveChapter, assignToChapter (only with programs picked)] }
+    stop: Saves a wizard draft through the Console's draft adapter (Setup.saveWizardDraft); no chapter is saved.
+    errors:
+      PW_Error_Validation: name
+      PW_Error_Chp_Not_Coordinator_User: lead
+      PW_Error_Too_Many: programs
+      PW_Error_Chp_Wrong_Object: programs
+      PW_Error_Feature_Off: review
+    whats_next: [/chapters, /chapters/new]
