@@ -8,6 +8,7 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('GRP-009 Add members from a group record', () => {
     test.fixme('A coordinator adds two members @card:GRP-009', { tag: '@ui' }, async () => {
+        // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
         // Tags: @card:GRP-009 @api @ui @op:Groups.addMembers
         // Given a coordinator
         // And a Volunteer Group record "Acme Logistics Team" with no members but its leader
@@ -18,6 +19,7 @@ test.describe('GRP-009 Add members from a group record', () => {
     });
 
     test.fixme('The partner report opens for the company @card:GRP-009', { tag: '@ui' }, async () => {
+        // Cannot be driven yet: no Account record page in force-app or the org places c-pw-group-members.
         // Tags: @card:GRP-009 @api @ui @op:Groups.getPartnerReport
         // Given a coordinator
         // And an Account "Acme Logistics" with Corporate Partner checked and Match per Hour 10.00
@@ -28,6 +30,7 @@ test.describe('GRP-009 Add members from a group record', () => {
     });
 
     test.fixme('A member already in the group is not added twice @card:GRP-009', { tag: '@ui' }, async () => {
+        // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
         // Tags: @card:GRP-009 @api @ui @op:Groups.addMembers
         // Given a coordinator
         // And "Ana Ruiz" is already a member of "Acme Logistics Team"
@@ -40,6 +43,7 @@ test.describe('GRP-009 Add members from a group record', () => {
         'The group members card explains why a minor cannot be added @card:GRP-009',
         { tag: '@ui' },
         async () => {
+            // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
             // Tags: @card:GRP-009 @api @ui @op:Groups.addMembers @negative
             // Given a coordinator
             // And a Volunteer Group record "Northside High Key Club" with no guardian of "Leo Rivera" in it
@@ -50,6 +54,7 @@ test.describe('GRP-009 Add members from a group record', () => {
     );
 
     test.fixme('The group members card works by keyboard alone @card:GRP-009', { tag: '@ui' }, async () => {
+        // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
         // Tags: @card:GRP-009 @ui @a11y
         // Given a coordinator
         // And a Volunteer Group record with 200 members made by the factory
@@ -62,6 +67,7 @@ test.describe('GRP-009 Add members from a group record', () => {
         'The members card lists everyone in the group, before and after a save @card:GRP-009',
         { tag: '@ui' },
         async () => {
+            // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
             // Tags: @card:GRP-009 @ui @op:Groups.getGroup
             // Given a coordinator
             // And a Volunteer Group record "Rivera Family" with members "Maria Rivera" (Leader) and "Leo Rivera" (Minor)

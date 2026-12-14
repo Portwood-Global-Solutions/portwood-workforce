@@ -8,6 +8,7 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('GRP-015 Take members out from a group record', () => {
     test.fixme('A coordinator takes a member out from the group record @card:GRP-015', { tag: '@ui' }, async () => {
+        // Cannot be driven yet: no record page in force-app or the org places c-pw-group-members (the card's PW_Volunteer_Group_Record_Page flexipage is missing).
         // Tags: @card:GRP-015 @ui @op:Groups.removeMembers
         // Given a coordinator
         // And a Volunteer Group record "Acme Team" with members "Ana Ruiz" and "Ben Cole"
