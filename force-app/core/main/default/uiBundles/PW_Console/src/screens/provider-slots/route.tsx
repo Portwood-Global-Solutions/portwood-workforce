@@ -1,7 +1,7 @@
 import { useConsoleClient } from '@/api/ApiProvider';
 import type { ConsoleScreenRoute } from '@/console/navigation';
 import { ProviderSlotsScreen } from './ProviderSlotsScreen';
-import { SETUP_WIZARD_ID } from './providerSlots';
+import { SETUP_WIZARD_ID, SLOTS_HELP } from './providerSlots';
 import { SlotSetupScreen } from './SlotSetupScreen';
 
 function Slots() {
@@ -12,10 +12,11 @@ function Setup() {
   return <SlotSetupScreen client={useConsoleClient()} />;
 }
 
-/** Providers (#/provider-slots) and Plug in a provider (#/provider-slots/setup), card PRV-005. */
+/** Providers (#/provider-slots) and Add a provider (#/provider-slots/setup), card PRV-005. */
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'provider-slots',
+    help: SLOTS_HELP,
     element: <Slots />,
     menu: {
       section: 'setup',
@@ -26,6 +27,7 @@ export const routes: ConsoleScreenRoute[] = [
   },
   {
     path: 'provider-slots/setup',
+    help: SLOTS_HELP,
     element: <Setup />,
     wizardIds: [SETUP_WIZARD_ID],
   },

@@ -5,6 +5,7 @@ import { useI18n } from '@/i18n';
 import {
   Button,
   ButtonLink,
+  HowItWorks,
   Notice,
   Page,
   StatusBadge,
@@ -19,6 +20,7 @@ import {
   kindKey,
   pageCount,
   pageOf,
+  SETUP_ROUTE,
   setupLink,
   SLOTS_HELP,
   slotKey,
@@ -37,7 +39,7 @@ interface Message {
  */
 export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
   const i18n = useI18n();
-  const { t, formatDate, formatTime } = i18n;
+  const { t, formatDateTime } = i18n;
   const [rows, setRows] = useState<SlotStatus[]>([]);
   const [state, setState] = useState<TableState>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -100,17 +102,10 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
       : t('slotsScreen.list.adapterName', { kind, name: row.adapterName });
   };
 
-  const lastTest = (row: SlotStatus) => {
-    if (!row.lastTestAt) return t('slotsScreen.list.notTested');
-    const at = new Date(row.lastTestAt);
-    const time = `${String(at.getHours()).padStart(2, '0')}:${String(
-      at.getMinutes()
-    ).padStart(2, '0')}`;
-    return t('slotsScreen.list.testedAt', {
-      date: formatDate(at),
-      time: formatTime(time),
-    });
-  };
+  const lastTest = (row: SlotStatus) =>
+    row.lastTestAt
+      ? t('slotsScreen.list.testedAt', { when: formatDateTime(row.lastTestAt) })
+      : t('slotsScreen.list.notTested');
 
   const columns: TableColumn<SlotStatus>[] = [
     {
@@ -133,8 +128,13 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
         ) : (
           <span className="pw-provider-slots__off">
             <StatusBadge tone="danger" label={t('slotsScreen.list.off')} />
-            <Link to={setupLink(row.slot)}>
-              {t('slotsScreen.list.finish', { slot: slotWords(row) })}
+            <Link
+              to={setupLink(row.slot)}
+              aria-label={t('slotsScreen.list.finishFor', {
+                slot: slotWords(row),
+              })}
+            >
+              {t('slotsScreen.list.finish')}
             </Link>
           </span>
         ),
@@ -153,11 +153,15 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
             to={setupLink(row.slot)}
             icon="chevron"
             iconPosition="end"
-            label={t('slotsScreen.list.setUp', { slot: slotWords(row) })}
+            label={t('slotsScreen.list.setUp')}
+            aria-label={t('slotsScreen.list.setUpFor', {
+              slot: slotWords(row),
+            })}
           />
           <Button
             icon="publish"
-            label={t('slotsScreen.list.test', { slot: slotWords(row) })}
+            label={t('slotsScreen.list.test')}
+            aria-label={t('slotsScreen.list.testFor', { slot: slotWords(row) })}
             busy={testing === row.slot}
             busyLabel={t('slotsScreen.list.testing')}
             disabled={testing !== null}
@@ -173,8 +177,26 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
   return (
     <Page
       title={t('slotsScreen.list.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="link"
       intro={t('slotsScreen.list.intro')}
+      actions={
+        <ButtonLink
+          to={SETUP_ROUTE}
+          variant="go"
+          icon="add"
+          label={t('slotsScreen.list.add')}
+        />
+      }
     >
+      <HowItWorks
+        title={t('slotsScreen.how.title')}
+        steps={[
+          t('slotsScreen.how.setUp'),
+          t('slotsScreen.how.pick'),
+          t('slotsScreen.how.test'),
+        ]}
+      />
       {message && (
         <Notice
           tone={message.tone}
@@ -184,12 +206,19 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
         </Notice>
       )}
       <Table
-        caption={t('slotsScreen.list.caption')}
+        caption={t('slotsScreen.list.caption', { count: rows.length })}
         columns={columns}
         rows={pageOf(rows, page)}
         rowKey={row => `${row.slot}|${row.adapterName ?? ''}`}
         state={state}
         emptyMessage={t('slotsScreen.list.empty')}
+        emptyAction={
+          <ButtonLink
+            to={SETUP_ROUTE}
+            icon="add"
+            label={t('slotsScreen.list.emptyAction')}
+          />
+        }
         onRetry={retry}
       />
       {pages > 1 && (

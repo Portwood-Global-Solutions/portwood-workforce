@@ -1,4 +1,4 @@
-# Strings of Providers and the Plug in a provider wizard (card PRV-005, screen provider-slots).
+# Strings of Providers and the Add a provider wizard (card PRV-005, screen provider-slots).
 # Format: score/labels/README.md.
 
 slotsScreen.menu:
@@ -20,14 +20,14 @@ slotsScreen.list.intro:
   description: 'Line under the Providers heading.'
 
 slotsScreen.list.caption:
-  en: 'Provider slots'
-  es: 'Espacios de proveedores'
+  en: 'Provider slots ({count})'
+  es: 'Espacios de proveedores ({count})'
   es_review: true
-  description: 'Caption of the slots table.'
+  description: 'Caption of the slots table, with how many there are.'
 
 slotsScreen.list.empty:
-  en: "You can't see any provider slots. Ask your Portwood admin."
-  es: 'No puedes ver espacios de proveedores. Pregunta a tu administrador de Portwood.'
+  en: 'No provider slots to show. Add a provider to get started.'
+  es: 'No hay espacios de proveedores. Agrega un proveedor para empezar.'
   es_review: true
   description: 'Shown when the list has no slots.'
 
@@ -74,10 +74,10 @@ slotsScreen.list.off:
   description: 'Status of a slot that cannot take requests yet.'
 
 slotsScreen.list.finish:
-  en: 'Finish the setup steps for {slot}'
-  es: 'Termina los pasos de configuración de {slot}'
+  en: 'Finish setup'
+  es: 'Terminar la configuración'
   es_review: true
-  description: 'Link from an Off slot to the Plug in a provider wizard.'
+  description: 'Link from an Off slot to the Add a provider wizard.'
 
 slotsScreen.list.noAdapter:
   en: 'None'
@@ -92,28 +92,28 @@ slotsScreen.list.adapterName:
   description: 'The adapter kind and its Flow or class name.'
 
 slotsScreen.list.notTested:
-  en: 'Not tested yet'
-  es: 'Sin probar'
+  en: 'No test sent yet'
+  es: 'Sin prueba enviada'
   es_review: true
   description: 'Shown when no test was sent this visit.'
 
 slotsScreen.list.testedAt:
-  en: 'Answered {date} at {time}'
-  es: 'Respondida el {date} a las {time}'
+  en: 'Sent {when}'
+  es: 'Enviada {when}'
   es_review: true
   description: 'When the last test request was sent.'
 
 slotsScreen.list.setUp:
-  en: 'Set up {slot}'
-  es: 'Configurar {slot}'
+  en: 'Set up'
+  es: 'Configurar'
   es_review: true
-  description: 'Button that opens the Plug in a provider wizard for one slot.'
+  description: 'Visible words of the button that opens the Add a provider wizard for one slot.'
 
 slotsScreen.list.test:
-  en: 'Send a test to {slot}'
-  es: 'Enviar una prueba a {slot}'
+  en: 'Send a test'
+  es: 'Enviar prueba'
   es_review: true
-  description: 'Button that sends a test request through one slot.'
+  description: 'Visible words of the button that sends a test request through one slot.'
 
 slotsScreen.list.testing:
   en: 'Sending a test'
@@ -236,10 +236,10 @@ slotsScreen.kind.eventOnlyHint:
   description: 'Hint for the Event Only adapter kind.'
 
 slotsScreen.setup.title:
-  en: 'Plug in a provider'
-  es: 'Conectar un proveedor'
+  en: 'Add a provider'
+  es: 'Agregar un proveedor'
   es_review: true
-  description: 'Heading of the Plug in a provider wizard.'
+  description: 'Heading of the Add a provider wizard.'
 
 slotsScreen.setup.slot.name:
   en: 'Slot'
@@ -401,4 +401,64 @@ wizard.prvSlotSetupWizard.draftFailed:
   en: 'We could not save your provider setup. Try again.'
   es: 'No pudimos guardar tu configuración del proveedor. Inténtalo de nuevo.'
   es_review: true
-  description: 'Stop failed for the Plug in a provider wizard.'
+  description: 'Stop failed for the Add a provider wizard.'
+
+slotsScreen.list.emptyAction:
+  en: 'Add a provider'
+  es: 'Agregar un proveedor'
+  es_review: true
+  description: 'Button in the empty list that opens the Add a provider wizard.'
+
+slotsScreen.list.add:
+  en: 'Add a provider'
+  es: 'Agregar un proveedor'
+  es_review: true
+  description: "The page's blue button: opens the Add a provider wizard."
+
+slotsScreen.list.setUpFor:
+  en: 'Set up {slot}'
+  es: 'Configurar {slot}'
+  es_review: true
+  description: 'Spoken name of the Set up button: it names the slot.'
+
+slotsScreen.list.testFor:
+  en: 'Send a test to {slot}'
+  es: 'Enviar prueba a {slot}'
+  es_review: true
+  description: 'Spoken name of the Send a test button: it names the slot.'
+
+slotsScreen.list.finishFor:
+  en: 'Finish setup for {slot}'
+  es: 'Terminar la configuración de {slot}'
+  es_review: true
+  description: 'Spoken name of the Finish setup link: it names the slot.'
+
+slotsScreen.how.title:
+  en: 'How Providers work'
+  es: 'Cómo funcionan los proveedores'
+  es_review: true
+  description: 'Title of the How it works band on Providers.'
+
+slotsScreen.how.setUp:
+  en: 'Click Set up on a slot, or Add a provider.'
+  es: 'Haz clic en Configurar en un espacio, o en Agregar un proveedor.'
+  es_review: true
+  description: 'How it works, step 1.'
+
+slotsScreen.how.pick:
+  en: 'Pick who does the work, check your answers, and save.'
+  es: 'Elige quién hace el trabajo, revisa tus respuestas y guarda.'
+  es_review: true
+  description: 'How it works, step 2.'
+
+slotsScreen.how.test:
+  en: 'Click Send a test. The provider answers it like a real request.'
+  es: 'Haz clic en Enviar prueba. El proveedor la responde como una solicitud real.'
+  es_review: true
+  description: 'How it works, step 3.'
+
+slotsScreen.setup.intro:
+  en: 'Pick a slot and who does its work. Portwood sends the work as an event, and the provider answers.'
+  es: 'Elige un espacio y quién hace su trabajo. Portwood envía el trabajo como un evento y el proveedor responde.'
+  es_review: true
+  description: 'Line under the Add a provider heading.'

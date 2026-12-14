@@ -11,7 +11,7 @@ interface Loaded {
   draft: WizardDraft | null;
 }
 
-/** Plug in a provider (#/provider-slots/setup?slot=): the wizard, resumed from ?draft= when given. */
+/** Add a provider (#/provider-slots/setup?slot=): the wizard, resumed from ?draft= when given. */
 export function SlotSetupScreen({ client }: { client: ConsoleClient }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -69,7 +69,13 @@ export function SlotSetupScreen({ client }: { client: ConsoleClient }) {
   }
 
   return (
-    <Page title={t('slotsScreen.setup.title')} width="measure">
+    <Page
+      title={t('slotsScreen.setup.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="link"
+      intro={t('slotsScreen.setup.intro')}
+      width="measure"
+    >
       {body}
     </Page>
   );

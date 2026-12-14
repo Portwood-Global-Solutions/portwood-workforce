@@ -13,7 +13,7 @@ routes:
     shows: >-
       Each slot (background checks, payments, donations, stipends) in that order, 25 a page, with its
       adapter, Ready or Off in words and with an icon, and when it was last tested. Set up opens the
-      Plug in a provider wizard for the slot; Send a test sends a test request through it. An Off slot
+      Add a provider wizard for the slot; Send a test sends a test request through it. An Off slot
       links to the wizard.
     errors:
       PW_Error_Prv_Slot_Not_Ready: list

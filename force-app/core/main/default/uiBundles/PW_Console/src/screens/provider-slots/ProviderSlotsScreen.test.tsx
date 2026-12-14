@@ -102,7 +102,7 @@ describe('Providers (PRV-005)', () => {
   it('lists the four slots in order, Ready or Off in words', async () => {
     showList();
     const table = await screen.findByRole('table', {
-      name: en['slotsScreen.list.caption'],
+      name: 'Provider slots (4)',
     });
     const headers = within(table)
       .getAllByRole('rowheader')
@@ -117,15 +117,15 @@ describe('Providers (PRV-005)', () => {
     expect(within(table).getByText('Off')).toBeInTheDocument();
   });
 
-  it('links an Off slot to the Plug in a provider steps', async () => {
+  it('links an Off slot to the Add a provider steps', async () => {
     showList();
     const link = await screen.findByRole('link', {
-      name: 'Finish the setup steps for Payments',
+      name: 'Finish setup for Payments',
     });
     expect(link).toHaveAttribute('href', setupLink('Payment'));
   });
 
-  it('sends a test request and shows when it was answered', async () => {
+  it('sends a test request and shows when it was sent', async () => {
     const user = userEvent.setup();
     const { transport } = showList();
     await user.click(
@@ -141,7 +141,7 @@ describe('Providers (PRV-005)', () => {
     expect(calls(transport, 'ProviderSlots.sendTestRequest')[0]?.input).toEqual(
       { slot: 'Background Check' }
     );
-    expect(screen.getByText(/^Answered /)).toBeInTheDocument();
+    expect(screen.getByText(/^Sent /)).toBeInTheDocument();
   });
 
   it('shows PW_Error_Prv_Slot_Not_Ready in plain words', async () => {
@@ -206,7 +206,7 @@ describe('Providers (PRV-005)', () => {
   });
 });
 
-describe('Plug in a provider wizard (PRV-005)', () => {
+describe('Add a provider wizard (PRV-005)', () => {
   it('passes the blue-button test and keeps the slot on its adapter', async () => {
     let transport!: ReturnType<typeof createMockTransport>;
     const { visited } = await expectBlueButtonReachesPublish({

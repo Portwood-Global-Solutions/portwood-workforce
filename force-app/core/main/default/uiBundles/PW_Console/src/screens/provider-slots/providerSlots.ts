@@ -1,4 +1,4 @@
-// Providers (PRV-005): the slot list's helpers and the Plug in a provider
+// Providers (PRV-005): the slot list's helpers and the Add a provider
 // wizard. A slot never calls out: a test request is a platform event the
 // provider answers, and saving a slot deploys its Provider Adapter record.
 import {
@@ -144,7 +144,8 @@ export function createSetupWizard({
   slot,
   statuses,
 }: SetupWizardOptions): WizardDefinition<SetupAnswers> {
-  const help = { helpSlug: SLOTS_HELP, helpStep: 2 };
+  /** The article's step for each wizard step (step 1 opens Providers, step 7 sends a test). */
+  const help = (helpStep: number) => ({ helpSlug: SLOTS_HELP, helpStep });
   const slotWords = (a: SetupAnswers, i18n: Translator) =>
     isSlot(a.slot) ? i18n.t(slotKey(a.slot)) : '';
   return {
@@ -156,7 +157,7 @@ export function createSetupWizard({
         nameKey: 'slotsScreen.setup.slot.name',
         questionKey: 'slotsScreen.setup.slot.question',
         hintKey: 'slotsScreen.setup.slot.hint',
-        ...help,
+        ...help(2),
         fields: [
           {
             kind: 'radioCards',
@@ -178,7 +179,7 @@ export function createSetupWizard({
         nameKey: 'slotsScreen.setup.kind.name',
         questionKey: 'slotsScreen.setup.kind.question',
         hintKey: 'slotsScreen.setup.kind.hint',
-        ...help,
+        ...help(3),
         fields: [
           {
             kind: 'radioCards',
@@ -205,7 +206,7 @@ export function createSetupWizard({
         nameKey: 'slotsScreen.setup.name.name',
         questionKey: 'slotsScreen.setup.name.question',
         hintKey: 'slotsScreen.setup.name.hint',
-        ...help,
+        ...help(4),
         fields: [
           {
             kind: 'text',
@@ -237,7 +238,7 @@ export function createSetupWizard({
         nameKey: 'slotsScreen.setup.giveUrl.name',
         questionKey: 'slotsScreen.setup.giveUrl.question',
         hintKey: 'slotsScreen.setup.giveUrl.hint',
-        ...help,
+        ...help(5),
         fields: [
           {
             kind: 'text',
@@ -261,8 +262,7 @@ export function createSetupWizard({
       },
     ],
     review: {
-      helpSlug: SLOTS_HELP,
-      helpStep: 3,
+      ...help(6),
       sentences: (a, i18n): ReviewSentence[] => {
         const sentences: ReviewSentence[] = [
           {

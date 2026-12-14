@@ -340,6 +340,83 @@ const index = {
         }
       ]
     },
+    "connect-a-background-check-or-payment-provider": {
+      "title": "Connect a background check or payment provider",
+      "audience": "admin",
+      "module": "provider-slots",
+      "cards": [
+        "PRV-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_connect_a_background_check_or_payment_provider",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Providers",
+          "instruction": "Click Setup, then Providers.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-01.png",
+          "alt": "Step 1: The Providers page lists each slot, who does its work, and if it is ready.",
+          "link": "/app/c__PW_Console#/provider-slots",
+          "linkLabel": "Providers"
+        },
+        {
+          "number": 2,
+          "title": "Pick the slot",
+          "instruction": "Click Set up on a slot, or pick the slot in the wizard and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-02.png",
+          "alt": "Step 2: The wizard asks which slot you are setting up.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 3,
+          "title": "Pick who does the work",
+          "instruction": "Pick Manual, Demo, Flow, Apex class, or Event only, and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-03.png",
+          "alt": "Step 3: The wizard asks who does the work, with a hint under each choice.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 4,
+          "title": "Type the Flow or class name",
+          "instruction": "For a Flow or an Apex class, type its name and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-04.png",
+          "alt": "Step 4: The wizard asks what the Flow or Apex class is called.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 5,
+          "title": "Add the Give link",
+          "instruction": "For donations, type the web address where people give, or leave it blank, and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-05.png",
+          "alt": "Step 5: The wizard asks where people give.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 6,
+          "title": "Check and save",
+          "instruction": "Read your answers and click Publish.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-06.png",
+          "alt": "Step 6: The check step lists the slot and who does the work.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 7,
+          "title": "Send a test",
+          "instruction": "Click Send a test on the slot to see that the provider answers.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-07.png",
+          "alt": "Step 7: The Providers page says the test request went to the slot.",
+          "link": "/app/c__PW_Console#/provider-slots",
+          "linkLabel": "Providers"
+        }
+      ]
+    },
     "create-an-event": {
       "title": "Create an event",
       "audience": "coordinator",
@@ -1132,6 +1209,38 @@ const index = {
       {
         "slug": "start-a-new-program",
         "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/provider-slots": [
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 1
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/provider-slots/setup": [
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 2
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 3
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 4
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 5
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 6
       }
     ],
     "/app/c__PW_Console#/schedules/new": [
