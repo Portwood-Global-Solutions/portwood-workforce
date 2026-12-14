@@ -231,3 +231,59 @@ groupMembersCard.loading:
   es: 'Cargando…'
   es_review: true
   description: 'While the card waits for Salesforce.'
+
+groupMembersCard.columnTakeOut:
+  customLabel: PW_Group_Members_Column_Take_Out
+  en: 'Take out'
+  es: 'Sacar'
+  es_review: true
+  description: 'Header of the column with the Take out buttons (GRP-015).'
+
+groupMembersCard.takeOut:
+  customLabel: PW_Group_Members_Take_Out
+  en: 'Take out'
+  es: 'Sacar'
+  es_review: true
+  description: 'Row button that takes a member out of the group (GRP-015).'
+
+groupMembersCard.takeOutFor:
+  customLabel: PW_Group_Members_Take_Out_For
+  en: 'Take {0} out of the group'
+  es: 'Sacar a {0} del grupo'
+  es_review: true
+  description: 'Spoken name of the Take out button. {0} is the person.'
+
+groupMembersCard.confirmTitle:
+  customLabel: PW_Group_Members_Confirm_Title
+  en: 'Take {0} out of the group?'
+  es: '¿Sacar a {0} del grupo?'
+  es_review: true
+  description: 'Title of the confirm box. {0} is the person.'
+
+groupMembersCard.confirmBody:
+  customLabel: PW_Group_Members_Confirm_Body
+  en: 'Their person record stays in Portwood. You can add them again later.'
+  es: 'Su registro de persona se queda en Portwood. Puedes agregarle de nuevo después.'
+  es_review: true
+  description: 'Text of the confirm box.'
+
+groupMembersCard.confirmYes:
+  customLabel: PW_Group_Members_Confirm_Yes
+  en: 'Yes, take them out'
+  es: 'Sí, sacarle'
+  es_review: true
+  description: 'Button in the confirm box that takes the member out.'
+
+groupMembersCard.confirmNo:
+  customLabel: PW_Group_Members_Confirm_No
+  en: 'Keep them'
+  es: 'Dejarle'
+  es_review: true
+  description: 'Button in the confirm box that closes it and keeps the member.'
+
+groupMembersCard.takenOut:
+  customLabel: PW_Group_Members_Taken_Out
+  en: '{0} is out of the group.'
+  es: '{0} ya no está en el grupo.'
+  es_review: true
+  description: 'Shown after a member is taken out. {0} is the person.'

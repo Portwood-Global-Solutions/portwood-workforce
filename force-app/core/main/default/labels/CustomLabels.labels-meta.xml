@@ -2170,12 +2170,52 @@
         <value>Part</value>
     </labels>
     <labels>
+        <fullName>PW_Group_Members_Column_Take_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Header of the column with the Take out buttons (GRP-015).</shortDescription>
+        <value>Take out</value>
+    </labels>
+    <labels>
         <fullName>PW_Group_Members_Column_Waiver</fullName>
         <categories>group-members-card</categories>
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Column: whether their waiver is current.</shortDescription>
         <value>Waiver</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Body</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Text of the confirm box.</shortDescription>
+        <value>Their person record stays in Portwood. You can add them again later.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_No</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button in the confirm box that closes it and keeps the member.</shortDescription>
+        <value>Keep them</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Title</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the confirm box. {0} is the person.</shortDescription>
+        <value>Take {0} out of the group?</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Yes</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button in the confirm box that takes the member out.</shortDescription>
+        <value>Yes, take them out</value>
     </labels>
     <labels>
         <fullName>PW_Group_Members_Empty</fullName>
@@ -2384,6 +2424,30 @@
         <protected>false</protected>
         <shortDescription>After Save works.</shortDescription>
         <value>Saved. The people below are in the group.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Take_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Row button that takes a member out of the group (GRP-015).</shortDescription>
+        <value>Take out</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Take_Out_For</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Spoken name of the Take out button. {0} is the person.</shortDescription>
+        <value>Take {0} out of the group</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Taken_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown after a member is taken out. {0} is the person.</shortDescription>
+        <value>{0} is out of the group.</value>
     </labels>
     <labels>
         <fullName>PW_Group_Members_Title</fullName>

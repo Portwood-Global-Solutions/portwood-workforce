@@ -98,12 +98,18 @@
                                 <th scope="col">{labels.columnName}</th>
                                 <th scope="col">{labels.columnRole}</th>
                                 <th scope="col">{labels.columnWaiver}</th>
+                                <th scope="col">{labels.columnTakeOut}</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template for:each={shownMembers} for:item="member">
                                 <tr key={member.key}>
-                                    <th scope="row">{member.name}</th>
+                                    <th scope="row">
+                                        {member.name}
+                                        <p lwc:if={member.refusal} class="slds-text-color_error pw-refusal">
+                                            {member.refusal}
+                                        </p>
+                                    </th>
                                     <td>{member.roleLabel}</td>
                                     <td>
                                         <lightning-icon
@@ -113,6 +119,16 @@
                                             class="slds-var-m-right_xx-small"
                                         ></lightning-icon>
                                         {member.waiver}
+                                    </td>
+                                    <td class="pw-take-out">
+                                        <lightning-button
+                                            icon-name="utility:close"
+                                            label={labels.takeOut}
+                                            title={member.takeOutLabel}
+                                            data-id={member.key}
+                                            disabled={busy}
+                                            onclick={handleTakeOut}
+                                        ></lightning-button>
                                     </td>
                                 </tr>
                             </template>
@@ -137,5 +153,40 @@
                 </template>
             </template>
         </div>
+        <template lwc:if={confirming}>
+            <section
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="pw-confirm-title"
+                aria-describedby="pw-confirm-body"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+                onkeydown={handleConfirmKeydown}
+            >
+                <div class="slds-modal__container">
+                    <div class="slds-modal__header">
+                        <h2 id="pw-confirm-title" class="slds-modal__title slds-hyphenate">{confirmHeading}</h2>
+                    </div>
+                    <div id="pw-confirm-body" class="slds-modal__content slds-var-p-around_medium">
+                        <p>{labels.confirmBody}</p>
+                    </div>
+                    <div class="slds-modal__footer">
+                        <lightning-button
+                            data-confirm
+                            label={labels.confirmNo}
+                            class="slds-var-m-right_x-small"
+                            onclick={handleKeep}
+                        ></lightning-button>
+                        <lightning-button
+                            data-confirm
+                            variant="destructive"
+                            icon-name="utility:close"
+                            label={labels.confirmYes}
+                            onclick={handleConfirmTakeOut}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+        </template>
     </lightning-card>
 </template>
