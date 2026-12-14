@@ -1,0 +1,57 @@
+# Screen: Placements (ongoing roles, with the End box) and the New placement wizard (card PLC-002).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/placements/
+key: placements
+card: PLC-002
+labels: score/labels/placements.yaml
+article: place-someone-in-an-ongoing-role
+routes:
+  - path: /placements
+    title: placements.menu
+    kind: list
+    menu: { section: people, label: placements.menu, icon: repeat }
+    calls: [Placements.listPlacements, Placements.endPlacement]
+    shows: >-
+      Placements sorted by person, 25 a page: person, role, supervisor, schedule, dates, status, and
+      hours this term. Show picks current (Proposed, Active, Paused), ended (Completed, Ended), or all.
+      An Active placement whose last day is in the next 30 days is flagged Ends soon, in words and with
+      an icon. Each open placement has an End button that opens the End box: the last day (today by
+      default) and a reason, both needed, then End placement (endPlacement).
+    errors:
+      PW_Error_Validation: the list, or the End box
+      PW_Error_Not_Found: the End box
+      PW_Error_Plc_Ended: the End box
+  - path: /placements/new
+    query: { draft: resumes a wizard draft }
+    title: placements.wizard.title
+    kind: wizard
+    wizard: placement-wizard
+    calls:
+      [
+        ShiftGeneration.listPrograms,
+        Setup.listStaffUsers,
+        People.listPeople,
+        Placements.savePlacement,
+        Setup.saveWizardDraft
+      ]
+    steps:
+      - { id: find, field: personSearch, required: true, checks: [at least 2 letters, at most 80] }
+      - { id: person, field: contactId, required: true, note: one choice per person listPeople finds }
+      - { id: role, field: roleId, required: true, note: every role of each open program, as Program Role }
+      - {
+          id: supervisor,
+          field: supervisorUserId,
+          optional: true,
+          note: active staff users by name (listStaffUsers; admins only)
+        }
+      - { id: schedule, fields: [scheduleText, hoursPerWeek], checks: [schedule needed, hours 0 to 168] }
+      - {
+          id: term,
+          fields: [startDate, endDate],
+          checks: [first day needed (today by default), last day on or after the first]
+        }
+      - { id: review, publish: [savePlacement] }
+    stop: Saves a wizard draft through the Console's draft adapter (Setup.saveWizardDraft); no placement is saved.
+    errors:
+      PW_Error_Validation: term
+      PW_Error_Plc_Overlap: term
+    whats_next: [/placements, /placements/new]

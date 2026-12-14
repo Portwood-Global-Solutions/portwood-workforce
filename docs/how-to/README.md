@@ -97,6 +97,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Move from Volunteers for Salesforce](move-from-volunteers-for-salesforce.md) | admin | import | 3 |
 | [Make a shift schedule (practice run)](new-shift-schedule.md) | coordinator | console | 10 |
 | [Pay stipends and expenses](pay-stipends-and-expenses.md) | admin | provider-slots | 5 |
+| [Place someone in an ongoing role](place-someone-in-an-ongoing-role.md) | coordinator | placements | 9 |
 | [Plan a company team day](plan-a-company-team-day.md) | coordinator | groups | 6 |
 | [Plan a recurring schedule](plan-a-recurring-schedule.md) | coordinator | scheduling | 4 |
 | [See a person's schedule in the Console](see-a-person-schedule-in-the-console.md) | coordinator | assignment | 2 |
