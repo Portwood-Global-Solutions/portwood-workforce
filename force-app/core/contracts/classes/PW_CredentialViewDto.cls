@@ -32,7 +32,7 @@ public inherited sharing class PW_CredentialViewDto {
     public String credentialType;
 
     /**
-     * Name.
+     * Blank when the credential has no name (A31). Optional.
      */
     @AuraEnabled
     public String name;

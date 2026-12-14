@@ -44,6 +44,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Contact.PW_Max_Distance_Km__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Contact.PW_Photo_File_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -390,6 +395,10 @@
     </fieldPermissions>
     <fieldPermissions>
         <field>PW_Volunteer_Group__c.PW_Group_Type__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Volunteer_Group__c.PW_Hours_This_Year__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

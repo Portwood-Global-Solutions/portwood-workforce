@@ -33,7 +33,7 @@ public inherited sharing class PW_SatisfactionRowDto {
     public Boolean suppressed;
 
     /**
-     * The newest comments. At most 50 items.
+     * The newest comments, at most 50. At most 50 items.
      */
     @AuraEnabled
     public List<PW_SurveyCommentDto> comments;

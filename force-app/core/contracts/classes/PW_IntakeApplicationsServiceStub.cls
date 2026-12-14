@@ -10,7 +10,9 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     /**
      * Not built yet: take a public application; match or create the Contact (a new one gets
      * Volunteer Status Applicant); the answer is the same for known and unknown emails, and for
-     * spam caught by the honeypot or the Fastest Human Form setting.
+     * spam caught by the honeypot or the Fastest Human Form setting. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets
+     * Matched an Existing Person when the email matched a Contact already in the org.
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -20,7 +22,12 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
 
     /**
      * Not built yet: staff type in a paper application; same matching rules, but staff see the
-     * duplicates.
+     * duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and
+     * 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a
+     * Contact already in the org. A36: the match runs in system mode, as the public form's does, so
+     * a paper application never makes a second Contact for someone the staff member cannot open;
+     * what comes back is read in user mode: such a Contact answers contactHidden true with a blank
+     * contactName, and duplicates list only Contacts the user can open.
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -51,7 +58,10 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
      * Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and
      * sends the welcome email (template PW_Application_Approved) with a sign-in link from
      * PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined;
-     * waitlisting sends PW_Application_Waitlisted.
+     * waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status
+     * is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was
+     * and sends nothing, while the rest go on. mergeIntoContactId works with exactly one
+     * application; with more, the call is refused with PW_Error_Validation.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -10,22 +10,30 @@
  */
 public with sharing class PW_HoursController {
     /**
-     * Totals for people (Volunteer 360 header, volunteer summary card).
+     * Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional
+     * range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's
+     * Approved hours on Completed Assignments and Approved Time Entries dated in the range, start
+     * and end included (two aggregate queries); without one those fields are blank and the rest is
+     * unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours
+     * rule lives, which sumHours also uses.
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
+     * @param range Range. Optional.
      * @return one entry per item: a person's totals, as the rollup stores them.
      */
     @AuraEnabled(cacheable=true)
-    public static List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
-        return (List<PW_HoursTotalsDto>) PW_ContractSupport.run(new GetHoursTotalsCall(contactIds));
+    public static List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) {
+        return (List<PW_HoursTotalsDto>) PW_ContractSupport.run(new GetHoursTotalsCall(contactIds, range));
     }
 
     private class GetHoursTotalsCall implements PW_ContractSupport.Call {
         private final List<Id> contactIds;
+        private final PW_DateRangeDto range;
 
-        GetHoursTotalsCall(List<Id> contactIds) {
+        GetHoursTotalsCall(List<Id> contactIds, PW_DateRangeDto range) {
             this.contactIds = contactIds;
+            this.range = range;
         }
 
         /**
@@ -33,7 +41,7 @@ public with sharing class PW_HoursController {
          * @return the operation result
          */
         public Object call() {
-            return PW_HoursServices.entry().getHoursTotals(contactIds);
+            return PW_HoursServices.entry().getHoursTotals(contactIds, range);
         }
     }
 }

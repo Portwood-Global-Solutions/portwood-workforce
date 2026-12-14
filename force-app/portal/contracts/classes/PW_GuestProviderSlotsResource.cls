@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the ProviderSlots service: POST
  * /services/apexrest/portwood/v1/provider-slots/<operation> with the inputs as one JSON object,
- * plus "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs
- * the operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * plus "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -37,6 +38,8 @@ global without sharing class PW_GuestProviderSlotsResource {
      * Callers: public. Budget: 1 SOQL, 0 DML, 200 ms CPU.
      */
     public class GetGiveLinkCall implements PW_ContractSupport.Call {
+        public String session;
+
         /**
          * Calls ProviderSlots.getGiveLink.
          * @return the operation result
@@ -50,10 +53,18 @@ global without sharing class PW_GuestProviderSlotsResource {
      * The JSON body of ProviderSlots.submitMyExpenseClaim: the signed-in volunteer claims mileage
      * or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage
      * uses the active Per Mile Stipend Rule of the assignment's program when one is given,
-     * otherwise the newest active Per Mile rule.
+     * otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on
+     * claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage
+     * amount is always miles times that rule's rate, and any amount sent is ignored. Supplies,
+     * Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by
+     * its first bytes, not its name, and is saved with the title "Receipt" and the claim number,
+     * never the uploaded name. At most 10 claims per person a day and 30 per network address an
+     * hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through
+     * PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
+     * Callers: guestToken. Budget: 4 SOQL, 4 DML, 1500 ms CPU, 6000 KB heap. Errors:
+     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found,
+     * PW_Error_Rate_Limited, PW_Error_Prv_No_Mileage_Rule.
      */
     public class SubmitMyExpenseClaimCall implements PW_ContractSupport.Call {
         public String session;

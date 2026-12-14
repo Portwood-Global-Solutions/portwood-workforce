@@ -18,14 +18,25 @@ access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
 parts:
   Directory: Search people by name or email for the steps where staff pick who.
   Households: A household Account for every volunteer, so staff can be given access to them.
+  HouseholdCleanup: Remove household Accounts that a Contact delete or merge left empty.
 
 objects:
   Contact: Contact
+  User: User
   Chapter: PW_Chapter__c
   Account: Account
+  RecordType: RecordType
+  Opportunity: Opportunity
+  Case: Case
+  VolunteerGroup: PW_Volunteer_Group__c
   Settings: PW_Settings__mdt
 
 types:
+  StaffPick:
+    description: One active staff user, for the boxes where staff pick a supervisor or a chapter lead (A31).
+    fields:
+      userId: Id
+      name: String
   PeopleQuery:
     description: Who to look for, and which page of the answer.
     fields:
@@ -51,6 +62,23 @@ types:
 errors: {}
 
 operations:
+  findStaffUsers:
+    part: Directory
+    summary: >-
+      A31: active Standard users (internal staff, never portal, guest, or integration users) whose name
+      starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and
+      New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which
+      every internal user can already see.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      searchText: { type: String, maxLength: 80, description: At least 2 characters }
+    output: List<StaffPick>
+    errors: [PW_Error_Validation]
+    reads: [User]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+
   listPeople:
     part: Directory
     summary: >-
@@ -71,14 +99,20 @@ operations:
     part: Households
     summary: >-
       Give each given Contact that has a Volunteer Status and no Account a household Account of its own:
-      named "{LastName} Household", Household (PW_Is_Household__c) checked, and Manages Household checked
+      named by the label PW_Household_Name ("{LastName} Household"; in Spanish "Hogar {LastName}", in the
+      org's default language), Household (PW_Is_Household__c) checked, and Manages Household checked
       on the Contact. Never one shared Account for everyone: over 10,000 Contacts on one Account lock and
       slow every save. The owner is the user named by the Household Owner setting, who must be active and
       have a role (portal users need an Account owner with a role); blank means the running user, unless
-      that is the site guest, which answers 0 and logs PW_Error_Validation. Skipped, answering 0, when Make
-      Households is off, when the org has Person Accounts, or when NPSP's household account model is on
-      (found through describe and a dynamic query, never a type reference): those orgs give Contacts their
-      own Accounts. Runs in system mode in PW_PeopleHouseholdsSystem, because portal sign-ups create Contacts
+      that is the site guest, which answers 0 and logs PW_Error_Validation. Orgs with Person Accounts get
+      the same household Accounts for plain volunteer Contacts with no Account (Portwood inserts plain
+      Contacts, which stay Account-less there), each with a business record type set explicitly: the
+      default Account record type when it is a business one, otherwise the first active business type by
+      DeveloperName (RecordType.IsPersonType false, read with a dynamic query, because the field exists
+      only in Person Account orgs). A Contact that is already a person account has an Account and is left
+      alone. Skipped, answering 0, when Make Households is off, or when NPSP's household account model is
+      on (found through describe and a dynamic query, never a type reference), because NPSP gives Contacts
+      their own households. Runs in system mode in PW_PeopleHouseholdsSystem, because portal sign-ups create Contacts
       as the site guest. The Contact trigger calls it after insert and when a Volunteer Status is set, and
       the nightly PW_HouseholdJob gives an Account to any volunteer still without one. Answers the number of
       Contacts given an Account.
@@ -88,9 +122,31 @@ operations:
       contactIds: { type: List<Id>, maxItems: 200 }
     output: Integer
     errors: [PW_Error_Too_Many]
-    reads: [Contact, Account, Settings]
+    reads: [Contact, Account, RecordType, Settings]
     writes: [Account, Contact]
-    budget: { soql: 3, dml: 2, cpuMs: 2000 }
+    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+
+  removeEmptyHouseholds:
+    part: HouseholdCleanup
+    summary: >-
+      Delete the given household Accounts that a Contact delete or merge left empty (A21). An Account is
+      deleted only when Household (PW_Is_Household__c) is checked and nothing points to it: no Contact,
+      Opportunity, Case, or Volunteer Group. Deleting an Account deletes its Opportunities and Cases with it,
+      so any Account with one is kept, as is any Account Portwood did not mark as a household. Deleted
+      Accounts go to the Recycle Bin. Skipped, answering 0, when NPSP's household account model is on,
+      because NPSP cleans up its own households. Runs in system mode in PW_PeopleHouseholdCleanupSystem.
+      The nightly PW_HouseholdCleanupJob finds household Accounts with no Contact and passes them here.
+      Answers the number of Accounts deleted.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      accountIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Account, Contact, Opportunity, Case, VolunteerGroup, Settings]
+    writes: [Account]
+    budget: { soql: 3, dml: 1, cpuMs: 2000 }
 
 jobs:
   PW_HouseholdJob: { schedule: 'nightly 01:30', calls: assignHouseholds, batchSize: 200 }
+  PW_HouseholdCleanupJob: { schedule: 'nightly 01:45', calls: removeEmptyHouseholds, batchSize: 200 }

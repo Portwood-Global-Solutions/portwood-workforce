@@ -30,7 +30,7 @@ function demoCount(apiName: string, planCount: number): number {
     return DEMO_OVERRIDES[apiName] ?? planCount;
 }
 
-/** Household accounts the plan's household rule adds for each person (about share / average size). */
+/** Household accounts the plan's household rule adds for each person (about share / average size, plus 1 - share with solo). */
 function householdAccountsPerPerson(plan: Plan): number {
     for (const object of plan.objects) {
         for (const field of object.fields) {
@@ -40,7 +40,9 @@ function householdAccountsPerPerson(plan: Plan): number {
             const share = typeof field.rule['share'] === 'number' ? field.rule['share'] : 0;
             const size = Array.isArray(field.rule['size']) ? (field.rule['size'] as number[]) : [2, 4];
             const average = ((size[0] ?? 2) + (size[1] ?? size[0] ?? 2)) / 2;
-            return average > 0 ? share / average : 0;
+            const together = average > 0 ? share / average : 0;
+            // With solo, everyone not in a family household has an account of their own.
+            return field.rule['solo'] === true ? together + Math.max(0, 1 - share) : together;
         }
     }
     return 0;

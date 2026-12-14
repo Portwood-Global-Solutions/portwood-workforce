@@ -11,11 +11,11 @@ public inherited sharing class PW_ChapterAssignmentDto {
      * Chapter id.
      */
     @AuraEnabled
-    public Id chapterId;
+    public Id chapterId { get; set; }
 
     /**
      * Record ids. At most 200 items.
      */
     @AuraEnabled
-    public List<Id> recordIds;
+    public List<Id> recordIds { get; set; }
 }

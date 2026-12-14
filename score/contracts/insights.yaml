@@ -67,6 +67,16 @@ picklists:
   MetricKey: PW_Metric_Snapshot__c.PW_Metric__c
 
 types:
+  FeatureSwitchView:
+    description: One part of Portwood and whether it is on, for the Console menu (A31).
+    fields:
+      featureKey:
+        {
+          type: String,
+          maxLength: 40,
+          description: 'chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, or autoFill'
+        }
+      enabled: Boolean
   InsightsQuery:
     description: The Insights page filters.
     fields:
@@ -87,6 +97,12 @@ types:
       unit: MetricUnit
       suppressed: Boolean
       reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
+      reportId:
+        {
+          type: Id,
+          optional: true,
+          description: 'A22: that report in this org, looked up by developer name in one query; blank when the org does not have it'
+        }
   TrendPoint:
     description: One point on a trend line. A suppressed point has no value.
     fields:
@@ -101,6 +117,11 @@ types:
       trend: List<TrendPoint>
       snapshotDate: Date?
       suppressedCount: Integer
+      canRebuildSnapshots:
+        {
+          type: Boolean,
+          description: 'A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then'
+        }
   QuestionItem:
     description: A question in the Ask a question list.
     fields:
@@ -116,6 +137,12 @@ types:
       unit: MetricUnit
       points: List<TrendPoint>
       reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
+      reportId:
+        {
+          type: Id,
+          optional: true,
+          description: 'A22: that report in this org, looked up by developer name in one query; blank when the org does not have it'
+        }
       suppressed: Boolean
   HomeTodo:
     description: One line on the Console Home to-do list, with the wizard its blue button starts.
@@ -145,6 +172,22 @@ errors:
   PW_Error_Ins_Unknown_Question: We don't know that question. Pick one from the list.
 
 operations:
+  getFeatureSwitches:
+    part: Home
+    summary: >-
+      A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts
+      that are off. Any Console user may call it; it answers only the switches, never other settings
+      (Setup.getSettings stays admin-only).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<FeatureSwitchView>
+    errors: []
+    reads: [Settings]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+
   getHomeTodos:
     part: Home
     summary: >-
@@ -172,7 +215,8 @@ operations:
     budget: { soql: 10, dml: 0, cpuMs: 2000 }
   getInsights:
     part: Metrics
-    summary: Tiles and trends for the Insights page, read from snapshots for past days.
+    summary: >-
+      Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -180,9 +224,9 @@ operations:
       query: InsightsQuery
     output: InsightsResult
     errors: [PW_Error_Validation, PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long]
-    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Program, Chapter, Settings]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Program, Chapter, Settings, Report]
     writes: []
-    budget: { soql: 8, dml: 0, cpuMs: 4000, rows: 40000 }
+    budget: { soql: 9, dml: 0, cpuMs: 4000, rows: 40000 }
   exportInsightsCsv:
     part: Metrics
     summary: The numbers behind the Insights page as CSV. Counts and totals only, never names.
@@ -209,7 +253,8 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   answerQuestion:
     part: Metrics
-    summary: Answer one question for a range and programs.
+    summary: >-
+      Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -218,9 +263,9 @@ operations:
       query: InsightsQuery
     output: AnswerResult
     errors: [PW_Error_Ins_Unknown_Question, PW_Error_Validation]
-    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Application, Registration, Settings]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Application, Registration, Settings, Report]
     writes: []
-    budget: { soql: 6, dml: 0, cpuMs: 4000, rows: 40000 }
+    budget: { soql: 7, dml: 0, cpuMs: 4000, rows: 40000 }
   getLedTeamSummary:
     part: Metrics
     summary: The signed-in lead's fill rate and hours for the shifts they lead.
