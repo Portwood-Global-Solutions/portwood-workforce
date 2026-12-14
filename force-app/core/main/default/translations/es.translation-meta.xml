@@ -970,6 +970,10 @@
         <name>PW_Error_Mat_Invite_Taken</name>
     </customLabels>
     <customLabels>
+        <label>Esta importación ya se hizo, así que no se puede cambiar.</label>
+        <name>PW_Error_Mig_Already_Run</name>
+    </customLabels>
+    <customLabels>
         <label>No pudimos leer ese archivo. Guárdalo como CSV e inténtalo de nuevo.</label>
         <name>PW_Error_Mig_Bad_File</name>
     </customLabels>
@@ -980,6 +984,10 @@
     <customLabels>
         <label>Volunteers for Salesforce no está instalado en esta organización.</label>
         <name>PW_Error_Mig_No_V4s</name>
+    </customLabels>
+    <customLabels>
+        <label>Ese archivo tiene demasiadas filas. Divídelo en archivos de 5,000 filas o menos.</label>
+        <name>PW_Error_Mig_Too_Many_Rows</name>
     </customLabels>
     <customLabels>
         <label>Prueba primero con 10 filas y luego importa el resto.</label>

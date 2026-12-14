@@ -75,7 +75,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.listPrograms: programs with their staffing at a glance
-     * (Programs list, wizards' first step).
+     * (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and
+     * hoursToDate counts past Completed shifts only (see ProgramView).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU.
      */

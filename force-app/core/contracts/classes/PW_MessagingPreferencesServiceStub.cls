@@ -43,8 +43,8 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
      * only then does a one-click Cancel of a shift go through
      * PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
      * system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
-     * (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within
-     * this budget of 3 DML.
+     * (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel
+     * path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
      * @param actionKey Action key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */

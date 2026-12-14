@@ -154,9 +154,33 @@ objects:
         sample: { kind: sequence }
         factory: '{n}'
       PW_Maps_To_Field__c:
-        type: Text(80)
+        type: Picklist
         label: Maps To Contact Field
-        help: API name of the Contact field this answer fills in, such as MobilePhone. Leave blank to keep it only as an answer.
+        values:
+          - { value: Email }
+          - { value: Phone }
+          - { value: MobilePhone, label: Mobile Phone }
+          - { value: Birthdate }
+          - { value: MailingStreet, label: Mailing Street }
+          - { value: MailingCity, label: Mailing City }
+          - { value: MailingState, label: Mailing State }
+          - { value: MailingPostalCode, label: Mailing Postal Code }
+          - { value: MailingCountry, label: Mailing Country }
+          - { value: PW_Emergency_Contact_Name__c, label: Emergency Contact Name }
+          - { value: PW_Emergency_Contact_Phone__c, label: Emergency Contact Phone }
+          - { value: PW_Emergency_Contact_Relation__c, label: Emergency Contact Relation }
+          - { value: PW_Preferred_Language__c, label: Preferred Language }
+          - { value: PW_Email_Opt_In__c, label: News Email Opt-In }
+          - { value: PW_Age_Range__c, label: Age Range }
+          - { value: PW_Gender__c, label: Gender }
+          - { value: PW_Race_Ethnicity__c, label: Race and Ethnicity }
+          - { value: PW_Veteran_Status__c, label: Veteran Status }
+          - { value: PW_Disability_Status__c, label: Disability }
+        help: The Contact field this answer fills in. Only the fields on this list can be filled; leave blank to keep it only as an answer.
+        description: >-
+          A31 (security): a restricted picklist of the Intake contract's ContactField values, so no
+          one, through any screen or the API, can point an answer at another Contact field (OwnerId,
+          for one). The Intake services check the list again before they write.
         sample: { kind: blank }
       PW_Is_Demographic__c:
         type: Checkbox

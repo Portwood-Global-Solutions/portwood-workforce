@@ -105,6 +105,28 @@ private class PW_ConsoleImportResourceTest {
     }
 
     @IsTest
+    static void getImportBatchAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getImportBatch', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getImportBatch should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_ImportProgressDto()), response.responseBody.toString(), 'getImportBatch should answer with the JSON of its result');
+            Assert.areEqual('getImportBatch', RECORDER.operation, 'The resource should hand getImportBatch to its part');
+        }
+    }
+
+    @IsTest
+    static void openStagedBatchAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('openStagedBatch', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'openStagedBatch should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_ImportPreviewDto()), response.responseBody.toString(), 'openStagedBatch should answer with the JSON of its result');
+            Assert.areEqual('openStagedBatch', RECORDER.operation, 'The resource should hand openStagedBatch to its part');
+        }
+    }
+
+    @IsTest
     static void detectV4sAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -130,9 +152,11 @@ private class PW_ConsoleImportResourceTest {
     static void stageFileKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
+            'PW_Error_Mig_Already_Run' => 400,
             'PW_Error_Mig_Bad_File' => 400,
             'PW_Error_Mig_No_Email_Column' => 400,
             'PW_Error_Mig_No_V4s' => 400,
+            'PW_Error_Mig_Too_Many_Rows' => 400,
             'PW_Error_Mig_Trial_First' => 400,
             'PW_Error_Mig_Undo_Expired' => 400,
             'PW_Error_Not_Authorized' => 401,
@@ -204,6 +228,25 @@ private class PW_ConsoleImportResourceTest {
          */
         public PW_ImportRunResultDto undoImport(Id batchId) {
             return (PW_ImportRunResultDto) RECORDER.answer('undoImport', new List<Object>{ batchId }, new PW_ImportRunResultDto());
+        }
+
+        /**
+         * Records Import.getImportBatch and answers with a sample.
+         * @param batchId Batch id.
+         * @return how far a batch has got, for the import wizard to show while PW_ImportJob runs
+         *     (A26).
+         */
+        public PW_ImportProgressDto getImportBatch(Id batchId) {
+            return (PW_ImportProgressDto) RECORDER.answer('getImportBatch', new List<Object>{ batchId }, new PW_ImportProgressDto());
+        }
+
+        /**
+         * Records Import.openStagedBatch and answers with a sample.
+         * @param batchId Batch id.
+         * @return what the import will do, before it runs.
+         */
+        public PW_ImportPreviewDto openStagedBatch(Id batchId) {
+            return (PW_ImportPreviewDto) RECORDER.answer('openStagedBatch', new List<Object>{ batchId }, new PW_ImportPreviewDto());
         }
     }
 

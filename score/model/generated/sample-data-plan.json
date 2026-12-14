@@ -1610,9 +1610,29 @@
         },
         {
           "apiName": "PW_Maps_To_Field__c",
-          "type": "Text",
-          "length": 80,
+          "type": "Picklist",
           "required": false,
+          "values": [
+            "Email",
+            "Phone",
+            "MobilePhone",
+            "Birthdate",
+            "MailingStreet",
+            "MailingCity",
+            "MailingState",
+            "MailingPostalCode",
+            "MailingCountry",
+            "PW_Emergency_Contact_Name__c",
+            "PW_Emergency_Contact_Phone__c",
+            "PW_Emergency_Contact_Relation__c",
+            "PW_Preferred_Language__c",
+            "PW_Email_Opt_In__c",
+            "PW_Age_Range__c",
+            "PW_Gender__c",
+            "PW_Race_Ethnicity__c",
+            "PW_Veteran_Status__c",
+            "PW_Disability_Status__c"
+          ],
           "rule": {
             "kind": "blank"
           }
@@ -2600,7 +2620,7 @@
           "unique": true,
           "rule": {
             "kind": "code",
-            "length": 8
+            "length": 12
           }
         },
         {

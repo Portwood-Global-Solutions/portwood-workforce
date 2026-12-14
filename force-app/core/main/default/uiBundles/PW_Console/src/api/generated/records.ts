@@ -1196,6 +1196,31 @@ export const FORM_QUESTION_ANSWER_TYPE_VALUES = [
 /** One Answer Type value on Form Question. */
 export type FormQuestionAnswerType = (typeof FORM_QUESTION_ANSWER_TYPE_VALUES)[number];
 
+/** Maps To Contact Field values on Form Question (PW_Form_Question__c.PW_Maps_To_Field__c). */
+export const FORM_QUESTION_MAPS_TO_FIELD_VALUES = [
+  "Email",
+  "Phone",
+  "MobilePhone",
+  "Birthdate",
+  "MailingStreet",
+  "MailingCity",
+  "MailingState",
+  "MailingPostalCode",
+  "MailingCountry",
+  "PW_Emergency_Contact_Name__c",
+  "PW_Emergency_Contact_Phone__c",
+  "PW_Emergency_Contact_Relation__c",
+  "PW_Preferred_Language__c",
+  "PW_Email_Opt_In__c",
+  "PW_Age_Range__c",
+  "PW_Gender__c",
+  "PW_Race_Ethnicity__c",
+  "PW_Veteran_Status__c",
+  "PW_Disability_Status__c",
+] as const;
+/** One Maps To Contact Field value on Form Question. */
+export type FormQuestionMapsToField = (typeof FORM_QUESTION_MAPS_TO_FIELD_VALUES)[number];
+
 /** Form Question (PW_Form_Question__c). One question on an intake form, in order. */
 export interface FormQuestionRecord {
   /** Record Id. */
@@ -1216,8 +1241,8 @@ export interface FormQuestionRecord {
   PW_Required__c: boolean;
   /** Order. Where the question appears. Lower numbers come first. */
   PW_Order__c: number;
-  /** Maps To Contact Field. API name of the Contact field this answer fills in, such as MobilePhone. Leave blank to keep it only as an answer. */
-  PW_Maps_To_Field__c: string | null;
+  /** Maps To Contact Field. The Contact field this answer fills in. Only the fields on this list can be filled; leave blank to keep it only as an answer. */
+  PW_Maps_To_Field__c: FormQuestionMapsToField | null;
   /** Demographic Question. Checked for optional demographic questions. Answers go only to staff with the Demographics permission. */
   PW_Is_Demographic__c: boolean;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
@@ -2842,7 +2867,7 @@ export interface SettingsMetadata {
   PW_Leaderboard_Enabled__c: boolean;
   /** Cancel Cutoff (Hours Before). Volunteers can cancel their own booking until this many hours before the shift. After that, they ask a coordinator. */
   PW_Cancel_Cutoff_Hours__c: number | null;
-  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. */
+  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. A check-out keeps what fits and leaves it for approval. */
   PW_Daily_Hours_Limit__c: number | null;
   /** Self Check-In Tries per Hour. How many self check-in tries one person or one device gets in an hour. */
   PW_Check_Ins_Per_Hour__c: number | null;

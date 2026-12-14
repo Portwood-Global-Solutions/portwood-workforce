@@ -62,7 +62,7 @@ Feature: Chapters
     When the coordinator lists chapters for this year
     Then the "North Chapter" row has coordinatorName "Casey Nguyen", volunteers 3, programs 2, hoursThisYear 25, and fillRate 0.80
     And the "Lakeside Chapter" row has volunteers 0, programs 0, and hoursThisYear 0
-    And the call stays within 5 SOQL queries and 0 DML statements
+    And the call stays within 6 SOQL queries and 0 DML statements
 
   @card:CHP-001 @api @op:Chapters.listChapters @negative
   Scenario: Listing chapters is refused when the range ends before it starts
@@ -563,3 +563,17 @@ Feature: Chapters
     Given a coordinator who adds 200 tags in one call
     Then one PW_ChapterSharingQueue job is queued for them
     And when it runs, each tag has a PW_All_Staff share
+
+  # ---------------------------------------------------------------------------------------------
+  # CHP-013 Chapters service: who sees every chapter (A29)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:CHP-013 @api @op:Chapters.listChapters @security
+  Scenario: Who sees every chapter follows the all-staff rule
+    Given Portwood Settings has Chapters On checked
+    And Chapters "North Chapter", coordinated by "Kim Oduya", and "Lakeside Chapter", coordinated by someone else
+    And Kim is a Console user with the PW_Chapter_Coordinator permission set group only
+    And "Sam Diaz" is a Console user with the PW_Coordinator permission set group
+    When Kim and Sam each list chapters for this year
+    Then Kim's list has only "North Chapter"
+    And Sam's list has "North Chapter" and "Lakeside Chapter"
