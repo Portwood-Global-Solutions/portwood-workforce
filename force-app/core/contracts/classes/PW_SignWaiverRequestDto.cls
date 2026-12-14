@@ -48,4 +48,10 @@ public inherited sharing class PW_SignWaiverRequestDto {
      */
     @AuraEnabled
     public String textDigestShown;
+
+    /**
+     * The check this signature allows (A38), from listWaiversToSign. Optional.
+     */
+    @AuraEnabled
+    public Id backgroundCheckId;
 }

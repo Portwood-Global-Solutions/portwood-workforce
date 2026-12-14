@@ -26,7 +26,7 @@
         <name>PW_Email_Address_Changed_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {link} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.</label>
+        <label>Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {loginLink} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.</label>
         <name>PW_Email_Application_Approved_Body</name>
     </customLabels>
     <customLabels>
@@ -730,12 +730,24 @@
         <name>PW_Error_Int_Bad_Field_Map</name>
     </customLabels>
     <customLabels>
+        <label>Esta persona está marcada como No asignar. Quita esa marca en su registro antes de aprobarla.</label>
+        <name>PW_Error_Int_Do_Not_Place</name>
+    </customLabels>
+    <customLabels>
         <label>Este formulario no está recibiendo solicitudes ahora.</label>
         <name>PW_Error_Int_Form_Closed</name>
     </customLabels>
     <customLabels>
         <label>Di por qué dices que no. Lo usamos para avisarles con amabilidad.</label>
         <name>PW_Error_Int_Needs_Reason</name>
+    </customLabels>
+    <customLabels>
+        <label>Elige una dirección de envío en Portwood Settings. Así los formularios pueden decir que sí solos.</label>
+        <name>PW_Error_Int_No_Sender</name>
+    </customLabels>
+    <customLabels>
+        <label>Este formulario no dice que sí por sí solo. Lo decide el personal.</label>
+        <name>PW_Error_Int_Not_Auto_Approve</name>
     </customLabels>
     <customLabels>
         <label>Responde todas las preguntas marcadas como obligatorias.</label>
@@ -854,6 +866,18 @@
         <name>PW_Error_Prv_Needs_Note</name>
     </customLabels>
     <customLabels>
+        <label>El kilometraje no está configurado para esa fecha. Pregunta a tu coordinador.</label>
+        <name>PW_Error_Prv_No_Mileage_Rule</name>
+    </customLabels>
+    <customLabels>
+        <label>Otro lote de pagos ya cubre ese periodo.</label>
+        <name>PW_Error_Prv_Period_Taken</name>
+    </customLabels>
+    <customLabels>
+        <label>Solo Portwood puede cambiar esto. Usa las pantallas de Portwood.</label>
+        <name>PW_Error_Prv_Portwood_Only</name>
+    </customLabels>
+    <customLabels>
         <label>Ese resultado ya se guardó.</label>
         <name>PW_Error_Prv_Replayed_Result</name>
     </customLabels>
@@ -868,6 +892,10 @@
     <customLabels>
         <label>El período de espera todavía no termina.</label>
         <name>PW_Error_Prv_Waiting_Period</name>
+    </customLabels>
+    <customLabels>
+        <label>Esa cantidad no coincide con lo que Portwood pidió.</label>
+        <name>PW_Error_Prv_Wrong_Amount</name>
     </customLabels>
     <customLabels>
         <label>Demasiados intentos. Espera unos minutos y vuelve a intentarlo.</label>

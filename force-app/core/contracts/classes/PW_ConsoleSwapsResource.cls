@@ -67,9 +67,12 @@ global with sharing class PW_ConsoleSwapsResource {
 
     /**
      * The JSON body of Swaps.requestCoverage: staff flag a gap; the first wave (PW_Cover_Needed)
-     * goes to the best-fit eligible volunteers.
+     * goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address
+     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
+     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
+     * which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
-     * Callers: staff. Budget: 10 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 12 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      */
     public class RequestCoverageCall implements PW_ContractSupport.Call {

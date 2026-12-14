@@ -132,7 +132,7 @@ cards:
       and write through PW_TrainingCredentialsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestTrainingResource already
       resolves the session. Also build the nightly 02:30 job PW_CredentialExpiryJob. Calls
-      Messaging.sendTemplated through the generated PW_*Services accessors."
+      Messaging.sendTemplated through the generated PW_*Services accessors. A31: CredentialView.name is optional; send null for a credential with no name, and the screens show the credential type instead."
     score_slices:
       - score/contracts/training.yaml#Credentials
       - score/model/people.yaml#Contact
@@ -679,6 +679,7 @@ cards:
     read_only:
       - score/acceptance/trn.feature
     depends_on:
+      - PLT-012
       - TRN-001
       - TRN-002
       - TRN-003

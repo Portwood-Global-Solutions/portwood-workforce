@@ -439,6 +439,7 @@ cards:
     read_only:
       - score/acceptance/ret.feature
     depends_on:
+      - PLT-012
       - RET-001
       - RET-002
       - RET-003

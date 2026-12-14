@@ -58,32 +58,26 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Amount__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Booking__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Miles__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Payout__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Receipt_File_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -281,8 +275,6 @@
         <object>PW_Course__c</object>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Expense_Claim__c</object>
     </objectPermissions>

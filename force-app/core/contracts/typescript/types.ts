@@ -160,6 +160,9 @@ export type LeaderboardChoice = 'Shown' | 'Hidden';
 /** leaderboard scope (from score/contracts/recognition.yaml). */
 export type LeaderboardScope = 'ThisYear' | 'AllTime';
 
+/** match reason (from score/contracts/intake.yaml). */
+export type MatchReason = 'email' | 'phone' | 'name';
+
 /** message direction (from score/contracts/messaging.yaml). */
 export type MessageDirection = 'Outbound' | 'Inbound';
 
@@ -177,6 +180,9 @@ export type NotifyChoice = 'Email' | 'None';
 
 /** one click action (from score/contracts/messaging.yaml). */
 export type OneClickAction = 'Confirm' | 'Cancel' | 'Unsubscribe';
+
+/** over limit choice (from score/contracts/provider-slots.yaml). */
+export type OverLimitChoice = 'Hold' | 'Send';
 
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
@@ -217,6 +223,9 @@ export type RequirementState = 'Met' | 'Expiring' | 'Expired' | 'Missing' | 'Pen
 /** review outcome (from score/contracts/intake.yaml). */
 export type ReviewOutcome = 'Approved' | 'Waitlisted' | 'Declined';
 
+/** role kind (from score/contracts/shift-generation.yaml). */
+export type RoleKind = 'Shift' | 'Ongoing';
+
 /** role visibility (from score/contracts/shift-generation.yaml). */
 export type RoleVisibility = 'Same as Program' | 'Public' | 'Volunteers Only' | 'Invite Only';
 
@@ -254,7 +263,7 @@ export type ServiceRequirementStatus = 'Active' | 'Met' | 'Overdue' | 'Closed';
 export type SettingsSaveState = 'Saving' | 'Saved' | 'Failed';
 
 /** setup step key (from score/contracts/setup.yaml). */
-export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents';
+export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents' | 'ProviderRequests';
 
 /** shift status (from score/contracts/shift-generation.yaml). */
 export type ShiftStatus = 'Open' | 'Full' | 'Cancelled' | 'Completed';
@@ -393,6 +402,8 @@ export interface ApplicationSummary {
   matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
+  /** A36: true when the applicant is a Contact the user cannot open; contactName is blank then */
+  contactHidden?: boolean | null;
 }
 
 /** Staff put one or more people on one shift. */
@@ -937,8 +948,8 @@ export interface CredentialView {
   contactName: string;
   /** credential type */
   credentialType: CredentialType;
-  /** name */
-  name: string;
+  /** Blank when the credential has no name (A31) */
+  name?: string | null;
   /** status */
   status: CredentialStatus;
   /** issued on */
@@ -1019,8 +1030,8 @@ export interface DuplicateCandidate {
   name: string;
   /** email */
   email?: string | null;
-  /** match reason */
-  matchReason: string;
+  /** A36: the strongest reason, as a key (email, phone, or name) that each screen shows through its labels */
+  matchReason: MatchReason;
   /** score */
   score: number;
 }
@@ -1193,11 +1204,11 @@ export interface EventView {
 export interface ExpenseClaimInput {
   /** kind */
   kind: ClaimKind;
-  /** claim date */
+  /** From January 1 of last year to today (A32, RT-22) */
   claimDate: IsoDate;
-  /** amount */
+  /** For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles (A32, RT-22) (from 0.01 to 1000) */
   amount?: number | null;
-  /** miles */
+  /** For Mileage (from 0.1 to 500) */
   miles?: number | null;
   /** description (at most 255 characters) */
   description: string;
@@ -1221,6 +1232,14 @@ export interface ExpenseClaimView {
   amount: number;
   /** status */
   status: ClaimStatus;
+}
+
+/** One part of Portwood and whether it is on, for the Console menu (A31). */
+export interface FeatureSwitchView {
+  /** chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, or autoFill (at most 40 characters) */
+  featureKey: string;
+  /** enabled */
+  enabled: boolean;
 }
 
 /** One part of Portwood switched on or off. */
@@ -2857,7 +2876,7 @@ export interface ReviewDecision {
   outcome: ReviewOutcome;
   /** Saved as Decision Note. Needed to decline. (at most 1000 characters) */
   note?: string | null;
-  /** merge into contact id */
+  /** A36: only with exactly one applicationId; moves that application to this existing Contact before it is decided. With more, the call is refused with PW_Error_Validation */
   mergeIntoContactId?: RecordId | null;
 }
 
@@ -2913,6 +2932,8 @@ export interface RoleSummary {
   name: string;
   /** visibility */
   visibility: RoleVisibility;
+  /** Shift or Ongoing (A31), so Placements can list only Ongoing roles */
+  kind: RoleKind;
 }
 
 /** One tap on the roster. */
@@ -3401,6 +3422,8 @@ export interface SignWaiverRequest {
   scrolledToEnd: boolean;
   /** text digest shown (at most 64 characters) */
   textDigestShown: string;
+  /** The check this signature allows (A38), from listWaiversToSign */
+  backgroundCheckId?: RecordId | null;
 }
 
 /** The stored acceptance. */
@@ -3503,6 +3526,14 @@ export interface StaffNoteView {
   authorName: string;
   /** created at */
   createdAt: IsoDateTime;
+}
+
+/** One active staff user, for the boxes where staff pick a supervisor or a chapter lead (A31). */
+export interface StaffPick {
+  /** user id */
+  userId: RecordId;
+  /** name */
+  name: string;
 }
 
 /** A coordinator's answer to a volunteer. */
@@ -3933,6 +3964,8 @@ export interface WaiverTemplateView {
   acceptedCount: number;
   /** role ids (at most 200 items) */
   roleIds: RecordId[];
+  /** The programs picked for this version (A31), so New version can start from them (at most 200 items) */
+  programIds: RecordId[];
 }
 
 /** A waiver someone must sign now, with the exact text and its digest. */
@@ -3953,6 +3986,10 @@ export interface WaiverToSign {
   forContactName: string;
   /** guardian signing */
   guardianSigning: boolean;
+  /** Set when this is the Background Check Form for one check (A38); sign it with this Id */
+  backgroundCheckId?: RecordId | null;
+  /** The check's package, such as Driving Record (A38) (at most 80 characters) */
+  checkPackage?: string | null;
 }
 
 /** Someone who showed up without signing up. They still sign the waiver at the kiosk. */
@@ -4105,6 +4142,7 @@ export interface ContractTypes {
   EventView: EventView;
   ExpenseClaimInput: ExpenseClaimInput;
   ExpenseClaimView: ExpenseClaimView;
+  FeatureSwitchView: FeatureSwitchView;
   FeatureToggle: FeatureToggle;
   FileInput: FileInput;
   FileLink: FileLink;
@@ -4259,6 +4297,7 @@ export interface ContractTypes {
   SlotStatus: SlotStatus;
   StaffNoteInput: StaffNoteInput;
   StaffNoteView: StaffNoteView;
+  StaffPick: StaffPick;
   StaffReply: StaffReply;
   StaffUserView: StaffUserView;
   StepDecision: StepDecision;

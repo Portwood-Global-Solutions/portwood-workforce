@@ -292,7 +292,7 @@ export class InsightsClient {
   }
 }
 
-/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. */
+/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. A36: an application on a form with Auto-Approve checked is approved by the system soon after it comes in (autoApproveApplications), and no one approves a Do Not Place person. */
 export class IntakeClient {
   private readonly transport: PwTransport;
 
@@ -305,7 +305,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }
@@ -526,7 +526,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c) through its System class and never publishes; only publishProviderRequests publishes it, signed. A33: it runs from the change-event trigger PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (Change Data Capture, about 16 seconds after the save), which runs as the Automated Process user, so no person publishes and none needs Create on the event; the hourly PW_ProviderRequestJob only touches requests still unsent after 15 minutes so their change event fires again, and never publishes itself. Change Data Capture on the outbox uses one of the org's selected entities (5 by default). A34: the package does not select it, because an org with every entity in use would fail the install; the admin adds Outgoing Provider Request in Setup, Change Data Capture, through Set up Portwood's ProviderRequests step, and until then requests wait, unsent, and no person publishes them. Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the event. Requests carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -539,7 +539,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.getGiveLink', {});
   }
 
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the rule must be in effect on claimDate, and with none the claim is refused with PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. */
   submitMyExpenseClaim(input: InputOf<'ProviderSlots.submitMyExpenseClaim'>): Promise<OutputOf<'ProviderSlots.submitMyExpenseClaim'>> {
     return this.transport.invoke('ProviderSlots.submitMyExpenseClaim', input);
   }
@@ -649,7 +649,7 @@ export class SwapsClient {
     return this.transport.invoke('Swaps.withdrawMyOffer', input);
   }
 
-  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. */
+  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   requestLedCoverage(input: InputOf<'Swaps.requestLedCoverage'>): Promise<OutputOf<'Swaps.requestLedCoverage'>> {
     return this.transport.invoke('Swaps.requestLedCoverage', input);
   }
@@ -711,12 +711,12 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. */
+  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed. */
   listWaiversToSign(input: InputOf<'Waiver.listWaiversToSign'>): Promise<OutputOf<'Waiver.listWaiversToSign'>> {
     return this.transport.invoke('Waiver.listWaiversToSign', input);
   }
 
-  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. */
+  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active Background Check Form, and the check must be the signer's or their minor's and at Consent Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs a Background Check Form. */
   signWaiver(input: InputOf<'Waiver.signWaiver'>): Promise<OutputOf<'Waiver.signWaiver'>> {
     return this.transport.invoke('Waiver.signWaiver', input);
   }

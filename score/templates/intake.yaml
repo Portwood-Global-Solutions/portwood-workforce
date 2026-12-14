@@ -2,10 +2,10 @@
 templates:
   PW_Application_Approved:
     audience: volunteer
-    when: A coordinator approves an application.
-    sentBy: [Intake.decideApplications]
+    when: A coordinator approves an application, or Portwood approves one on an Auto-Approve form (A39).
+    sentBy: [Intake.decideApplications, Intake.autoApproveApplications]
     optOut: transactional
-    merge: [program, link]
+    merge: [program, { name: loginLink, secret: true }]
     subject: email.applicationApproved.subject
     body: email.applicationApproved.body
   PW_Application_Waitlisted:
