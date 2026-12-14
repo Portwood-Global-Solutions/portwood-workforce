@@ -13,17 +13,21 @@
  * checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no
  * permission set creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider
  * Request (PW_Provider_Outbox__c) through its System class and never publishes; only
- * publishProviderRequests, run as the Automated Process user by the packaged flow
- * PW_Provider_Request_Publish (and by the hourly PW_ProviderRequestJob for any it missed),
- * publishes it, signed: Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
- * Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it
- * checks the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter
- * re-reads the record, whose Request ID must equal the Correlation ID and whose status must still
- * ask for that action, and pays or charges the record's own amount (a Payout's Amount, a Payment's
- * Amount), never one from the event. Requests carry only data scoped to the resolved Contact.
- * Results come in through the System classes: the Correlation ID must match an open request, only
- * allowed status changes are taken, and every invocable result action needs the custom permission
- * PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it).
+ * publishProviderRequests publishes it, signed. A33: it runs from the change-event trigger
+ * PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (Change Data Capture, about 16
+ * seconds after the save), which runs as the Automated Process user, so no person publishes and
+ * none needs Create on the event; the hourly PW_ProviderRequestJob only touches requests still
+ * unsent after 15 minutes so their change event fires again, and never publishes itself. Change
+ * Data Capture on the outbox uses one of the org's selected entities (5 by default). Signature is
+ * an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed
+ * from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter
+ * calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID
+ * must equal the Correlation ID and whose status must still ask for that action, and pays or
+ * charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the
+ * event. Requests carry only data scoped to the resolved Contact. Results come in through the
+ * System classes: the Correlation ID must match an open request, only allowed status changes are
+ * taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin
+ * has it; an adapter's Flow must run as a user who holds it).
  *
  * Each part is built by one task card as a class in force-app/core/providers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -56,8 +60,8 @@ public inherited sharing class PW_ProviderSlotsServices {
     }
 
     /**
-     * The Requests part: send saved provider requests, signed, as the Automated Process user (A22,
-     * A32).
+     * The Requests part: send saved provider requests, signed, from the outbox change-event trigger
+     * as the Automated Process user (A22, A32, A33).
      * @return PW_ProviderSlotsRequestsService once it is built, else its generated stub
      */
     public static PW_IProviderSlotsRequestsService requests() {

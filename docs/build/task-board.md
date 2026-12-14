@@ -398,7 +398,7 @@
 | PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018 |
 | PRV-011 | Provider slots service: gift intake needs the intake permission | service | 2 | PRV-001, PRV-002 |
 | PRV-012 | Provider slots service: hourly and per-shift stipends | service | 4 | PRV-004, HRS-001 |
-| PRV-013 | Provider slots service: send every provider request from a flow, signed | service | 3 | PRV-003 |
+| PRV-013 | Provider slots service: send every provider request from the outbox change-event trigger, signed | service | 3 | PRV-003 |
 | PRV-014 | Provider slots service: test requests for admins only, and checkouts and payment results checked | service | 4 | PRV-001, PRV-011, PRV-003, PRV-013 |
 | PRV-015 | Background checks: only Portwood code sets status, consent, and dates | service | 4 | PRV-002, PRV-013 |
 | PRV-016 | Expense claims: priced and checked by Portwood, and never rewritten by hand | service | 5 | PRV-004, PRV-012, PRV-015 |

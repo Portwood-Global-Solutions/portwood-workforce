@@ -294,6 +294,11 @@
           "editable": false
         },
         {
+          "field": "PW_Provider_Outbox__c.PW_Attempts__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Provider_Outbox__c.PW_Correlation_Id__c",
           "readable": true,
           "editable": false

@@ -8,21 +8,34 @@
  */
 public inherited sharing class PW_ProviderSlotsRequestsServiceStub implements PW_IProviderSlotsRequestsService {
     /**
-     * Not built yet: publish saved provider requests, signed (A22, A32, RT-21): each given Outgoing
-     * Provider Request with Sent On blank becomes one PW_Provider_Request__e with its slot, adapter
-     * name, action, Record ID, Correlation ID, details, and Signature (PW_ProviderRequestSigner),
-     * and Sent On is set. The record it is about is marked sent: a Payment gets Request Sent On, a
-     * Background Check Status Requested and Requested On, a Payout Status Sent. A request already
-     * sent is skipped, so a second run never sends twice. Called by the invocable action
-     * PW_PublishProviderRequestsAction from the scheduled path of the packaged flow
-     * PW_Provider_Request_Publish (on PW_Provider_Outbox__c, 0 minutes after it is created), which
-     * runs as the Automated Process user, and by the hourly PW_ProviderRequestJob for requests
-     * older than 15 minutes that are still unsent. Runs in PW_ProviderSlotsRequestsSystem. Answers
-     * how many were sent.
+     * Not built yet: publish saved provider requests, signed (A22, A32, A33, RT-21): each given
+     * Outgoing Provider Request with Sent On blank becomes one PW_Provider_Request__e with its
+     * slot, adapter name, action, Record ID, Correlation ID, details, and Signature
+     * (PW_ProviderRequestSigner), and Sent On is set. The record it is about is marked sent: a
+     * Payment gets Request Sent On, a Background Check Status Requested and Requested On, a Payout
+     * Status Sent. A request already sent is skipped, so a second change event never sends twice.
+     * Called only by PW_ProviderOutboxChangeHandler from the change-event trigger
+     * PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (created and updated rows),
+     * which runs as the Automated Process user; a scratch-org probe showed that user may publish
+     * the event with no permission set, while a flow's scheduled path runs as the person who saved
+     * the row and cannot. Runs in PW_ProviderSlotsRequestsSystem. Answers how many were sent.
      * @param requestIds Request ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public Integer publishProviderRequests(List<Id> requestIds) {
         throw PW_ContractSupport.notImplemented('ProviderSlots.publishProviderRequests');
+    }
+
+    /**
+     * Not built yet: a33: the hourly catch-up. Adds 1 to Send Attempts on Outgoing Provider
+     * Requests still unsent 15 minutes after they were saved, so their change event fires again and
+     * the trigger sends them; it never publishes, so the user who scheduled the job needs no Create
+     * on the event. A request at 5 attempts is left alone and logged once in PW_ErrorLog for an
+     * admin. Answers how many it touched.
+     * @param olderThanMinutes Older than minutes. From 15 to 1440.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public Integer retryProviderRequests(Integer olderThanMinutes) {
+        throw PW_ContractSupport.notImplemented('ProviderSlots.retryProviderRequests');
     }
 }

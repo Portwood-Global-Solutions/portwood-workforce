@@ -11,9 +11,12 @@ summary: >-
   only its status, dates, and the provider's reference, never a report or its summary. Background
   checks belong to safety officers and admins; coordinators do not see them. A32 (RT-21): no permission set
   creates or reads PW_Provider_Request__e. Each part saves an Outgoing Provider Request (PW_Provider_Outbox__c)
-  through its System class and never publishes; only publishProviderRequests, run as the Automated Process
-  user by the packaged flow PW_Provider_Request_Publish (and by the hourly PW_ProviderRequestJob for any it
-  missed), publishes it, signed: Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
+  through its System class and never publishes; only publishProviderRequests publishes it, signed. A33: it
+  runs from the change-event trigger PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent
+  (Change Data Capture, about 16 seconds after the save), which runs as the Automated Process user, so no
+  person publishes and none needs Create on the event; the hourly PW_ProviderRequestJob only touches
+  requests still unsent after 15 minutes so their change event fires again, and never publishes itself.
+  Change Data Capture on the outbox uses one of the org's selected entities (5 by default). Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
   Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks
   the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record,
   whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays
@@ -27,7 +30,7 @@ parts:
   Slots: Slot setup, the test request, the Give link, and gifts.
   Checks: Request background checks, take results, and review them.
   Payments: Checkout requests and payment results for paid registrations.
-  Requests: Send saved provider requests, signed, as the Automated Process user (A22, A32).
+  Requests: Send saved provider requests, signed, from the outbox change-event trigger as the Automated Process user (A22, A32, A33).
   Stipends: Expense claims, payout batches, and payout results.
 
 objects:
@@ -359,9 +362,8 @@ operations:
       new Correlation ID as Request ID and Request Sent On blank, and one Outgoing Provider Request (Action
       Checkout), both through PW_ProviderSlotsPaymentsSystem. A22, A32 (RT-29): it never publishes. A site guest
       cannot publish PW_Provider_Request__e, even from system-mode Apex, and no person may, so
-      publishProviderRequests sends each saved request from the packaged flow PW_Provider_Request_Publish,
-      whose scheduled path runs as the Automated Process user, and the hourly PW_ProviderRequestJob sends any
-      the flow missed. Every caller takes the same path, so staff and guest checkouts behave the same. The
+      publishProviderRequests sends each saved request from the outbox's change-event trigger, which runs as
+      the Automated Process user (A33), and the hourly PW_ProviderRequestJob has any it missed sent again. Every caller takes the same path, so staff and guest checkouts behave the same. The
       amount is the Registration's Amount Due, never the caller's, and only a Registration with Payment Status
       Pending and no open Payment gets a request. The caller (EventRegistration) passes only Registrations of
       the resolved Contact (A14). The answer's published is false; requestKey is the Correlation ID the result
@@ -378,18 +380,18 @@ operations:
   publishProviderRequests:
     part: Requests
     summary: >-
-      Publish saved provider requests, signed (A22, A32, RT-21): each given Outgoing Provider Request with Sent
-      On blank becomes one PW_Provider_Request__e with its slot, adapter name, action, Record ID, Correlation
-      ID, details, and Signature (PW_ProviderRequestSigner), and Sent On is set. The record it is about is
-      marked sent: a Payment gets Request Sent On, a Background Check Status Requested and Requested On, a
-      Payout Status Sent. A request already sent is skipped, so a second run never sends twice. Called by the
-      invocable action PW_PublishProviderRequestsAction from the scheduled path of the packaged flow
-      PW_Provider_Request_Publish (on PW_Provider_Outbox__c, 0 minutes after it is created), which runs as the
-      Automated Process user, and by the hourly PW_ProviderRequestJob for requests older than 15 minutes
-      that are still unsent. Runs in PW_ProviderSlotsRequestsSystem. Answers how many were sent.
+      Publish saved provider requests, signed (A22, A32, A33, RT-21): each given Outgoing Provider Request with
+      Sent On blank becomes one PW_Provider_Request__e with its slot, adapter name, action, Record ID,
+      Correlation ID, details, and Signature (PW_ProviderRequestSigner), and Sent On is set. The record it is
+      about is marked sent: a Payment gets Request Sent On, a Background Check Status Requested and Requested
+      On, a Payout Status Sent. A request already sent is skipped, so a second change event never sends twice.
+      Called only by PW_ProviderOutboxChangeHandler from the change-event trigger PW_ProviderOutboxChangeTrigger
+      on PW_Provider_Outbox__ChangeEvent (created and updated rows), which runs as the Automated Process user;
+      a scratch-org probe showed that user may publish the event with no permission set, while a flow's
+      scheduled path runs as the person who saved the row and cannot. Runs in PW_ProviderSlotsRequestsSystem.
+      Answers how many were sent.
     callers: [system]
-    exposure: [invocable]
-    invocable: PW_PublishProviderRequestsAction
+    exposure: [internal]
     inputs:
       requestIds: { type: List<Id>, maxItems: 200 }
     output: Integer
@@ -398,6 +400,24 @@ operations:
     writes: [ProviderOutbox, Payment, BackgroundCheck, Payout]
     publishes: [ProviderRequest]
     budget: { soql: 5, dml: 4, cpuMs: 2000 }
+
+  retryProviderRequests:
+    part: Requests
+    summary: >-
+      A33: the hourly catch-up. Adds 1 to Send Attempts on Outgoing Provider Requests still unsent 15 minutes
+      after they were saved, so their change event fires again and the trigger sends them; it never
+      publishes, so the user who scheduled the job needs no Create on the event. A request at 5 attempts is
+      left alone and logged once in PW_ErrorLog for an admin. Answers how many it touched.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      olderThanMinutes: { type: Integer, min: 15, max: 1440 }
+    output: Integer
+    errors: []
+    reads: [ProviderOutbox]
+    writes: [ProviderOutbox]
+    budget: { soql: 1, dml: 2, cpuMs: 1000 }
+
   recordPaymentResults:
     part: Payments
     summary: >-
@@ -600,7 +620,7 @@ operations:
     budget: { soql: 3, dml: 5, cpuMs: 1500 }
 
 jobs:
-  PW_ProviderRequestJob: { schedule: 'hourly', calls: publishProviderRequests, batchSize: 200 }
+  PW_ProviderRequestJob: { schedule: 'hourly', calls: retryProviderRequests, batchSize: 200 }
 
 # A32 (docs/security/m0-red-team.md RT-19, RT-27): required fields can't be locked with field
 # permissions, so these before-save triggers refuse a change that did not come through Portwood code.

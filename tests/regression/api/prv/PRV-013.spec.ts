@@ -1,4 +1,4 @@
-// Regression script for PRV-013 (API, through the Apex REST resources): Provider slots service: send every provider request from a flow, signed.
+// Regression script for PRV-013 (API, through the Apex REST resources): Provider slots service: send every provider request from the outbox change-event trigger, signed.
 // Skeleton written by tools/generators/regression from the @card:PRV-013 scenarios in
 // score/acceptance/prv.feature. Each test.fixme is a scenario that is not built yet;
 // the card's builder turns each one into a real test and keeps its title. The generator never
@@ -6,35 +6,38 @@
 
 import { test } from '../../lib/fixtures.ts';
 
-test.describe('PRV-013 Provider slots service: send every provider request from a flow, signed', () => {
+test.describe('PRV-013 Provider slots service: send every provider request from the outbox change-event trigger, signed', () => {
     test.fixme(
-        'A saved provider request goes out from the flow as the Automated Process user, signed @card:PRV-013',
+        'A saved provider request goes out from the change-event trigger as the Automated Process user, signed @card:PRV-013',
         { tag: '@api' },
         async () => {
-            // Tags: @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system
+            // Tags: @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @security
             // Given the Payments slot uses the "Demo" adapter
             // And no session
             // When anyone books one paid ticket on the portal, which saves a Pending Payment "P-1" with a Request ID and an Outgoing Provider Request for it
-            // And the scheduled path of the flow PW_Provider_Request_Publish runs
+            // And the change event for that Outgoing Provider Request reaches PW_ProviderOutboxChangeTrigger
             //   """
-            //   PW_Provider_Outbox__c (PW_Correlation_Id__c, PW_Sent_On__c); PW_Payment__c (PW_Request_Sent_On__c); PW_Provider_Request__e (PW_Signature__c)
+            //   PW_Provider_Outbox__c (PW_Correlation_Id__c, PW_Sent_On__c, PW_Attempts__c); PW_Payment__c (PW_Request_Sent_On__c); PW_Provider_Request__e (PW_Signature__c)
             //   """
             // Then one PW_Provider_Request__e is published by the Automated Process user, with Slot "Payment", Record ID of "P-1", and its Request ID as Correlation ID
             // And PW_ProviderRequestSigner.isValid is true for it, and false once any of its fields is changed
             // And the Outgoing Provider Request has Sent On set, and "P-1" has Request Sent On set
+            // And the site guest has no Create on PW_Provider_Request__e
         }
     );
 
     test.fixme(
-        'The hourly job sends provider requests the flow missed, once @card:PRV-013',
+        'The hourly job has provider requests the trigger missed sent again, once @card:PRV-013',
         { tag: '@api' },
         async () => {
-            // Tags: @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @negative
-            // Given an Outgoing Provider Request "Q-2" for a Pending Payment, saved 20 minutes ago, with Sent On blank
+            // Tags: @card:PRV-013 @api @op:ProviderSlots.retryProviderRequests @system @negative
+            // Given an Outgoing Provider Request "Q-2" for a Pending Payment, saved 20 minutes ago, with Sent On blank and Send Attempts 0
             // And an Outgoing Provider Request "Q-3" with Sent On set an hour ago
-            // When PW_ProviderRequestJob runs twice
-            // Then exactly one PW_Provider_Request__e is published, for "Q-2"
-            // And "Q-2" has Sent On set, and "Q-3" is unchanged
+            // And an Outgoing Provider Request "Q-4", unsent, with Send Attempts 5
+            // When PW_ProviderRequestJob runs
+            // Then "Q-2" has Send Attempts 1, and its change event has the trigger publish exactly one PW_Provider_Request__e for it
+            // And the job itself publishes nothing
+            // And "Q-3" is unchanged, and "Q-4" is unchanged and logged once in the error log
         }
     );
 
