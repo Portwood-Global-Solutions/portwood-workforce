@@ -886,6 +886,117 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: GRP-012
+    title: 'Groups service: a group hours roll-up the group list reads'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A35: listGroups (GRP-011) added up hoursThisYear from a member subquery, and its 2001-row budget does not count those member rows; 2000 groups of 25 would pass 50,000. So a group keeps its own total. Build PW_GroupsRollupService, implementing PW_IGroupsRollupService from score/contracts/groups.yaml: recalculateGroupHours sets each group's Hours This Year (PW_Volunteer_Group__c.PW_Hours_This_Year__c) to the sum of its current members' Hours This Year with one aggregate query in PW_GroupsRollupSelector, saves only the groups whose total changed, and refuses more than 200 Ids with PW_Error_Too_Many. Build the nightly 02:00 job PW_GroupHoursRollupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which runs after PW_HoursRollupJob (HRS-002, 01:00) over active groups in batches of 200, in system mode with a header comment saying why (a system-managed field). Then change GRP-011's PW_GroupsDirectoryService and PW_GroupsDirectorySelector so listGroups and getGroup read the field and query no member hours; listGroups keeps 2 SOQL and 2001 rows. getMyGroup and saveGroup (GRP-001) may keep adding up the members they already load for one group."
+    score_slices:
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/groups.yaml#listGroups
+      - score/contracts/groups.yaml#getGroup
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.recalculateGroupHours
+    consumes: []
+    follows:
+      - GRP-011
+    files:
+      - force-app/core/groups/classes/PW_GroupsRollupService.cls
+      - force-app/core/groups/classes/PW_GroupsRollupSelector.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJob.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryService.cls
+      - force-app/core/groups/classes/PW_GroupsDirectorySelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRollupServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJobTest.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryServiceTest.cls
+      - tests/regression/api/grp/GRP-012.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-011
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - "Each night, add up each group's hours from its members"
+        - "The group list reads each group's hours without reading its members"
+        - 'Add up hours for 200 groups in one call'
+        - 'The group roll-up refuses more than 200 groups'
+    test_plan:
+      unit:
+        - "recalculateGroupHours: sums members' Hours This Year (blank counts as 0), a group with no members gets 0, and only changed groups are saved; budget 2 SOQL, 1 DML, 2000 ms CPU, 10000 rows"
+        - 'PW_GroupHoursRollupJob is found by PW_JobCatalog, schedules at 02:00, and runs batches of 200 active groups'
+        - 'listGroups and getGroup answer hoursThisYear from the field and run no member subquery'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'recalculateGroupHours with 200 groups of 5 members in one call stays within its budget'
+        - 'listGroups over 200 groups of 25 members reads no Group Member rows'
+      negative:
+        - 'recalculateGroupHours refuses 201 Ids with PW_Error_Too_Many and changes nothing'
+        - 'a member who left the group no longer counts at the next run'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+  - id: GRP-013
+    title: 'Groups service: save a group without a leader'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A22 made GroupDraft.leaderContactId optional, but GRP-001's saveGroup still refuses a draft with no leader, and its test asserts that. Change PW_GroupsGroupsRules so a missing leader is allowed (a leader that is not a Contact Id is still refused), and PW_GroupsGroupsPlan so a group with no leader is saved with no Group Member records, a blank leader name, and memberCount 0. Naming a leader on a later save adds them as a Leader member, as today. Change the assertion in PW_GroupsGroupsServiceTest to the new rule. A follow-up of GRP-001."
+    score_slices:
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#GroupDraft
+    implements: []
+    consumes: []
+    follows:
+      - GRP-001
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - tests/regression/api/grp/GRP-013.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'Save a group without a leader'
+    test_plan:
+      unit:
+        - 'saveGroup with no leaderContactId saves the group with no Group Member, leaderName blank, memberCount 0; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'a later saveGroup that names a leader adds them as a Leader member'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 groups saved with no leader, one call each in one test, each stay within the saveGroup budget'
+      negative:
+        - 'a leaderContactId that is not a Contact Id is still refused with PW_Error_Validation'
+        - 'a blank name is still refused with PW_Error_Validation'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 80
   - id: GRP-010
     title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -908,6 +1019,8 @@ cards:
       - GRP-008
       - GRP-009
       - GRP-011
+      - GRP-012
+      - GRP-013
     files: []
     test_files: []
     read_only:
@@ -925,6 +1038,8 @@ cards:
       - GRP-009
       - GRP-011
       - PLT-009
+      - GRP-012
+      - GRP-013
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -941,6 +1056,8 @@ cards:
         - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
         - 'GRP-011: tests written apart from the code (PW_GroupsDirectoryServiceTest.cls, PW_GroupsDirectorySelectorTest.cls); regression scripts tests/regression/api/grp/GRP-011.spec.ts pass every scenario, with no fixme'
         - 'GRP-003: once PLT-009 is done, replace the System.Callable letter provider with PW_DocumentProviders.resolve(), as REC-005 does (A29)'
+        - 'GRP-012: tests written apart from the code (PW_GroupsRollupServiceTest.cls, PW_GroupHoursRollupJobTest.cls, PW_GroupsDirectoryServiceTest.cls); regression scripts tests/regression/api/grp/GRP-012.spec.ts pass every scenario, with no fixme'
+        - 'GRP-013: tests written apart from the code (PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-013.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -949,4 +1066,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4000
+      changed_lines: 4800

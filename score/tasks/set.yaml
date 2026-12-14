@@ -946,6 +946,116 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 200
+  - id: SET-015
+    title: 'Seed: leaders in their groups, partner employees, and hours added up'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A35: the scratch-org seed (npm run seed, tools/sample-data) left Acme Logistics Team's leader out of its members, showed every group at 0 hours because no roll-up had run, and put no one in the corporate partner accounts, so the design lead moved four Contacts into Kestrel Printing by hand. Make the seed do it: (1) every Volunteer Group with a Leader gets a Group Member row for that Leader with Member Type Leader, and no other member of the group is a Leader, as saveGroup does; (2) every Account with Corporate Partner checked gets 3 to 5 adult employees, taken from people not in a family household, whose Account becomes the partner (they get no solo household), its Partner Contact is one of them, and each Company Team group with that Account is led by and made of them; put this in a new tools/sample-data/partners.ts beside households.ts and call it from story.ts; (3) after the load, load.ts runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry(), in chunks of 200) and then the group roll-up (Groups.recalculateGroupHours, GRP-012) with anonymous Apex through sf.ts, and says so and goes on when a class is not in the org yet. The same seed still gives the same records. Update docs/build/sample-data.md, and run the regression specs that name seeded records (Acme Logistics Team is one) after the change."
+    score_slices:
+      - score/model/people.yaml#PW_Volunteer_Group__c
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/partners.yaml#Account
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/hours.yaml#recalculateTotals
+    implements: []
+    consumes: []
+    files:
+      - tools/sample-data/partners.ts
+      - tools/sample-data/story.ts
+      - tools/sample-data/load.ts
+      - docs/build/sample-data.md
+    test_files:
+      - tools/sample-data/sample-data.test.ts
+      - tests/regression/api/set/SET-015.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/households.ts
+      - tools/sample-data/generate.ts
+      - tools/sample-data/sf.ts
+      - score/acceptance/set.feature
+    depends_on:
+      - GRP-012
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - "The seed puts every group's leader in the group"
+        - 'The seed gives each corporate partner a few employees'
+        - 'The seed adds up hours after it loads'
+    test_plan:
+      unit:
+        - 'every generated group with a Leader has exactly one Leader member, and it is the Leader'
+        - 'each Corporate Partner account has 3 to 5 adult employees, including its Partner Contact, none from a family household'
+        - 'Company Team groups with a partner Account take their leader and members from its employees'
+        - 'the same seed gives the same records twice'
+      bulk:
+        - 'the Large size still loads within its time and keeps every rule above'
+      negative:
+        - 'a roll-up class missing from the org is reported and skipped; the load still finishes'
+        - 'no employee is a minor, and the unique group and member pair still holds'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: SET-016
+    title: 'Sample data loader: leaders in their groups, partner employees, and hours added up'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A35: give Load sample data in Set up Portwood the same three fixes the seed gets in SET-015, so both make the same believable data: every group's Leader is a Leader member of it; every Corporate Partner account gets 3 to 5 adult employees (not from a family household), including its Partner Contact, and its Company Team groups are made of them; and when the last object is loaded, the job runs the Contact hours roll-up (Hours.recalculateTotals through PW_HoursServices.entry()) and then the group roll-up (Groups.recalculateGroupHours through PW_GroupsServices) over the loaded records, in steps within normal limits, so the Console shows hours at once instead of after the next night. Put the rules in a new PW_SampleDataStory, called by PW_SampleDataJob (SET-008) after the step that makes each object; a follow-up of SET-008 and SET-009."
+    score_slices:
+      - score/model/people.yaml#PW_Volunteer_Group__c
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/partners.yaml#Account
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/hours.yaml#recalculateTotals
+    implements: []
+    consumes: []
+    follows:
+      - SET-008
+      - SET-009
+    files:
+      - force-app/core/setup/classes/PW_SampleDataStory.cls
+      - force-app/core/setup/classes/PW_SampleDataJob.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SampleDataStoryTest.cls
+      - force-app/core/setup/classes/PW_SampleDataJobTest.cls
+      - tests/regression/api/set/SET-016.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - tools/sample-data/partners.ts
+      - tools/sample-data/story.ts
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-008
+      - SET-009
+      - SET-015
+      - GRP-012
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - 'Sample data loaded in Set up Portwood has leaders in their groups, partner employees, and hours added up'
+    test_plan:
+      unit:
+        - "PW_SampleDataStory makes each group's Leader a Leader member and gives each Corporate Partner 3 to 5 adult employees, the same for the same seed"
+        - 'the last step runs the Contact and group roll-ups over the loaded records, then ends the chain'
+      bulk:
+        - 'a Small load keeps every step within normal limits, roll-ups included'
+      negative:
+        - 'a failed roll-up step stops the chain and goes to PW_ErrorLog, and the loaded records stay'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-016.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -971,6 +1081,8 @@ cards:
       - SET-012
       - SET-013
       - SET-014
+      - SET-015
+      - SET-016
     files: []
     test_files: []
     read_only:
@@ -990,6 +1102,8 @@ cards:
       - SET-012
       - SET-013
       - SET-014
+      - SET-015
+      - SET-016
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -1008,6 +1122,8 @@ cards:
         - 'SET-012: tests written apart from the code (PW_SetupSettingsSaveLogTest.cls); regression scripts tests/regression/api/set/SET-012.spec.ts pass every scenario, with no fixme'
         - 'SET-013: tests written apart from the code (PW_SetupWizardServiceTest.cls); regression scripts tests/regression/api/set/SET-013.spec.ts pass every scenario, with no fixme'
         - 'SET-014: tests written apart from the code (ProviderRequestsStep.test.tsx); regression scripts tests/regression/ui/set/SET-014.spec.ts and tests/regression/api/set/SET-014.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/turn-on-sending-to-providers.md with a screenshot of every step'
+        - 'SET-015: tests written apart from the code (sample-data.test.ts); regression scripts tests/regression/api/set/SET-015.spec.ts pass every scenario, with no fixme'
+        - 'SET-016: tests written apart from the code (PW_SampleDataStoryTest.cls, PW_SampleDataJobTest.cls); regression scripts tests/regression/api/set/SET-016.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1016,4 +1132,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5200
+      changed_lines: 6000
