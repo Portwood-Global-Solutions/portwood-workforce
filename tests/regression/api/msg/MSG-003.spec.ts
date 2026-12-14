@@ -99,24 +99,6 @@ test.describe('MSG-003 Messaging service: preferences', () => {
     });
 
     test.fixme(
-        "The signed-in volunteer's private calendar link, made on first ask @card:MSG-003",
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @guest
-            // Given the default Portwood Settings
-            // And a Program "Food Bank" with Status "Active"
-            // And a Role "Sorter" in Program "Food Bank"
-            // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-            // And a volunteer "Ava Reed" with a blank Calendar Feed Digest
-            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
-            // When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed twice
-            // Then both answers are HTTP 200 with the same feedUrl
-            // And Contact "Ava Reed" now has a Calendar Feed Digest (PW_Calendar_Feed_Digest__c) that is the SHA-256 of the key in the feedUrl, not the key itself
-        }
-    );
-
-    test.fixme(
         'Confirm, cancel, or unsubscribe from a single-use link in an email @card:MSG-003',
         { tag: '@api' },
         async () => {
@@ -254,6 +236,96 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // When the portal posts to portwood/v1/messaging/the case's operation with that session
             // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
             // And no query ran in the Messaging service
+        }
+    );
+
+    test.fixme(
+        'A volunteer turns on a private calendar link and sees it only once @card:MSG-003',
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings
+            // And a volunteer "Ava Reed" with a blank Calendar Feed Digest
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
+            // Then the answer is HTTP 200 with feedOn true, createdOn today, and a feedUrl whose key is 43 base64url characters
+            // And Contact "Ava Reed" has a Calendar Feed Digest that is the SHA-256 of that key, not the key itself, and Calendar Feed Made On today
+            // When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed
+            // Then the answer is HTTP 200 with feedOn true, createdOn today, and feedUrl null
+            // And that call saved nothing
+        }
+    );
+
+    test.fixme('A new calendar link stops the old one @card:MSG-003', { tag: '@api' }, async () => {
+        // Given the default Portwood Settings
+        // And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
+        // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+        // When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed twice
+        // Then the two feedUrls have different keys
+        // And a calendar app that asks PW_GuestCalendarFeedResource for the first link gets HTTP 404 with label key "PW_Error_Not_Found"
+        // And the second link answers ICS text with her shift
+    });
+
+    test.fixme('Turning off the calendar link stops it @card:MSG-003', { tag: '@api' }, async () => {
+        // Given the default Portwood Settings
+        // And a volunteer "Ava Reed" with a private calendar link
+        // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+        // When "Ava Reed" posts to portwood/v1/messaging/turnOffMyCalendarFeed
+        // Then the answer is HTTP 200 with feedOn false
+        // And Contact "Ava Reed" has a blank Calendar Feed Digest and a blank Calendar Feed Made On
+        // And a calendar app that asks for her link gets HTTP 404 with label key "PW_Error_Not_Found"
+    });
+
+    test.fixme(
+        'A feed key of the wrong shape answers Not Found without looking anyone up @card:MSG-003',
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings
+            // And these cases, each tried on its own:
+            //   | key                                            |
+            //   | an empty key                                   |
+            //   | 42 base64url characters                        |
+            //   | 44 base64url characters                        |
+            //   | 43 characters with a "+" in them               |
+            //   | a 64-character hex digest of a real Contact Id |
+            // When a calendar app requests a feed from PW_GuestCalendarFeedResource with the case's key
+            // Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
+            // And no Contact was read, and the miss counts toward the network's feed:miss:ip bucket
+        }
+    );
+
+    test.fixme(
+        'Guessing feed keys stops after 20 misses an hour from one network @card:MSG-003',
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings
+            // And a volunteer "Ava Reed" with a private calendar link
+            // And a network that asked for 20 unknown feed keys in the last hour
+            // When that network asks for a 21st unknown key, and then for Ava's real link
+            // Then both answers are HTTP 429 with label key "PW_Error_Rate_Limited"
+        }
+    );
+
+    test.fixme(
+        "An Inactive or Do Not Place volunteer's feed answers Not Found @card:MSG-003",
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings
+            // And volunteers "Ava Reed" and "Ben Ortiz", each with a private calendar link and a Confirmed Assignment next Saturday
+            // And "Ava Reed" has Volunteer Status "Inactive" and "Ben Ortiz" has Volunteer Status "Do Not Place"
+            // When a calendar app asks PW_GuestCalendarFeedResource for each link
+            // Then both answers are HTTP 404 with label key "PW_Error_Not_Found", the same as an unknown key
+        }
+    );
+
+    test.fixme(
+        'Links made under the old calendar feed scheme stop once their digests are cleared @card:MSG-003',
+        { tag: '@api' },
+        async () => {
+            // Given a volunteer "Ava Reed" whose Calendar Feed Digest was made under the old scheme (an HMAC of her Contact Id), with a blank Calendar Feed Made On
+            // When the maintainer runs the one-time A47 clean-up after the new code is live
+            // Then Ava's Calendar Feed Digest is blank
+            // And a calendar app that asks for the old link gets HTTP 404 with label key "PW_Error_Not_Found"
+            // And a volunteer whose Calendar Feed Made On is set keeps their link
         }
     );
 });

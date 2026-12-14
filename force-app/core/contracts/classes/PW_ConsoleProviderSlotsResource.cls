@@ -25,6 +25,8 @@ global with sharing class PW_ConsoleProviderSlotsResource {
         'decideExpenseClaims' => DecideExpenseClaimsCall.class,
         'buildPayoutBatch' => BuildPayoutBatchCall.class,
         'approvePayoutBatch' => ApprovePayoutBatchCall.class,
+        'listPayoutBatches' => ListPayoutBatchesCall.class,
+        'getPayoutBatch' => GetPayoutBatchCall.class,
         'exportPayoutCsv' => ExportPayoutCsvCall.class
     };
 
@@ -262,6 +264,55 @@ global with sharing class PW_ConsoleProviderSlotsResource {
          */
         public Object call() {
             return PW_ProviderSlotsServices.stipends().approvePayoutBatch(batchId, overLimit, note);
+        }
+    }
+
+    /**
+     * The JSON body of ProviderSlots.listPayoutBatches: a45: the payout batches in the given
+     * statuses (every status when the list is empty), newest first, at most 50, for the Console's
+     * batch list. The caller needs Read on Payout Batch (a describe check, else
+     * PW_Error_Not_Authorized), not PW_Manage_Payouts: anyone who may read batches may see them,
+     * and only build and approve need the permission. Reads run in user mode (WITH USER_MODE);
+     * admins and coordinators have View All on batches. overYearLimit counts each batch's payouts
+     * with Over Yearly Limit checked.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class ListPayoutBatchesCall implements PW_ContractSupport.Call {
+        public List<String> statuses;
+
+        /**
+         * Calls ProviderSlots.listPayoutBatches.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ProviderSlotsServices.batches().listPayoutBatches(statuses);
+        }
+    }
+
+    /**
+     * The JSON body of ProviderSlots.getPayoutBatch: a45: one payout batch with a page of its
+     * payouts, for the Approve step. The same gate and user mode as listPayoutBatches; a batch the
+     * caller cannot read answers PW_Error_Not_Found, the same as one that does not exist. Payouts
+     * come 200 a page in Id order: pass the answer's nextPayoutId as afterPayoutId for the next
+     * page (blank on the last). Filter Over Limit answers only the payouts with Over Yearly Limit
+     * checked, so the held ones show however large the batch is. canManage says whether the caller
+     * holds PW_Manage_Payouts (FeatureManagement.checkPermission, no query).
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Not_Authorized.
+     */
+    public class GetPayoutBatchCall implements PW_ContractSupport.Call {
+        public Id batchId;
+        public Id afterPayoutId;
+        public String filter;
+
+        /**
+         * Calls ProviderSlots.getPayoutBatch.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ProviderSlotsServices.batches().getPayoutBatch(batchId, afterPayoutId, filter);
         }
     }
 

@@ -237,7 +237,11 @@
       "PW_Error_Grp_Not_Leader",
       "PW_Error_Grp_Too_Young",
       "PW_Error_Validation",
-      "PW_Error_Not_Found"
+      "PW_Error_Not_Found",
+      "PW_Error_Grp_Minor_Needs_Guardian",
+      "PW_Error_Grp_Birthdate_Needed",
+      "PW_Error_Idn_Email_Taken",
+      "PW_Error_Rate_Limited"
     ]
   },
   "Groups.removeMyGroupMember": {
@@ -710,6 +714,24 @@
     "service": "Messaging",
     "operation": "getMyCalendarFeed",
     "path": "/portwood/v1/messaging/getMyCalendarFeed",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Messaging.newMyCalendarFeed": {
+    "service": "Messaging",
+    "operation": "newMyCalendarFeed",
+    "path": "/portwood/v1/messaging/newMyCalendarFeed",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Messaging.turnOffMyCalendarFeed": {
+    "service": "Messaging",
+    "operation": "turnOffMyCalendarFeed",
+    "path": "/portwood/v1/messaging/turnOffMyCalendarFeed",
     "audience": "portal",
     "cacheable": false,
     "inputs": [],

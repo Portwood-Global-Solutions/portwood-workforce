@@ -15,13 +15,9 @@ private class PW_GuestProviderSlotsResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsConsentService', new PW_ProviderSlotsConsentServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsOutboxService', new PW_ProviderSlotsOutboxServiceStub());
+        for (String part : new List<String>{ 'Slots', 'Checks', 'Payments', 'Requests', 'Stipends', 'Consent', 'Outbox', 'Batches' }) {
+            PW_ServiceRegistry.setOverride('PW_ProviderSlots' + part + 'Service', Type.forName('PW_ProviderSlots' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

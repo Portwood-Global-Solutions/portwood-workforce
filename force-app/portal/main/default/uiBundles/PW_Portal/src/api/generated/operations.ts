@@ -104,17 +104,17 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.TicketView[];
   };
-  /** The group or household the signed-in volunteer leads, with members. */
+  /** The group or household the signed-in volunteer leads, with members. A46: the answer holds at most 200 members, the leader first, then by name, and details.memberCount counts them all; the group is never read whole. */
   'Groups.getMyGroup': {
     input: Record<string, never>;
     output: T.MyGroup;
   };
-  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A46 (red team RT-39 to RT-44): a Contact Id outside the leader's group and household answers PW_Error_Not_Found, never PW_Error_Not_Authorized, so the leader stays signed in and learns nothing about the Id. A new person whose email any Contact already uses (the leader's own, or another new person's in the same call) answers PW_Error_Idn_Email_Taken before anything is saved; those answers count through PW_RateLimiter per leader, 5 a day, and past that every call that names a new person's email answers PW_Error_Rate_Limited for the rest of the day. New minors get the leader as Guardian only when the leader is an adult (no Birthdate under Age Needing a Guardian and no Guardian of their own); otherwise the call answers PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate (PW_Error_Grp_Birthdate_Needed); an existing person with no Birthdate whose Guardian is set counts as a minor. The role is Member or Minor; Leader answers PW_Error_Validation. Calls that make new Contacts count through PW_RateLimiter per leader, 10 a day, then PW_Error_Rate_Limited. Existing members are read only for the Contacts the call names. Budget counted, not measured: the email check adds 1 SOQL, the new-people count 1 SOQL and 1 DML, and 1 more of each when two calls make the same bucket at once (RT-09). */
   'Groups.addMyGroupMembers': {
     input: { members: T.MemberInput[]; };
     output: T.GroupMemberView[];
   };
-  /** A group leader takes someone out of their group (their Contact stays). */
+  /** A group leader takes someone out of their group (their Contact stays). A46: a Group Member of another group answers PW_Error_Not_Found, the same as one that is gone, with no query to tell them apart, and the leader stays signed in. */
   'Groups.removeMyGroupMember': {
     input: { memberId: T.RecordId; };
     output: T.MyGroup;
@@ -129,7 +129,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ServiceRequirementView[];
   };
-  /** Make the signed verification letter through the document provider (setting documentProvider) once the hours are met, or return the letter already made. The letter comes back in the answer; the file is stored on the requirement for staff only. */
+  /** Make the signed verification letter through the document provider (setting documentProvider) once the hours are met, or return the letter already made. The letter comes back in the answer; the file is stored on the requirement for staff only. A46: someone else's requirement answers PW_Error_Not_Found (404), the same as one that does not exist, never PW_Error_Not_Authorized (401), so the volunteer stays signed in and learns nothing about the Id. */
   'Groups.requestVerificationLetter': {
     input: { requirementId: T.RecordId; };
     output: T.LetterResult;
@@ -209,12 +209,12 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: T.TeamSummary;
   };
-  /** Read an active form by its web address, for the public Apply page. */
+  /** Read an active form by its web address, for the public Apply page. A41: it also answers formStamp, the time it served the form with a keyed check only Portwood code can make, which the page sends back (INT-016). A49: the first call in an org makes the form stamp key and saves it in PW_Intake_Setting__c in system mode, as the sign-in pepper is made (1 DML, once per org). Every later call makes none, so the budget stays at 0 DML; a budget test calls once to make the key, then measures the next call. */
   'Intake.getPublicForm': {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant; A44: it matches by email only, and a name and phone match only flags Possible Duplicate); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. A41 (INT-010 red team): the new Contact is saved past the org's Alert duplicate rules (DuplicateRuleHeader.allowSave) and the application flagged Possible Duplicate; when a Block rule still refuses, the application goes to the oldest Contact the rule matched, flagged, and that Contact is never changed; any other save failure is logged and answered with the usual thank-you (INT-012). The email match is its own query (INT-012). Only document and picture files are taken, by their first bytes, and only on File questions (INT-013). Known and unknown emails do the same queries and the same DML (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is timed from formStamp, never from startedAt (INT-016). A45: the DML budget is 8, as measured in pwv-preview: the new Contact's insert counts 3 (the insert and the household step's 2), the application, its answers, its files, and the outbox row 1 each, and INT-012's savepoint 1 (Database.setSavepoint counts as a DML statement). */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -314,8 +314,18 @@ export type OperationMap = {
     input: { preferences: T.NotificationPreferences; };
     output: T.NotificationPreferences;
   };
-  /** The signed-in volunteer's private calendar link, made on first ask. */
+  /** Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be shown again. */
   'Messaging.getMyCalendarFeed': {
+    input: Record<string, never>;
+    output: T.CalendarFeedLink;
+  };
+  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once (renderCalendarFeed answers 404 for it). */
+  'Messaging.newMyCalendarFeed': {
+    input: Record<string, never>;
+    output: T.CalendarFeedLink;
+  };
+  /** Turn off the signed-in volunteer's private calendar link. A47: it clears Calendar Feed Digest and Calendar Feed Made On, so the link answers 404, and answers feedOn false. Turning off a link that is already off changes nothing and saves nothing. */
+  'Messaging.turnOffMyCalendarFeed': {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
@@ -334,7 +344,7 @@ export type OperationMap = {
     input: { entry: T.PlacementHoursInput; };
     output: T.TimeEntryView;
   };
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014). A49: the first call in an org that has no sign-in pepper yet makes it and saves it in PW_Identity_Setting__c in system mode (1 more DML, once per org, for known and unknown emails alike). Every later call makes none, so the budget counts those; a budget test calls once to make the pepper, then measures the next call. */
   'PortalIdentity.requestSignIn': {
     input: { request: T.SignInRequest; };
     output: T.SignInAck;

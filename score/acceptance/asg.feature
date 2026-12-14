@@ -515,15 +515,26 @@ Feature: Assignment
     And Ana's Assignment has Status "Cancelled"
     And the shift shows 1 Open Spot
 
-  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @guest
+  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @guest
   Scenario: A volunteer adds their schedule to their phone calendar
-    Given a volunteer "Ana Ruiz" with two Confirmed Assignments, signed in to the portal
+    Given a volunteer "Ana Ruiz" with two Confirmed Assignments and no calendar link, signed in to the portal
     When Ana opens My Schedule and presses Add to my calendar
-    Then the page shows her private calendar link to copy or open
-    And Ana's Contact now has a Calendar Feed Digest
+    Then the page shows her private calendar link once, to copy or open, and says it is shown only once
+    And Ana's Contact now has a Calendar Feed Digest and Calendar Feed Made On today
       """
       Calendar Feed Digest = Contact.PW_Calendar_Feed_Digest__c (SHA-256 hex, never the link key itself)
       """
+    When Ana leaves My Schedule and comes back
+    Then the page says her calendar link is on, made today, with Get a new link and Turn off, and does not show the link
+
+  @card:ASG-005 @api @ui @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @guest @security
+  Scenario: A volunteer replaces or turns off their calendar link
+    Given a volunteer "Ana Ruiz" with a calendar link, signed in to the portal
+    When Ana opens My Schedule, presses Get a new link, and confirms that the old link will stop working
+    Then the page shows the new link once, and the old link answers 404
+    When Ana presses Turn off and confirms
+    Then the page says her calendar link is off and shows Add to my calendar
+    And the new link answers 404
 
   @card:ASG-005 @api @ui @op:Eligibility.getMyComplianceSummary @guest
   Scenario: A to-do shows a waiver to sign

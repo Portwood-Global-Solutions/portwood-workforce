@@ -198,10 +198,13 @@ types:
       durationMinutes: { type: Integer, min: 1, max: 1440 }
       place: { type: String, optional: true, maxLength: 255 }
   CalendarFeedLink:
-    description: The volunteer's private calendar link.
+    description: >-
+      The volunteer's private calendar link. A47: feedUrl is filled only in the answer of
+      newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
     fields:
-      feedUrl: String
-      createdOn: Date
+      feedOn: Boolean
+      feedUrl: { type: String, optional: true, maxLength: 255, description: Only in newMyCalendarFeed's answer. }
+      createdOn: { type: Date, optional: true, description: The day the current link was made (Calendar Feed Made On). }
 
 errors:
   PW_Error_Msg_No_Recipients: Nobody in that group can get email right now.
@@ -345,7 +348,26 @@ operations:
     budget: { soql: 1, dml: 1, cpuMs: 300 }
   getMyCalendarFeed:
     part: Preferences
-    summary: The signed-in volunteer's private calendar link, made on first ask.
+    summary: >-
+      Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it
+      only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the key is
+      never stored and so cannot be shown again.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: CalendarFeedLink
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  newMyCalendarFeed:
+    part: Preferences
+    summary: >-
+      Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is
+      32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43
+      characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar
+      Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once
+      (renderCalendarFeed answers 404 for it).
     callers: [guestToken]
     exposure: [rest]
     inputs: {}
@@ -354,6 +376,20 @@ operations:
     reads: [Contact]
     writes: [Contact]
     budget: { soql: 1, dml: 1, cpuMs: 300 }
+  turnOffMyCalendarFeed:
+    part: Preferences
+    summary: >-
+      Turn off the signed-in volunteer's private calendar link. A47: it clears Calendar Feed Digest and
+      Calendar Feed Made On, so the link answers 404, and answers feedOn false. Turning off a link that
+      is already off changes nothing and saves nothing.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: CalendarFeedLink
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: [Contact]
+    budget: { soql: 1, dml: 1, cpuMs: 200 }
   applyOneClick:
     part: Preferences
     summary: >-
@@ -375,7 +411,15 @@ operations:
     budget: { soql: 5, dml: 4, cpuMs: 1000 }
   renderCalendarFeed:
     part: Preferences
-    summary: The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
+    summary: >-
+      The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key. A47: after
+      the .ics ending is removed, a key that is not exactly 43 base64url characters answers 404 without
+      looking anyone up. A key whose SHA-256 matches no Contact, or matches an Inactive or Do Not Place
+      volunteer, answers the same 404. Every 404 counts toward feed:miss:ip (20 an hour from one
+      network, then PW_Error_Rate_Limited); a found key counts toward feed:key (60 an hour). The ICS holds
+      only that volunteer's own Requested or Confirmed shifts that have not ended and are not
+      cancelled, and for each only a UID, the start and end times in UTC, the shift's name, and its
+      location's name: no notes, people, or Ids beyond the UID.
     callers: [public]
     exposure: [rest]
     rest: PW_GuestCalendarFeedResource
@@ -399,7 +443,7 @@ operations:
       get the label email.hiddenValue in their place (RT-18). Secret values live only in memory, so a send
       that carries one is never held to send later from its Message: it goes now, or its row fails (with
       PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its language
-      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey, times in UTC) attached, and like one with a secret value it is never held: it goes now, or its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click shift invite) are secret too. A29: sendTemplated refuses an urgent template: that send's row fails with PW_Error_Validation before anything is saved for it. Urgent mail has one path, the static PW_MessagingSendsService.sendUrgent(List<TemplatedSend>), which sends by the urgent rules above and answers List<RecordResult> the same way; a template that is not urgent fails its row there with PW_Error_Validation. It is not an operation of this contract, so no PW_MessagingServices part hands it out, and the custom Code Analyzer rule PW_UrgentMailOnlyFromIdentity fails a scan that finds a call outside force-app/core/identity (and Messaging's sends service and its tests). MSG-013 builds it; RT-18.
+      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey, times in UTC) attached, and like one with a secret value it is never held: it goes now, or its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click shift invite) are secret too. A29: sendTemplated refuses an urgent template: that send's row fails with PW_Error_Validation before anything is saved for it. Urgent mail has one path, the static sendUrgent method of PW_MessagingSendsService, which takes a List<TemplatedSend>, sends by the urgent rules above, and answers List<RecordResult> the same way; a template that is not urgent fails its row there with PW_Error_Validation. It is not an operation of this contract, so no PW_MessagingServices part hands it out, and the custom Code Analyzer rule PW_UrgentMailOnlyFromIdentity fails a scan that finds a call outside force-app/core/identity (and Messaging's sends service and its tests). MSG-013 builds it; RT-18.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -411,7 +455,12 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 5000 }
   releaseHeldSends:
     part: Sends
-    summary: Send bulk batches whose five-minute hold has passed.
+    summary: >-
+      Send bulk batches whose five-minute hold has passed. A44 (MSG-015): every Portwood email goes from
+      Sender Address through PW_EmailOutlet (blank means the Salesforce default; a stale one sends from the
+      default and logs one warning a day). A Message Salesforce refuses is saved Failed with Error Detail, and
+      a release with refusals logs once with the count and status codes; an unexpected error in the queued
+      work marks its Messages Failed and logs once. Nothing is retried on its own.
     callers: [system]
     exposure: [internal]
     inputs:

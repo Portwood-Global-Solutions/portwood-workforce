@@ -1293,6 +1293,59 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PRV-021
+    title: 'Find payout batches and read their payouts'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A45, from the PRV-018 builder: the Console could not find or read a batch (PayoutBatchView holds only counts, and no operation listed batches or returned their payouts), so Approve batch had nothing to show. Build PW_ProviderSlotsBatchesService, implementing PW_IProviderSlotsBatchesService from score/contracts/provider-slots.yaml: listPayoutBatches (newest first, at most 50) and getPayoutBatch (one batch and 200 payouts a page, keyed on Id, with nextPayoutId; filter Over Limit for the held ones). Queries go in PW_ProviderSlotsBatchesSelector with bind variables and WITH USER_MODE. The gate is Read on PW_Payout_Batch__c (a describe check, else PW_Error_Not_Authorized); PW_Manage_Payouts is only reported as canManage, because reading a batch changes nothing. A batch the caller cannot read answers PW_Error_Not_Found, as a missing one does. The operations are a part of their own (Batches), so the live Stipends service, which PRV-004, PRV-012, PRV-016, and PRV-017 share, gains no methods and a fresh build compiles before this card lands (the generated stub answers until then).'
+    score_slices:
+      - score/contracts/provider-slots.yaml#listPayoutBatches
+      - score/contracts/provider-slots.yaml#getPayoutBatch
+      - score/model/provider-slots.yaml#PW_Payout_Batch__c
+      - score/model/provider-slots.yaml#PW_Payout__c
+    implements:
+      - ProviderSlots.listPayoutBatches
+      - ProviderSlots.getPayoutBatch
+    consumes: []
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesSelector.cls
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsBatchesServiceTest.cls
+      - tests/regression/api/prv/PRV-021.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsService.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-004
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - 'Staff find payout batches, newest first'
+        - "A batch's payouts come 200 at a time, and the held ones on request"
+        - 'Someone who cannot read payout batches is refused'
+    test_plan:
+      unit:
+        - "listPayoutBatches answers the batches in the given statuses, newest first, at most 50, with each batch's over-limit count"
+        - 'getPayoutBatch answers the batch, its approval note, approver, and date, canManage, and its payouts with names, amounts, hours, status, and the over-limit flag'
+        - 'a payout whose person the caller cannot read answers a blank contactName, and the rest of the page still comes back'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'a batch of 250 payouts answers 200 with a nextPayoutId, then 50 with none, within 3 SOQL a call'
+      negative:
+        - 'a user without Read on Payout Batch gets PW_Error_Not_Authorized from both operations'
+        - 'a missing batch and one the caller cannot read both answer PW_Error_Not_Found'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-021.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PRV-018
     title: Approve a payout batch before it is paid
     section: screen
@@ -1305,16 +1358,24 @@ cards:
       the Yearly Stipend Limit marked in words and with an icon and held by default; Send the held ones too
       needs a note; the blue Approve and send button asks once, in words, then calls
       ProviderSlots.approvePayoutBatch and shows the batch as Approved. A follow-up of PRV-007: it changes that
-      card's stipends folder, screen, and labels after it merges."
+      card's stipends folder, screen, and labels after it merges. A45: the routes stay under /stipends, as PRV-007
+      built them (score/screens/stipends.yaml). Add /stipends/batches, the batch list from
+      ProviderSlots.listPayoutBatches (Draft first by default), and put Approve batch on /stipends/batch/:batchId,
+      which reads the batch with ProviderSlots.getPayoutBatch (200 payouts a page, the held ones with
+      filter Over Limit) and shows Approve only when canManage is true."
     score_slices:
       - score/contracts/provider-slots.yaml#approvePayoutBatch
       - score/contracts/provider-slots.yaml#buildPayoutBatch
+      - score/contracts/provider-slots.yaml#listPayoutBatches
+      - score/contracts/provider-slots.yaml#getPayoutBatch
       - score/screens/stipends.yaml
       - score/labels/stipends.yaml
     implements: []
     consumes:
       - ProviderSlots.approvePayoutBatch
       - ProviderSlots.buildPayoutBatch
+      - ProviderSlots.listPayoutBatches
+      - ProviderSlots.getPayoutBatch
     follows:
       - PRV-007
     files:
@@ -1338,6 +1399,7 @@ cards:
     depends_on:
       - PRV-007
       - PRV-017
+      - PRV-021
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
@@ -1348,10 +1410,11 @@ cards:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls ProviderSlots.approvePayoutBatch through the generated client and shows the batch as Approved
+        - lists batches from ProviderSlots.listPayoutBatches and opens one with getPayoutBatch; Approve shows only when canManage is true
         - an Over Yearly Limit payout is held by default and Send the held ones too needs a note
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - a Draft batch of 200 payouts stays usable when approving
+        - a Draft batch of 250 payouts shows its first 200, loads the rest with nextPayoutId, and lists every held payout
       negative:
         - shows the PW_Error_Prv_Needs_Note message in plain words next to the note when it is blank
         - shows the PW_Error_Prv_Bad_Status_Change message in plain words when the batch was already approved
@@ -1372,15 +1435,15 @@ cards:
         - pay-stipends-and-expenses
       next: index
       steps:
-        - do: Open Providers, click Stipends, and open the Draft batch.
+        - do: Open Stipends and expenses, click Payout batches, and open the Draft batch.
           screen: The Draft batch with its payouts
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
         - do: Check the payouts marked over the yearly limit, and add a note if you send them too.
           screen: A held payout with the note box
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
         - do: Click Approve and send.
           screen: The batch shown as Approved
-          link: '{{org}}/app/c__PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/stipends/batches'
     budget:
       ci_attempts: 3
       changed_lines: 300
@@ -1520,6 +1583,7 @@ cards:
       - PRV-018
       - PRV-019
       - PRV-020
+      - PRV-021
     files: []
     test_files: []
     read_only:
@@ -1545,6 +1609,9 @@ cards:
       - PRV-018
       - PRV-019
       - PRV-020
+      - PRV-021
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios: []
@@ -1570,6 +1637,10 @@ cards:
         - 'A32 red team (RT-19 to RT-29): re-run the PRV attacks in docs/security/m0-red-team.md against the merged PRV cards and record each as Fixed, verified'
         - 'PRV-019: tests written apart from the code (PW_OutboxEventsTest.cls, PW_ProviderSlotsOutboxServiceTest.cls); regression scripts tests/regression/api/prv/PRV-019.spec.ts pass every scenario, with no fixme'
         - 'PRV-020: tests written apart from the code (PW_ProviderSlotsConsentServiceTest.cls); regression scripts tests/regression/api/prv/PRV-020.spec.ts pass every scenario, with no fixme'
+        - 'PRV-021: tests written apart from the code (PW_ProviderSlotsBatchesServiceTest.cls); regression scripts tests/regression/api/prv/PRV-021.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): BackgroundCheckView.contactName (ProviderSlots.listBackgroundChecks, reviewBackgroundCheck; PW_ProviderSlotsChecksSelector) and ExpenseClaimView.contactName (listExpenseClaims; PW_ProviderSlotsStipendsSelector); move PRV-021's selectReadablePeople onto the shared helper come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): Graph Engine stops with an internal error on PW_RecordGiftAction.cls:18 (record), at the Boolean comparison on line 38 that it cannot type inside a method call. Restructure that line (work the comparison out into a local Boolean first, then pass the local) and confirm npm run scan finishes the path. Never add an engine directive to skip it: the engine's own message suggests one, and that is a suppression"
+        - 'A50: move PW_ProviderRequestJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1578,4 +1649,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 7600
+      changed_lines: 8000

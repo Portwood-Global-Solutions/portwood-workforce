@@ -708,11 +708,15 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff, PW_Supervisor__c: Supervisor }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      # A42: no shiftLead. A share (All Staff, or Chapter Member) would show a lead every Placement it names, and none is on a shift (staff-reach.test.ts).
+      # A42, A43, A46: the maintainer chose "Only their own". shiftLead gets R (never V) together with the
+      # custom permission PW_Supervised_Placements_Only and the restriction rule PW_Placement_Supervised_Only
+      # (score/model/permission-sets.yaml), so an All Staff or Chapter Member share still shows a lead only the
+      # Placements they supervise (staff-reach.test.ts).
+      shiftLead: R
       portal: R
     sample: { count: 15, fixtures: 2 }
     fields:

@@ -173,8 +173,8 @@ cards:
       points to it (child subqueries in one query in PW_PeopleHouseholdCleanupSelector, with bind
       variables). The delete runs in PW_PeopleHouseholdCleanupSystem (without sharing, with a header comment
       saying why). Skip NPSP household orgs the same way PPL-003 does. Build the nightly
-      PW_HouseholdCleanupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob, so the catalog finds it
-      with no list to edit), which finds household Accounts with no Contact and passes them in batches of
+      PW_HouseholdCleanupJob (a PW_*Job that implements PW_ScheduledJob, not Schedulable, so the catalog
+      finds it with no list to edit and runs it through PW_ScheduledWork; A50, docs/build/job-catalog.md), which finds household Accounts with no Contact and passes them in batches of
       200. Never delete an Account that is not marked Household.'
     score_slices:
       - score/contracts/people.yaml#removeEmptyHouseholds
@@ -202,6 +202,7 @@ cards:
       - score/acceptance/ppl.feature
     depends_on:
       - PPL-003
+      - PLT-021
     acceptance:
       feature: score/acceptance/ppl.feature
       scenarios:
@@ -240,6 +241,7 @@ cards:
       - People.findStaffUsers
     consumes: []
     follows:
+      - PLT-017
       - PPL-001
     files:
       - force-app/core/people/classes/PW_PeopleDirectoryService.cls
@@ -255,6 +257,7 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/ppl.feature
     depends_on:
+      - PLT-017
       - PPL-001
     acceptance:
       feature: score/acceptance/ppl.feature
@@ -305,6 +308,7 @@ cards:
       - PPL-003
       - PPL-004
       - PPL-005
+      - PLT-021
     acceptance:
       feature: score/acceptance/ppl.feature
       scenarios: []
@@ -316,6 +320,7 @@ cards:
         - 'PPL-003: tests written apart from the code (PW_PeopleHouseholdsServiceTest.cls, PW_PeopleHouseholdsSystemTest.cls, PW_HouseholdJobTest.cls, PW_ContactTriggerHandlerTest.cls); regression scripts tests/regression/api/ppl/PPL-003.spec.ts pass every scenario, with no fixme'
         - 'PPL-004: tests written apart from the code (PW_PeopleHouseholdCleanupServiceTest.cls, PW_HouseholdCleanupJobTest.cls); regression scripts tests/regression/api/ppl/PPL-004.spec.ts pass every scenario, with no fixme'
         - 'PPL-005: tests written apart from the code (PW_PeopleDirectoryServiceTest.cls); regression scripts tests/regression/api/ppl/PPL-005.spec.ts pass every scenario, with no fixme'
+        - 'A50: move PW_HouseholdJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open

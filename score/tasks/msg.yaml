@@ -193,7 +193,23 @@ cards:
       in PW_MessagingPreferencesSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_MessagingPreferencesSystem (without sharing, with a header comment), filtered
       to the resolved identity's Contact or what it may act for; the generated PW_GuestMessagingResource
-      already resolves the session. Also build the REST resource PW_GuestCalendarFeedResource."
+      already resolves the session. Also build the REST resource PW_GuestCalendarFeedResource.
+      A47 (the maintainer approved PW_GuestCalendarFeedResource on PW_Guest on condition that the key is
+      unguessable, per volunteer, and revocable, with red-team tests): replace the HMAC(contactId, pepper)
+      key, which could not be revoked. newMyCalendarFeed makes the key from Crypto.generateAesKey(256)
+      (32 random bytes, base64url with no padding: 43 characters), stores only its SHA-256 in Calendar
+      Feed Digest and today in Calendar Feed Made On (PW_Calendar_Feed_Made_On__c, new, apexOnly), and
+      answers the URL once; getMyCalendarFeed only reads (feedOn, the stored createdOn, feedUrl null);
+      turnOffMyCalendarFeed clears both fields. renderCalendarFeed checks the key's shape (43 base64url
+      characters after .ics is removed) before any Contact query, answers one 404 for a bad shape, an
+      unknown digest, and an Inactive or Do Not Place volunteer, counts every 404 toward feed:miss:ip (20
+      an hour), and writes only UID, DTSTART, DTEND, SUMMARY (shift name), and LOCATION (location name)
+      for the volunteer's own Requested or Confirmed upcoming shifts. Add PW_RedTeamCalendarFeedTest
+      under tests/security/apex (RT-46). Migration (the conductor runs it in pwv-preview once the new
+      code is live, then in each org that had the old code): clear Calendar Feed Digest on every Contact
+      whose Calendar Feed Made On is blank, since those digests came from the old scheme; write it as
+      scripts/migrations/a47-clear-old-calendar-feeds.apex (system mode, 200 Contacts a statement, prints
+      only a count) and say in docs/build/m1-first-slice.md's A47 row that it ran."
     score_slices:
       - score/contracts/messaging.yaml#Preferences
       - score/model/people.yaml#Contact
@@ -206,6 +222,8 @@ cards:
       - Messaging.getMyPreferences
       - Messaging.saveMyPreferences
       - Messaging.getMyCalendarFeed
+      - Messaging.newMyCalendarFeed
+      - Messaging.turnOffMyCalendarFeed
       - Messaging.applyOneClick
       - Messaging.renderCalendarFeed
     consumes: []
@@ -214,12 +232,14 @@ cards:
       - force-app/core/messaging/classes/PW_MessagingPreferencesSelector.cls
       - force-app/core/messaging/classes/PW_MessagingPreferencesSystem.cls
       - force-app/portal/messaging/classes/PW_GuestCalendarFeedResource.cls
+      - scripts/migrations/a47-clear-old-calendar-feeds.apex
     test_files:
       - force-app/core/messaging/classes/PW_MessagingPreferencesServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingPreferencesSelectorTest.cls
       - force-app/core/messaging/classes/PW_MessagingPreferencesSystemTest.cls
       - force-app/portal/messaging/classes/PW_GuestCalendarFeedResourceTest.cls
       - tests/regression/api/msg/MSG-003.spec.ts
+      - tests/security/apex/main/default/classes/PW_RedTeamCalendarFeedTest.cls
     read_only:
       - score/contracts/messaging.yaml
       - force-app/core/contracts/classes/
@@ -236,10 +256,17 @@ cards:
       scenarios:
         - The signed-in volunteer's notification preferences
         - Save the signed-in volunteer's notification preferences
-        - The signed-in volunteer's private calendar link, made on first ask
+        - A volunteer turns on a private calendar link and sees it only once
+        - A new calendar link stops the old one
+        - Turning off the calendar link stops it
         - Confirm, cancel, or unsubscribe from a single-use link in an email
         - The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key
         - 'Apply one click is refused: This link was already used or has expired'
+        - Render calendar feed is refused for an unknown feed key
+        - A feed key of the wrong shape answers Not Found without looking anyone up
+        - Guessing feed keys stops after 20 misses an hour from one network
+        - An Inactive or Do Not Place volunteer's feed answers Not Found
+        - Links made under the old calendar feed scheme stop once their digests are cleared
         - Messaging preferences refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -247,8 +274,9 @@ cards:
           CPU"
         - "saveMyPreferences: Save the signed-in volunteer's notification preferences; budget 1 SOQL, 1 DML,
           300 ms CPU"
-        - "getMyCalendarFeed: The signed-in volunteer's private calendar link, made on first ask; budget 1
-          SOQL, 1 DML, 300 ms CPU"
+        - 'getMyCalendarFeed (A47): reads only; budget 1 SOQL, 0 DML, 200 ms CPU'
+        - 'newMyCalendarFeed (A47): two calls make two different 43-character keys, store only their SHA-256, and the first stops; budget 1 SOQL, 1 DML, 300 ms CPU'
+        - 'turnOffMyCalendarFeed (A47): clears the digest and date; a second call saves nothing; budget 1 SOQL, 1 DML, 200 ms CPU'
         - 'applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 4
           DML, 1000 ms CPU'
         - "renderCalendarFeed: The ICS text of one volunteer's upcoming shifts, served to calendar apps by
@@ -265,6 +293,8 @@ cards:
           again.")
         - renderCalendarFeed refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
+        - "renderCalendarFeed (A47): a bad-shape key, an unknown key, an old key, a turned-off key, and an Inactive or Do Not Place volunteer's key all answer the same 404, and only the shape check skips the Contact query"
+        - "renderCalendarFeed (A47): the 21st miss in an hour from one network answers 429, and so does that network's next real key"
       guest:
         - 'getMyPreferences: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
@@ -273,6 +303,8 @@ cards:
         - "saveMyPreferences: takes no record Id; it answers only the signed-in person's own records"
         - 'getMyCalendarFeed: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
+        - 'newMyCalendarFeed and turnOffMyCalendarFeed: no session, a blank, expired, revoked, or forged session, or one without the self scope answers 401 before any query'
+        - "renderCalendarFeed (A47): the ICS holds only UID, DTSTART, DTEND, SUMMARY, and LOCATION for the key's own volunteer; no notes, people, emails, or other Ids"
         - 'applyOneClick: works with no session and returns only allow-listed fields of published records'
         - 'applyOneClick: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
@@ -1005,6 +1037,67 @@ cards:
       ci_attempts: 3
       changed_lines: 380
 
+  - id: MSG-015
+    title: 'Send every Portwood email from the Sender Address, and show a send that fails later'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A44, from the INT-011 probe as the Automated Process user. (1) Sender: only the held-send path (PW_HeldSendJob.deliver, through PW_MessagingSendsSystem.senderAddressId) reads Sender Address (PW_Settings__mdt.PW_Sender_Email__c); sign-in email (PW_MagicLinkEmailJob, as the site guest) and staff replies go from the Salesforce default, and the probe saw mail go from the default address. Move the choice into PW_EmailOutlet: send() looks up the OrgWideEmailAddress whose Address is Sender Address once a transaction (system mode) and sets it on every message, so sign-in, templated, held, and staff-reply email all go from it; senders stop setting it themselves. When the address is in use, the outlet sets no sender display name (Salesforce refuses both). Fail safe: blank Sender Address means the Salesforce default, as the setting's help says, and nothing is refused; Intake's auto-approve keeps waiting for a Sender Address (A39), so no welcome email goes from the Automated Process user's address. A Sender Address that names no organization-wide address (deleted or renamed since setup) never stops mail, sign-in included: the mail goes from the Salesforce default and the outlet logs one warning a day to PW_ErrorLog (no recipient, subject, or body); the Set up Portwood sender step (verifySetupStep) already reads OrgWideEmailAddress. Step (0): probe in a scratch org with a verified organization-wide address (Allow All Profiles) that the site guest (sign-in) and the Automated Process user (auto-approve's welcome) can send from it. If either cannot, stop and tell the conductor before working around it. (2) A send that fails after the handler committed: PW_HeldSendJob already saves Failed with Error Detail for each email Salesforce refuses, and keeps Messages Queued with one log when the whole call is refused or the daily allowance is used up. Add: one PW_ErrorLog entry per release that had refusals, with the count and Salesforce's status codes only (its message text can hold the address); and a Transaction Finalizer on the queued work, so an unexpected error in the job logs once and marks that job's Messages Failed with Error Detail instead of leaving them Queued with no trace. They are not retried on their own, since Salesforce may already have taken the email. Follows MSG-014 (being built), MSG-001, and IDN-009."
+    score_slices:
+      - score/contracts/messaging.yaml#sendTemplated
+      - score/contracts/messaging.yaml#releaseHeldSends
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/engagement.yaml#PW_Message__c
+    implements: []
+    consumes: []
+    follows:
+      - MSG-001
+      - MSG-014
+      - IDN-009
+    files:
+      - force-app/core/messaging/classes/PW_EmailOutlet.cls
+      - force-app/core/messaging/classes/PW_HeldSendJob.cls
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_EmailOutletSenderTest.cls
+      - force-app/core/messaging/classes/PW_HeldSendJobFailureTest.cls
+      - tests/regression/api/msg/MSG-015.spec.ts
+    read_only:
+      - force-app/core/messaging/classes/PW_MessagingSendsSystem.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxService.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/messaging.yaml
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-014
+      - IDN-009
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - 'Every Portwood email goes from the Sender Address'
+        - 'A Sender Address that is no longer set up still sends, and says so once a day'
+        - 'A send that fails after the save is logged once and shows on the Message'
+    test_plan:
+      unit:
+        - 'with Sender Address set, every message the outlet sends carries that OrgWideEmailAddress Id and no sender display name, from the sign-in job, the held-send job, and a staff reply'
+        - 'with Sender Address blank, messages carry no org-wide address and the held-send job keeps the Org Display Name as sender name'
+        - 'a Sender Address with no matching OrgWideEmailAddress sends from the default and logs one warning a day, with no address, subject, or body'
+      bulk:
+        - 'a release of 200 Messages, 3 of them refused by Salesforce, saves 197 Sent and 3 Failed with Error Detail in one update and logs one entry with the count and status codes'
+      negative:
+        - 'an unexpected error inside the queued send work leaves its Messages Failed with Error Detail and one PW_ErrorLog entry (the finalizer), never Queued with no trace'
+        - 'no Message is sent twice: a Failed Message is not picked up by the next release'
+      guest:
+        - 'the sign-in answer to the site guest is unchanged, in content and timing, whether Sender Address is set, blank, or stale'
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1029,6 +1122,7 @@ cards:
       - MSG-012
       - MSG-013
       - MSG-014
+      - MSG-015
     files: []
     test_files: []
     read_only:
@@ -1047,6 +1141,9 @@ cards:
       - MSG-012
       - MSG-013
       - MSG-014
+      - MSG-015
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -1064,6 +1161,9 @@ cards:
         - 'MSG-012: tests written apart from the code (PW_MessagingCalendarInviteTest.cls); regression scripts tests/regression/api/msg/MSG-012.spec.ts pass every scenario, with no fixme'
         - 'MSG-013: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsHiddenLinksTest.cls); regression scripts tests/regression/api/msg/MSG-013.spec.ts pass every scenario, with no fixme; a red team pass that no path but PortalIdentity sends urgent mail'
         - 'MSG-014: tests written apart from the code (PW_EmailOutletTest.cls, PW_ScratchMailboxTest.cls); regression scripts tests/regression/api/msg/MSG-014.spec.ts pass every scenario, with no fixme'
+        - 'MSG-015: tests written apart from the code (PW_EmailOutletSenderTest.cls, PW_HeldSendJobFailureTest.cls); regression scripts tests/regression/api/msg/MSG-015.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): ThreadView.contactName and MessageView.contactName (Messaging.listThreads, replyToVolunteer; PW_MessagingInboxSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_HeldSendJob and PW_ReminderJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): each implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1072,4 +1172,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200

@@ -1242,6 +1242,14 @@
         <value>This part of Portwood is turned off. An admin can turn it on in Portwood Settings.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Grp_Birthdate_Needed</fullName>
+        <categories>errors-groups</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A group leader added a new person with no birthdate (A46).</shortDescription>
+        <value>Add a birthdate for each new person. Portwood needs it to follow the rules for children.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Grp_Minor_Needs_Guardian</fullName>
         <categories>errors-groups</categories>
         <language>en_US</language>
@@ -1496,6 +1504,14 @@
         <protected>false</protected>
         <shortDescription>Auto-approve skipped an application whose form is not set to Auto-Approve.</shortDescription>
         <value>This form is not set to say yes on its own. Staff will decide.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Int_Possible_Duplicate</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-approve left a Possible Duplicate application for staff (A44).</shortDescription>
+        <value>This person may already be in Portwood. Staff will check before saying yes.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Int_Required_Answer</fullName>

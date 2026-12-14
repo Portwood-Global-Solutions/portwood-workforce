@@ -76,4 +76,13 @@ test.describe('ASG-005 See and change your schedule', () => {
         // Then the list is paged and in date order
         // And every shift can be reached by keyboard
     });
+
+    test.fixme('A volunteer replaces or turns off their calendar link @card:ASG-005', { tag: '@ui' }, async () => {
+        // Given a volunteer "Ana Ruiz" with a calendar link, signed in to the portal
+        // When Ana opens My Schedule, presses Get a new link, and confirms that the old link will stop working
+        // Then the page shows the new link once, and the old link answers 404
+        // When Ana presses Turn off and confirms
+        // Then the page says her calendar link is off and shows Add to my calendar
+        // And the new link answers 404
+    });
 });

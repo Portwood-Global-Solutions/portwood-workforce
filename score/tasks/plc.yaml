@@ -349,6 +349,70 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PLC-006
+    title: 'Placement supervisors open their own Placements (A43; approved "Only their own", A46)'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A43, the supervisor side of A42. A42 took shift leads off Placement, so a shift lead named as a Placement's Staff Supervisor cannot open it, and PLC-001's weekly ending-placements email links them to a page that says they have no access. This card shares each Placement with its Staff Supervisor and keeps every other Placement from shift leads. Read only: the model gives shift leads Read and never Edit on Placement, so the share is Read. A coordinator supervisor already sees every Placement through View All; a Chapter Coordinator supervisor gains Read on that one Placement, whatever its chapter; safety officers and event staff hold no Placement access, so a share to them gives nothing. Why a restriction rule too: with shift leads' Read back, every share to PW_All_Staff or to a chapter's group would also show them the Placement, because Salesforce gives a group's share to each member, and shift leads stay in those groups for Assignment edits (PLT-002). A restriction rule on Placement for shift leads (only Placements whose Staff Supervisor is the user) keeps the All Staff and Chapter Member shares from showing them any other. (0) Probe first, in your scratch org only (A46: no package version: creating one touches the Dev Hub, which is the maintainer's production org and needs his separate yes). Packaging: Salesforce Help, Restriction Rule Considerations (help.salesforce.com/s/articleView?id=sf.security_restriction_rule_considerations.htm), says an unlocked package (or a change set) can move restriction rules between orgs, and that only org-specific Ids in a rule (roles, profiles, record types) do not carry over; this rule names none. The Metadata Coverage Report could not be read when the planner checked (it needs a browser), so confirm RestrictionRule's unlocked-package column there when you can, and say what it shows. Deploy the generated force-app/core/main/default/restrictionRules/PW_Placement_Supervised_Only.rule-meta.xml and customPermissions/PW_Supervised_Placements_Only.customPermission-meta.xml with the package source, and prove the rule filters user-mode SOQL, list views, reports, and search for a shift lead. If the deploy refuses the rule (for example its user criteria $Permission.PW_Supervised_Placements_Only = true) or it does not filter, stop and tell the conductor before anything merges: the fix goes in score/model/permission-sets.yaml, and if no rule works the fallback keeps shift leads off Placement (the planner takes their Read back out) and shows supervisors their own Placements through a Portwood screen that reads them in system mode. (1) PW_PlacementTrigger and PW_PlacementTriggerHandler on the PW_TriggerHandler framework call PW_PlacementSharingSystem (without sharing; header comment: share rows with an Apex sharing reason need system mode) after insert, after undelete, and after update when Staff Supervisor changes. It inserts a Read PW_Placement__Share with reason PW_Supervisor__c for the new supervisor, skipping a blank supervisor, the record's owner, and an inactive user, and deletes the old supervisor's PW_Supervisor__c share: one query and at most two DML statements for 200 records, partial success, each failure logged to PW_ErrorLog. Apex sharing reasons survive an owner change, so nothing runs then. (2) The custom permission PW_Supervised_Placements_Only and the restriction rule PW_Placement_Supervised_Only (active; user criteria that permission; record filter PW_Supervisor_User__c = $User.Id) are generator output from score/model/permission-sets.yaml (A46); never edit the XML. (3) A46: the maintainer chose 'Only their own', so the model already gives shiftLead R on Placement (never V) and the custom permission (score/permissions/placements.yaml), in one change with the rule; tools/generators/model/staff-reach.test.ts allows that one Read only while the Supervisor reason, the permission, and the rule are all in the repository. A person who holds both Shift Lead and Coordinator is restricted on Placement too: give staff one staff group."
+    score_slices:
+      - score/model/scheduling.yaml#PW_Placement__c
+      - score/contracts/placements.yaml#remindEndingPlacements
+    implements: []
+    consumes: []
+    follows:
+      - PLC-001
+    files:
+      - force-app/core/placements/triggers/PW_PlacementTrigger.trigger
+      - force-app/core/placements/classes/PW_PlacementTriggerHandler.cls
+      - force-app/core/placements/classes/PW_PlacementSharingSystem.cls
+    test_files:
+      - force-app/core/placements/classes/PW_PlacementSharingSystemTest.cls
+      - tests/regression/api/plc/PLC-006.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_TriggerHandler.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/permissionsets/
+      - force-app/core/main/default/restrictionRules/
+      - force-app/core/main/default/customPermissions/
+      - score/model/permission-sets.yaml
+      - tools/generators/model/staff-reach.test.ts
+      - score/model/scheduling.yaml
+      - score/acceptance/plc.feature
+    depends_on:
+      - PLC-001
+      - PLT-002
+      - PLT-015
+      - CHP-005
+    acceptance:
+      feature: score/acceptance/plc.feature
+      scenarios:
+        - 'A supervisor reads their own Placement and cannot change it'
+        - 'A shift lead cannot read a Placement another lead supervises'
+        - 'A new Staff Supervisor takes the Placement over'
+        - '200 Placements change supervisor in one save'
+    test_plan:
+      unit:
+        - "PW_PlacementSharingSystem inserts one Read share with reason PW_Supervisor__c per supervised Placement, none for a blank supervisor, the owner, or an inactive user, and deletes the old supervisor's share on a change"
+        - "with the restriction rule active and the custom permission assigned, a shift lead's user-mode query finds only the Placements they supervise, though others are shared Read/Edit with PW_All_Staff and with their chapter's group"
+        - "the weekly ending-placements email's link opens the Placement for a shift lead who supervises it"
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 Placements inserted, then re-pointed to a new supervisor in one save: one query and two DML statements, 200 shares moved'
+      negative:
+        - "the share is Read: a supervising shift lead's edit is refused"
+        - "a shift lead who is nobody's Staff Supervisor finds no Placement in user mode, though Placements are shared Read/Edit with PW_All_Staff and their chapter's group"
+        - 'a coordinator, who does not hold the custom permission, still finds every Placement'
+        - 'a failed share insert (an inactive supervisor) is logged once and does not stop the save'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plc/PLC-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: PLC-005
     title: 'Catch up the PLC cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -365,6 +429,7 @@ cards:
       - PLC-002
       - PLC-003
       - PLC-004
+      - PLC-006
     files: []
     test_files: []
     read_only:
@@ -375,6 +440,9 @@ cards:
       - PLC-002
       - PLC-003
       - PLC-004
+      - PLC-006
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/plc.feature
       scenarios: []
@@ -384,6 +452,9 @@ cards:
         - 'PLC-002: tests written apart from the code (PlacementsScreen.test.tsx); regression scripts tests/regression/ui/plc/PLC-002.spec.ts and tests/regression/api/plc/PLC-002.spec.ts pass every scenario, with no fixme; the article place-someone-in-an-ongoing-role with a screenshot of every step'
         - 'PLC-003: tests written apart from the code (MyCommitmentsScreen.test.tsx); regression scripts tests/regression/ui/plc/PLC-003.spec.ts and tests/regression/api/plc/PLC-003.spec.ts pass every scenario, with no fixme; the article log-hours-for-your-ongoing-role with a screenshot of every step; a red team pass over its guest and public paths'
         - 'PLC-004: tests written apart from the code (pwEndPlacement.test.js); regression scripts tests/regression/ui/plc/PLC-004.spec.ts and tests/regression/api/plc/PLC-004.spec.ts pass every scenario, with no fixme; the article end-a-placement-from-its-record with a screenshot of every step'
+        - 'PLC-006: tests written apart from the code (PW_PlacementSharingSystemTest.cls); regression scripts tests/regression/api/plc/PLC-006.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): PlacementView.contactName, roleName, and supervisorName when the supervisor is a Contact (Placements.listPlacements, savePlacement, endPlacement) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - 'A50: move PW_PlacementReminderJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -392,4 +463,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2000

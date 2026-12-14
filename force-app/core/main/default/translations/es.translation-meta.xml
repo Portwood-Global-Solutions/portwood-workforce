@@ -622,6 +622,10 @@
         <name>PW_Error_Feature_Off</name>
     </customLabels>
     <customLabels>
+        <label>Agrega la fecha de nacimiento de cada persona nueva. Portwood la necesita para seguir las reglas sobre menores.</label>
+        <name>PW_Error_Grp_Birthdate_Needed</name>
+    </customLabels>
+    <customLabels>
         <label>Un menor de edad necesita a su madre, padre o tutor en el grupo.</label>
         <name>PW_Error_Grp_Minor_Needs_Guardian</name>
     </customLabels>
@@ -748,6 +752,10 @@
     <customLabels>
         <label>Este formulario no dice que sí por sí solo. Lo decide el personal.</label>
         <name>PW_Error_Int_Not_Auto_Approve</name>
+    </customLabels>
+    <customLabels>
+        <label>Puede que esta persona ya esté en Portwood. El personal lo revisará antes de decir que sí.</label>
+        <name>PW_Error_Int_Possible_Duplicate</name>
     </customLabels>
     <customLabels>
         <label>Responde todas las preguntas marcadas como obligatorias.</label>

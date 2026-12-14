@@ -293,8 +293,14 @@ objects:
         unique: true
         externalId: true
         apexOnly: true
-        help: SHA-256 fingerprint of the private calendar feed link. The link itself is never stored.
+        help: SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored.
         sample: { kind: digest, blank: 0.5 }
+      PW_Calendar_Feed_Made_On__c:
+        type: Date
+        label: Calendar Feed Made On
+        apexOnly: true
+        help: The day the volunteer made their current private calendar link. Blank when the link is off.
+        sample: { kind: date, days: [-200, 0], blank: 0.5 }
       PW_Photo_File_Id__c:
         type: Text(18)
         label: Photo File ID
@@ -389,9 +395,11 @@ objects:
       eventStaff: RV
       portal: CRE
     sample: { count: 12, fixtures: 3 }
+    # A41: names and Group Type are taken by the record's place in the list (unique), so each name keeps its type: the scenarios' Acme Logistics Team is a Company Team and Northside High Key Club a School.
     nameSample:
       {
         kind: list,
+        unique: true,
         values:
           [
             Rivera Family,
@@ -419,7 +427,12 @@ objects:
         values: [Family, Company Team, School, Faith Group, Community Group, Other]
         default: Family
         help: What kind of group this is. Company teams can count toward matching grants.
-        sample: { kind: pick, weights: [35, 25, 15, 10, 10, 5] }
+        sample:
+          {
+            kind: list,
+            unique: true,
+            values: [Family, School, Company Team, Faith Group, Community Group, School, Company Team, Family]
+          }
       PW_Planned_Size__c:
         type: Number(5,0)
         label: Planned Size

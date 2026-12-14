@@ -95,4 +95,13 @@ public inherited sharing class PW_ProviderSlotsServices {
     public static PW_IProviderSlotsOutboxService outbox() {
         return (PW_IProviderSlotsOutboxService) PW_ServiceRegistry.resolve('PW_ProviderSlotsOutboxService', PW_ProviderSlotsOutboxServiceStub.class);
     }
+
+    /**
+     * The Batches part: find payout batches and read their payouts, for the Console (A45). A part
+     * of its own so the live Stipends service needs no new methods.
+     * @return PW_ProviderSlotsBatchesService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsBatchesService batches() {
+        return (PW_IProviderSlotsBatchesService) PW_ServiceRegistry.resolve('PW_ProviderSlotsBatchesService', PW_ProviderSlotsBatchesServiceStub.class);
+    }
 }

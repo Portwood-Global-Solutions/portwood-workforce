@@ -239,3 +239,68 @@ Feature: Platform: identity and sharing
     When Evan queries Team Day Requests in user mode, and saves a new Headcount on Acme's request
     Then Evan finds no request, and the save is refused for lack of access
     And "Casey Coordinator" can still open and edit Acme's request
+
+  @card:PLT-017 @api
+  Scenario: A fresh build compiles while some operations are not built yet
+    Given m1/integration with SET-011, SET-012, TRN-007, and ASG-014 merged
+    When the maintainer runs npm run contracts:gaps and deploys force-app/core to a fresh scratch org
+    Then no live service lacks an operation its contract declares, and the deploy compiles
+    And Hours.sumHours answers "PW_Error_Not_Implemented" until HRS-014 builds it
+
+  @card:PLT-018 @ui
+  Scenario: A persona opens a Console page with no password prompt
+    Given the persona users exist in a scratch org
+    When a script opens the Console as "Casey Coordinator"
+    Then the Console's first page shows, not Change Your Password
+    And no password, session, or frontdoor link appears in the report, the console, or any file
+
+  @card:PLT-018 @api @guest
+  Scenario: A full regression run signs in more than 30 times in 15 minutes
+    Given a scratch org
+    When scripts ask for 40 portal sessions within 15 minutes from one runner
+    Then every session is made, the helper clearing the rate-limit buckets when a sign-in answers "PW_Error_Rate_Limited"
+    And no Apex setting, flag, or allow list changes the limit
+
+  @card:PLT-018 @api @negative @security
+  Scenario: The limit reset refuses an org that is not a scratch org
+    Given an org alias that points at a sandbox or a production org
+    When the regression helper is asked to clear the rate-limit buckets there
+    Then it refuses before any query or delete, and says the org is not a scratch org
+
+  @card:PLT-019 @api @security
+  Scenario: A coordinator sees the names only of people they can open
+    Given a coordinator "Casey Coordinator" who can read Payouts but not the Contact "Hidden Person"
+    And a Payout for "Hidden Person" and one for "Ana Ruiz", whom Casey can read
+    When an operation that lists those Payouts answers Casey through PW_ReadableRecords
+    Then Ana's row has her name and Hidden Person's row has a blank name
+    And both rows come back
+
+  @card:PLT-020 @api @negative
+  Scenario: The job catalog's tests pass whatever Portwood jobs the org already runs
+    Given "Portwood: PW_ChapterSharingJob" and "Portwood: PW_IdentityCleanupJob" are scheduled in the org
+    When PW_JobCatalogTest runs
+    Then every test in it passes
+    And both jobs are still scheduled, with the same CronTrigger Ids and next run times
+
+  @card:PLT-021 @api
+  Scenario: A deploy goes through while Portwood jobs are scheduled
+    Given "Portwood: PW_IdentityCleanupJob" and "Portwood: PW_HoursRollupJob" are scheduled through the job catalog
+    And PW_HoursRollupJob is not converted yet, so it is still Schedulable
+    When PW_IdentityCleanupJob, PW_HoursRollupJob, PW_HoursServices, PW_IdentitySystem, and PW_JobCatalog are deployed again
+    Then the deploy succeeds
+    And both jobs are still scheduled with the same CronTrigger Ids, and each CronTrigger runs PW_ScheduledWork
+
+  @card:PLT-021 @api @negative
+  Scenario: A scheduled job whose class is gone stops itself
+    Given PW_ScheduledWork is scheduled as "Portwood: PW_NoSuchJob" for the class "PW_NoSuchJob"
+    When it runs
+    Then its CronTrigger is gone
+    And the failure names PW_NoSuchJob, and every other scheduled job is still there
+
+  @card:PLT-022 @api @negative
+  Scenario: A scheduled class that names other Portwood code fails the scan
+    Given a new class PW_NightlyThingJob that implements Schedulable
+    And a PW_ScheduledWork that names PW_ErrorLog
+    When the Code Analyzer scan runs with Portwood's custom checks
+    Then the scan fails, naming both classes and docs/build/job-catalog.md
+    And with PW_NightlyThingJob implementing PW_ScheduledJob and PW_ScheduledWork naming only PW_ScheduledJob, the scan passes

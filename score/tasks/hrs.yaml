@@ -1208,6 +1208,7 @@ cards:
       - Hours.sumHours
     consumes: []
     follows:
+      - PLT-017
       - HRS-002
     files:
       - force-app/core/hours/classes/PW_HoursEntryService.cls
@@ -1225,6 +1226,7 @@ cards:
       - force-app/core/main/default/classes/PW_HoursRules.cls
       - score/acceptance/hrs.feature
     depends_on:
+      - PLT-017
       - HRS-002
       - HRS-015
     acceptance:
@@ -1437,6 +1439,8 @@ cards:
       - HRS-014
       - HRS-015
       - HRS-016
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios: []
@@ -1457,6 +1461,9 @@ cards:
         - 'HRS-014: tests written apart from the code (PW_HoursTotalsAggregateTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
         - 'HRS-015: tests written apart from the code (PW_HoursRulesTest.cls, PW_HoursRosterDailyLimitTest.cls); regression scripts tests/regression/api/hrs/HRS-015.spec.ts pass every scenario, with no fixme'
         - 'HRS-016: tests written apart from the code (PW_HoursRosterDailyLimitTest.cls); regression scripts tests/regression/api/hrs/HRS-016.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): HoursApprovalItem.contactName, programName, and shiftName (Hours.listHoursForApproval; PW_HoursApprovalSelector) and TimeEntryView.contactName and programName (Hours.logHours; PW_HoursEntrySelector reads a Placement's Role and Program through a lookup) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): CPD finds copied XML in the hours reports and dashboard: PW_Hours_By_Month, PW_Hours_By_Person, and PW_Hours_By_Program share their column block (lines 16 to 35) and, with PW_No_Show_Rate_By_Program, their filter block (39 to 53); PW_Hours_Dashboard repeats a component block inside itself (52 to 66 and 100 to 114) and shares its header and two component blocks with PW_Impact_Dashboard (IMP-006). Remove what is copied by choice (the dashboard's repeated component, a column a report does not need). If what remains is only the shape Salesforce report and dashboard metadata require, tell the conductor the exact blocks: narrowing CPD for report and dashboard XML is a code-analyzer.yml change, which needs the maintainer's yes, and no rule is ever suppressed"
+        - 'A50: move PW_HoursRollupJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

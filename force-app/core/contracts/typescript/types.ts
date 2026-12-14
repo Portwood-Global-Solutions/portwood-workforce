@@ -187,6 +187,12 @@ export type OverLimitChoice = 'Hold' | 'Send';
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
 
+/** payout filter (from score/contracts/provider-slots.yaml). */
+export type PayoutFilter = 'All' | 'Over Limit';
+
+/** payout status (from score/contracts/provider-slots.yaml). */
+export type PayoutStatus = 'Pending' | 'Sent' | 'Paid' | 'Failed';
+
 /** placement end reason (from score/contracts/placements.yaml). */
 export type PlacementEndReason = 'Term Complete' | 'Moved Away' | 'Schedule Changed' | 'Personal Reasons' | 'Not a Good Fit' | 'Other';
 
@@ -380,6 +386,8 @@ export interface ApplicationSubmission {
   honeypot?: string | null;
   /** started at */
   startedAt: IsoDateTime;
+  /** A41: the formStamp getPublicForm answered, sent back unchanged; Fastest Human Form is timed from it (INT-016) (at most 255 characters) */
+  formStamp?: string | null;
 }
 
 /** One application in the queue. */
@@ -580,12 +588,14 @@ export interface BadgeView {
   earnedOn?: IsoDate | null;
 }
 
-/** The volunteer's private calendar link. */
+/** The volunteer's private calendar link. A47: feedUrl is filled only in the answer of newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256. */
 export interface CalendarFeedLink {
-  /** feed url */
-  feedUrl: string;
-  /** created on */
-  createdOn: IsoDate;
+  /** feed on */
+  feedOn: boolean;
+  /** Only in newMyCalendarFeed's answer. (at most 255 characters) */
+  feedUrl?: string | null;
+  /** The day the current link was made (Calendar Feed Made On). */
+  createdOn?: IsoDate | null;
 }
 
 /** Which shifts the calendar shows. */
@@ -1784,6 +1794,8 @@ export interface IntakeFormView {
   active: boolean;
   /** questions (at most 200 items) */
   questions: FormQuestionView[];
+  /** A41: when the server served this form, with a keyed check, for submitApplication (INT-016) */
+  formStamp?: string | null;
 }
 
 /** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */
@@ -1990,7 +2002,7 @@ export interface MatchCandidate {
   lastServedOn?: IsoDate | null;
 }
 
-/** Someone to add to a group. Minors need a birthdate so guardian rules apply. */
+/** Someone to add to a group. Minors need a birthdate so guardian rules apply. A46: in the portal every new person needs a birthdate, and the role is Member or Minor (only staff name a leader). */
 export interface MemberInput {
   /** contact id */
   contactId?: RecordId | null;
@@ -2128,7 +2140,7 @@ export interface MyDataFile {
   content: string;
 }
 
-/** The group or household the signed-in volunteer leads. */
+/** The group or household the signed-in volunteer leads. A46: at most 200 members, the leader first, then by name; details.memberCount counts them all. */
 export interface MyGroup {
   /** details */
   details: GroupView;
@@ -2314,6 +2326,24 @@ export interface PartnerReportRow {
   matchingAmount: number;
 }
 
+/** A payout batch with one page of its payouts (A45). */
+export interface PayoutBatchDetail {
+  /** batch */
+  batch: PayoutBatchView;
+  /** approval note */
+  approvalNote?: string | null;
+  /** approved by name */
+  approvedByName?: string | null;
+  /** approved on */
+  approvedOn?: IsoDateTime | null;
+  /** True when the caller holds PW_Manage_Payouts, so the screen shows Approve */
+  canManage: boolean;
+  /** payouts (at most 200 items) */
+  payouts: PayoutLine[];
+  /** Pass as afterPayoutId for the next page; blank on the last page */
+  nextPayoutId?: RecordId | null;
+}
+
 /** A batch of payouts for a period. */
 export interface PayoutBatchView {
   /** batch id */
@@ -2328,6 +2358,22 @@ export interface PayoutBatchView {
   overYearLimit: number;
   /** status */
   status: PayoutBatchStatus;
+}
+
+/** One payout in a batch (A45). */
+export interface PayoutLine {
+  /** payout id */
+  payoutId: RecordId;
+  /** Blank when the caller cannot read that person */
+  contactName?: string | null;
+  /** amount */
+  amount: number;
+  /** Blank for a payout of expense claims only */
+  hours?: number | null;
+  /** status */
+  status: PayoutStatus;
+  /** over year limit */
+  overYearLimit: boolean;
 }
 
 /** A bulk send that is still held and can be stopped. */
@@ -4214,7 +4260,9 @@ export interface ContractTypes {
   OpenShiftView: OpenShiftView;
   OrgProfileInput: OrgProfileInput;
   PartnerReportRow: PartnerReportRow;
+  PayoutBatchDetail: PayoutBatchDetail;
   PayoutBatchView: PayoutBatchView;
+  PayoutLine: PayoutLine;
   PendingSend: PendingSend;
   PeoplePage: PeoplePage;
   PeopleQuery: PeopleQuery;

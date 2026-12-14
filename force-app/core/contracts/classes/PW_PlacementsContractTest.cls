@@ -14,7 +14,9 @@ private class PW_PlacementsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_PlacementsCoreService', new PW_PlacementsCoreServiceStub());
+        for (String part : new List<String>{ 'Core' }) {
+            PW_ServiceRegistry.setOverride('PW_Placements' + part + 'Service', Type.forName('PW_Placements' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

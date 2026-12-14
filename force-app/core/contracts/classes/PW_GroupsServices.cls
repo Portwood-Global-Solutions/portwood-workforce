@@ -11,7 +11,9 @@
  * documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the
  * share of time used from the day it was made to its due date: On Track when hoursDone is at least
  * targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status
- * is Active, and On Track when there is no due date.
+ * is Active, and On Track when there is no due date. A46: every answer works a requirement's status
+ * out: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue
+ * when its due date has passed short of the target; otherwise Active. The letter still saves Met.
  *
  * Each part is built by one task card as a class in force-app/core/groups/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

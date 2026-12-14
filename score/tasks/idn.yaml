@@ -1016,6 +1016,100 @@ cards:
       ci_attempts: 3
       changed_lines: 120
 
+  - id: IDN-013
+    title: 'Probe the network address portal calls see behind the Experience site'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team: not proven either way. Every per-network limit (sign-in, intake, claims) keys on PW_SourceNetwork.subject, which reads RestContext.request.remoteAddress. Portal calls reach Apex through the site's /sf/api proxy, so that may be the proxy's or Salesforce's own address for every visitor, which would put all visitors on one allowance (one flood locks everyone out) or none. (1) Probe in a scratch org with the portal site: call a small scratch-only Apex REST probe through the site's proxy from two networks (the maintainer's machine and a phone hotspot, or a CI runner) and record remoteAddress, X-Forwarded-For, X-Salesforce-SIP, and True-Client-IP for each; never log them in packaged code. (2) If remoteAddress is the visitor's own, write that down in PW_SourceNetwork's header and in docs/security/m0-red-team.md. If it is not, change PW_SourceNetwork to read the header Salesforce sets for the visitor (only the one Salesforce sets, never one a caller can add), keep the IPv6 /64 rule, and fall back to remoteAddress. Tell the conductor before changing it, since every limit's key changes. The probe class stays in force-app/scratch-only. Follows IDN-006 and IDN-008."
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/intake.yaml#submitApplication
+    implements: []
+    consumes: []
+    follows:
+      - IDN-006
+      - IDN-008
+    files:
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - force-app/scratch-only/main/default/classes/PW_NetworkProbeResource.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_SourceNetworkTest.cls
+      - tests/regression/api/idn/IDN-013.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - docs/security/m0-red-team.md
+      - sfdx-project.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-006
+      - IDN-008
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Two visitors on different networks get different network keys'
+    test_plan:
+      unit:
+        - "PW_SourceNetwork reads the visitor's address from the source the probe found, keeps the IPv6 /64 rule, and falls back to remoteAddress"
+        - 'a header a caller adds themselves (X-Forwarded-For from the client) never changes the key'
+      bulk: []
+      negative:
+        - 'with no address at all, the key is unknown, and every limit still counts it'
+      guest:
+        - 'the probe answers only in a scratch org and is never packaged'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
+  - id: IDN-014
+    title: 'Sign-in picks the Contact that had the email first'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A46, from the GRP-010 red team (RT-39): when two Contacts share an email, PW_IdentitySystem.contactIdsByEmail answers the most recently changed one (ORDER BY LastModifiedDate DESC), so whoever made or last edited the second Contact decides whose records a magic link opens. GRP-017 stops the group path making such a Contact, but Contacts can still share an email through staff, imports, or old data. Make the choice fixed and safe: the Contact made first (CreatedDate ASC, then Id ASC), the same order intake uses to link an application to an email (RT-33, INT-012). Editing either Contact then changes nothing. requestSignIn keeps the same answer and the same database work for every email. Only PW_MagicLinkService calls it; leave that file alone.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/portal-identity.yaml#exchangeLink
+    implements: []
+    consumes: []
+    follows:
+      - PLT-001
+    files:
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_IdentitySystemTest.cls
+      - tests/regression/api/idn/IDN-014.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/idn.feature
+    depends_on:
+      - PLT-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Two Contacts with one email: the link signs in to the one made first'
+    test_plan:
+      unit:
+        - 'two Contacts with one email in different case: contactIdsByEmail answers the one made first, before and after the newer one is edited'
+        - 'several emails, one shared by three Contacts: one query, each email maps to its first Contact'
+      bulk:
+        - '200 emails, 20 of them shared: one query within MAX_ROWS'
+      negative:
+        - 'an email no Contact has is absent from the answer'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 60
+
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1039,6 +1133,8 @@ cards:
       - IDN-010
       - IDN-011
       - IDN-012
+      - IDN-013
+      - IDN-014
     files: []
     test_files: []
     read_only:
@@ -1056,6 +1152,8 @@ cards:
       - IDN-010
       - IDN-011
       - IDN-012
+      - IDN-013
+      - IDN-014
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -1072,6 +1170,8 @@ cards:
         - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
         - 'IDN-011: regression scripts tests/regression/api/idn/IDN-011.spec.ts pass every scenario, with no fixme'
         - 'IDN-012: tests written apart from the code (PW_PortalIdentityWelcomeLinksTest.cls); regression scripts tests/regression/api/idn/IDN-012.spec.ts pass every scenario, with no fixme'
+        - 'IDN-013: tests written apart from the code (PW_SourceNetworkTest.cls); regression scripts tests/regression/api/idn/IDN-013.spec.ts pass every scenario, with no fixme'
+        - 'IDN-014: tests written apart from the code (PW_IdentitySystemTest.cls); regression scripts tests/regression/api/idn/IDN-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1080,4 +1180,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 5200
