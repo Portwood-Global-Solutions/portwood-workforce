@@ -188,6 +188,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Chapter_Staff__c.PW_User__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PW_Closed_Date__c.PW_Location__c</field>
         <readable>true</readable>
@@ -1038,6 +1042,14 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Broadcast__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter_Staff__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

@@ -15,3 +15,17 @@ chapters.error.notCoordinatorUser:
   es: El líder de un capítulo debe ser alguien que pueda entrar a Salesforce.
   es_review: true
   description: The chosen chapter coordinator is not an active Salesforce user.
+
+chapters.error.staffNoUser:
+  customLabel: PW_Error_Chp_Staff_No_User
+  en: Choose the Salesforce user who works for this chapter.
+  es: Elige el usuario de Salesforce que trabaja para este capítulo.
+  es_review: true
+  description: A Chapter Staff record was saved without a user.
+
+chapters.error.staffDuplicate:
+  customLabel: PW_Error_Chp_Staff_Duplicate
+  en: This person is already on this chapter's staff.
+  es: Esta persona ya forma parte del personal de este capítulo.
+  es_review: true
+  description: A Chapter Staff record names a user who is already staff of the same chapter.

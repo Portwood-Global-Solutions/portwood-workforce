@@ -12,6 +12,7 @@ import type {
   BroadcastRecord,
   ChapterFollowRecord,
   ChapterRecord,
+  ChapterStaffRecord,
   ClosedDateRecord,
   ContactRecord,
   CourseEnrollmentRecord,
@@ -1127,6 +1128,24 @@ export const chapterFollowFixtures: readonly ChapterFollowRecord[] = [
     Name: "CF-000003",
     PW_Chapter__c: "a3NPW00000000022AA",
     PW_Contact__c: "003PW0000000001YAA",
+    PW_Seed_Ref__c: null,
+  },
+];
+
+/** Chapter Staff fixtures. */
+export const chapterStaffFixtures: readonly ChapterStaffRecord[] = [
+  {
+    Id: "a2CPW00000000012AA",
+    Name: "CS-000001",
+    PW_Chapter__c: "a3NPW00000000012AA",
+    PW_User__c: "005PW0000000001AAA",
+    PW_Seed_Ref__c: null,
+  },
+  {
+    Id: "a2CPW00000000022AA",
+    Name: "CS-000002",
+    PW_Chapter__c: "a3NPW00000000022AA",
+    PW_User__c: "005PW0000000001AAA",
     PW_Seed_Ref__c: null,
   },
 ];
