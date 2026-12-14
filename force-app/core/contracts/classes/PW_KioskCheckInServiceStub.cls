@@ -30,7 +30,9 @@ public inherited sharing class PW_KioskCheckInServiceStub implements PW_IKioskCh
     }
 
     /**
-     * Not built yet: check someone out at the kiosk; hours come from the times.
+     * Not built yet: check someone out at the kiosk; hours come from the times. A28: it never
+     * refuses for the daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours
+     * Status is Pending for approval, by the rules in PW_HoursRules (HRS-015).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
      * @return never returns; throws PW_Error_Not_Implemented

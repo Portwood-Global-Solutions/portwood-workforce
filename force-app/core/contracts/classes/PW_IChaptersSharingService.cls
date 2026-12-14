@@ -13,7 +13,10 @@ public interface PW_IChaptersSharingService {
     /**
      * Keep each chapter's public group membership in step with its Chapter Coordinator and its
      * Chapter Staff, and the all-staff group's membership in step with the org-wide staff
-     * permission set groups. The all-staff part runs while the chapters feature is off too.
+     * permission set groups. The all-staff part runs while the chapters feature is off too. A29:
+     * while the chapters feature is off it does only the all-staff part, leaves the chapter groups
+     * alone, and answers the count; it never answers PW_Error_Feature_Off, because its callers are
+     * the nightly job and the Chapter Staff trigger.
      *
      * Callers: system. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many.
      * @param chapterIds Chapter ids. At most 200 items.

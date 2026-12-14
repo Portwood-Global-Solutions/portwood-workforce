@@ -467,4 +467,21 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And no record changed
         }
     );
+
+    test.fixme(
+        'A kiosk check-out past the daily limit is kept, capped, and left for approval @card:KSK-002',
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings with Kiosk On checked and Most Hours in a Day 12
+            // And a Program "Food Bank" with Status "Active" and Who Approves Hours "Automatic"
+            // And a Role "Sorter" in Program "Food Bank"
+            // And a Location "North Warehouse" with Time Zone "America/Chicago"
+            // And "Ava Reed" already has a Completed Assignment with 10 hours today
+            // And "Ava Reed" is checked in on another "Sorter" shift at "North Warehouse" today, with Check-In Time 4 hours ago
+            // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
+            // When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of that Assignment
+            // Then the answer is HTTP 200 with a KioskCheckInResult whose status is "Completed"
+            // And the Assignment has Hours 2.00 and Hours Status "Pending", for a coordinator to approve
+        }
+    );
 });

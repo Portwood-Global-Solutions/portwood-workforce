@@ -189,7 +189,7 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   applyLedRosterActions(input: InputOf<'Hours.applyLedRosterActions'>): Promise<OutputOf<'Hours.applyLedRosterActions'>> {
     return this.transport.invoke('Hours.applyLedRosterActions', input);
   }
@@ -199,7 +199,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.addLedWalkIn', input);
   }
 
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   closeOutLedShift(input: InputOf<'Hours.closeOutLedShift'>): Promise<OutputOf<'Hours.closeOutLedShift'>> {
     return this.transport.invoke('Hours.closeOutLedShift', input);
   }
@@ -334,7 +334,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.kioskCheckIn', input);
   }
 
-  /** Check someone out at the kiosk; hours come from the times. */
+  /** Check someone out at the kiosk; hours come from the times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015). */
   kioskCheckOut(input: InputOf<'Kiosk.kioskCheckOut'>): Promise<OutputOf<'Kiosk.kioskCheckOut'>> {
     return this.transport.invoke('Kiosk.kioskCheckOut', input);
   }
@@ -364,7 +364,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.getKioskOfflineRoster', {});
   }
 
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015). */
   syncOfflineActions(input: InputOf<'Kiosk.syncOfflineActions'>): Promise<OutputOf<'Kiosk.syncOfflineActions'>> {
     return this.transport.invoke('Kiosk.syncOfflineActions', input);
   }
