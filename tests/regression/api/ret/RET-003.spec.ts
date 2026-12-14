@@ -11,7 +11,7 @@ test.describe('RET-003 Keep volunteers coming back', () => {
         // Tags: @card:RET-003 @api @ui @op:Retention.listAtRiskVolunteers
         // Given a coordinator has the Console open on Retention
         //   """
-        //   {{org}}/lightning/n/PW_Console#/retention
+        //   {{org}}/app/c__PW_Console#/retention
         //   """
         // And a volunteer "Ana Ruiz" with Lapse Risk "High" and Last Shift Date 61 days ago
         // And a volunteer "Ben Cole" with Lapse Risk "Medium", Last Shift Date 20 days ago, and 4 No-Shows

@@ -1,0 +1,33 @@
+# Screen: Training (the course list) and the New course wizard (card TRN-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
+key: course-builder
+card: TRN-003
+labels: score/labels/course-builder.yaml
+article: build-a-training-course
+routes:
+  - path: /training
+    title: courses.menu.list
+    kind: list
+    menu: { section: people, label: courses.menu.list, icon: list }
+    calls: [Training.listCourses]
+    shows: Every course by name, 25 a page, with how it is taught, quiz questions, enrolled, and passed.
+  - path: /training/new
+    title: courses.wizard.title
+    kind: wizard
+    wizard: trn-course-wizard
+    menu: { section: people, label: courses.menu.new, icon: add }
+    calls: [Training.saveCourse, Setup.saveWizardDraft]
+    steps:
+      - { id: name, field: name, required: true, checks: [at most 80 letters] }
+      - { id: content, fields: [delivery, contentUrl], default: Video, checks: [https link or blank] }
+      - { id: quiz, field: hasQuiz, default: no, checks: [Quiz Only needs a quiz] }
+      - { id: q1..q5, fields: [prompt, options, right, more], required: true, checks: [2 to 10 answers] }
+      - { id: score, field: passingScore, default: 80, required: with a quiz, error: PW_Error_Trn_No_Min_Score }
+      - { id: valid, field: validForMonths, checks: [1 to 999 months or blank] }
+      - { id: review, publish: [saveCourse] }
+    stop: Saves the wizard draft (Setup.saveWizardDraft); no course is saved until Publish.
+    errors:
+      PW_Error_Trn_No_Min_Score: score
+      PW_Error_Trn_No_Questions: quiz
+      PW_Error_Validation: review
+    whats_next: [/training, /training/new]

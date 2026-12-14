@@ -1,0 +1,100 @@
+/* The day and shift pickers, then the shift's counts as four tiles. */
+.pw-roster__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-6);
+}
+
+.pw-roster__pickers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pw-space-4);
+}
+
+.pw-roster__pickers .pw-field {
+  margin: 0;
+}
+
+.pw-roster__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--pw-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each tile: the label over the number, a colored edge, and words that say it. */
+.pw-roster__count {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--pw-space-1);
+  min-width: 0;
+  padding: var(--pw-space-4) var(--pw-space-5);
+  background: var(--pw-color-surface-default);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-inline-start: var(--pw-border-width-accent) solid
+    var(--pw-color-status-info-border);
+  border-radius: var(--pw-radius-lg);
+  box-shadow: var(--pw-shadow-sm);
+}
+.pw-roster__count--here {
+  border-inline-start-color: var(--pw-color-status-success-border);
+}
+.pw-roster__count--done {
+  border-inline-start-color: var(--pw-color-border-control);
+}
+.pw-roster__count--missed {
+  border-inline-start-color: var(--pw-color-status-danger-border);
+}
+
+.pw-roster__count-value {
+  font-size: var(--pw-font-size-3xl);
+  font-weight: var(--pw-font-weight-bold);
+  line-height: var(--pw-font-line-height-tight);
+}
+
+.pw-roster__count-label {
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-font-size-sm);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+@media (max-width: 40rem) {
+  .pw-roster__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--pw-space-3);
+  }
+  .pw-roster__actions .pw-button {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+}
+
+.pw-roster__none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-4);
+}
+
+/* Empty live regions keep their place in the page but add no gap. */
+.pw-roster__live:not(:has(.pw-notice)) {
+  margin-block-start: calc(-1 * var(--pw-space-6));
+}
+
+.pw-roster__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pw-space-2);
+}
+
+.pw-roster__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}

@@ -53,6 +53,8 @@ export function resolveHelpLink(
 export interface BundledHelpOptions extends HelpLinkOptions {
   /** Where static resources are served from; defaults to /resource on this host. */
   resourceBase?: string;
+  /** The app's help routes, such as "/help". Left out: links go to the static resource pages. */
+  helpRoute?: string;
 }
 
 /**
@@ -76,6 +78,12 @@ export function createBundledHelpAdapter(
     link(link) {
       return resolveHelpLink(link, options);
     },
+    ...(options.helpRoute
+      ? {
+          articlePath: (slug: string) => `${options.helpRoute}/${slug}`,
+          indexPath: () => options.helpRoute as string,
+        }
+      : {}),
   };
 }
 

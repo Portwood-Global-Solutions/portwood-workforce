@@ -116,7 +116,7 @@ cards:
         - 'claimSwap: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
         - 'claimSwap: a Shift Swap on a shift the volunteer cannot see (Invite Only, no invite) answers
-          PW_Error_Not_Authorized'
+          PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session'
         - 'withdrawMyOffer: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
         - "withdrawMyOffer: another person's Shift Swap Id answers PW_Error_Swp_Not_Yours"

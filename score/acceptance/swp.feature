@@ -156,7 +156,7 @@ Feature: Swaps
     And a volunteer "Ana Ruiz" who has no Invite for that shift
     And Ana is signed in to the portal
     When Ana claims Ben's offer by its Shift Swap Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And the Shift Swap still has Status "Offered"
 
   @card:SWP-001 @api @op:Swaps.withdrawMyOffer @guest
@@ -514,7 +514,7 @@ Feature: Swaps
   Scenario: A coordinator approves a swap and both schedules change
     Given a coordinator has the Console open on Swaps
       """
-      {{org}}/lightning/n/PW_Console#/swaps
+      {{org}}/app/c__PW_Console#/swaps
       """
     And a volunteer "Ben Cole" whose "Saturday Food Sort" offer was claimed by "Ana Ruiz", who is eligible
     When the coordinator checks Ben's swap and clicks Approve

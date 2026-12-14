@@ -1,0 +1,34 @@
+/* Swap a shift: the offer box, the list of offered shifts, and the page controls. Works at 320 px. */
+.pw-swap {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-swap__offer,
+.pw-swap__item {
+  display: grid;
+  gap: var(--pw-space-2);
+  padding: var(--pw-space-4);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-surface-default);
+}
+
+.pw-swap__list {
+  display: grid;
+  gap: var(--pw-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-swap__item h3 {
+  margin: 0;
+}
+
+.pw-swap__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+}

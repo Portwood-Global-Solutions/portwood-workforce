@@ -71,6 +71,7 @@ Feature: Setup
       """
       ContentVersion (Title = logo, PathOnClient = logo.png)
       """
+    And the file is shared with the portal site, so a guest on the portal sees the logo
     And the answer has a deploymentId and pending true
     And the background deployment sets Organization Name "Riverside Food Bank", Sign-In Mode "Small", and Default Time Zone "America/Chicago" on Portwood Settings
       """
@@ -355,14 +356,7 @@ Feature: Setup
     Then the answer is an HTML snippet with one frame whose address is the portal site's open-shifts page
     And the snippet names no host other than the org's own portal site
     And the snippet loads no script, font, or style from anywhere else
-
-  @card:SET-002 @api @op:Setup.buildEmbedSnippet
-  Scenario: The script snippet loads only from the org's own portal site
-    Given an admin
-    And the portal site "PW_Volunteer_Portal" exists with URL prefix "volunteer"
-    When the admin asks for the "Script" snippet
-    Then the answer is an HTML snippet whose script comes from the portal site itself
-    And it reads open shifts from the portal's public endpoint and names no other host
+    And the call stays within 3 SOQL queries and 0 DML statements
 
   @card:SET-002 @api @op:Setup.buildEmbedSnippet @negative
   Scenario: Write the embed snippet is refused before the portal site exists
@@ -370,6 +364,23 @@ Feature: Setup
     And the portal site "PW_Volunteer_Portal" does not exist
     When the admin asks for the "Frame" snippet
     Then the call is refused with "PW_Error_Set_Site_Missing"
+
+  @card:SET-002 @api @op:Setup.getSettingsSaveStatus
+  Scenario: A settings save says when it is saved or why it failed
+    Given an admin who saved a setting change and got a deploymentId
+    When the admin asks for the save's status
+    Then the answer has state "Saving" while no Portwood Error Log entry has that deploymentId as its Context ID
+    And it has state "Saved" once the deployment's callback writes an INFO entry for it
+    And it has state "Failed" with messageKey "PW_Error_Set_Save_Failed" once the callback writes an ERROR entry for it
+    And the call stays within 1 SOQL query and 0 DML statements
+
+  @card:SET-002 @api @op:Setup.saveSettings @negative
+  Scenario: Save settings is refused when the org does not let Apex deploy
+    Given an admin
+    And the org refuses metadata deployments from Apex
+    When the admin saves Who Approves Hours "Coordinator"
+    Then the call is refused with "PW_Error_Set_Save_Failed"
+    And Portwood Settings keeps its old Who Approves Hours
 
   @card:SET-002 @api @op:Setup.getPortalBranding @public
   Scenario: The portal's logo, colors, and name
@@ -485,7 +496,7 @@ Feature: Setup
   Scenario: An admin finishes setup with only the required answers
     Given an admin has the Console open on Set up Portwood
       """
-      {{org}}/lightning/n/PW_Console#/setup
+      {{org}}/app/c__PW_Console#/setup
       """
     And staff users "Cara Diaz" and "Dev Shah"
     When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
@@ -576,7 +587,7 @@ Feature: Setup
     Given Portwood Settings has Events On false
     And an admin has the Console open on Settings
       """
-      {{org}}/lightning/n/PW_Console#/settings
+      {{org}}/app/c__PW_Console#/settings
       """
     And the Console menu has no Events item
     When the admin turns on Events on the Features step and saves on the review step
@@ -591,9 +602,9 @@ Feature: Setup
     When the admin opens Website sign-up, picks the frame snippet, and clicks Copy
     Then the clipboard holds the snippet from buildEmbedSnippet
     And the screen says the snippet was copied
-    And the screen tells the admin to allow their website's address in the site's clickjack and CORS settings
+    And the screen tells the admin to allow their website's address in the site's clickjack settings
 
-  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings
+  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings @op:Setup.getSettingsSaveStatus
   Scenario: A setting change is saved and shown on the review step
     Given Portwood Settings has Who Approves Hours "Automatic"
     And an admin has the Console open on Settings
@@ -601,7 +612,7 @@ Feature: Setup
     Then the review step read back "Coordinator approves hours" before Save
     And saveSettings is called with hoursApprovalMode "Coordinator"
     And when the background deployment finishes, Portwood Settings has Who Approves Hours "Coordinator"
-    And the screen says the change is saving and then that it is saved
+    And the screen says the change is saving, asks getSettingsSaveStatus every few seconds, and says it is saved when the answer is Saved
 
   @card:SET-005 @api @ui @op:Setup.saveSettings
   Scenario: Settings reaches Save with only the blue button

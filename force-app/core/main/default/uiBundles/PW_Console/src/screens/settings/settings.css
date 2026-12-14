@@ -1,0 +1,19 @@
+.pw-settings-website {
+  display: grid;
+  gap: var(--pw-space-3);
+  justify-items: start;
+}
+
+.pw-settings-embed {
+  margin: 0;
+  inline-size: 100%;
+}
+
+.pw-settings-embed pre {
+  padding: var(--pw-space-3);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-surface-sunken);
+  white-space: pre-wrap;
+  word-break: break-all;
+}

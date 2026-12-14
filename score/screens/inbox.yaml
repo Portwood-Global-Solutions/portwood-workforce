@@ -1,0 +1,23 @@
+# Screen: the inbox (card MSG-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/inbox/
+key: inbox
+card: MSG-005
+labels: score/labels/inbox.yaml
+article: answer-volunteer-replies
+routes:
+  - path: /inbox
+    title: inbox.title
+    kind: list
+    menu: { section: messages, label: inbox.menu, icon: inbox }
+    calls: [Messaging.listThreads, Messaging.replyToVolunteer]
+    shows: >-
+      Conversations with volunteers, newest first, 25 a page, with how many messages are unread.
+      A search box and an Only show unread check box narrow the list. Opening a thread shows its
+      messages oldest first and a reply box; the blue Send button answers by email.
+    errors:
+      PW_Error_Validation: list
+      PW_Error_Msg_Daily_Limit: thread
+    notes: >-
+      /messages/inbox opens the same screen, for the article's links. Sending marks the thread
+      read (replyToVolunteer marks the person's unread messages Read).
+    whats_next: [/messages/new]
