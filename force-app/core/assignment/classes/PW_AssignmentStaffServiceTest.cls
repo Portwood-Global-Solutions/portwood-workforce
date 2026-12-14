@@ -174,6 +174,22 @@ private class PW_AssignmentStaffServiceTest {
     }
 
     @IsTest
+    static void anOpenEndedShiftConfirmsEveryoneEligible() {
+        System.runAs(runner()) {
+            PW_Shift__c dropIn = shift(1, Datetime.now().addDays(1));
+            update new PW_Shift__c(Id = dropIn.Id, PW_Open_Ended__c = true);
+            book(dropIn.Id, people(new List<String>{ 'Dee' }), 'Confirmed');
+
+            List<PW_AssignmentResultDto> results = service()
+                .assignPeople(request(dropIn.Id, people(new List<String>{ 'Ana', 'Ben' }), 'None'));
+
+            Assert.areEqual('Confirmed', results[0].status, 'past People Needed, Ana is confirmed (A23)');
+            Assert.areEqual('Confirmed', results[1].status, 'and so is Ben, never waitlisted');
+            Assert.areEqual(3, bookingsOn(dropIn.Id).size(), 'all three are on the drop-in shift');
+        }
+    }
+
+    @IsTest
     static void assignRefusesBadRequests() {
         System.runAs(runner()) {
             PW_Shift__c target = shift(300, Datetime.now().addDays(1));

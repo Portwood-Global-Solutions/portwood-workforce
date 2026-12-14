@@ -3,6 +3,7 @@
  * NoticeJob after the change commits, so a slow or failed email never undoes a booking.
  */
 public inherited sharing class PW_AssignmentNotices {
+    private static final Integer MAX_SHIFTS_TO_FILL = 50;
     private final List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
     private final Set<Id> shiftsToFill = new Set<Id>();
 
@@ -114,11 +115,24 @@ public inherited sharing class PW_AssignmentNotices {
                     fillLinks();
                     PW_MessagingServices.sends().sendTemplated(sends);
                 }
-                if (!shiftsToFill.isEmpty()) {
-                    PW_WaitlistServices.core().promoteNext(shiftsToFill);
-                }
+                fill();
             } catch (Exception error) {
                 PW_ErrorLog.log('PW_AssignmentNotices.NoticeJob', error);
+            }
+        }
+
+        // Hands freed spots to the waitlist, at most 50 shifts a promoteNext call (A21).
+        private void fill() {
+            List<Id> batch = new List<Id>();
+            for (Id shiftId : shiftsToFill) {
+                batch.add(shiftId);
+                if (batch.size() == MAX_SHIFTS_TO_FILL) {
+                    PW_WaitlistServices.core().promoteNext(batch);
+                    batch = new List<Id>();
+                }
+            }
+            if (!batch.isEmpty()) {
+                PW_WaitlistServices.core().promoteNext(batch);
             }
         }
 

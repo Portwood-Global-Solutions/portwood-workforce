@@ -106,27 +106,6 @@ public inherited sharing class PW_MessagingInboxSelector extends PW_Selector {
     }
 
     /**
-     * Reads what a staff reply needs in one query: the message it answers, if any, and the
-     * volunteer's messages to the org that nobody has read yet.
-     * @param messageId the message the reply answers, or null
-     * @param contactId the volunteer
-     * @return the answered message and up to 200 unread Inbound messages, newest first
-     */
-    public List<PW_Message__c> selectReplyContext(Id messageId, Id contactId) {
-        Id answered = messageId?.getSObjectType() == PW_Message__c.SObjectType ? messageId : null;
-        return (List<PW_Message__c>) queryWhere(
-            'PW_Contact__c = :contactId AND (Id = :answered OR (PW_Direction__c = :inbound AND PW_Status__c != :read))',
-            new Map<String, Object>{
-                'contactId' => contactId,
-                'answered' => answered,
-                'inbound' => 'Inbound',
-                'read' => 'Read'
-            },
-            201
-        );
-    }
-
-    /**
      * Reads the Contacts a coordinator writes to.
      */
     public inherited sharing class Contacts extends PW_Selector {
@@ -153,6 +132,36 @@ public inherited sharing class PW_MessagingInboxSelector extends PW_Selector {
          */
         public Contact selectOne(Id contactId) {
             List<Contact> found = (List<Contact>) selectById(new Set<Id>{ contactId });
+            return found.isEmpty() ? null : found[0];
+        }
+
+        /**
+         * Reads what a staff reply needs in one query: the Contact, with the message the reply
+         * answers, if any, and the volunteer's messages to the org that nobody has read yet.
+         * @param contactId the volunteer
+         * @param messageId the message the reply answers, or null
+         * @return the Contact with up to 200 of those messages, newest first, or null when the
+         *     user cannot see it
+         */
+        public Contact selectForReply(Id contactId, Id messageId) {
+            Id answered = messageId?.getSObjectType() == PW_Message__c.SObjectType ? messageId : null;
+            List<Contact> found = [
+                SELECT
+                    Id,
+                    Name,
+                    Email,
+                    PW_Preferred_Language__c,
+                    (
+                        SELECT Id, PW_Direction__c, PW_Status__c, PW_Thread_Ref__c
+                        FROM PW_Messages__r
+                        WHERE Id = :answered OR (PW_Direction__c = 'Inbound' AND PW_Status__c != 'Read')
+                        ORDER BY PW_Sent_At__c DESC
+                        LIMIT 200
+                    )
+                FROM Contact
+                WHERE Id = :contactId
+                WITH USER_MODE
+            ];
             return found.isEmpty() ? null : found[0];
         }
     }
