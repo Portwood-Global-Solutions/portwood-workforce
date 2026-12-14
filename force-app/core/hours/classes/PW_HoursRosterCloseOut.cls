@@ -13,6 +13,7 @@ public inherited sharing class PW_HoursRosterCloseOut {
 
     private final PW_Shift__c shift;
     private final String hoursStatus;
+    private PW_HoursRules.HoursByDay hoursByDay;
     private final Map<Id, PW_Assignment__c> roster;
     private final List<PW_Assignment__c> changed = new List<PW_Assignment__c>();
     private final List<PW_Assignment_Changed__e> events = new List<PW_Assignment_Changed__e>();
@@ -25,10 +26,11 @@ public inherited sharing class PW_HoursRosterCloseOut {
      */
     public PW_HoursRosterCloseOut(PW_Shift__c shift) {
         this.shift = shift;
-        this.hoursStatus = PW_HoursRosterRules.approvalStatus(
-            shift.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c
-        );
+        this.hoursStatus = PW_HoursRules.hoursStatus(shift.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c);
         this.roster = new Map<Id, PW_Assignment__c>(shift.PW_Assignments__r);
+        for (PW_Assignment__c record : roster.values()) {
+            record.PW_Shift__r = shift;
+        }
         result.shiftId = shift.Id;
         result.completed = 0;
         result.noShows = 0;
@@ -49,10 +51,12 @@ public inherited sharing class PW_HoursRosterCloseOut {
         }
         Set<Id> attended = new Set<Id>(PW_HoursRosterChecks.orEmpty(request.attendedAssignmentIds));
         attended.addAll(leftAt.keySet());
+        Set<Id> missed = new Set<Id>(PW_HoursRosterChecks.orEmpty(request.noShowAssignmentIds));
+        hoursByDay = PW_HoursRules.aroundBookings(changing(attended, missed, leftAt), mode);
         for (Id assignmentId : attended) {
             attend(onRoster(assignmentId), leftAt.get(assignmentId));
         }
-        for (Id assignmentId : new Set<Id>(PW_HoursRosterChecks.orEmpty(request.noShowAssignmentIds))) {
+        for (Id assignmentId : missed) {
             markNoShow(onRoster(assignmentId));
         }
         save();
@@ -73,11 +77,7 @@ public inherited sharing class PW_HoursRosterCloseOut {
         if (record.PW_Contact__c != null) {
             thanked.add(record);
         }
-        if (
-            record.PW_Status__c == PW_HoursRosterRules.STATUS_COMPLETED &&
-            record.PW_Hours__c != null &&
-            leftAt == null
-        ) {
+        if (keepsHours(record, leftAt)) {
             result.hoursRecorded += record.PW_Hours__c;
             return;
         }
@@ -85,11 +85,42 @@ public inherited sharing class PW_HoursRosterCloseOut {
         record.PW_Check_In_Time__c = record.PW_Check_In_Time__c ?? shift.PW_Start__c;
         record.PW_Check_Out_Time__c = leftAt ?? record.PW_Check_Out_Time__c ?? shift.PW_End__c;
         record.PW_Status__c = PW_HoursRosterRules.STATUS_COMPLETED;
-        record.PW_Hours__c = PW_HoursRosterRules.hoursBetween(record.PW_Check_In_Time__c, record.PW_Check_Out_Time__c);
         record.PW_Left_Early__c = leftAt != null;
-        record.PW_Hours_Status__c = hoursStatus;
+        hoursByDay.recordCheckOut(
+            record,
+            PW_HoursRules.hoursBetween(record.PW_Check_In_Time__c, record.PW_Check_Out_Time__c),
+            hoursStatus
+        );
         result.hoursRecorded += record.PW_Hours__c;
         keep(record, old);
+    }
+
+    // A person already checked out keeps their hours unless the close-out says they left early.
+    private static Boolean keepsHours(PW_Assignment__c record, Datetime leftAt) {
+        return record.PW_Status__c == PW_HoursRosterRules.STATUS_COMPLETED &&
+            record.PW_Hours__c != null &&
+            leftAt == null;
+    }
+
+    // The bookings whose hours this close-out sets or clears, as read; the day's other hours stay
+    // counted. Reads nothing when no one's hours are set.
+    private List<PW_Assignment__c> changing(Set<Id> attended, Set<Id> missed, Map<Id, Datetime> leftAt) {
+        List<PW_Assignment__c> bookings = new List<PW_Assignment__c>();
+        for (Id assignmentId : attended) {
+            PW_Assignment__c record = roster.get(assignmentId);
+            if (record != null && !keepsHours(record, leftAt.get(assignmentId))) {
+                bookings.add(record);
+            }
+        }
+        if (bookings.isEmpty()) {
+            return bookings;
+        }
+        for (Id assignmentId : missed) {
+            if (roster.containsKey(assignmentId)) {
+                bookings.add(roster.get(assignmentId));
+            }
+        }
+        return bookings;
     }
 
     private void markNoShow(PW_Assignment__c record) {

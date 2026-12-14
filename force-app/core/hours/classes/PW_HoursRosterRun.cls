@@ -13,6 +13,8 @@ public inherited sharing class PW_HoursRosterRun {
     private final Map<Id, String> oldStatus = new Map<Id, String>();
     private final Map<Id, String> lastChange = new Map<Id, String>();
     private final Set<Id> noShowShifts = new Set<Id>();
+    private final List<PW_Assignment__c> asRead = new List<PW_Assignment__c>();
+    private PW_HoursRules.HoursByDay hoursByDay;
 
     /**
      * Starts a run over the Assignments the actions name.
@@ -20,6 +22,17 @@ public inherited sharing class PW_HoursRosterRun {
      */
     public PW_HoursRosterRun(Map<Id, PW_Assignment__c> records) {
         this.records = records;
+        for (PW_Assignment__c record : records.values()) {
+            asRead.add(
+                new PW_Assignment__c(
+                    Id = record.Id,
+                    PW_Contact__c = record.PW_Contact__c,
+                    PW_Hours__c = record.PW_Hours__c,
+                    PW_Hours_Status__c = record.PW_Hours_Status__c,
+                    PW_Shift__r = record.PW_Shift__r
+                )
+            );
+        }
     }
 
     /**
@@ -125,11 +138,13 @@ public inherited sharing class PW_HoursRosterRun {
         }
         setState(record, PW_HoursRosterRules.STATUS_COMPLETED, checkedIn);
         record.PW_Check_Out_Time__c = at;
-        record.PW_Hours__c = PW_HoursRosterRules.hoursBetween(checkedIn, at);
         record.PW_Left_Early__c = at < record.PW_Shift__r.PW_End__c.addMinutes(-EARLY_GRACE_MINUTES);
-        record.PW_Hours_Status__c = PW_HoursRosterRules.approvalStatus(
-            record.PW_Shift__r.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c
-        );
+        hoursByDay()
+            .recordCheckOut(
+                record,
+                PW_HoursRules.hoursBetween(checkedIn, at),
+                PW_HoursRules.hoursStatus(record.PW_Shift__r.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c)
+            );
         lastChange.put(record.Id, PW_HoursRosterRules.STATUS_COMPLETED);
         return null;
     }
@@ -152,6 +167,7 @@ public inherited sharing class PW_HoursRosterRun {
     private String undo(PW_Assignment__c record) {
         String status = record.PW_Status__c;
         if (status == PW_HoursRosterRules.STATUS_COMPLETED) {
+            hoursByDay?.takeBack(record);
             setState(record, PW_HoursRosterRules.STATUS_CHECKED_IN, record.PW_Check_In_Time__c);
             record.PW_Hours_Status__c = PW_HoursRosterRules.HOURS_PENDING;
             lastChange.put(record.Id, CHANGE_UNDONE);
@@ -160,6 +176,14 @@ public inherited sharing class PW_HoursRosterRun {
             lastChange.put(record.Id, CHANGE_UNDONE);
         }
         return null;
+    }
+
+    // The rest of each person's day, read once, at the first check-out in the run.
+    private PW_HoursRules.HoursByDay hoursByDay() {
+        if (hoursByDay == null) {
+            hoursByDay = PW_HoursRules.aroundBookings(asRead, mode);
+        }
+        return hoursByDay;
     }
 
     private void setState(PW_Assignment__c record, String status, Datetime checkIn) {

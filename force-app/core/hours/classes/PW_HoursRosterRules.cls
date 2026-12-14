@@ -1,6 +1,6 @@
 /**
- * Shared rules of the Hours roster (HRS-001): statuses, which day a shift is on, how hours are
- * counted and approved, and the Assignment Changed event. Used by PW_HoursRosterService and the
+ * Shared rules of the Hours roster (HRS-001): statuses, which day a shift is on, and the
+ * Assignment Changed event; how hours are counted and approved is PW_HoursRules (HRS-015). Used by PW_HoursRosterService and the
  * classes it hands work to. Touches no data except the event it publishes.
  */
 public inherited sharing class PW_HoursRosterRules {
@@ -21,16 +21,11 @@ public inherited sharing class PW_HoursRosterRules {
     /** Assignment Status: did not come. */
     public static final String STATUS_NO_SHOW = 'No Show';
     /** Hours Status while hours wait for approval. */
-    public static final String HOURS_PENDING = 'Pending';
+    public static final String HOURS_PENDING = PW_HoursRules.PENDING;
     /** The most items one call takes. */
     public static final Integer MAX_ITEMS = 200;
 
-    private static final String HOURS_APPROVED = 'Approved';
-    private static final String MODE_AUTOMATIC = 'Automatic';
-    private static final String MODE_ORG_DEFAULT = 'Org Default';
     private static final String SETTINGS_RECORD = 'Default';
-    private static final Decimal DEFAULT_DAILY_LIMIT = 12;
-    private static final Long MILLIS_PER_HOUR = 3600000L;
 
     /**
      * Refuses a user who may not change Assignments.
@@ -70,32 +65,6 @@ public inherited sharing class PW_HoursRosterRules {
         Date shiftDay = Date.valueOf(shift.PW_Start__c.format('yyyy-MM-dd', zone));
         Date today = Date.valueOf(Datetime.now().format('yyyy-MM-dd', zone));
         return today.daysBetween(shiftDay);
-    }
-
-    /**
-     * Hours between two times, rounded to hundredths, never below zero or above Most Hours in a
-     * Day in Portwood Settings.
-     * @param startAt when the person started
-     * @param endAt when the person left
-     * @return the hours
-     */
-    public static Decimal hoursBetween(Datetime startAt, Datetime endAt) {
-        Decimal hours = Decimal.valueOf(Math.max(0L, endAt.getTime() - startAt.getTime()))
-            .divide(MILLIS_PER_HOUR, 2, RoundingMode.HALF_UP);
-        return Math.min(hours, settings()?.PW_Daily_Hours_Limit__c ?? DEFAULT_DAILY_LIMIT);
-    }
-
-    /**
-     * The Hours Status newly recorded hours get: Approved when the program (or, for Org Default,
-     * the setting) says Automatic, else Pending.
-     * @param programMode the program's Who Approves Hours
-     * @return Approved or Pending
-     */
-    public static String approvalStatus(String programMode) {
-        String mode = String.isBlank(programMode) || programMode == MODE_ORG_DEFAULT
-            ? settings()?.PW_Hours_Approval_Mode__c
-            : programMode;
-        return mode == MODE_AUTOMATIC ? HOURS_APPROVED : HOURS_PENDING;
     }
 
     /**
