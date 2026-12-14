@@ -8,6 +8,12 @@
 public inherited sharing class PW_JobCatalog {
     /** Prefix of every Portwood scheduled job name, so Portwood jobs are easy to find in Setup. */
     public static final String NAME_PREFIX = 'Portwood: ';
+    /**
+     * The prefix this transaction schedules, lists, and stops under. Tests set their own (PLT-020),
+     * so they never see, collide with, or stop the org's real Portwood jobs.
+     */
+    @TestVisible
+    private static String namePrefix = NAME_PREFIX;
     private static final String CLASS_PATTERN = 'PW\\_%Job';
 
     /**
@@ -86,7 +92,7 @@ public inherited sharing class PW_JobCatalog {
     }
 
     private static Map<String, CronTrigger> scheduledByName() {
-        String namePattern = NAME_PREFIX + '%';
+        String namePattern = namePrefix + '%';
         Map<String, CronTrigger> byName = new Map<String, CronTrigger>();
         for (CronTrigger scheduled : [
             SELECT Id, CronJobDetail.Name, NextFireTime, State
@@ -132,7 +138,7 @@ public inherited sharing class PW_JobCatalog {
 
         private Entry(String className, String cronExpression) {
             this.className = className;
-            this.jobName = NAME_PREFIX + className;
+            this.jobName = namePrefix + className;
             this.cronExpression = cronExpression;
         }
 
