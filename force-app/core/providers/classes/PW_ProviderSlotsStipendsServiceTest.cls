@@ -370,9 +370,17 @@ private class PW_ProviderSlotsStipendsServiceTest {
             claims(people, 'Submitted', Date.today().addYears(-1));
             Test.startTest();
             Assert.areEqual(400, SERVICE.listExpenseClaims(new List<String>{ 'Submitted' }).size(), 'All listed');
-            Assert.areEqual(1, Limits.getQueries(), 'One query to list');
+            Assert.areEqual(
+                2,
+                Limits.getQueries(),
+                'Two queries to list: the claims, then which people the caller may open'
+            );
+            Integer beforeDeciding = Limits.getQueries();
             List<PW_RecordResultDto> outcomes = SERVICE.decideExpenseClaims(claimIds, 'Approved', null);
-            Assert.isTrue(Limits.getQueries() - 1 <= 3, 'At most 3 queries to decide, across two calendar years');
+            Assert.isTrue(
+                Limits.getQueries() - beforeDeciding <= 3,
+                'At most 3 queries to decide, across two calendar years'
+            );
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'At most 2 DML statements');
             Test.stopTest();
             Assert.isTrue(outcomes[199].success, 'All approved');

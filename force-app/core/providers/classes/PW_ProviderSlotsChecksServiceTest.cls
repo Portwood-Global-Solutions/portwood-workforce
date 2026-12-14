@@ -582,7 +582,7 @@ private class PW_ProviderSlotsChecksServiceTest {
         for (Integer i = 0; i < 50; i++) {
             Assert.areEqual(NEEDS_REVIEW, views[i].status, 'Needs Review before the others');
         }
-        Assert.areEqual(1, queries, 'One SOQL');
+        Assert.areEqual(2, queries, 'Two SOQL: the checks, then which people the caller may open');
     }
 
     @IsTest
