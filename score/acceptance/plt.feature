@@ -239,3 +239,10 @@ Feature: Platform: identity and sharing
     When Evan queries Team Day Requests in user mode, and saves a new Headcount on Acme's request
     Then Evan finds no request, and the save is refused for lack of access
     And "Casey Coordinator" can still open and edit Acme's request
+
+  @card:PLT-017 @api
+  Scenario: A fresh build compiles while some operations are not built yet
+    Given m1/integration with SET-011, SET-012, TRN-007, and ASG-014 merged
+    When the maintainer runs npm run contracts:gaps and deploys force-app/core to a fresh scratch org
+    Then no live service lacks an operation its contract declares, and the deploy compiles
+    And Hours.sumHours answers "PW_Error_Not_Implemented" until HRS-014 builds it

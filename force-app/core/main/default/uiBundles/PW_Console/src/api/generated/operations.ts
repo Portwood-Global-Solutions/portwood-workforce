@@ -319,7 +319,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
+  /** Staff type in a paper application; same matching rules (A44: email only links; name and phone only flag), but staff see the duplicates. A45: the DML budget is 8, as submitApplication's: it saves the same rows (a new Contact counts 3 with the household step, then the application, answers, files, and outbox row) through the same save, which takes INT-012's savepoint. The old 6 was short by the files row before the savepoint; this is counted, not measured. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;
@@ -498,6 +498,16 @@ export type OperationMap = {
   'ProviderSlots.approvePayoutBatch': {
     input: { batchId: T.RecordId; overLimit: T.OverLimitChoice; note?: string | null; };
     output: T.PayoutBatchView;
+  };
+  /** A45: the payout batches in the given statuses (every status when the list is empty), newest first, at most 50, for the Console's batch list. The caller needs Read on Payout Batch (a describe check, else PW_Error_Not_Authorized), not PW_Manage_Payouts: anyone who may read batches may see them, and only build and approve need the permission. Reads run in user mode (WITH USER_MODE); admins and coordinators have View All on batches. overYearLimit counts each batch's payouts with Over Yearly Limit checked. */
+  'ProviderSlots.listPayoutBatches': {
+    input: { statuses: T.PayoutBatchStatus[]; };
+    output: T.PayoutBatchView[];
+  };
+  /** A45: one payout batch with a page of its payouts, for the Approve step. The same gate and user mode as listPayoutBatches; a batch the caller cannot read answers PW_Error_Not_Found, the same as one that does not exist. Payouts come 200 a page in Id order: pass the answer's nextPayoutId as afterPayoutId for the next page (blank on the last). Filter Over Limit answers only the payouts with Over Yearly Limit checked, so the held ones show however large the batch is. canManage says whether the caller holds PW_Manage_Payouts (FeatureManagement.checkPermission, no query). */
+  'ProviderSlots.getPayoutBatch': {
+    input: { batchId: T.RecordId; afterPayoutId?: T.RecordId | null; filter?: T.PayoutFilter | null; };
+    output: T.PayoutBatchDetail;
   };
   /** A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout. */
   'ProviderSlots.exportPayoutCsv': {

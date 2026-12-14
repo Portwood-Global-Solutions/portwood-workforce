@@ -17,6 +17,7 @@ import {
     lowerFirst
 } from './model.ts';
 import { GENERATOR, docComment, fileText, sentence } from './text.ts';
+import { overComplexityLimit } from '../../model/complexity.ts';
 
 export const API_VERSION = '67.0';
 export const CORE_DIR = 'force-app/core/contracts/classes';
@@ -113,6 +114,18 @@ export function consolePath(contract: Contract, op: Operation): string {
 
 export function staffTestName(contract: Contract): string {
     return `PW_${contract.service}ContractTest`;
+}
+
+/** Apex's longest class name. */
+const APEX_NAME_MAX = 40;
+
+/**
+ * The staff contract test of one part, when the contract's tests are split (A45): named for the part,
+ * or numbered when that name would pass Apex's 40-character limit.
+ */
+export function staffPartTestName(contract: Contract, partName: string, index: number): string {
+    const named = `PW_${contract.service}${partName}ContractTest`;
+    return named.length <= APEX_NAME_MAX ? named : `${staffTestName(contract)}${index + 1}`;
 }
 
 export function guestTestName(contract: Contract): string {
@@ -678,14 +691,6 @@ function testAnnotation(classes: string[]): string {
 }
 
 /** The generated classes a contract's staff test exercises. */
-function staffTestTargets(contract: Contract): string[] {
-    return [
-        ...(auraOps(contract).length > 0 ? [staffControllerName(contract)] : []),
-        servicesName(contract),
-        ...contract.parts.map((part) => partStubName(contract, part.name))
-    ];
-}
-
 function testPreamble(
     contract: Contract,
     className: string,
@@ -739,33 +744,64 @@ function partTest(contract: Contract, op: Operation): string[] {
     );
 }
 
-function emitStaffTest(contract: Contract): string {
+function emitStaffTest(contract: Contract, className: string, partNames: readonly string[]): string {
+    const parts = contract.parts.filter((part) => partNames.includes(part.name));
+    const inParts = (op: Operation): boolean => partNames.includes(op.part);
+    const aura = auraOps(contract).filter(inParts);
     const lines = testPreamble(
         contract,
-        staffTestName(contract),
-        `Contract tests for ${contract.service}: every operation an LWC or Flow screen calls reaches its ` +
+        className,
+        (parts.length === contract.parts.length
+            ? `Contract tests for ${contract.service}: `
+            : `Contract tests for the ${parts.map((part) => part.name).join(', ')} part of ${contract.service}: `) +
+            'every operation an LWC or Flow screen calls reaches its ' +
             'part through the controller and answers with a labeled error, every other operation reaches ' +
             'its part, and the registry hands out every part.',
-        staffTestTargets(contract)
+        [
+            ...(aura.length > 0 ? [staffControllerName(contract)] : []),
+            servicesName(contract),
+            ...parts.map((part) => partStubName(contract, part.name))
+        ]
     );
     lines.push(
         ...testMethod(
             'registryHandsOutEveryPart',
-            contract.parts.map(
+            parts.map(
                 (part) =>
                     `${BODY}${INDENT}Assert.isInstanceOfType(${servicesName(contract)}.${partAccessor(part.name)}(), ${partInterfaceName(contract, part.name)}.class, 'The registry should hand out the ${part.name} part');`
             ),
             false
         )
     );
-    for (const op of auraOps(contract)) {
+    for (const op of aura) {
         lines.push(...reachesServiceTest(staffControllerName(contract), op));
     }
-    for (const op of contract.operations.filter((item) => !hasAuraCaller(item) && item.audience !== 'public')) {
+    for (const op of contract.operations.filter(
+        (item) => inParts(item) && !hasAuraCaller(item) && item.audience !== 'public'
+    )) {
         lines.push(...partTest(contract, op));
     }
     lines.push('}');
     return fileText(lines);
+}
+
+/**
+ * The staff contract test classes: one for the contract, or one per part when one class would reach
+ * Code Analyzer's class complexity level (A45).
+ */
+export function staffTests(contract: Contract): Array<[string, string]> {
+    const whole = emitStaffTest(
+        contract,
+        staffTestName(contract),
+        contract.parts.map((part) => part.name)
+    );
+    if (overComplexityLimit(whole).length === 0) {
+        return [[staffTestName(contract), whole]];
+    }
+    return contract.parts.map((part, index) => {
+        const name = staffPartTestName(contract, part.name, index);
+        return [name, emitStaffTest(contract, name, [part.name])];
+    });
 }
 
 function emitGuestTest(contract: Contract): string {
@@ -1865,7 +1901,9 @@ export function emitApex(set: ContractSet): Map<string, string> {
             );
             add(CORE_DIR, partStubName(contract, part.name), emitPartStub(contract, part, set), contract.file);
         }
-        add(CORE_DIR, staffTestName(contract), emitStaffTest(contract), contract.file);
+        for (const [name, body] of staffTests(contract)) {
+            add(CORE_DIR, name, body, contract.file);
+        }
         if (auraOps(contract).length > 0) {
             add(CORE_DIR, staffControllerName(contract), emitStaffController(contract, set), contract.file);
         }

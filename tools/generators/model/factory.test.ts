@@ -52,10 +52,16 @@ describe('a join object whose unique pair is a parent and a shared value (A39)',
     });
 
     it('makes one parent per record in the engine, for insertMany and saveRows', () => {
-        const engine = apexFiles(model).get(ENGINE) ?? '';
+        const files = apexFiles(model);
+        const engine = files.get(ENGINE) ?? '';
+        const parentsHelper = files.get(ENGINE.replace('Engine.cls', 'Parents.cls')) ?? '';
         assert.match(engine, /public PW_TestDataFactoryEngine byOwnParent\(String field, String builderType\)/);
-        assert.equal(engine.match(/putOwnParents\(records, given\);/g)?.length, 2);
-        assert.match(engine, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);
+        assert.equal(
+            engine.match(/PW_TestDataFactoryParents\.makeOwn\(parents, ownParents, records, given\);/g)?.length,
+            2
+        );
+        assert.match(parentsHelper, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);
+        assert.doesNotMatch(parentsHelper, /Database\.insert|\binsert\s/, 'only the engine saves records');
     });
 });
 
@@ -96,6 +102,25 @@ describe('objects with a Portwood guard (A40)', () => {
         assert.match(providers, /private class ProviderSlotsGuardSwitch implements PW_TestDataFactoryEngine\.Guard/);
         assert.match(providers, /PW_ProviderSlotsGuard\.turnOn\(\);/);
         assert.match(providers, /PW_ProviderSlotsGuard\.turnOff\(\);/);
+    });
+
+    it('lets a test save one insert of a guarded object unguarded, as a person by hand (A41)', () => {
+        const files = apexFiles(model, guarded);
+        const engine = files.get(ENGINE) ?? '';
+        assert.match(engine, /public PW_TestDataFactoryEngine unguarded\(\) \{\s+unguardedOnce = true;/);
+        assert.match(
+            engine,
+            /Boolean byHand = unguardedOnce;\s+unguardedOnce = false;\s+if \(guard == null \|\| byHand\) \{\s+return save\(records\);/
+        );
+        const providers = files.get(PROVIDERS) ?? '';
+        for (const name of ['BackgroundCheckBuilder', 'ExpenseClaimBuilder']) {
+            assert.match(
+                builder(providers, name),
+                new RegExp(`public ${name} unguarded\\(\\) \\{\\s+factory\\.unguarded\\(\\);\\s+return this;`)
+            );
+        }
+        assert.doesNotMatch(builder(providers, 'ProviderOutboxBuilder'), /unguarded/);
+        assert.doesNotMatch(engine, /unguardedOnce = true;[\s\S]*unguardedOnce = true;/, 'only unguarded() opts out');
     });
 
     it('names no guard class when none is in the repository', () => {

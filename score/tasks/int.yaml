@@ -93,7 +93,7 @@ cards:
       and write through PW_IntakeApplicationsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestIntakeResource already
       resolves the session. Calls Screening.enrollVolunteers, Messaging.sendTemplated through the generated
-      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way. A31 (security): Maps To Contact Field is now a restricted picklist of ContactField, so a save of any other value is refused by the platform. The apply path still never trusts the stored value: before an answer fills a Contact field, check the field is in ContactField and skip (and log) any other. A39: the submit paths must not publish PW_Application_Submitted__e: the site guest and coordinators have only Read, so the publish was refused and its result ignored, and the event never fired. INT-011 saves an outbox row instead and fixes the welcome link's merge name (loginLink, secret)."
+      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way. A31 (security): Maps To Contact Field is now a restricted picklist of ContactField, so a save of any other value is refused by the platform. The apply path still never trusts the stored value: before an answer fills a Contact field, check the field is in ContactField and skip (and log) any other. A39: the submit paths must not publish PW_Application_Submitted__e: the site guest and coordinators have only Read, so the publish was refused and its result ignored, and the event never fired. INT-011 saves an outbox row instead and fixes the welcome link's merge name (loginLink, secret). A44 (the conductor's ruling on INT-012): a public application links to an existing Contact only when the email matches one; a match on name and phone never links, it only checks Possible Duplicate (with the phone and name candidates listed for the reviewer), and a new Contact is saved. The paper path follows the same rule. The one exception is RT-30's Block duplicate rule: the org refuses the new Contact and Applicant is required, so the application is held on the Contact that rule matched, with Possible Duplicate checked and Matched an Existing Person unchecked, and that Contact is never changed."
     score_slices:
       - score/contracts/intake.yaml#Applications
       - score/model/people.yaml#Contact
@@ -150,9 +150,9 @@ cards:
     test_plan:
       unit:
         - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
-          for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
+          for known and unknown emails; budget 13 SOQL, 8 DML (A45), 2000 ms CPU'
         - 'submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
-          duplicates; budget 12 SOQL, 6 DML, 2000 ms CPU'
+          duplicates; budget 13 SOQL, 8 DML (A45), 2000 ms CPU'
         - 'listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU'
         - 'getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
           5 SOQL, 0 DML, 800 ms CPU'
@@ -588,7 +588,7 @@ cards:
         - 'Moving applications to an existing person takes one application at a time'
     test_plan:
       unit:
-        - 'submitPaperApplication links to a Contact found in system mode and makes no second Contact; budget 13 SOQL, 6 DML, 2000 ms CPU'
+        - 'submitPaperApplication links to a Contact found in system mode and makes no second Contact; budget 13 SOQL, 8 DML (A45), 2000 ms CPU'
         - 'contactHidden is true only when the user cannot open the applicant; then contactName is blank and no hidden Contact is a duplicate'
         - 'decideApplications: a Do Not Place person gets PW_Error_Int_Do_Not_Place, keeps their status, and gets no email; the others are approved'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
@@ -735,6 +735,347 @@ cards:
       ci_attempts: 3
       changed_lines: 400
 
+  - id: INT-012
+    title: "Intake: public applications get past the org's duplicate rules, and the email match comes first"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team (RT-30 and RT-33; INT-RT-07 and INT-RT-04). (1) RT-30 (High): the public form inserts a new Contact with no DMLOptions, so where the org's duplicate rules see a near match (the same name, a shared phone) the insert fails with DUPLICATES_DETECTED, the application is lost, and the guest gets a 500 that says a similar person exists. Insert the new Contact with Database.DMLOptions whose DuplicateRuleHeader.allowSave is true, which saves past Alert rules, and check Possible Duplicate on the application when a rule matched. A Block rule still refuses: then link the application to the oldest Contact the rule's DuplicateResult matched, check Possible Duplicate, leave Matched an Existing Person unchecked, and never change that Contact. autoApproveApplications leaves a Possible Duplicate application Submitted for a coordinator, sends nothing, and answers PW_Error_Int_Possible_Duplicate for it (A44), so no welcome email goes to a Contact a duplicate rule chose. (2) Any other save failure rolls back to a savepoint, logs once to PW_ErrorLog with the form and the Salesforce status code only (no name, email, phone, or answer), and answers the usual thank-you: the answer never differs by what the org holds. (3) RT-33 (Medium): the candidates query (Email OR Phone OR Last Name, oldest first, LIMIT 1000) can cut off the Contact with the applicant's email behind 1,000 namesakes, so a second Contact is made. Read the email match first in its own query (Email equals the address, oldest first, LIMIT 1); use the phone and last-name candidates, still bounded, only to flag possible duplicates; they never link (A44: the conductor's ruling, email only). The paper path (INT-008) uses the same order. Budget: 13 SOQL and 8 DML for both submit operations (A45: measured in pwv-preview, the new Contact's insert counts 3 with the household step, and the savepoint counts 1). Done when PW_RedTeamIntakeTest.rtAnEmailMatchIsFoundWhateverTheLastNameCrowd passes and tests/regression/api/int/INT-012.spec.ts shows both duplicate rule cases in a scratch org (INT-RT-07 shows only in a live org). A follow-up of INT-002, INT-008, INT-009, and INT-011."
+    score_slices:
+      - score/contracts/intake.yaml#submitApplication
+      - score/contracts/intake.yaml#submitPaperApplication
+      - score/contracts/intake.yaml#autoApproveApplications
+      - score/model/intake.yaml#PW_Application__c
+    implements: []
+    consumes: []
+    follows:
+      - INT-002
+      - INT-008
+      - INT-009
+      - INT-011
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSystem.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSelector.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsMatches.cls
+      - force-app/core/intake/classes/PW_IntakeAutoApproveService.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeDuplicateRulesTest.cls
+      - tests/regression/api/int/INT-012.spec.ts
+    read_only:
+      - tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsTestData.cls
+      - tests/regression/api/int/INT-002.spec.ts
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/intake.yaml
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-002
+      - INT-008
+      - INT-009
+      - INT-010
+      - INT-011
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - "A near match under the org's duplicate rules still saves the application"
+        - 'A Block duplicate rule links the application to the matched person and leaves it for a coordinator'
+        - 'The email match is found whatever the namesakes'
+    test_plan:
+      unit:
+        - 'with an active Alert duplicate rule on Contact, a public application whose name and phone match a Contact saves a new Contact and the application with Possible Duplicate checked'
+        - 'with a Block rule, the application is linked to the oldest matched Contact, flagged, Matched an Existing Person unchecked, and the Contact unchanged'
+        - 'autoApproveApplications leaves a Possible Duplicate application Submitted, sends nothing, and answers PW_Error_Int_Possible_Duplicate for it'
+        - 'the email match is its own query: 1,000 Contacts named Reed and an older Ava Reed still link to Ava'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - "200 paper applications in one test, a third of them near matches, save within submitPaperApplication's budget"
+      negative:
+        - 'an unexpected save failure (a validation rule the org added on Contact) answers the usual thank-you, saves nothing, and logs once with no person data'
+        - 'the answer to the guest has the same body and status whether a duplicate rule matched, blocked, or nothing matched'
+      guest:
+        - 'the site guest still gets the same SubmitResult for a known, a near-match, and an unknown applicant'
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 320
+
+  - id: INT-013
+    title: 'Intake: the public form takes only document and picture files, and only on File questions'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team (RT-31 and RT-32; INT-RT-01 and INT-RT-02). (1) RT-31 (Medium): a File answer is saved whatever it is, so an HTML page, an SVG with script, or a program becomes a ContentVersion on the application that a reviewer opens from the Console. Take only PDF, PNG, JPEG, GIF, and HEIC, judged by the file's first bytes and never by its name, as PRV-016 checks receipts; refuse anything else with PW_Error_Validation and save nothing. Portwood sets the saved file's title (the question's label and the application number) and its extension (from the type found), never the uploaded name. Build the check as PW_FileTypes in force-app/core/main/default/classes, with no Intake words in it, so PRV-016's receipts can use it later. (2) RT-32 (Medium): a file sent with an answer to a question that is not a File question is saved and counts as the answer to a required text question. Refuse a file on any question but a File question with PW_Error_Validation; a required File question needs a file, and a required text question needs text. Done when PW_RedTeamIntakeTest.rtFileAnswersTakeOnlyDocumentAndPictureTypes and rtAFileIsTakenOnlyForAFileQuestion pass. Follows INT-012 (both change PW_IntakeApplicationsSubmission)."
+    score_slices:
+      - score/contracts/intake.yaml#submitApplication
+      - score/contracts/intake.yaml#submitPaperApplication
+    implements: []
+    consumes: []
+    follows:
+      - INT-011
+      - INT-012
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsAnswers.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/main/default/classes/PW_FileTypes.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_FileTypesTest.cls
+      - force-app/core/intake/classes/PW_IntakeFileAnswersTest.cls
+      - tests/regression/api/int/INT-013.spec.ts
+    read_only:
+      - tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsTestData.cls
+      - tests/regression/api/int/INT-002.spec.ts
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/intake.yaml
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-002
+      - INT-010
+      - INT-011
+      - INT-012
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - 'The public form refuses a file that is not a document or a picture'
+        - 'A file is taken only for a File question'
+    test_plan:
+      unit:
+        - 'PW_FileTypes names PDF, PNG, JPEG, GIF, and HEIC from their first bytes and nothing else, whatever the name says (a PDF named .exe is a PDF; HTML named .pdf is refused)'
+        - "a saved file's title is the question label and the application number, and its extension comes from the type found"
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'a submission with the most File answers the contract allows is checked within the heap budget'
+      negative:
+        - 'an SVG, an HTML page, and a program are refused with PW_Error_Validation and save no ContentVersion and no application'
+        - 'a file on a Long Text question is refused, and a required Long Text question answered only by a file is refused with PW_Error_Int_Required_Answer'
+      guest:
+        - 'a refused file answers the guest PW_Error_Validation with no detail about the file'
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+
+  - id: INT-014
+    title: 'Intake: the same database work for known and unknown emails, and staff can see new applicants'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team (RT-34; INT-RT-03) and its note that coordinators can't see the Contacts the public form makes (Casey Coordinator saw 1 of 34). (1) RT-34 (Low-Medium): an unknown email inserts a Contact and, with Make Households on (the default), the Contact trigger's household step (4 SOQL, 2 DML); a known one does neither, so the time to answer tells whether an email is in the org. Defer the household step for a Contact the public form inserts: PW_ContactTriggerHandler skips it for Contacts Intake marks through a one-transaction switch in People, and the Application Submitted follow-up (the Automated Process user, INT-011) calls People.assignHouseholds for the new Contact; the nightly PW_HouseholdJob still repairs any it missed. Then, where an unknown applicant's Contact insert goes, a known applicant's application saves one Application Answer in its own insert: Question Text As sent, with the first name, last name, and phone they typed, which the existing Contact keeps its own values for and reviewers want to see. Both paths then make the same queries in the same order and the same DML statements and rows. (2) Coordinators can't see new applicants: first find in the preview org why Casey sees 1 of 34 (owner, household Account, or a missing share). Then make the follow-up give each new Contact the owner Portwood Settings names (Household Owner, else the form's owner) and queue Chapters sharing for it (Chapters.queueSharing), so CHP-008's volunteer sharing reaches it; never the site guest as owner. Done when PW_RedTeamIntakeTest.rtKnownAndUnknownEmailsDoTheSameDatabaseWork passes with Make Households on and off, and a coordinator can open each applicant on the review queue. Follows INT-012 and INT-013, and PPL-003 and IDN-008 for the Contact trigger handler."
+    score_slices:
+      - score/contracts/intake.yaml#submitApplication
+      - score/contracts/people.yaml#assignHouseholds
+      - score/contracts/chapters.yaml#shareChapterRecords
+    implements: []
+    consumes:
+      - People.assignHouseholds
+      - Chapters.queueSharing
+    follows:
+      - INT-011
+      - INT-012
+      - INT-013
+      - PPL-003
+      - IDN-008
+      - INT-008
+      - INT-009
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsFollowUp.cls
+      - force-app/core/main/default/classes/PW_ContactTriggerHandler.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeSameWorkTest.cls
+      - tests/regression/api/int/INT-014.spec.ts
+    read_only:
+      - tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsTestData.cls
+      - tests/regression/api/int/INT-002.spec.ts
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/intake.yaml
+      - force-app/core/people/classes/PW_HouseholdJob.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-010
+      - INT-011
+      - INT-012
+      - INT-013
+      - PPL-003
+      - IDN-008
+      - CHP-008
+      - INT-009
+      - INT-008
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - 'Known and unknown emails cost the public form the same work'
+        - 'A coordinator can open a person who applied on the Apply page'
+    test_plan:
+      unit:
+        - 'with Make Households on and off, submitApplication for a known and an unknown email uses the same SOQL count, DML statements, and DML rows (Limits before and after)'
+        - 'the follow-up gives the new Contact a household Account and the owner Portwood Settings names, and queues Chapters sharing for it'
+        - "a known applicant's application has one As sent answer with the name and phone typed; the existing Contact is unchanged"
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - "200 applications from one change event get their households and sharing in the follow-up within autoApproveApplications' budget"
+      negative:
+        - 'a Contact inserted anywhere but the public form still gets its household in the same transaction'
+      guest:
+        - "the guest's answer and its timing no longer depend on whether the email is known, within the test's DML measure"
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+
+  - id: INT-015
+    title: "Intake: rate limits a stranger can't burn for someone else, and one per person whatever the plus sign"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team notes (RT-37). (1) The per-network and per-email limits are counted before the form is even read, so a stranger can send a person's email to a closed or made-up form and use up that person's applications for the day. Count the per-network limit first, then check the form and the answers, then count the per-email limit only for a submission that would be saved. (2) The per-email limit is keyed on the address as typed, so name+1@example.org, name+2@example.org, and so on each get a fresh allowance. Key it on the address with the part after a plus sign removed from the local part, lower-cased (dots kept, since only some providers ignore them); the saved email stays as typed. (3) Nothing notices an application already waiting: a second one from the same person on the same form is saved as new. Save it, link it to the same Contact, and check Possible Duplicate when that Contact has one Submitted or In Review on that form; the answer and the work stay the same. Follows INT-012 and INT-014 (both change these classes)."
+    score_slices:
+      - score/contracts/intake.yaml#submitApplication
+      - score/model/settings.yaml#PW_Settings__c
+    implements: []
+    consumes: []
+    follows:
+      - INT-002
+      - INT-008
+      - INT-011
+      - INT-012
+      - INT-013
+      - INT-014
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSelector.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeLimitsTest.cls
+      - tests/regression/api/int/INT-015.spec.ts
+    read_only:
+      - tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsTestData.cls
+      - tests/regression/api/int/INT-002.spec.ts
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/intake.yaml
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-012
+      - INT-014
+      - INT-008
+      - INT-011
+      - INT-013
+      - INT-002
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - "Sending someone's email to a closed form does not use up their applications"
+        - 'Plus-addressing does not get around the per-email limit'
+        - 'A second application while one is waiting is flagged for a coordinator'
+    test_plan:
+      unit:
+        - "a submission to a closed or made-up form counts against the network limit and never against the email's"
+        - 'ava+1@example.org and AVA+2@Example.org share the allowance of ava@example.org; the saved email is as typed'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'Applications per Email per Day submissions from one person pass, and the next is refused with PW_Error_Rate_Limited'
+      negative:
+        - 'the per-network limit still refuses a flood across many emails from one network'
+      guest:
+        - 'a refused submission and a saved one answer the guest the same way except PW_Error_Rate_Limited, as before'
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+
+  - id: INT-016
+    title: 'Intake: the form clock comes from the server, and the spam path looks like a real one'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A41, from the INT-010 red team notes (RT-38). (1) The Fastest Human Form check trusts startedAt, a time the page sends, so a bot sets it to two minutes ago. getPublicForm now answers formStamp: the form's Id and the server's time, with a keyed check (Crypto.generateMac HmacSHA256) under a key only Portwood code can read (made on first use and kept in a setting no permission set grants). submitApplication times Fastest Human Form from formStamp and ignores startedAt; a missing, altered, or older-than-a-day stamp counts as automated (the usual thank-you, nothing saved). The Apply page (INT-005) keeps the stamp from getPublicForm and sends it back. (2) The honeypot and too-fast path answers at once, before any query, so its timing tells a bot it was caught. Make it read the form and the candidates as a real submission does before it answers. startedAt stays in the contract for pages already open and is no longer used; a later contract change removes it. Follows INT-001 (getPublicForm), INT-005 (the Apply page), and INT-015."
+    score_slices:
+      - score/contracts/intake.yaml#getPublicForm
+      - score/contracts/intake.yaml#submitApplication
+      - score/screens/portal.yaml
+    implements: []
+    consumes: []
+    follows:
+      - INT-001
+      - INT-005
+      - INT-011
+      - INT-012
+      - INT-013
+      - INT-014
+      - INT-015
+      - INT-002
+      - INT-008
+    files:
+      - force-app/core/intake/classes/PW_IntakeFormsService.cls
+      - force-app/core/intake/classes/PW_IntakeFormsSystem.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/intake/classes/PW_IntakeFormStamp.cls
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeFormStampTest.cls
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/ApplyScreen.test.tsx
+      - tests/regression/api/int/INT-016.spec.ts
+    read_only:
+      - tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsTestData.cls
+      - tests/regression/api/int/INT-002.spec.ts
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/intake.yaml
+      - force-app/portal/contracts/classes/PW_GuestIntakeResource.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-001
+      - INT-005
+      - INT-015
+      - INT-011
+      - INT-012
+      - INT-013
+      - INT-014
+      - INT-002
+      - INT-008
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - 'A form sent with a made-up start time is treated as automated'
+        - 'The Apply page sends back the stamp it was given'
+    test_plan:
+      unit:
+        - 'a stamp made by getPublicForm and sent back after Fastest Human Form seconds passes; one sent sooner, one altered, one for another form, and one over a day old count as automated'
+        - 'the honeypot path makes the same queries as a real submission before it answers'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 stamped submissions in one test are checked within the heap and CPU budget of submitApplication'
+      negative:
+        - 'the key never appears in an answer, a log, or a permission set; the guest cannot read the setting that holds it'
+      guest:
+        - 'the guest gets the usual thank-you for a caught submission, after the same reads as a real one'
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-016.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+
   - id: INT-007
     title: 'Catch up the INT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -755,6 +1096,11 @@ cards:
       - INT-008
       - INT-009
       - INT-011
+      - INT-012
+      - INT-013
+      - INT-014
+      - INT-015
+      - INT-016
     files: []
     test_files: []
     read_only:
@@ -769,6 +1115,11 @@ cards:
       - INT-008
       - INT-009
       - INT-011
+      - INT-012
+      - INT-013
+      - INT-014
+      - INT-015
+      - INT-016
     acceptance:
       feature: score/acceptance/int.feature
       scenarios: []
@@ -782,6 +1133,11 @@ cards:
         - 'INT-008: tests written apart from the code (PW_IntakeApplicationsServiceTest.cls, PW_IntakeApplicationsDecisionsTest.cls); regression scripts tests/regression/api/int/INT-008.spec.ts pass every scenario, with no fixme'
         - 'INT-009: tests written apart from the code (PW_IntakeAutoApproveServiceTest.cls, PW_ApplicationSubmittedHandlerTest.cls); regression scripts tests/regression/api/int/INT-009.spec.ts pass every scenario, with no fixme'
         - 'INT-011: tests written apart from the code (PW_IntakeOutboxHandOffTest.cls, PW_ApplicationSubmittedHandlerTest.cls); regression scripts tests/regression/api/int/INT-011.spec.ts pass every scenario, with no fixme'
+        - 'INT-012: tests written apart from the code (PW_IntakeDuplicateRulesTest.cls); regression scripts tests/regression/api/int/INT-012.spec.ts pass every scenario, with no fixme'
+        - 'INT-013: tests written apart from the code (PW_FileTypesTest.cls, PW_IntakeFileAnswersTest.cls); regression scripts tests/regression/api/int/INT-013.spec.ts pass every scenario, with no fixme'
+        - 'INT-014: tests written apart from the code (PW_IntakeSameWorkTest.cls); regression scripts tests/regression/api/int/INT-014.spec.ts pass every scenario, with no fixme'
+        - 'INT-015: tests written apart from the code (PW_IntakeLimitsTest.cls); regression scripts tests/regression/api/int/INT-015.spec.ts pass every scenario, with no fixme'
+        - 'INT-016: tests written apart from the code (PW_IntakeFormStampTest.cls, ApplyScreen.test.tsx); regression scripts tests/regression/api/int/INT-016.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -790,7 +1146,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3200
+      changed_lines: 5200
   - id: INT-010
     title: 'Catch up INT-002 now: tests, regression script, red team'
     section: catchup
