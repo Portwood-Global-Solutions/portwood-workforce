@@ -15,7 +15,8 @@
  * - a class named PW_ScratchMailbox exists and implements `Mailbox`. It ships only in
  *   force-app/scratch-only, which is never packaged.
  * - that class says it is on (its switch is off by default).
- * The org is read first and once per transaction; the class is looked up only in a scratch org.
+ * The class is looked up once per transaction and the org read at most once, only when the class
+ * exists and says it is on, so an installed org spends no query on this.
  */
 public inherited sharing class PW_EmailOutlet {
     /** The class a scratch org may hold to keep email instead of sending it. */
@@ -127,15 +128,15 @@ public inherited sharing class PW_EmailOutlet {
         return activeMailbox() != null;
     }
 
+    // All three must hold. The cheap checks go first, so an org without the class (every packaged
+    // install) or with the switch off spends no query; the org check still decides before anything is
+    // kept.
     private static Mailbox activeMailbox() {
-        if (!isScratchOrg()) {
-            return null;
-        }
         if (mailbox == null && !mailboxLookedUp) {
             mailboxLookedUp = true;
             mailbox = findMailbox();
         }
-        return mailbox != null && mailbox.isOn() == true ? mailbox : null;
+        return mailbox != null && mailbox.isOn() == true && isScratchOrg() ? mailbox : null;
     }
 
     private static Mailbox findMailbox() {
