@@ -21,7 +21,8 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
     public static final String MESSAGE_RECEIVED = 'apply.received';
     private static final String FORM_CLOSED = 'PW_Error_Int_Form_Closed';
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
-    private static final String LOG_SOURCE = 'PW_IntakeApplicationsService';
+    /** The Source of the entry logged for a public application that could not be saved (A58). */
+    public static final String LOST_SOURCE = 'PW_IntakeApplicationsService.submitApplication';
     private static final String SETTINGS_RECORD = 'Default';
     private static final Integer DEFAULT_MIN_SECONDS = 5;
     private static final Integer DEFAULT_PER_EMAIL_PER_DAY = 3;
@@ -90,18 +91,16 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
             throw refusal;
         } catch (Exception failure) {
             Database.rollback(beforeSave);
-            // The guest still gets the usual thank-you (RT-30), so this ERROR is the only place a lost
-            // application shows: the form, the step, and the failure's type, never the applicant.
-            PW_ErrorLog.log(
-                LOG_SOURCE,
-                'An application on form ' +
-                    form.Id +
-                    ' was not saved at the ' +
-                    application.step +
-                    ' step: ' +
-                    PW_IntakeApplicationsNewPerson.describe(failure),
+            // The guest still gets the usual thank-you (RT-30), so this ERROR is where a lost
+            // application shows (A58): the form as Context ID, and in the message only the step and
+            // the failure's type and status code, never the applicant.
+            PW_ErrorLog.Entry lost = new PW_ErrorLog.Entry(
+                LOST_SOURCE,
+                'Not saved at the ' + application.step + ' step: ' + PW_IntakeApplicationsNewPerson.describe(failure),
                 PW_ErrorLog.SEVERITY_ERROR
             );
+            lost.contextId = form.Id;
+            PW_ErrorLog.log(new List<PW_ErrorLog.Entry>{ lost });
         }
         return received();
     }

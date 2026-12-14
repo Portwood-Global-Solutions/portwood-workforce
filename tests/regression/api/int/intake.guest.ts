@@ -292,13 +292,16 @@ export const RUN_STARTED = new Date();
  */
 export async function expectNoLostApplications(api: OrgApi): Promise<void> {
     const since = RUN_STARTED.toISOString().replace(/\.\d+Z$/, 'Z');
-    const lost = await query<{ PW_Message__c: string }>(
+    // A58: the entry's Source is PW_IntakeApplicationsService.submitApplication (the plain class name
+    // before A58), its Context ID the form, and its message only the step and the failure's type.
+    const lost = await query<{ PW_Message__c: string; PW_Context_Id__c: string }>(
         api,
-        "SELECT PW_Message__c FROM PW_Error_Log__c WHERE PW_Source__c = 'PW_IntakeApplicationsService' " +
-            `AND PW_Message__c LIKE 'An application on form %' AND CreatedDate >= ${since}`
+        'SELECT PW_Message__c, PW_Context_Id__c FROM PW_Error_Log__c ' +
+            "WHERE PW_Source__c IN ('PW_IntakeApplicationsService.submitApplication', 'PW_IntakeApplicationsService') " +
+            `AND CreatedDate >= ${since}`
     );
     expect(
-        lost.map((entry) => entry.PW_Message__c),
+        lost.map((entry) => `${entry.PW_Context_Id__c ?? ''} ${entry.PW_Message__c}`),
         'No public application was lost'
     ).toEqual([]);
 }

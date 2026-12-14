@@ -109,9 +109,18 @@ private class PW_IntakeDuplicateRulesTest {
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Application__c], 'No application');
         Assert.areEqual(0, [SELECT COUNT() FROM Contact WHERE LastName = 'Quill'], 'No Contact');
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Provider_Outbox__c], 'No outbox row');
-        List<PW_Error_Log__c> logs = [SELECT PW_Message__c FROM PW_Error_Log__c];
+        List<PW_Error_Log__c> logs = [
+            SELECT PW_Message__c, PW_Source__c, PW_Context_Id__c, PW_Severity__c
+            FROM PW_Error_Log__c
+        ];
         Assert.areEqual(1, logs.size(), 'Logged once');
-        Assert.isTrue(logs[0].PW_Message__c.contains(form.Id), 'With the form');
+        Assert.areEqual(form.Id, logs[0].PW_Context_Id__c, 'With the form');
+        Assert.areEqual(
+            PW_IntakeApplicationsService.LOST_SOURCE,
+            logs[0].PW_Source__c,
+            'Under the lost-application Source'
+        );
+        Assert.areEqual(PW_ErrorLog.SEVERITY_ERROR, logs[0].PW_Severity__c, 'As an ERROR');
         Assert.isTrue(logs[0].PW_Message__c.contains('FIELD_CUSTOM_VALIDATION_EXCEPTION'), 'And the status code');
         Assert.isTrue(logs[0].PW_Message__c.contains('at the person step'), 'And the step that failed');
         Assert.isFalse(logs[0].PW_Message__c.containsIgnoreCase('quill'), 'With no name or email');
