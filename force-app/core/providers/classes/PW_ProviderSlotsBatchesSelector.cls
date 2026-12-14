@@ -40,7 +40,8 @@ public inherited sharing class PW_ProviderSlotsBatchesSelector {
 
     /**
      * One payout batch with its approval and a page of its payouts in Id order, after a payout. The
-     * page holds each person's name as the lookup gives it, readable or not; see selectReadablePeople.
+     * page holds each person's name as the lookup gives it, readable or not; the service checks
+     * each person with PW_ReadableRecords before answering a name (RT-45).
      * @param page which batch and which of its payouts
      * @return the batch, or an empty list when it is not there or the caller cannot see it
      */
@@ -76,16 +77,6 @@ public inherited sharing class PW_ProviderSlotsBatchesSelector {
             WITH USER_MODE
             LIMIT 1
         ];
-    }
-
-    /**
-     * Which of some people the caller can read. A lookup gives a person's name even to someone who
-     * cannot open the record, so the service checks here before answering a name.
-     * @param contactIds the people
-     * @return the ones the caller can read
-     */
-    public Map<Id, Contact> selectReadablePeople(Set<Id> contactIds) {
-        return new Map<Id, Contact>([SELECT Id FROM Contact WHERE Id IN :contactIds WITH USER_MODE]);
     }
 
     /** Which page of a batch's payouts to read. */
