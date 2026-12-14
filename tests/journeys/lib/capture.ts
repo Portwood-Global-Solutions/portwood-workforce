@@ -171,6 +171,16 @@ export function clipBelowChrome(
     return { x, y, width: Math.max(1, right - x), height: Math.max(1, bottom - y) };
 }
 
+/** True when the box sits wholly inside the clip, so the reader can see it. */
+export function insideClip(box: Box, clip: Box): boolean {
+    return (
+        box.x >= clip.x &&
+        box.y >= clip.y &&
+        box.x + box.width <= clip.x + clip.width &&
+        box.y + box.height <= clip.y + clip.height
+    );
+}
+
 /** Finds the Salesforce chrome on the page and works out the crop that leaves it out. */
 async function chromeClip(page: Page, region?: Locator): Promise<Box | undefined> {
     const viewport = page.viewportSize();
@@ -275,7 +285,17 @@ export async function captureStep(
     if (opts.target) {
         await opts.target.screenshot(shot);
     } else {
-        const clip = opts.fullPage ? undefined : await chromeClip(page, opts.region);
+        let clip = opts.fullPage ? undefined : await chromeClip(page, opts.region);
+        // The thing the step points at must be in the picture: if the crop or the fold hides it,
+        // scroll it to the middle of the page and work out the crop again.
+        if (clip && opts.highlight && !opts.region) {
+            const box = await opts.highlight.boundingBox();
+            if (box && !insideClip(box, clip)) {
+                await opts.highlight.evaluate((el) => el.scrollIntoView({ block: 'center', inline: 'nearest' }));
+                await waitForLightning(page);
+                clip = await chromeClip(page);
+            }
+        }
         await page.screenshot({ ...shot, fullPage: opts.fullPage ?? false, ...(clip ? { clip } : {}) });
     }
 

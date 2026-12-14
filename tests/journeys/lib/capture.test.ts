@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { clipBelowChrome, DATE_REDACTIONS, DEFAULT_REDACTIONS, type Redaction } from './capture.ts';
+import { clipBelowChrome, DATE_REDACTIONS, DEFAULT_REDACTIONS, insideClip, type Redaction } from './capture.ts';
 
 const apply = (rules: Redaction[], text: string): string =>
     rules.reduce((t, r) => t.replace(new RegExp(r.pattern, r.flags ?? 'g'), r.replacement), text);
@@ -62,5 +62,18 @@ describe('clipBelowChrome', () => {
     it('keeps a region crop inside the viewport', () => {
         const wide = { x: -10, y: 700, width: 1400, height: 200 };
         assert.deepEqual(clipBelowChrome([], VIEWPORT, wide), { x: 0, y: 684, width: 1280, height: 116 });
+    });
+});
+
+describe('insideClip', () => {
+    const clip = { x: 0, y: 140, width: 1280, height: 660 };
+
+    it('sees a button inside the crop', () => {
+        assert.equal(insideClip({ x: 1100, y: 400, width: 100, height: 32 }, clip), true);
+    });
+
+    it('sees a button below the fold or under the chrome as outside', () => {
+        assert.equal(insideClip({ x: 1100, y: 790, width: 100, height: 32 }, clip), false);
+        assert.equal(insideClip({ x: 1100, y: 120, width: 100, height: 32 }, clip), false);
     });
 });
