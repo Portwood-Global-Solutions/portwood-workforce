@@ -5,7 +5,7 @@
  * A span of days, start and end included, in the org's time zone.
  *
  * Used by Assignment.listPersonSchedule, Assignment.listMySchedule, Chapters.listChapters,
- * Groups.getPartnerReport, Hours.listMyHours, Insights.getLedTeamSummary,
+ * Groups.getPartnerReport, Hours.listMyHours, Hours.getHoursTotals, Insights.getLedTeamSummary,
  * Insights.rebuildSnapshots, ProviderSlots.buildPayoutBatch.
  */
 public inherited sharing class PW_DateRangeDto {

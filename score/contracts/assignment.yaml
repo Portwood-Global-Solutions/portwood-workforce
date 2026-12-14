@@ -4,7 +4,7 @@ folder: assignment
 summary: >-
   Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group
   sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through
-  Eligibility first.
+  Eligibility first. A23: an Open-Ended (drop-in) shift is never full: claims and assignments on it are confirmed, never waitlisted, whatever People Needed says.
 access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
 
 parts:
@@ -214,7 +214,7 @@ operations:
     reads: [Assignment, Shift, Settings]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 1, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   listMySchedule:
     part: Portal
     summary: The signed-in person's shifts in a date range (My Schedule, My Dashboard).
@@ -237,7 +237,7 @@ operations:
     exposure: [rest]
     inputs:
       fromDate: { type: Date, description: The first day (from is an Apex reserved word) }
-      toDate: { type: Date, description: The last day, at most 31 days after fromDate }
+      toDate: { type: Date, description: 'The last day, at most 31 days after fromDate' }
     output: List<ShiftView>
     errors: [PW_Error_Not_Authorized, PW_Error_Validation]
     reads: [Shift, Role, Location]

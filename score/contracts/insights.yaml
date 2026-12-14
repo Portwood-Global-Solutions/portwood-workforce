@@ -87,6 +87,12 @@ types:
       unit: MetricUnit
       suppressed: Boolean
       reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
+      reportId:
+        {
+          type: Id,
+          optional: true,
+          description: 'A22: that report in this org, looked up by developer name in one query; blank when the org does not have it'
+        }
   TrendPoint:
     description: One point on a trend line. A suppressed point has no value.
     fields:
@@ -101,6 +107,11 @@ types:
       trend: List<TrendPoint>
       snapshotDate: Date?
       suppressedCount: Integer
+      canRebuildSnapshots:
+        {
+          type: Boolean,
+          description: 'A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then'
+        }
   QuestionItem:
     description: A question in the Ask a question list.
     fields:
@@ -116,6 +127,12 @@ types:
       unit: MetricUnit
       points: List<TrendPoint>
       reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
+      reportId:
+        {
+          type: Id,
+          optional: true,
+          description: 'A22: that report in this org, looked up by developer name in one query; blank when the org does not have it'
+        }
       suppressed: Boolean
   HomeTodo:
     description: One line on the Console Home to-do list, with the wizard its blue button starts.
@@ -172,7 +189,8 @@ operations:
     budget: { soql: 10, dml: 0, cpuMs: 2000 }
   getInsights:
     part: Metrics
-    summary: Tiles and trends for the Insights page, read from snapshots for past days.
+    summary: >-
+      Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -180,9 +198,9 @@ operations:
       query: InsightsQuery
     output: InsightsResult
     errors: [PW_Error_Validation, PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long]
-    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Program, Chapter, Settings]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Program, Chapter, Settings, Report]
     writes: []
-    budget: { soql: 8, dml: 0, cpuMs: 4000, rows: 40000 }
+    budget: { soql: 9, dml: 0, cpuMs: 4000, rows: 40000 }
   exportInsightsCsv:
     part: Metrics
     summary: The numbers behind the Insights page as CSV. Counts and totals only, never names.
@@ -209,7 +227,8 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   answerQuestion:
     part: Metrics
-    summary: Answer one question for a range and programs.
+    summary: >-
+      Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -218,9 +237,9 @@ operations:
       query: InsightsQuery
     output: AnswerResult
     errors: [PW_Error_Ins_Unknown_Question, PW_Error_Validation]
-    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Application, Registration, Settings]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Application, Registration, Settings, Report]
     writes: []
-    budget: { soql: 6, dml: 0, cpuMs: 4000, rows: 40000 }
+    budget: { soql: 7, dml: 0, cpuMs: 4000, rows: 40000 }
   getLedTeamSummary:
     part: Metrics
     summary: The signed-in lead's fill rate and hours for the shifts they lead.

@@ -815,7 +815,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of the Fill a shift invite email. The note is the coordinator's own words.</shortDescription>
-        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {link}</value>
+        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {inviteLink}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Shift_Invite_Subject</fullName>
@@ -1546,6 +1546,14 @@
         <value>Thanks! Someone else took this spot first. Here are other shifts that need you.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Mig_Already_Run</fullName>
+        <categories>errors-import</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The import wizard tried to open a batch that has already run.</shortDescription>
+        <value>This import already ran, so it can't be changed.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Mig_Bad_File</fullName>
         <categories>errors-import</categories>
         <language>en_US</language>
@@ -1568,6 +1576,14 @@
         <protected>false</protected>
         <shortDescription>A V4S import was started in an org without Volunteers for Salesforce.</shortDescription>
         <value>Volunteers for Salesforce isn't installed in this org.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Mig_Too_Many_Rows</fullName>
+        <categories>errors-import</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The import file is readable but has more than 5,000 rows.</shortDescription>
+        <value>That file has too many rows. Split it into files of 5,000 rows or fewer.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Mig_Trial_First</fullName>
@@ -2088,6 +2104,14 @@
         <protected>false</protected>
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Household_Name</fullName>
+        <categories>platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The name we give a home's Account. {0} is the last name.</shortDescription>
+        <value>{0} Household</value>
     </labels>
     <labels>
         <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>

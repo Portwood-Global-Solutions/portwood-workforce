@@ -38,7 +38,7 @@ public inherited sharing class PW_HoursApprovalItemDto {
     public String shiftName;
 
     /**
-     * The program of the shift. Optional.
+     * The program of the shift, or of the logged hours. Optional.
      */
     @AuraEnabled
     public Id programId;

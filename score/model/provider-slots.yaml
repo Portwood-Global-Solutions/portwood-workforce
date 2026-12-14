@@ -11,6 +11,7 @@ objects:
     description: One background check and its result. Only safety officers and admins see the result details.
     name: { type: AutoNumber, label: Check Number, format: 'BGC-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       safetyOfficer: CREV
     sample: { count: 30, fixtures: 2 }
@@ -181,6 +182,12 @@ objects:
         systemManaged: true
         help: The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once.
         sample: { kind: blank }
+      PW_Request_Sent_On__c:
+        type: DateTime
+        label: Request Sent On
+        systemManaged: true
+        help: When the checkout request went to the payment app. Blank means it has not gone yet.
+        sample: { kind: blank }
       PW_Paid_On__c:
         type: DateTime
         label: Paid On
@@ -329,6 +336,7 @@ objects:
     description: Money a person spent or miles they drove, sent in for repayment with a receipt.
     name: { type: AutoNumber, label: Claim Number, format: 'EXP-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -423,6 +431,7 @@ objects:
     description: A group of stipend and expense payouts for one period, approved together and sent to the stipend provider slot.
     name: { type: Text, label: Batch Name }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
     sample: { count: 3, fixtures: 1 }

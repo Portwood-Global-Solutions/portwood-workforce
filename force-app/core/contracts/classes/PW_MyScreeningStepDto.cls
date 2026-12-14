@@ -27,7 +27,9 @@ public inherited sharing class PW_MyScreeningStepDto {
     public String status;
 
     /**
-     * Action key. Optional.
+     * What the volunteer does next on this step (A23); blank when the step is done. One of:
+     * attendInterview, shareReferences, waitForBackgroundCheck, takeCourse, attendOrientation,
+     * uploadDocument, askStaff. Optional.
      */
     @AuraEnabled
     public String actionKey;

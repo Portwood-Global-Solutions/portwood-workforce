@@ -42,7 +42,7 @@ public interface PW_IAssignmentPortalService {
      * waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50
      * shifts a call.
      *
-     * Callers: guestToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
@@ -71,7 +71,7 @@ public interface PW_IAssignmentPortalService {
      * PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param fromDate The first day (from is an Apex reserved word).
-     * @param toDate The last day.
+     * @param toDate The last day, at most 31 days after fromDate.
      * @return one entry per item: one shift on the calendar or a list.
      */
     List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate);

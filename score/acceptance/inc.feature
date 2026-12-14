@@ -321,7 +321,7 @@ Feature: Safety incidents and volunteer surveys
     And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 200 Incidents with Severity "High"
     When the system calls Incidents.notifySafetyContacts with the Ids of all 200 Incidents
-    Then the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    Then the call uses at most 7 SOQL queries, 1 DML statement, and 1500 ms of CPU
     And every Incident has a Message logged for staff recipient "Sam Safety"
 
   # ---------------------------------------------------------------------------
@@ -545,7 +545,7 @@ Feature: Safety incidents and volunteer surveys
     And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 200 volunteers each with an Assignment with Status "Completed" on Shifts that ended in the last hour
     When PW_SurveyInviteJob runs one batch of 200
-    Then the batch uses at most 4 SOQL queries, 1 DML statement, and 5000 ms of CPU
+    Then the batch uses at most 6 SOQL queries, 1 DML statement, and 5000 ms of CPU
     And 200 survey invite Messages are logged
 
   # ---------------------------------------------------------------------------

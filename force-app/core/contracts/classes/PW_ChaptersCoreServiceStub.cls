@@ -18,7 +18,11 @@ public inherited sharing class PW_ChaptersCoreServiceStub implements PW_IChapter
 
     /**
      * Not built yet: chapters with their scorecards; a chapter coordinator sees only the chapters
-     * shared with them.
+     * shared with them. A29: a user with an org-wide staff permission set group (PW_Admin,
+     * PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule)
+     * sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the
+     * chapters they coordinate or are on the Chapter Staff of. One query reads the running user's
+     * own permission set assignments (CHP-013).
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -305,6 +305,8 @@ export interface ApplicationRecord {
   PW_Submitted_On__c: string | null;
   /** Source. Where the application came in. Console means staff typed in a paper application. */
   PW_Source__c: ApplicationSource | null;
+  /** Matched an Existing Person. Checked when the email matched a Contact already in the org, so no new Contact was made. */
+  PW_Matched_Existing__c: boolean;
   /** Program. The program applied for, copied from the form. */
   PW_Program__c: SalesforceId | null;
   /** Chapter. The chapter that reviews this application. Chapter coordinators see only their chapter. */
@@ -1933,6 +1935,8 @@ export interface PaymentRecord {
   PW_Provider_Ref__c: string | null;
   /** Request ID. The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once. */
   PW_Request_Id__c: string | null;
+  /** Request Sent On. When the checkout request went to the payment app. Blank means it has not gone yet. */
+  PW_Request_Sent_On__c: string | null;
   /** Paid On. When the payment went through. */
   PW_Paid_On__c: string | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
@@ -2824,7 +2828,7 @@ export interface SettingsMetadata {
   PW_Leaderboard_Enabled__c: boolean;
   /** Cancel Cutoff (Hours Before). Volunteers can cancel their own booking until this many hours before the shift. After that, they ask a coordinator. */
   PW_Cancel_Cutoff_Hours__c: number | null;
-  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. */
+  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. A check-out keeps what fits and leaves it for approval. */
   PW_Daily_Hours_Limit__c: number | null;
   /** Self Check-In Tries per Hour. How many self check-in tries one person or one device gets in an hour. */
   PW_Check_Ins_Per_Hour__c: number | null;
@@ -2876,7 +2880,7 @@ export interface SettingsMetadata {
   PW_Logo_File__c: string | null;
   /** Portal User Profile. In large org mode, the profile new portal logins get. Blank means the site's default. */
   PW_Portal_Profile__c: string | null;
-  /** Document Provider. The Apex class that makes documents, such as group agreements. Blank means documents are off. */
+  /** Document Provider. The Apex class that makes PDFs (it implements PW_DocumentProvider). Portwood's own is PW_PdfDocumentProvider. Blank means documents are off. */
   PW_Document_Provider__c: string | null;
   /** Most Shifts per Pattern Run. A shift pattern makes at most this many shifts at once. */
   PW_Shift_Limit__c: number | null;
@@ -2920,6 +2924,8 @@ export interface ShiftPatternRecord {
   PW_Duration_Minutes__c: number;
   /** People Needed. How many people each shift needs. */
   PW_Capacity__c: number;
+  /** Open-Ended. Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes. */
+  PW_Open_Ended__c: boolean;
   /** Starts On. The first day the pattern makes shifts. */
   PW_Starts_On__c: string;
   /** Ends On. The last day the pattern makes shifts. Leave blank to keep going. */
