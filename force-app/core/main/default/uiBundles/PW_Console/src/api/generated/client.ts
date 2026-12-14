@@ -155,7 +155,7 @@ export class GroupsClient {
     return this.transport.invoke('Groups.saveGroup', input);
   }
 
-  /** Staff add people to a group (the Add to Group quick action). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
   }
@@ -411,7 +411,7 @@ export class InsightsClient {
   }
 }
 
-/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. */
+/** Intake: Application forms and the review queue. Admins build forms; the public portal and staff (for paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. A36: an application on a form with Auto-Approve checked is approved by the system soon after it comes in (autoApproveApplications), and no one approves a Do Not Place person. */
 export class IntakeClient {
   private readonly transport: PwTransport;
 
@@ -419,7 +419,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }
@@ -449,7 +449,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getApplicationDetail', input);
   }
 
-  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. */
+  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId works with exactly one application; with more, the call is refused with PW_Error_Validation. */
   decideApplications(input: InputOf<'Intake.decideApplications'>): Promise<OutputOf<'Intake.decideApplications'>> {
     return this.transport.invoke('Intake.decideApplications', input);
   }

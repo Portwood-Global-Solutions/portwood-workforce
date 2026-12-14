@@ -63,8 +63,8 @@ cards:
     test_plan:
       unit:
         - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
-        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
-          ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 8 SOQL, 4 DML, 1500
+          ms CPU, the household step for new people included (A36)'
         - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
           DML, 500 ms CPU'
         - 'addMyGroupMembers: A group leader or household manager adds members; budget 9 SOQL, 5 DML, 1000 ms
