@@ -13,6 +13,8 @@
  * or Registration that Confirm and Cancel act on.
  */
 public with sharing class PW_MessagingPreferencesService implements PW_IMessagingPreferencesService {
+    /** The portal page that opens a one-click link; the key follows it after the #, so no server logs it. */
+    public static final String ONE_CLICK_PATH = '/#/one-click/';
     /** The path of the calendar feed under the portal's address. */
     public static final String FEED_PATH = '/services/apexrest/portwood/v1/calendar/';
     /** One-click tries one network may make in one window. */
@@ -118,6 +120,7 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
         message.PW_Link_Used_On__c = Datetime.now();
         OneClick click = new OneClick(message, action);
         PW_MessagingPreferencesSystem.saveLinkChanges(click.apply());
+        click.cancelBooking();
         return click.result();
     }
 
@@ -169,6 +172,17 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
             }
         }
         throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown one-click action');
+    }
+
+    /**
+     * The address a one-click link opens: the portal page with the key after the #.
+     * @param portalUrl the portal's address, from PW_PortalAddress.baseUrl()
+     * @param secret the link's secret, from PW_Digest.randomUrlValue()
+     * @param action Confirm, Cancel, or Unsubscribe
+     * @return the address
+     */
+    public static String oneClickLink(String portalUrl, String secret, String action) {
+        return portalUrl.removeEnd('/') + ONE_CLICK_PATH + oneClickKey(secret, action);
     }
 
     /**
@@ -227,6 +241,7 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
         private final PW_Message__c message;
         private final String action;
         private Boolean done = false;
+        private Id bookingToCancel;
 
         /**
          * Starts one use of a link.
@@ -289,14 +304,27 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
                 return new PW_Assignment__c(Id = assignment.Id, PW_Status__c = 'Confirmed');
             }
             if (action == 'Cancel' && (status == 'Requested' || status == 'Confirmed' || status == 'Waitlisted')) {
+                // Cancelled after the link is saved as used, through the Assignment service.
                 done = true;
-                return new PW_Assignment__c(
-                    Id = assignment.Id,
-                    PW_Status__c = 'Cancelled',
-                    PW_Cancelled_On__c = Datetime.now()
-                );
+                bookingToCancel = assignment.Id;
             }
             return null;
+        }
+
+        /**
+         * Cancels a shift booking the way any other cancel does (A21): the usual cancel email and
+         * the open spot handed to the waitlist. The guest cannot write Assignments, so this goes
+         * through the Assignment service's system entry, with only the Id this link's digest named
+         * and its own Contact owns (checked in changeAssignment).
+         */
+        void cancelBooking() {
+            if (bookingToCancel == null) {
+                return;
+            }
+            PW_CancelRequestDto request = new PW_CancelRequestDto();
+            request.assignmentIds = new List<Id>{ bookingToCancel };
+            request.notify = 'Email';
+            PW_AssignmentSystem.cancelAsSystem(request);
         }
 
         private SObject changeRegistration(PW_Registration__c registration) {

@@ -200,7 +200,7 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
         // When the system generates shifts for all 200 patterns in one call
         // Then each pattern gains one Shift
         // And the answer has 200 GenerationResults, each with created 1
-        // And the call stays within 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+        // And the call stays within 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
     });
 
     test.fixme(
@@ -214,7 +214,7 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
             //   """
             // When PW_ShiftGenerationJob runs one batch of 50 patterns
             // Then each pattern gains one Shift and its Shifts Made Through moves forward one week
-            // And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+            // And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
         }
     );
 });

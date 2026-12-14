@@ -4,8 +4,8 @@
  *
  * One shift on the calendar or a list.
  *
- * Used by ShiftGeneration.createShift, ShiftGeneration.listCalendar, ShiftGeneration.updateShifts,
- * ShiftGeneration.copyShifts.
+ * Used by Assignment.listMyLedShifts, ShiftGeneration.createShift, ShiftGeneration.listCalendar,
+ * ShiftGeneration.updateShifts, ShiftGeneration.copyShifts.
  */
 public inherited sharing class PW_ShiftViewDto {
     /**
@@ -57,10 +57,16 @@ public inherited sharing class PW_ShiftViewDto {
     public Integer filled;
 
     /**
-     * Open spots.
+     * 0 for an Open-Ended shift; show it as a drop-in with no limit.
      */
     @AuraEnabled
     public Integer openSpots;
+
+    /**
+     * A23: a drop-in shift with no limit on people.
+     */
+    @AuraEnabled
+    public Boolean openEnded;
 
     /**
      * Status. One of: Open, Full, Cancelled, Completed.
@@ -73,6 +79,12 @@ public inherited sharing class PW_ShiftViewDto {
      */
     @AuraEnabled
     public String visibility;
+
+    /**
+     * Location id. Optional.
+     */
+    @AuraEnabled
+    public Id locationId;
 
     /**
      * Location name. Optional.

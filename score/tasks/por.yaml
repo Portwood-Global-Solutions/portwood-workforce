@@ -16,7 +16,8 @@ cards:
       (src/screens/<key>/route.tsx); the portal keeps the magic-link session (read from #, then removed from
       the address bar), applies the org branding, and hands pages the generated Portal client on the mock
       transport or the generated fetch transport. It plugs into the scaffold from POR-002 through
-      src/routes.tsx, without editing App.tsx or main.tsx. Large org mode sign-in (red team finding RT-06) is
+      src/routes.tsx, without editing App.tsx or main.tsx. The route list reserves #/waivers, #/tickets, and
+      #/events for the waiver and event pages (A14). Large org mode sign-in (red team finding RT-06) is
       IDN-006's: the two RT-06 red team scripts are still tagged @card:POR-001 until the red team retags them
       to IDN-006, so this card is marked done only after that retag (the security-todo check refuses a done
       card with open todo scripts)."
@@ -124,7 +125,10 @@ cards:
       sets up the providers (i18n, the generated client on the mock transport in Vitest and dev, the fetch
       transport in the org) and a hash router that takes its routes from src/routes.tsx when that file
       exists (import.meta.glob), and otherwise shows a plain 'portal is on' page, so POR-001 plugs in
-      without editing App.tsx. Add the Vitest harness (src/test/setup.ts, jsdom, axe) and the labels in
+      without editing App.tsx. The JSON source-map plugin both bundles use lives in
+      tools/vite/json-sourcemap.ts; the portal gets its own .prettierrc and eslint.config.js like the
+      Console's, and the root .forceignore and .prettierignore learn the portal's node_modules and build
+      output. The gate's portal build step is already in scripts/ci-local.sh. Add the Vitest harness (src/test/setup.ts, jsdom, axe) and the labels in
       score/labels/portal-scaffold.yaml. Generated folders (src/api/generated, src/api/mocks,
       src/i18n/generated, src/styles tokens and theme) stay generator output."
     score_slices:
@@ -146,12 +150,17 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/tsconfig.node.json
       - force-app/portal/main/default/uiBundles/PW_Portal/ui-bundle.json
       - force-app/portal/main/default/uiBundles/PW_Portal/vite.config.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/.prettierrc
+      - force-app/portal/main/default/uiBundles/PW_Portal/eslint.config.js
       - force-app/portal/main/default/uiBundles/PW_Portal/public/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/main.tsx
       - force-app/portal/main/default/uiBundles/PW_Portal/src/App.tsx
       - force-app/portal/main/default/uiBundles/PW_Portal/src/styles.css
       - force-app/portal/main/default/uiBundles/PW_Portal/src/test/setup.ts
       - score/labels/portal-scaffold.yaml
+      - tools/vite/json-sourcemap.ts
+      - .forceignore
+      - .prettierignore
       - docs/how-to/turn-on-the-volunteer-portal.md
       - docs/how-to/images/turn-on-the-volunteer-portal/
     test_files:

@@ -157,6 +157,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -438,6 +443,11 @@
           "field": "PW_Registration__c.PW_Check_In_Ref__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Registration__c.PW_Party_Size__c",
@@ -883,6 +893,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -1156,6 +1171,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -1409,6 +1429,11 @@
           "editable": false
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": false
@@ -1619,6 +1644,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -1760,6 +1790,12 @@
       "objectPermissions": []
     },
     "PW_Demographics": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": []
+    },
+    "PW_Contact_View_All": {
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [],

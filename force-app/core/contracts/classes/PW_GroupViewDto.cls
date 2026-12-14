@@ -4,7 +4,7 @@
  *
  * A group at a glance.
  *
- * Used by Groups.saveGroup.
+ * Used by Groups.saveGroup, Groups.listGroups.
  */
 public inherited sharing class PW_GroupViewDto {
     /**

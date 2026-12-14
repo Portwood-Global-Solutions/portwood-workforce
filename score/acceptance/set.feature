@@ -71,6 +71,7 @@ Feature: Setup
       """
       ContentVersion (Title = logo, PathOnClient = logo.png)
       """
+    And the file is shared with the portal site, so a guest on the portal sees the logo
     And the answer has a deploymentId and pending true
     And the background deployment sets Organization Name "Riverside Food Bank", Sign-In Mode "Small", and Default Time Zone "America/Chicago" on Portwood Settings
       """
@@ -128,6 +129,31 @@ Feature: Setup
     When the admin checks a step named "Bogus"
     Then the call is refused with "PW_Error_Validation"
 
+  @card:SET-011 @api @op:Setup.listStaffUsers
+  Scenario: List the staff users an admin can give Portwood groups to
+    Given an admin
+    And active staff users "Dev Shah" with no Portwood group and "Cara Diaz" with the "PW_Coordinator" group
+    And an inactive staff user "Ina Old", a portal user "Pat Gray", and the site guest user
+    When the admin calls Setup.listStaffUsers
+    Then the answer lists "Cara Diaz" with groups ["PW_Coordinator"] and then "Dev Shah" with no groups, each with userId, name, and email
+      """
+      StaffUserView = { userId, name, email, groups: List<PortwoodGroup> }
+      """
+    And it lists the admin too, and never "Ina Old", "Pat Gray", or the guest user
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @negative
+  Scenario: A coordinator cannot list staff users
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Setup.listStaffUsers
+    Then the call is refused with "PW_Error_Set_Not_Admin"
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @bulk
+  Scenario: List staff users stops at 200
+    Given an admin and 250 active staff users
+    When the admin calls Setup.listStaffUsers
+    Then the answer has 200 StaffUserViews, the first 200 by name
+    And the call stays within 2 SOQL queries and 0 DML statements
+
   @card:SET-001 @api @op:Setup.assignPermissions
   Scenario: Give users Portwood permission set groups
     Given an admin
@@ -183,20 +209,6 @@ Feature: Setup
     Then each of the 200 users has a PermissionSetAssignment for the "PW_Coordinator" group
     And the answer has 200 RecordResults with success true
     And the call stays within 3 SOQL queries, 1 DML statement, and 800 ms of CPU
-
-  @card:SET-001 @api @op:Setup.loadSampleData
-  Scenario: Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
-    Given an admin
-    And the org has no Portwood programs
-    When the admin loads the "Small" sample data
-    Then the answer is the number of records that will be loaded, greater than 0
-    And PW_SampleDataJob is queued
-    And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
-    And every sample record follows the sample-data plan
-      """
-      score/model/generated/sample-data-plan.json
-      """
-    And the call stays within 4 SOQL queries, 2 DML statements, and 1000 ms of CPU
 
   @card:SET-001 @api @op:Setup.loadSampleData @negative @security
   Scenario: Load sample data is refused for a coordinator
@@ -344,14 +356,7 @@ Feature: Setup
     Then the answer is an HTML snippet with one frame whose address is the portal site's open-shifts page
     And the snippet names no host other than the org's own portal site
     And the snippet loads no script, font, or style from anywhere else
-
-  @card:SET-002 @api @op:Setup.buildEmbedSnippet
-  Scenario: The script snippet loads only from the org's own portal site
-    Given an admin
-    And the portal site "PW_Volunteer_Portal" exists with URL prefix "volunteer"
-    When the admin asks for the "Script" snippet
-    Then the answer is an HTML snippet whose script comes from the portal site itself
-    And it reads open shifts from the portal's public endpoint and names no other host
+    And the call stays within 3 SOQL queries and 0 DML statements
 
   @card:SET-002 @api @op:Setup.buildEmbedSnippet @negative
   Scenario: Write the embed snippet is refused before the portal site exists
@@ -359,6 +364,23 @@ Feature: Setup
     And the portal site "PW_Volunteer_Portal" does not exist
     When the admin asks for the "Frame" snippet
     Then the call is refused with "PW_Error_Set_Site_Missing"
+
+  @card:SET-012 @api @op:Setup.getSettingsSaveStatus
+  Scenario: A settings save says when it is saved or why it failed
+    Given an admin who saved a setting change and got a deploymentId
+    When the admin asks for the save's status
+    Then the answer has state "Saving" while no Portwood Error Log entry has that deploymentId as its Context ID
+    And it has state "Saved" once the deployment's callback writes an INFO entry for it
+    And it has state "Failed" with messageKey "PW_Error_Set_Save_Failed" once the callback writes an ERROR entry for it
+    And the call stays within 1 SOQL query and 0 DML statements
+
+  @card:SET-002 @api @op:Setup.saveSettings @negative
+  Scenario: Save settings is refused when the org does not let Apex deploy
+    Given an admin
+    And the org refuses metadata deployments from Apex
+    When the admin saves Who Approves Hours "Coordinator"
+    Then the call is refused with "PW_Error_Set_Save_Failed"
+    And Portwood Settings keeps its old Who Approves Hours
 
   @card:SET-002 @api @op:Setup.getPortalBranding @public
   Scenario: The portal's logo, colors, and name
@@ -502,6 +524,14 @@ Feature: Setup
     And an Active Waiver Template "General Waiver" is required for "Food Sort"
     And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
 
+  @card:SET-004 @api @ui @op:Setup.listStaffUsers @op:Setup.assignPermissions
+  Scenario: The Your team step lists the active staff to choose from
+    Given an admin has the Console open on Set up Portwood at the Your team step
+    And active staff users "Cara Diaz" with the "PW_Coordinator" group and "Dev Shah" with none
+    When the step opens
+    Then it lists "Cara Diaz" (shown as a coordinator already) and "Dev Shah", by name, from Setup.listStaffUsers
+    And choosing "Dev Shah" as a shift lead and pressing the blue button gives Dev the "PW_Shift_Lead" group
+
   @card:SET-004 @api @ui @op:Setup.verifySetupStep
   Scenario: A failed step check says what to fix
     Given an admin has the Console open on Set up Portwood at the Portal step
@@ -572,9 +602,9 @@ Feature: Setup
     When the admin opens Website sign-up, picks the frame snippet, and clicks Copy
     Then the clipboard holds the snippet from buildEmbedSnippet
     And the screen says the snippet was copied
-    And the screen tells the admin to allow their website's address in the site's clickjack and CORS settings
+    And the screen tells the admin to allow their website's address in the site's clickjack settings
 
-  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings
+  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings @op:Setup.getSettingsSaveStatus
   Scenario: A setting change is saved and shown on the review step
     Given Portwood Settings has Who Approves Hours "Automatic"
     And an admin has the Console open on Settings
@@ -582,7 +612,7 @@ Feature: Setup
     Then the review step read back "Coordinator approves hours" before Save
     And saveSettings is called with hoursApprovalMode "Coordinator"
     And when the background deployment finishes, Portwood Settings has Who Approves Hours "Coordinator"
-    And the screen says the change is saving and then that it is saved
+    And the screen says the change is saving, asks getSettingsSaveStatus every few seconds, and says it is saved when the answer is Saved
 
   @card:SET-005 @api @ui @op:Setup.saveSettings
   Scenario: Settings reaches Save with only the blue button
@@ -630,3 +660,86 @@ Feature: Setup
     Then every control is reachable with Tab and shows a visible focus ring
     And every switch says on or off in words, not only by color
     And axe finds no WCAG 2.1 AA violations on any step
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-007 Sample data loader: the plan as a static resource
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-007 @api
+  Scenario: The sample-data plan ships inside the package
+    Given the model generator has run
+    Then the static resource PW_SampleDataPlan holds the same objects, counts, and rules as score/model/generated/sample-data-plan.json, and the word lists the rules draw from
+    And running the generator again changes nothing
+    And loading sample data in an org makes no outside connection
+
+  @card:SET-007 @api
+  Scenario: The plan reader gives the objects parents first
+    Given an admin
+    When PW_SampleDataPlanReader reads PW_SampleDataPlan
+    Then every object comes after the objects its parent rules point to
+    And each object has its plan count and a rule for each field the plan fills
+    And reading the plan uses at most 1 SOQL query and 2000 ms of CPU
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-008 Sample data loader: the job and the basic rules
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-008 @api
+  Scenario: The sample data job loads the plan in steps
+    Given an admin and an org with no Portwood programs
+    When PW_SampleDataJob runs for the "Small" size with seed 42
+    Then each run inserts one step of records within normal limits and queues the next run
+    And parents are inserted before their children, so every parent rule points to a sample record
+    And running it again with seed 42 in a fresh org gives the same records
+
+  @card:SET-008 @api @negative
+  Scenario: A failed step stops the job and is logged
+    Given a sample data job whose next step fails on a validation rule
+    When that step runs
+    Then the job queues no further run
+    And a PW_ErrorLog event names the object and the step
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-009 Sample data loader: people, places, and words
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-009 @api
+  Scenario: Sample people look real and are safe to email
+    Given an admin
+    When the sample data job makes 200 Contacts
+    Then every Contact has a first name, a last name, and an email ending in "@example.org"
+    And every phone number is in the 555-01xx range
+    And every address has a street, a city, a state, and a postal code
+
+  @card:SET-009 @api
+  Scenario: Sample households and guardians hang together
+    Given an admin
+    When the sample data job makes the plan's households
+    Then the people of a household share one last name and one street
+    And every sample person under 18 has a guardian who is an adult in the same household
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-010 Sample data loader: planned counts and the Load button
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-010 @api @op:Setup.loadSampleData
+  Scenario: Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
+    Given an admin
+    And the org has no Portwood programs
+    When the admin loads the "Small" sample data
+    Then the answer is the number of records that will be loaded, greater than 0
+    And PW_SampleDataJob is queued
+    And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
+    And every sample record follows the sample-data plan
+      """
+      score/model/generated/sample-data-plan.json
+      """
+    And the call stays within 4 SOQL queries, 2 DML statements, and 1000 ms of CPU
+
+  @card:SET-010 @api @op:Setup.loadSampleData
+  Scenario: The planned count matches what the job loads
+    Given an admin in a fresh org
+    When the admin loads the "Small" sample data and the job finishes
+    Then the number of sample records loaded matches the answer, give or take records a rule leaves blank
+    And loading again while a sample data job is still running is refused with "PW_Error_Validation"
+

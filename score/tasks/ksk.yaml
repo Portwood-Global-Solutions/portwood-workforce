@@ -13,7 +13,7 @@ cards:
       register, list, retire, and unlock kiosk devices. Queries go in PW_KioskDevicesSelector with bind
       variables and WITH USER_MODE. Portal and public operations read and write through PW_KioskDevicesSystem
       (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
-      for; the generated PW_GuestKioskResource already resolves the session."
+      for; the generated PW_GuestKioskResource already resolves the session. A23: retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators reach every device through View All; Chapter Coordinators and event staff only their own), then saves through PW_KioskDevicesSystem (without sharing). No sharing and no Modify All."
     score_slices:
       - score/contracts/kiosk.yaml#Devices
       - score/model/events.yaml#PW_Event__c
@@ -44,7 +44,8 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - force-app/core/main/default/classes/PW_RateLimiter.cls
       - score/acceptance/ksk.feature
-    depends_on: []
+    depends_on:
+      - PLT-001
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios:
@@ -56,8 +57,9 @@ cards:
         - 'Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again'
     test_plan:
       unit:
-        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
-          500 ms CPU'
+        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 2 DML
+          (the staff save in user mode, then the system-managed pairing fields stamped in system mode), 500 ms
+          CPU'
         - 'listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU'
         - 'unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
@@ -155,10 +157,10 @@ cards:
         - "searchRoster: Find people on today's roster at this kiosk by name or QR code; budget 4 SOQL, 0 DML,
           800 ms CPU"
         - 'kioskCheckIn: Check someone in at the kiosk and list any waivers they must sign first; budget 5
-          SOQL, 1 DML, 800 ms CPU'
-        - 'kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 1 DML, 800
+          SOQL, 2 DML, 800 ms CPU'
+        - 'kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 2 DML, 800
           ms CPU'
-        - 'kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 6 SOQL, 2 DML, 1000
+        - 'kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 10 SOQL, 5 DML, 1000
           ms CPU'
         - 'kioskScanTicket: Scan an event ticket at a kiosk in Tickets mode; budget 3 SOQL, 1 DML, 500 ms CPU'
         - 'kioskEquipment: Hand out or take back equipment; budget 3 SOQL, 2 DML, 500 ms CPU'
@@ -179,21 +181,21 @@ cards:
         - "searchRoster: returns only people on today's roster at the kiosk's own place or event, never others"
         - 'kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - 'kioskCheckIn: a real Assignment at another place or day answers PW_Error_Ksk_Not_Here; an Id that is not
-          an Assignment answers PW_Error_Not_Authorized'
+        - 'kioskCheckIn: a real Assignment at another place or day answers PW_Error_Ksk_Not_Here; an Id that is not an
+          Assignment answers PW_Error_Ksk_Not_Here too; PW_Error_Not_Authorized is only for a failed session'
         - 'kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskWalkIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskScanTicket: a ticket for another event than the kiosk's answers PW_Error_Not_Authorized and checks
-          in nobody"
+        - "kioskScanTicket: a ticket for another event than the kiosk's answers PW_Error_Ksk_Not_Here and checks in
+          nobody; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-002.spec.ts
@@ -265,16 +267,14 @@ cards:
       guest:
         - 'getOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "getOfflineRoster: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "getOfflineRoster: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'getKioskOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the
           kiosk scope answers 401 before any query'
         - "getKioskOfflineRoster: returns only shifts today at the kiosk's own place, with no emergency contacts"
         - 'syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
           lead or kiosk scope answers 401 before any query'
         - 'syncOfflineActions: a clientRef already applied is skipped, across calls'
-        - "syncOfflineActions: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "syncOfflineActions: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-003.spec.ts
@@ -559,6 +559,63 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: KSK-008
+    title: 'Kiosk service: offline check-out hours follow the online rules'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A22: syncOfflineActions (KSK-003) replays an offline check-out but did not set hours the way an
+      online check-out does. Make the replayed check-out set Hours from its times, set Hours Status from Who
+      Approves Hours (the program's, or the setting hoursApprovalMode for Org Default: Automatic makes it
+      Approved, otherwise Pending), and fail that row with PW_Error_Hrs_Hours_Too_High when it would take the
+      person past dailyHoursLimit on that day, leaving the other rows applied. Use the same rule the online
+      check-out uses (KSK-002, HRS-001); if that rule is private to another card's class, ask the conductor
+      to move it into a shared class rather than copy it. A follow-up of KSK-003."
+    score_slices:
+      - score/contracts/kiosk.yaml#syncOfflineActions
+      - score/contracts/hours.yaml
+    implements: []
+    consumes: []
+    follows:
+      - KSK-003
+    files:
+      - force-app/core/kiosk/classes/PW_KioskOfflineService.cls
+      - force-app/core/kiosk/classes/PW_KioskOfflineSystem.cls
+    test_files:
+      - force-app/core/kiosk/classes/PW_KioskOfflineHoursTest.cls
+      - tests/regression/api/ksk/KSK-008.spec.ts
+    read_only:
+      - score/contracts/kiosk.yaml
+      - score/contracts/hours.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ksk.feature
+    depends_on:
+      - KSK-003
+      - KSK-002
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - An offline check-out sets hours and Hours Status like an online one
+        - An offline check-out past the daily limit fails only its own row
+        - Replay 200 offline check-outs in one call
+    test_plan:
+      unit:
+        - 'syncOfflineActions: a check-out row sets Hours from its times and Hours Status from Who Approves
+          Hours; budget 4 SOQL, 2 DML, 3000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 offline check-outs in one call stay within the syncOfflineActions budget
+      negative:
+        - a row past dailyHoursLimit fails with PW_Error_Hrs_Hours_Too_High and the other rows still apply
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ksk/KSK-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: KSK-007
     title: 'Catch up the KSK cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -577,6 +634,7 @@ cards:
       - KSK-004
       - KSK-005
       - KSK-006
+      - KSK-008
     files: []
     test_files: []
     read_only:
@@ -588,6 +646,7 @@ cards:
       - KSK-004
       - KSK-005
       - KSK-006
+      - KSK-008
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios: []
@@ -599,6 +658,7 @@ cards:
         - 'KSK-004: tests written apart from the code (KioskDevicesScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-004.spec.ts and tests/regression/api/ksk/KSK-004.spec.ts pass every scenario, with no fixme; the article set-up-a-check-in-kiosk with a screenshot of every step'
         - 'KSK-005: tests written apart from the code (KioskCheckInScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-005.spec.ts and tests/regression/api/ksk/KSK-005.spec.ts pass every scenario, with no fixme; the article check-in-at-the-kiosk with a screenshot of every step; a red team pass over its guest and public paths'
         - 'KSK-006: tests written apart from the code (KioskOfflineScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-006.spec.ts and tests/regression/api/ksk/KSK-006.spec.ts pass every scenario, with no fixme; the article keep-checking-in-when-the-internet-drops with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'KSK-008: tests written apart from the code (PW_KioskOfflineHoursTest.cls); regression scripts tests/regression/api/ksk/KSK-008.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -607,4 +667,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2400
+      changed_lines: 2800

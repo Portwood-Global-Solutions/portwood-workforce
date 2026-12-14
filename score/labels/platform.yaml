@@ -38,3 +38,13 @@ platform.email.magicLinkBody:
     El código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.
   es_review: true
   description: 'Body of the sign-in email: {0} code, {1} link, {2} minutes valid.'
+
+# A21/A22: the name of a household Account (PPL-003). A whole-name pattern, not a " Household"
+# suffix, because Spanish puts the word first. Apex fills {0} with the last name using
+# String.format, in the org's default language, so every household in one org reads the same.
+people.householdName:
+  customLabel: PW_Household_Name
+  en: '{0} Household'
+  es: 'Hogar {0}'
+  es_review: true
+  description: The name we give a home's Account. {0} is the last name.
