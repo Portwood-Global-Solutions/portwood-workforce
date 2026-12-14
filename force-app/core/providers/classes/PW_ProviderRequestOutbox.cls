@@ -1,8 +1,8 @@
 /**
  * The one helper every provider part calls to save a request for an outside provider (A32,
  * RT-21). No part publishes PW_Provider_Request__e itself: it saves an Outgoing Provider Request
- * here, and the packaged flow PW_Provider_Request_Publish sends it, signed, as the Automated
- * Process user (`ProviderSlots.publishProviderRequests`).
+ * here, and the outbox's change-event trigger sends it, signed, as the Automated Process user
+ * (`ProviderSlots.publishProviderRequests`, A33).
  *
  * Each request gets a new 128-bit random Correlation ID, made when the request is built, so a part
  * can save it as its record's Request ID in the same save as the record. Each request names the
@@ -13,29 +13,25 @@ public inherited sharing class PW_ProviderRequestOutbox {
     private static final Integer CORRELATION_BITS = 128;
 
     /**
-     * Builds and saves one request.
-     * @param slot Background Check, Payment, Donation, or Stipend
-     * @param action what is asked, such as Order, Checkout, Send, or Test
-     * @param recordId the Portwood record it is about, or null for a test
-     * @param details extra details for the adapter, or null; never card or bank numbers
+     * Saves one request built by `request`.
+     * @param request the request, with its record set by `about` unless it is a test
      * @return the request's Correlation ID
      */
-    public static String save(String slot, String action, Id recordId, Map<String, Object> details) {
-        Request request = request(slot, action, details);
-        request.recordId = recordId;
-        save(new List<Request>{ request });
-        return request.correlationId;
+    public static String save(Request request) {
+        return save(new List<Request>{ request })[0];
     }
 
     /**
      * Builds a request, with its Correlation ID and the slot's active adapter, without saving it.
      * @param slot Background Check, Payment, Donation, or Stipend
-     * @param action what is asked
-     * @param details extra details for the adapter, or null
-     * @return the request; set recordId once the record is saved, then save it
+     * @param action what is asked, such as Order, Checkout, Send, or Test
+     * @param details extra details for the adapter, or null; never card or bank numbers
+     * @return the request; name its record with `about` once the record is saved, then save it
      */
     public static Request request(String slot, String action, Map<String, Object> details) {
-        return new Request(slot, adapterFor(slot), action, details);
+        Request built = new Request(slot, action);
+        built.details = details;
+        return built;
     }
 
     /**
@@ -83,17 +79,26 @@ public inherited sharing class PW_ProviderRequestOutbox {
         /** What is asked. */
         public final String action;
         /** Extra details for the adapter, or null. */
-        public final Map<String, Object> details;
+        public Map<String, Object> details;
         /** The ID the adapter must send back. The record keeps it as its Request ID. */
         public final String correlationId;
         /** The Portwood record the request is about; null for a test request. */
         public Id recordId;
 
-        private Request(String slot, String adapterName, String action, Map<String, Object> details) {
+        /**
+         * Names the Portwood record the request is about.
+         * @param recordId the record
+         * @return this request
+         */
+        public Request about(Id recordId) {
+            this.recordId = recordId;
+            return this;
+        }
+
+        private Request(String slot, String action) {
             this.slot = slot;
-            this.adapterName = adapterName;
+            this.adapterName = adapterFor(slot);
             this.action = action;
-            this.details = details;
             this.correlationId = EncodingUtil.convertToHex(Crypto.generateAesKey(CORRELATION_BITS));
         }
 

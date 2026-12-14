@@ -1,6 +1,6 @@
 /**
- * Every query for sending provider requests. Only `PW_ProviderSlotsRequestsSystem` and
- * `PW_ProviderRequestJob` call it, as the Automated Process user or the user who scheduled the job;
+ * Every query for sending provider requests. Only `PW_ProviderSlotsRequestsSystem` calls it, as the
+ * Automated Process user or the user who scheduled the hourly job;
  * neither holds access to Outgoing Provider Requests or to every record a request is about, so
  * these queries run in system mode. Each one filters by the Ids it is given or by Sent On.
  */
@@ -30,20 +30,36 @@ public inherited sharing class PW_ProviderSlotsRequestsSelector {
     }
 
     /**
-     * The requests still unsent that were saved before a time, for the hourly job.
+     * The requests still unsent that were saved before a time, for the hourly retry.
      * @param savedBefore only requests saved before this time
-     * @return the query locator
+     * @param max the most to answer
+     * @return them, with their Send Attempts, oldest first
      */
-    public Database.QueryLocator unsentSavedBefore(Datetime savedBefore) {
-        return Database.getQueryLocator(
-            [
-                SELECT Id
-                FROM PW_Provider_Outbox__c
-                WHERE PW_Sent_On__c = NULL AND CreatedDate < :savedBefore
-                WITH SYSTEM_MODE
-                ORDER BY CreatedDate
-            ]
-        );
+    public List<PW_Provider_Outbox__c> selectUnsentSavedBefore(Datetime savedBefore, Integer max) {
+        return [
+            SELECT Id, PW_Attempts__c
+            FROM PW_Provider_Outbox__c
+            WHERE PW_Sent_On__c = NULL AND CreatedDate < :savedBefore
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate
+            LIMIT :max
+        ];
+    }
+
+    /**
+     * The unsent requests, oldest first.
+     * @param max the most to answer
+     * @return them
+     */
+    public List<PW_Provider_Outbox__c> selectUnsent(Integer max) {
+        return [
+            SELECT Id
+            FROM PW_Provider_Outbox__c
+            WHERE PW_Sent_On__c = NULL
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate
+            LIMIT :max
+        ];
     }
 
     /**
@@ -52,6 +68,9 @@ public inherited sharing class PW_ProviderSlotsRequestsSelector {
      * @return them, with their Request ID and status
      */
     public List<PW_Payment__c> selectPayments(Set<Id> paymentIds) {
+        if (paymentIds.isEmpty()) {
+            return new List<PW_Payment__c>();
+        }
         return [
             SELECT Id, PW_Request_Id__c, PW_Status__c, PW_Request_Sent_On__c
             FROM PW_Payment__c
@@ -67,6 +86,9 @@ public inherited sharing class PW_ProviderSlotsRequestsSelector {
      * @return them, with their Request ID and status
      */
     public List<PW_Background_Check__c> selectChecks(Set<Id> checkIds) {
+        if (checkIds.isEmpty()) {
+            return new List<PW_Background_Check__c>();
+        }
         return [
             SELECT Id, PW_Request_Id__c, PW_Status__c, PW_Requested_On__c
             FROM PW_Background_Check__c
@@ -82,6 +104,9 @@ public inherited sharing class PW_ProviderSlotsRequestsSelector {
      * @return them, with their Request ID and status
      */
     public List<PW_Payout__c> selectPayouts(Set<Id> payoutIds) {
+        if (payoutIds.isEmpty()) {
+            return new List<PW_Payout__c>();
+        }
         return [
             SELECT Id, PW_Request_Id__c, PW_Status__c
             FROM PW_Payout__c

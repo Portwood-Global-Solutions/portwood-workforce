@@ -26,6 +26,10 @@
     {
       "path": "force-app/email-connectors",
       "default": false
+    },
+    {
+      "path": "force-app/scratch-only",
+      "default": false
     }
   ],
   "name": "portwood-workforce",

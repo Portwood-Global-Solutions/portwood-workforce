@@ -1,12 +1,14 @@
 /**
- * Saves Outgoing Provider Requests and sends them as signed Provider Request events, for
- * `PW_ProviderRequestOutbox` and `PW_ProviderSlotsRequestsService` (A32, RT-21).
+ * Saves Outgoing Provider Requests, sends them as signed Provider Request events, and wakes the
+ * ones left unsent, for `PW_ProviderRequestOutbox`, `PW_ProviderSlotsRequestsService`, and
+ * `PW_ProviderOutboxChangeHandler` (A32, A33, RT-21).
  *
  * Why system mode and without sharing: no permission set may create, edit, or delete an Outgoing
  * Provider Request, and no person may publish the event, so a request is saved by whichever
- * Portwood part needs one (often while a portal guest books a ticket) and sent by the packaged
- * flow's scheduled path, which runs as the Automated Process user, who holds no Portwood
- * permission set. Saving writes only the rows the outbox helper built. Sending reads only the
+ * Portwood part needs one (often while a portal guest books a ticket) and sent by the outbox's
+ * change-event trigger, which runs as the Automated Process user, who holds no Portwood
+ * permission set. The hourly retry runs as whoever scheduled the job and only adds to Send
+ * Attempts, so their change events fire again. Saving writes only the rows the outbox helper built. Sending reads only the
  * requests it is given that are still unsent, publishes each once with its signature, sets Sent On,
  * and marks the record it is about sent, and only when that record still carries the request's
  * Correlation ID as its Request ID and is still waiting for it.
@@ -16,6 +18,12 @@ public without sharing class PW_ProviderSlotsRequestsSystem {
     private static final String PENDING = 'Pending';
     private static final String REQUESTED = 'Requested';
     private static final String SENT = 'Sent';
+    /** The Send Attempt at which a request still unsent is logged, once. */
+    public static final Integer LOG_AT_ATTEMPT = 5;
+    // Send Attempts is Number(3,0); it stays at its largest value after that.
+    private static final Integer MAX_ATTEMPTS = 999;
+    private static final Integer RETRY_LIMIT = 2000;
+    private static final String LOG_SOURCE = 'PW_ProviderSlotsRequestsSystem';
     /** The events the last call published, so tests can check them; no subscriber reads this. */
     @TestVisible
     private static List<PW_Provider_Request__e> lastPublished = new List<PW_Provider_Request__e>();
@@ -66,6 +74,50 @@ public without sharing class PW_ProviderSlotsRequestsSystem {
         return sent.size();
     }
 
+    /**
+     * The unsent requests, oldest first, for a change event that names no rows.
+     * @param max the most to answer
+     * @return their Ids
+     */
+    public static List<Id> unsentIds(Integer max) {
+        return new List<Id>(new Map<Id, PW_Provider_Outbox__c>(SELECTOR.selectUnsent(max)).keySet());
+    }
+
+    /**
+     * Adds 1 to Send Attempts on requests still unsent that were saved before a time, so their
+     * change event fires again and the trigger sends them. It keeps trying every hour until a
+     * request is sent (A34), so requests saved before Change Data Capture was turned on go out
+     * once it is. The requests reaching their fifth attempt are logged in one entry, once. Never
+     * publishes.
+     * @param savedBefore only requests saved before this time
+     * @return how many requests were touched
+     */
+    public static Integer retry(Datetime savedBefore) {
+        List<PW_Provider_Outbox__c> touched = new List<PW_Provider_Outbox__c>();
+        Integer reachedLogAttempt = 0;
+        for (PW_Provider_Outbox__c request : SELECTOR.selectUnsentSavedBefore(savedBefore, RETRY_LIMIT)) {
+            Integer attempts = Math.min((request.PW_Attempts__c ?? 0).intValue() + 1, MAX_ATTEMPTS);
+            if (attempts == LOG_AT_ATTEMPT) {
+                reachedLogAttempt++;
+            }
+            touched.add(new PW_Provider_Outbox__c(Id = request.Id, PW_Attempts__c = attempts));
+        }
+        if (!touched.isEmpty()) {
+            Database.update(touched, AccessLevel.SYSTEM_MODE);
+        }
+        if (reachedLogAttempt > 0) {
+            PW_ErrorLog.log(
+                LOG_SOURCE,
+                reachedLogAttempt +
+                    ' provider requests were not sent after ' +
+                    LOG_AT_ATTEMPT +
+                    ' tries. Check that Change Data Capture is on for Outgoing Provider Requests.',
+                PW_ErrorLog.SEVERITY_WARNING
+            );
+        }
+        return touched.size();
+    }
+
     private static PW_Provider_Request__e toEvent(PW_Provider_Outbox__c request) {
         return new PW_Provider_Request__e(
             PW_Slot__c = request.PW_Slot__c,
@@ -106,9 +158,6 @@ public without sharing class PW_ProviderSlotsRequestsSystem {
         private List<SObject> payments() {
             List<SObject> rows = new List<SObject>();
             Set<Id> ids = idsOf(PW_Payment__c.SObjectType);
-            if (ids.isEmpty()) {
-                return rows;
-            }
             for (PW_Payment__c payment : SELECTOR.selectPayments(ids)) {
                 if (matches(payment.Id, payment.PW_Request_Id__c) && payment.PW_Status__c == PENDING) {
                     rows.add(new PW_Payment__c(Id = payment.Id, PW_Request_Sent_On__c = now));
@@ -120,12 +169,9 @@ public without sharing class PW_ProviderSlotsRequestsSystem {
         private List<SObject> checks() {
             List<SObject> rows = new List<SObject>();
             Set<Id> ids = idsOf(PW_Background_Check__c.SObjectType);
-            if (ids.isEmpty()) {
-                return rows;
-            }
             for (PW_Background_Check__c check : SELECTOR.selectChecks(ids)) {
                 Boolean waiting = check.PW_Status__c == REQUESTED && check.PW_Requested_On__c == null;
-                if (matches(check.Id, check.PW_Request_Id__c) && waiting) {
+                if (waiting && matches(check.Id, check.PW_Request_Id__c)) {
                     rows.add(
                         new PW_Background_Check__c(Id = check.Id, PW_Status__c = REQUESTED, PW_Requested_On__c = now)
                     );
@@ -137,9 +183,6 @@ public without sharing class PW_ProviderSlotsRequestsSystem {
         private List<SObject> payouts() {
             List<SObject> rows = new List<SObject>();
             Set<Id> ids = idsOf(PW_Payout__c.SObjectType);
-            if (ids.isEmpty()) {
-                return rows;
-            }
             for (PW_Payout__c payout : SELECTOR.selectPayouts(ids)) {
                 if (matches(payout.Id, payout.PW_Request_Id__c) && payout.PW_Status__c == PENDING) {
                     rows.add(new PW_Payout__c(Id = payout.Id, PW_Status__c = SENT));
