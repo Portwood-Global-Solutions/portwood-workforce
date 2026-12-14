@@ -245,7 +245,7 @@ export function MyTraining({ client }: { client: PortalClient }) {
         onClose={() => setUploading(false)}
         onSent={credential => {
           setUploading(false);
-          setSent(t('myTraining.upload.sent', { name: credential.name }));
+          setSent(t('myTraining.upload.sent', { name: credential.name ?? '' }));
           setLists(now =>
             now.state === 'ready'
               ? { ...now, credentials: [credential, ...now.credentials] }
