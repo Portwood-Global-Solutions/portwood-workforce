@@ -2,10 +2,12 @@
 // people share a name, a household shares a town, the first waiver is a minor's, typed names match
 // who accepted, and shift, assignment, and registration statuses agree with whether the date has
 // passed. Households, guardians, and who accepts a waiver come from the plan's own rules
-// (household, guardian, byAge, copy) in generate.ts and households.ts.
+// (household, guardian, byAge, copy) in generate.ts and households.ts. Corporate partners' employees,
+// group leaders, and who belongs to each group come from partners.ts.
 
 import type { GenRecord, Generator, Scalar } from './generate.ts';
 import { householdOf } from './households.ts';
+import { shapeAccount, shapeGroup, shapeGroupMember } from './partners.ts';
 import { FIRST_NAMES, LAST_NAMES } from './words.ts';
 
 const AGE_RANGES: readonly [number, string][] = [
@@ -192,6 +194,15 @@ export function applyStoryAfter(gen: Generator, record: GenRecord): void {
             break;
         case 'PW_Application__c':
             shapeApplication(record);
+            break;
+        case 'Account':
+            shapeAccount(gen, record);
+            break;
+        case 'PW_Volunteer_Group__c':
+            shapeGroup(gen, record);
+            break;
+        case 'PW_Group_Member__c':
+            shapeGroupMember(gen, record);
             break;
         default:
             break;

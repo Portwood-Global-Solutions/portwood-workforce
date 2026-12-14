@@ -3,7 +3,9 @@
 // (PW_Seed_Ref__c) are upserted on it, so a request retried after a dropped connection updates the
 // records it already made instead of making them twice; the few objects without one are inserted.
 // Each request is all-or-nothing, and the record Ids it returns go into the manifest right away.
-// Requests run in parallel as soon as every record they point at has an Id.
+// Requests run in parallel as soon as every record they point at has an Id. Then the late links go in
+// (a corporate partner's Partner Contact, which points at a person who points back at the partner),
+// and the Contact and group hours roll-ups run, so the org shows hours without waiting for the night.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,7 +16,8 @@ import type { ObjectDescribe, OrgInfo } from './org.ts';
 import type { Plan } from './plan.ts';
 import { sampleKeyField } from './plan.ts';
 import { API_VERSION } from './org.ts';
-import { query, runSf, sf } from './sf.ts';
+import { lateLinksOf } from './partners.ts';
+import { pool, query, runSf, sf } from './sf.ts';
 import { TREE_LIMIT, groupRecords, treeRecord } from './tree.ts';
 
 export type Log = (line: string) => void;
@@ -168,10 +171,16 @@ async function saveCollection(
 }
 
 /**
- * Loads every record. Stops starting new requests after the first failure, waits for the running
+ * Loads every record, saves the late links, and runs the hours roll-ups. Loading stops starting new requests after the first failure, waits for the running
  * ones, then throws. The manifest holds every record that made it in.
  */
-export function loadDataset(options: LoadOptions): Promise<void> {
+export async function loadDataset(options: LoadOptions): Promise<void> {
+    await loadChunks(options);
+    await saveLateLinks(options);
+    await runRollups(options);
+}
+
+function loadChunks(options: LoadOptions): Promise<void> {
     mkdirSync(options.workDir, { recursive: true });
     const pending = chunksOf(options.dataset, options.plan);
     const total = pending.length;
@@ -218,6 +227,154 @@ export function loadDataset(options: LoadOptions): Promise<void> {
             }
         };
         tick();
+    });
+}
+
+/**
+ * Saves the references that could not go in with their record (partners.ts), with one sObject
+ * Collections update per 200, and then puts them on the records, so the check after the load expects them.
+ */
+async function saveLateLinks(options: LoadOptions): Promise<void> {
+    const { dataset, manifest, org } = options;
+    const links = lateLinksOf(dataset);
+    if (links.length === 0) {
+        return;
+    }
+    const allowed = createableFields(options.describes);
+    const ready = links.filter(
+        (link) =>
+            allowed(link.type, link.field) &&
+            manifest.ids[link.ref] !== undefined &&
+            manifest.ids[link.target] !== undefined
+    );
+    for (let start = 0; start < ready.length; start += TREE_LIMIT) {
+        const slice = ready.slice(start, start + TREE_LIMIT);
+        const records = slice.map((link) => ({
+            attributes: { type: link.type },
+            Id: manifest.ids[link.ref],
+            [link.field]: manifest.ids[link.target]
+        }));
+        const file = join(options.workDir, `late-links-${start / TREE_LIMIT + 1}.json`);
+        writeFileSync(file, JSON.stringify({ allOrNone: true, records }));
+        const result = await runSf([
+            'api',
+            'request',
+            'rest',
+            `/services/data/${API_VERSION}/composite/sobjects`,
+            '--method',
+            'PATCH',
+            '--body',
+            `@${file}`,
+            '--target-org',
+            org.alias
+        ]);
+        const response = result.result as { body?: unknown } | undefined;
+        const rows = Array.isArray(response?.body) ? (response.body as SaveResult[]) : [];
+        if (result.status !== 0 || rows.length !== slice.length || rows.some((row) => row.success !== true)) {
+            throw new Error(
+                `Could not save the late links (${file}):\n${JSON.stringify(response?.body ?? result.message).slice(0, 2000)}`
+            );
+        }
+        for (const link of slice) {
+            dataset.byRef.get(link.ref)?.refs.set(link.field, link.target);
+        }
+    }
+    options.log(`  Late links: ${ready.length} (each corporate partner's Partner Contact).`);
+}
+
+/** A roll-up the loader runs after the load: the class it needs, and the anonymous Apex for some Ids. */
+export interface Rollup {
+    readonly name: string;
+    readonly className: string;
+    readonly type: string;
+    readonly script: (ids: readonly string[]) => string;
+}
+
+/** Contacts first: the group roll-up adds up its members' Hours This Year. */
+const ROLLUPS: readonly Rollup[] = [
+    {
+        name: 'Contact hours roll-up (Hours.recalculateTotals)',
+        className: 'PW_HoursEntryService',
+        type: 'Contact',
+        script: (ids) =>
+            `PW_HoursServices.entry().recalculateTotals(new List<Id>{${ids.map((id) => `'${id}'`).join(',')}});`
+    },
+    {
+        name: 'group hours roll-up (Groups.recalculateGroupHours)',
+        className: 'PW_GroupsRollupService',
+        type: 'PW_Volunteer_Group__c',
+        script: (ids) =>
+            `PW_GroupsServices.rollup().recalculateGroupHours(new List<Id>{${ids.map((id) => `'${id}'`).join(',')}});`
+    }
+];
+
+/** Roll-ups take at most 200 records a call. */
+const ROLLUP_CHUNK = 200;
+const SALESFORCE_ID = /^[a-zA-Z0-9]{15,18}$/;
+
+/**
+ * Runs each roll-up over the records this load made, 200 Ids an anonymous Apex run, in order. A roll-up
+ * whose class is not in the org yet is reported and skipped; the load still counts as done.
+ */
+async function runRollups(options: LoadOptions): Promise<void> {
+    const { org } = options;
+    const names = ROLLUPS.map((rollup) => `'${rollup.className}'`).join(', ');
+    const present = new Set(
+        (await query(org.alias, `SELECT Name FROM ApexClass WHERE Name IN (${names})`)).map((row) =>
+            String(row['Name'])
+        )
+    );
+    for (const step of planRollups(present, options.dataset, options.manifest)) {
+        if (step.chunks === undefined) {
+            options.log(`  Skipped the ${step.rollup.name}: ${step.rollup.className} is not in the org yet.`);
+            continue;
+        }
+        const { rollup, chunks } = step;
+        const started = Date.now();
+        await pool(chunks, options.concurrency, async (chunk) => {
+            const file = join(options.workDir, `rollup-${rollup.type}-${chunks.indexOf(chunk) + 1}.apex`);
+            writeFileSync(file, `${rollup.script(chunk)}\n`);
+            const result = await runSf(['apex', 'run', '--file', file, '--target-org', org.alias]);
+            const outcome = result.result as { success?: boolean; compileProblem?: string; exceptionMessage?: string };
+            if (result.status !== 0 || outcome?.success !== true) {
+                const why = outcome?.compileProblem || outcome?.exceptionMessage || result.message;
+                throw new Error(`The ${rollup.name} failed (${file}): ${why}`);
+            }
+        });
+        const count = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+        options.log(`  Ran the ${rollup.name} on ${count} records (${((Date.now() - started) / 1000).toFixed(1)} s).`);
+    }
+}
+
+export interface RollupStep {
+    readonly rollup: Rollup;
+    /** Record Ids, 200 a run; undefined when the roll-up's class is not in the org. */
+    readonly chunks: string[][] | undefined;
+}
+
+/**
+ * The roll-ups to run, in order, over the records a load made.
+ * @param present the roll-up classes the org has
+ * @param dataset generated records
+ * @param manifest reference Id to record Id
+ */
+export function planRollups(
+    present: ReadonlySet<string>,
+    dataset: Dataset,
+    manifest: Pick<Manifest, 'ids'>
+): RollupStep[] {
+    return ROLLUPS.map((rollup) => {
+        if (!present.has(rollup.className)) {
+            return { rollup, chunks: undefined };
+        }
+        const ids = (dataset.byType.get(rollup.type) ?? [])
+            .map((record) => manifest.ids[record.ref])
+            .filter((id): id is string => id !== undefined && SALESFORCE_ID.test(id));
+        const chunks: string[][] = [];
+        for (let start = 0; start < ids.length; start += ROLLUP_CHUNK) {
+            chunks.push(ids.slice(start, start + ROLLUP_CHUNK));
+        }
+        return { rollup, chunks };
     });
 }
 
