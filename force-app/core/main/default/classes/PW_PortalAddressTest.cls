@@ -68,4 +68,16 @@ private class PW_PortalAddressTest {
             );
         }
     }
+
+    @IsTest
+    static void aSecondReadInOneTransactionCostsNoQuery() {
+        System.runAs(runner()) {
+            Integer before = Limits.getQueries();
+            String first = PW_PortalAddress.baseUrl();
+            Integer oneRead = Limits.getQueries() - before;
+            String second = PW_PortalAddress.baseUrl();
+            Assert.areEqual(first, second, 'The same address both times');
+            Assert.areEqual(oneRead, Limits.getQueries() - before, 'Two reads cost the queries of one');
+        }
+    }
 }

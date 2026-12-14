@@ -16,17 +16,25 @@ public inherited sharing class PW_PortalAddress {
     public static final String SITE_LABEL = 'PW_Volunteer_Portal';
 
     private static final String SETTINGS_RECORD = 'Default';
+    private static String cachedBaseUrl;
+    private static Boolean baseUrlRead = false;
     // https, a host (no user name, no port), then an optional path; no query or fragment.
     private static final Pattern HTTPS_ADDRESS = Pattern.compile('https://([A-Za-z0-9.-]+)(/[^\\s#?]*)?');
 
     /**
      * The portal's address, from Portal Address when it is on a portal site domain, or from the
-     * active portal site when Portal Address is blank.
+     * active portal site when Portal Address is blank. Read once a transaction.
      * @return the https address, or null when there is none (or Portal Address is not allowed)
      */
     public static String baseUrl() {
-        PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);
-        return baseUrl(settings == null ? null : settings.PW_Portal_Url__c);
+        // The settings and the site cannot change within a transaction, so the address (which
+        // costs queries) is worked out once and kept for the rest of it.
+        if (!baseUrlRead) {
+            PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);
+            cachedBaseUrl = baseUrl(settings == null ? null : settings.PW_Portal_Url__c);
+            baseUrlRead = true;
+        }
+        return cachedBaseUrl;
     }
 
     /**
