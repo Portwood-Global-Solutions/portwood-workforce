@@ -247,6 +247,16 @@ private class PW_AutoFillJobTest {
         return about;
     }
 
+    // The shifts the nightly job would batch: what its start query finds.
+    private static Set<Id> startIds() {
+        Set<Id> found = new Set<Id>();
+        Database.QueryLocatorIterator rows = new PW_AutoFillJob().start((Database.BatchableContext) null).iterator();
+        while (rows.hasNext()) {
+            found.add(rows.next().Id);
+        }
+        return found;
+    }
+
     @IsTest
     static void autoFillSkipsShiftsThePortalDoesNotShow() {
         System.runAs(coordinator()) {
@@ -255,7 +265,10 @@ private class PW_AutoFillJobTest {
             Id sundayPantry = soonOn(roleUnder(none, none), 'Sunday Pantry');
             soonOn(roleUnder(new Map<String, Object>{ 'PW_Show_On_Portal__c' => false }, none), 'Board Prep');
             soonOn(roleUnder(none, new Map<String, Object>{ 'PW_Visibility__c' => 'Invite Only' }), 'Donor Gala');
+            Id coatDrive = soonOn(roleUnder(none, none), 'Coat Drive');
+            Database.update(new PW_Shift__c(Id = coatDrive, PW_Visibility__c = 'Invite Only'), AccessLevel.SYSTEM_MODE);
             PW_TestDataFactoryPeople.contact().withVolunteerStatus('Active').put('LastName', 'Ruiz').insertOne();
+            Assert.areEqual(new Set<Id>{ sundayPantry }, startIds(), 'The job starts on Sunday Pantry only');
 
             Test.startTest();
             Integer offered = new PW_SwapsCoverageService().runAutoFill(72);

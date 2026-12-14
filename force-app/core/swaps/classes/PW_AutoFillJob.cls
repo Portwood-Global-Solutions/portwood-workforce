@@ -10,9 +10,11 @@
  * nothing goes back to a client.
  */
 public without sharing class PW_AutoFillJob implements Schedulable, Database.Batchable<SObject>, PW_JobCatalog.ScheduledJob {
+    // The same shifts runAutoFill offers, so no batch is spent on a shift the portal hides (A38).
     private static final String OPEN_SHIFT_IDS_SOQL =
-        'SELECT Id FROM PW_Shift__c WHERE PW_Status__c = :open AND (PW_Open_Spots__c > 0 OR PW_Open_Spots__c = NULL) ' +
-        'AND PW_Start__c > :startsAfter AND PW_Start__c <= :startsBy ORDER BY PW_Start__c, Id';
+        'SELECT Id FROM PW_Shift__c ' +
+        PW_SwapsCoverageSelector.OPEN_SHIFTS_WHERE +
+        'ORDER BY PW_Start__c, Id';
 
     /**
      * Runs every day at 18:00.
@@ -33,7 +35,7 @@ public without sharing class PW_AutoFillJob implements Schedulable, Database.Bat
     }
 
     /**
-     * The open shifts inside the window.
+     * The open shifts inside the window that the portal shows.
      * @param context the batch context
      * @return a locator over their Ids
      */
@@ -41,11 +43,9 @@ public without sharing class PW_AutoFillJob implements Schedulable, Database.Bat
         Datetime now = Datetime.now();
         return Database.getQueryLocatorWithBinds(
             OPEN_SHIFT_IDS_SOQL,
-            new Map<String, Object>{
-                'open' => 'Open',
-                'startsAfter' => now,
-                'startsBy' => now.addHours(PW_SwapsCoverageSettings.autoFillHours())
-            },
+            PW_SwapsCoverageSelector.openShiftBinds(
+                new List<Datetime>{ now, now.addHours(PW_SwapsCoverageSettings.autoFillHours()) }
+            ),
             AccessLevel.SYSTEM_MODE
         );
     }

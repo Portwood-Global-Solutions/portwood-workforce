@@ -22,10 +22,13 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
         'PW_Shift__r.PW_Open_Spots__c, PW_Shift__r.PW_Lead_Contact__c, PW_Shift__r.PW_Location__r.Name, ' +
         'PW_Shift__r.PW_Role__r.PW_Location__r.Name FROM PW_Coverage_Request__c WHERE PW_Status__c = :open ' +
         'AND (PW_Last_Wave_At__c = NULL OR PW_Last_Wave_At__c <= :cutoff) ';
-    private static final String OPEN_SHIFTS_SOQL =
-        'SELECT ' +
-        SHIFT_FIELDS +
-        ' FROM PW_Shift__c WHERE PW_Status__c = :open AND (PW_Open_Spots__c > 0 OR PW_Open_Spots__c = NULL) ' +
+    /**
+     * Which shifts auto-fill may offer, for this selector and PW_AutoFillJob.start (A37, A38): open
+     * with spots left (or no limit), starting inside the window, and shown on the portal to a
+     * signed-in volunteer. Binds come from openShiftBinds.
+     */
+    public static final String OPEN_SHIFTS_WHERE =
+        'WHERE PW_Status__c = :open AND (PW_Open_Spots__c > 0 OR PW_Open_Spots__c = NULL) ' +
         'AND PW_Start__c > :startsAfter AND PW_Start__c <= :startsBy ' +
         // Only what the portal shows a signed-in volunteer (SWP-007, as SHF-007 resolves it): program
         // and role Active with Show on Portal, and Who Can See It Public or Volunteers Only after Same as
@@ -34,6 +37,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
         'AND PW_Role__r.PW_Program__r.PW_Status__c = :active AND PW_Role__r.PW_Program__r.PW_Show_On_Portal__c = TRUE ' +
         'AND (PW_Visibility__c IN :shown OR (PW_Visibility__c = :sameAsRole AND (PW_Role__r.PW_Visibility__c IN :shown ' +
         'OR (PW_Role__r.PW_Visibility__c = :sameAsProgram AND PW_Role__r.PW_Program__r.PW_Visibility__c IN :shown)))) ';
+    private static final String OPEN_SHIFTS_SOQL = 'SELECT ' + SHIFT_FIELDS + ' FROM PW_Shift__c ' + OPEN_SHIFTS_WHERE;
     private static final String SHIFT_BOOKINGS_SOQL =
         'SELECT PW_Shift__c, PW_Contact__c, CreatedDate FROM PW_Assignment__c WHERE PW_Shift__c IN :shiftIds ' +
         'AND PW_Contact__c != NULL AND PW_Status__c != :cancelled ORDER BY CreatedDate DESC, Id LIMIT 10000';
@@ -135,19 +139,28 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
      * @return the shifts
      */
     public virtual List<PW_Shift__c> selectOpenShifts(List<Datetime> window, Set<Id> onlyIds, Integer maxRows) {
-        Map<String, Object> binds = new Map<String, Object>{
+        Map<String, Object> binds = openShiftBinds(window);
+        binds.put('onlyIds', onlyIds);
+        binds.put('maxRows', maxRows);
+        String soql = OPEN_SHIFTS_SOQL + (onlyIds == null ? '' : 'AND Id IN :onlyIds ');
+        return Database.queryWithBinds(soql + 'ORDER BY PW_Start__c, Id LIMIT :maxRows', binds, mode());
+    }
+
+    /**
+     * The binds OPEN_SHIFTS_WHERE needs.
+     * @param window the window's start, then its end
+     * @return the binds
+     */
+    public static Map<String, Object> openShiftBinds(List<Datetime> window) {
+        return new Map<String, Object>{
             'open' => 'Open',
             'active' => 'Active',
             'shown' => new List<String>{ 'Public', 'Volunteers Only' },
             'sameAsRole' => 'Same as Role',
             'sameAsProgram' => 'Same as Program',
             'startsAfter' => window[0],
-            'startsBy' => window[1],
-            'onlyIds' => onlyIds,
-            'maxRows' => maxRows
+            'startsBy' => window[1]
         };
-        String soql = OPEN_SHIFTS_SOQL + (onlyIds == null ? '' : 'AND Id IN :onlyIds ');
-        return Database.queryWithBinds(soql + 'ORDER BY PW_Start__c, Id LIMIT :maxRows', binds, mode());
     }
 
     /**
