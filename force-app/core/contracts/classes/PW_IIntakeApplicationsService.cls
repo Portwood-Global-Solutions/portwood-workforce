@@ -13,7 +13,8 @@ public interface PW_IIntakeApplicationsService {
      * Take a public application; match or create the Contact (a new one gets Volunteer Status
      * Applicant); the answer is the same for known and unknown emails, and for spam caught by the
      * honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds
-     * the household step's 4 SOQL and 2 DML, counted here (A21).
+     * the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
+     * Person when the email matched a Contact already in the org.
      *
      * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
@@ -27,7 +28,8 @@ public interface PW_IIntakeApplicationsService {
     /**
      * Staff type in a paper application; same matching rules, but staff see the duplicates. With
      * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
-     * here (A21).
+     * here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in
+     * the org.
      *
      * Callers: staff. Budget: 12 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.

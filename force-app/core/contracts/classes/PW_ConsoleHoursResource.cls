@@ -78,7 +78,7 @@ global with sharing class PW_ConsoleHoursResource {
      * shift, in the org's Default Time Zone; any other day is refused with
      * PW_Error_Hrs_Shift_Not_Today.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      */
     public class CloseOutShiftCall implements PW_ContractSupport.Call {
@@ -115,19 +115,24 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.getHoursTotals: totals for people (Volunteer 360 header, volunteer
-     * summary card).
+     * summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and
+     * rangeShifts from the person's Approved hours on Completed Assignments and Approved Time
+     * Entries dated in the range, start and end included (two aggregate queries); without one those
+     * fields are blank and the rest is unchanged. A27: the range totals come from
+     * PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses.
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      */
     public class GetHoursTotalsCall implements PW_ContractSupport.Call {
         public List<Id> contactIds;
+        public PW_DateRangeDto range;
 
         /**
          * Calls Hours.getHoursTotals.
          * @return the operation result
          */
         public Object call() {
-            return PW_HoursServices.entry().getHoursTotals(contactIds);
+            return PW_HoursServices.entry().getHoursTotals(contactIds, range);
         }
     }
 

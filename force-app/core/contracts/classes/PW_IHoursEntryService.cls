@@ -53,13 +53,34 @@ public interface PW_IHoursEntryService {
     PW_HoursTotalsDto getMyHoursTotals(PW_Identity identity);
 
     /**
-     * Totals for people (Volunteer 360 header, volunteer summary card).
+     * Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional
+     * range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's
+     * Approved hours on Completed Assignments and Approved Time Entries dated in the range, start
+     * and end included (two aggregate queries); without one those fields are blank and the rest is
+     * unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours
+     * rule lives, which sumHours also uses.
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
+     * @param range Range. Optional.
      * @return one entry per item: a person's totals, as the rollup stores them.
      */
-    List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds);
+    List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range);
+
+    /**
+     * The hours rule in one place (A27): Approved hours on Completed Assignments plus Approved Time
+     * Entries dated in the range, start and end included, optionally only for some programs or one
+     * chapter, added up by PW_HoursTotalsAggregate with aggregate GROUP BY queries (by Program and
+     * Contact), so it costs the same 2 SOQL whatever the number of people. Answers the hours, their
+     * value at the Value of an Hour setting, the unduplicated volunteers, and the same per program.
+     * getHoursTotals uses the same helper for its range totals; the impact report calls this
+     * through PW_HoursServices.
+     *
+     * Callers: system. Budget: 2 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * @param query Query.
+     * @return hours added up by the one hours rule, PW_HoursTotalsAggregate (A27).
+     */
+    PW_HoursSumDto sumHours(PW_HoursSumQueryDto query);
 
     /**
      * Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact.

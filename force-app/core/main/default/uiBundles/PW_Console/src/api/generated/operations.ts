@@ -54,7 +54,7 @@ export type OperationMap = {
     input: { statuses: T.DataRequestStatus[]; };
     output: T.DataRequestView[];
   };
-  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. */
+  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. A23: Data Requests are never shared. decideDataRequests checks the caller may edit Data Requests (a describe check: coordinators and admins), reads the requests in user mode (coordinators have View All, so requests made in the portal are found), then updates them through PW_DataRequestsRequestsSystem; anyone else gets PW_Error_Not_Authorized. */
   'DataRequests.decideDataRequests': {
     input: { decision: T.DataRequestDecision; };
     output: T.RecordResult[];
@@ -114,6 +114,16 @@ export type OperationMap = {
     input: { groupId: T.RecordId; members: T.MemberInput[]; };
     output: T.GroupMemberView[];
   };
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). */
+  'Groups.listGroups': {
+    input: { sortBy: T.GroupSort; afterGroupId?: T.RecordId | null; };
+    output: T.GroupView[];
+  };
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. */
+  'Groups.getGroup': {
+    input: { groupId: T.RecordId; };
+    output: T.GroupDetail;
+  };
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
   'Groups.listTeamDayRequests': {
     input: { statuses: T.TeamDayStatus[]; };
@@ -159,9 +169,9 @@ export type OperationMap = {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
   };
-  /** Totals for people (Volunteer 360 header, volunteer summary card). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   'Hours.getHoursTotals': {
-    input: { contactIds: T.RecordId[]; };
+    input: { contactIds: T.RecordId[]; range?: T.DateRange | null; };
     output: T.HoursTotals[];
   };
   /** Hours waiting for staff approval, with lines that look wrong flagged. */
@@ -189,7 +199,7 @@ export type OperationMap = {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
   };
-  /** The funder impact report for a period, programs, or a grant. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   'Impact.getImpactReport': {
     input: { query: T.ImpactReportQuery; };
     output: T.ImpactReport;
@@ -204,7 +214,7 @@ export type OperationMap = {
     input: { query: T.ImpactReportQuery; format: T.ExportFormat; };
     output: T.FileLink;
   };
-  /** Read a spreadsheet, guess the column matches, and count likely duplicates. */
+  /** Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget. */
   'Import.stageFile': {
     input: { upload: T.ImportFile; };
     output: T.ImportPreview;
@@ -229,6 +239,16 @@ export type OperationMap = {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
   };
+  /** How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is Completed or Failed. */
+  'Import.getImportBatch': {
+    input: { batchId: T.RecordId; };
+    output: T.ImportProgress;
+  };
+  /** Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run. */
+  'Import.openStagedBatch': {
+    input: { batchId: T.RecordId; };
+    output: T.ImportPreview;
+  };
   /** Check whether Volunteers for Salesforce is installed and count its records, with describe checks only. */
   'Import.detectV4s': {
     input: Record<string, never>;
@@ -239,7 +259,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImportPreview;
   };
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
   'Incidents.reportIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -249,12 +269,12 @@ export type OperationMap = {
     input: { filter: T.IncidentFilter; };
     output: T.IncidentView[];
   };
-  /** The safety officer records follow-up and moves an incident toward closed. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
   'Incidents.updateIncident': {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
   };
-  /** Average ratings per program or lead, small groups hidden. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
   'Incidents.getSatisfaction': {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
@@ -264,7 +284,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.HomeTodo[];
   };
-  /** Tiles and trends for the Insights page, read from snapshots for past days. */
+  /** Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query). */
   'Insights.getInsights': {
     input: { query: T.InsightsQuery; };
     output: T.InsightsResult;
@@ -279,7 +299,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.QuestionItem[];
   };
-  /** Answer one question for a range and programs. */
+  /** Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report. */
   'Insights.answerQuestion': {
     input: { questionKey: T.QuestionKey; query: T.InsightsQuery; };
     output: T.AnswerResult;
@@ -289,7 +309,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;
@@ -334,7 +354,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.KioskDeviceView[];
   };
-  /** Turn a kiosk off and revoke its sessions. */
+  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. */
   'Kiosk.retireDevice': {
     input: { deviceId: T.RecordId; };
     output: T.KioskDeviceView;
@@ -364,7 +384,7 @@ export type OperationMap = {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
   };
-  /** Stop a held bulk send (the red Stop sending button on Home). */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View All; others only their own); its held Messages, which others may own, are then stopped in system mode. */
   'Messaging.stopSend': {
     input: { batchId: T.RecordId; };
     output: number;
@@ -374,12 +394,12 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PendingSend[];
   };
-  /** Conversations for the Messages screen. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
   'Messaging.listThreads': {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
   };
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
@@ -424,7 +444,7 @@ export type OperationMap = {
     input: { input: T.SlotConfigInput; };
     output: T.SlotStatus;
   };
-  /** Send a test request through a slot and report whether a result came back. */
+  /** Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML. */
   'ProviderSlots.sendTestRequest': {
     input: { slot: T.ProviderSlot; };
     output: T.SlotStatus;
@@ -544,17 +564,17 @@ export type OperationMap = {
     input: { planId: T.RecordId; };
     output: T.ScreeningBoardColumn[];
   };
-  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. */
+  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. A23: each person gets their own RecordResult and the call never fails as a whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation. Each new Screening Progress links Application to the person's newest Approved application for the plan's program (for a role plan, the role's program); there is no role field on applications. */
   'Screening.enrollVolunteers': {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
   };
-  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). */
+  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are saved, and requestReferences itself sends nothing. */
   'Screening.requestReferences': {
     input: { requests: T.ReferenceRequest[]; };
     output: T.RecordResult[];
@@ -564,7 +584,7 @@ export type OperationMap = {
     input: { request: T.InterviewRequest; };
     output: T.ScreeningCard;
   };
-  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). */
+  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment in its course (A23). */
   'Screening.getClearance': {
     input: { contactIds: T.RecordId[]; roleIds: T.RecordId[]; };
     output: T.ClearanceView[];
@@ -649,7 +669,7 @@ export type OperationMap = {
     input: { programId: T.RecordId; };
     output: T.ProgramView;
   };
-  /** Programs with their staffing at a glance (Programs list, wizards' first step). */
+  /** Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see ProgramView). */
   'ShiftGeneration.listPrograms': {
     input: { chapterId?: T.RecordId | null; };
     output: T.ProgramView[];
@@ -659,12 +679,12 @@ export type OperationMap = {
     input: { draft: T.ShiftPatternDraft; };
     output: T.ShiftPreview[];
   };
-  /** Save a schedule and generate its shifts for the weeks ahead. */
+  /** Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to every shift it makes. */
   'ShiftGeneration.publishPattern': {
     input: { draft: T.ShiftPatternDraft; };
     output: T.GenerationResult;
   };
-  /** Make one shift by hand. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
   'ShiftGeneration.createShift': {
     input: { draft: T.ShiftDraft; };
     output: T.ShiftView;
@@ -674,7 +694,7 @@ export type OperationMap = {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];

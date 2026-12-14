@@ -18,7 +18,7 @@ cards:
       Contact or what it may act for; the generated PW_GuestHoursResource already resolves the session. Calls
       Waitlist.promoteNext (queued after a no-show) and Messaging.sendTemplated (PW_Thank_You, from
       score/templates/hours.yaml) through the generated PW_*Services accessors. Self check-in tries are
-      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20)."
+      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20). A23: selfCheckIn is already 3 DML (A22). On the lead path the Queueables you queue as the site guest (thank-you sends, promoteNext) must do their work in system mode: Messaging.sendTemplated is internal, and promoteNext runs through PW_WaitlistSystem (WTL-001). In a scratch org, check that a lead close-out as the site guest queues and runs both jobs, and put the answer in the pull request; if the guest cannot queue a job, tell the conductor (the fallback is an hourly sweep, as for checkout requests in A22)."
     score_slices:
       - score/contracts/hours.yaml#Roster
       - score/model/people.yaml#Contact
@@ -90,10 +90,10 @@ cards:
           phone; budget 9 SOQL, 4 DML, 1000 ms CPU'
         - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 10 SOQL, 4 DML, 1000 ms CPU'
         - 'closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
-          emails; budget 5 SOQL, 3 DML, 3000 ms CPU'
-        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU'
+          emails; budget 5 SOQL, 4 DML, 3000 ms CPU'
+        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 4 DML, 3000 ms CPU'
         - "selfCheckIn: The signed-in person checks in by scanning the shift's QR code, inside the geofence
-          when one is set; budget 4 SOQL, 1 DML, 800 ms CPU"
+          when one is set; budget 5 SOQL, 3 DML, 800 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -218,7 +218,7 @@ cards:
           600 ms CPU"
         - "getMyHoursTotals: The signed-in person's totals and the value of their time (My Dashboard, hours
           statement); budget 2 SOQL, 0 DML, 300 ms CPU"
-        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 2 SOQL, 0
+        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 4 SOQL, 0
           DML, 500 ms CPU'
         - 'recalculateTotals: Nightly and on demand, roll hours from Assignments and Time Entries up to each
           Contact; budget 4 SOQL, 1 DML, 5000 ms CPU'
@@ -1183,6 +1183,78 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: HRS-014
+    title: 'Hours service: totals for a date range'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A26, A27: Hours.getHoursTotals had no date range, so IMP-002 summed Time Entries itself and could
+      count hours differently. Put the hours rule in one shared helper, PW_HoursTotalsAggregate (inherited
+      sharing; every query WITH USER_MODE and bind variables): Approved hours on Completed Assignments plus
+      Approved Time Entries dated in a range, start and end included, read with two aggregate GROUP BY queries
+      (by Program and Contact), so the SOQL count stays 2 whatever the number of people, and valued at the
+      Value of an Hour setting. Build Hours.sumHours on it (the hours, their value, the unduplicated
+      volunteers, and the same per program, for the impact report), and give getHoursTotals the optional
+      range: with it, each HoursTotals also answers rangeHours, rangeValueOfTime, and rangeShifts from the same
+      helper; without one those fields are blank and nothing else changes, so the Volunteer 360 header and
+      getMyHoursTotals keep working. A follow-up of HRS-002, in its entry service and selector.'
+    score_slices:
+      - score/contracts/hours.yaml#getHoursTotals
+      - score/contracts/hours.yaml#sumHours
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements:
+      - Hours.sumHours
+    consumes: []
+    follows:
+      - HRS-002
+    files:
+      - force-app/core/hours/classes/PW_HoursEntryService.cls
+      - force-app/core/hours/classes/PW_HoursEntrySelector.cls
+      - force-app/core/hours/classes/PW_HoursTotalsAggregate.cls
+    test_files:
+      - force-app/core/hours/classes/PW_HoursTotalsAggregateTest.cls
+      - tests/regression/api/hrs/HRS-014.spec.ts
+    read_only:
+      - score/contracts/hours.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/hrs.feature
+    depends_on:
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:
+        - Totals for a date range count only the hours dated in it
+        - Totals for 200 people over a date range in one call
+        - Add up a range's hours by program
+        - Adding up hours costs the same queries for 5,000 people as for 5
+    test_plan:
+      unit:
+        - 'getHoursTotals with a range: rangeHours, rangeValueOfTime, and rangeShifts count only Approved hours
+          dated in the range, start and end included; budget 4 SOQL, 0 DML, 500 ms CPU'
+        - without a range the three fields are blank and the other totals are unchanged
+        - 'sumHours: the hours, value, unduplicated volunteers, and per-program lines for a range, programs,
+          and chapter; budget 2 SOQL, 0 DML, 3000 ms CPU'
+        - getHoursTotals' range totals and sumHours give the same hours for the same person and range
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getHoursTotals for 200 people over a range stays within its budget
+        - sumHours over 5,000 volunteers and 40,000 hours rows still takes 2 SOQL
+      negative:
+        - Pending and Rejected hours, and hours dated a day outside the range, are not counted
+        - a range whose end is before its start is refused with PW_Error_Validation
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/hrs/HRS-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: HRS-013
     title: 'Catch up the HRS cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1207,6 +1279,7 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
     files: []
     test_files: []
     read_only:
@@ -1224,6 +1297,7 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios: []
@@ -1241,6 +1315,7 @@ cards:
         - 'HRS-010: tests written apart from the code (LeadApprovalsScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-010.spec.ts and tests/regression/api/hrs/HRS-010.spec.ts pass every scenario, with no fixme; the article approve-hours-and-find-cover-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
         - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
         - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
+        - 'HRS-014: tests written apart from the code (PW_HoursTotalsAggregateTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1249,4 +1324,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200
