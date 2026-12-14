@@ -11,8 +11,16 @@ export const CONFIG_FILE = join(REPO_ROOT, 'code-analyzer.yml');
 
 /**
  * Rule selectors for the main pass: every engine, at default severities, held to the AppExchange
- * security review bar (CLAUDE.md standing rule 9). The selectors are OR-ed. `pmd`, `cpd`, `sfge`,
- * `flow`, `retire-js`, and `uibundle` select every rule of those engines. ESLint and regex are
+ * security review bar (CLAUDE.md standing rule 9). The selectors are OR-ed.
+ *
+ * JavaScript is checked by ESLint with the LWC rules, not by PMD's whole JavaScript set (approved
+ * by the maintainer, 2026-12-14): PMD's JavaScript parser reads LWC class fields and `this.x =`
+ * as globals (GlobalVariable). PMD's JavaScript rules that carry the Recommended, Security or
+ * AppExchange tags, such as AvoidLwcBubblesComposedTrue, still run through those selectors, and
+ * every other PMD language keeps its full rule set.
+ *
+ * `cpd`, `sfge`, `flow`, `retire-js`, and `uibundle` select every rule of those engines, and the
+ * four `pmd:<language>` selectors every PMD rule for Apex, Visualforce, XML, and HTML. ESLint and regex are
  * selected through their Recommended, Security, and AppExchange tags, because ESLint's full rule
  * list contains rules that contradict each other, and the full regex list includes the
  * connections and urgent-mail rules, which run in their own passes with their allowed folders
@@ -22,7 +30,10 @@ export const MAIN_SELECTORS = [
     'Recommended',
     'Security',
     'AppExchange',
-    'pmd',
+    'pmd:Apex',
+    'pmd:Visualforce',
+    'pmd:XML',
+    'pmd:HTML',
     'cpd',
     'sfge',
     'flow',
