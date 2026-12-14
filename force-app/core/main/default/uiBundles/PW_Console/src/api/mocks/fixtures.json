@@ -2244,6 +2244,13 @@
         }
       ]
     },
+    "Groups.removeMembers": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
     "Groups.listTeamDayRequests": [
       {
         "requestId": "a0PPW0004075901385",
