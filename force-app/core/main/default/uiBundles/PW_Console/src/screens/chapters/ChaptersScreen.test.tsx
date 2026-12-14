@@ -420,6 +420,35 @@ describe('Chapters list (CHP-002)', () => {
     ).toBeInTheDocument();
   });
 
+  it('says chapters are turned off, with a link to Settings and no Try again', async () => {
+    const { transport, view } = setupList({
+      failures: { 'Chapters.listChapters': 'PW_Error_Feature_Off' },
+    });
+    const title = await screen.findByText('Chapters are turned off');
+    const notice = title.closest('[role="status"]');
+    expect(notice).not.toBeNull();
+    expect(
+      within(notice as HTMLElement).getByRole('link', {
+        name: /Open Settings/,
+      })
+    ).toHaveAttribute('href', '/settings');
+    expect(screen.queryByRole('button', { name: /Try again/ })).toBeNull();
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(screen.queryByRole('link', { name: /New chapter/ })).toBeNull();
+    expect(calls(transport, 'Chapters.listChapters')).toHaveLength(1);
+    await expectNoAxeViolations(view.container);
+  });
+
+  it('still offers Try again when the list fails for another reason', async () => {
+    setupList({
+      failures: { 'Chapters.listChapters': 'PW_Error_Validation' },
+    });
+    expect(
+      await screen.findByRole('button', { name: /Try again/ })
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Chapters are turned off')).toBeNull();
+  });
+
   it('moves a program and a person in through assignToChapter and shows its answer', async () => {
     const user = userEvent.setup();
     const { transport } = setupList();
