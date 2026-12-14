@@ -39,6 +39,11 @@ import { setupErrorKey } from './setupAnswers';
 const CARA = '005PW0000000000001';
 const DEV = '005PW0000000000002';
 
+/** The staff table's caption, which carries the number of staff users. */
+function staffCaption(count: number): string {
+  return en['setupScreen.team.caption'].replace('{count}', String(count));
+}
+
 function staff(overrides: Partial<StaffUserView>): StaffUserView {
   return sample('StaffUserView', {
     groups: [],
@@ -226,7 +231,7 @@ describe('Set up Portwood (SET-004)', () => {
     const { transport } = setup();
     await goTo(user, 2);
     const table = screen.getByRole('table', {
-      name: en['setupScreen.team.caption'],
+      name: staffCaption(2),
     });
     const rows = within(table).getAllByRole('row').slice(1);
     expect(rows.map(row => row.textContent)).toEqual([
@@ -399,7 +404,7 @@ describe('Set up Portwood (SET-004)', () => {
       await screen.findByText(en['shared.error.tooMany'])
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('table', { name: en['setupScreen.team.caption'] })
+      screen.getByRole('table', { name: staffCaption(2) })
     ).toBeInTheDocument();
   });
 

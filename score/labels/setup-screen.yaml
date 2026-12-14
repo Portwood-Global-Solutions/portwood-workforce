@@ -8,6 +8,12 @@ setupScreen.menu:
   es_review: true
   description: 'Menu entry and Home button that opens the setup wizard.'
 
+setupScreen.intro:
+  en: 'Answer a few short questions. Then Portwood is ready for your team.'
+  es: 'Responde unas preguntas cortas. Luego Portwood estará listo para tu equipo.'
+  es_review: true
+  description: 'Line under the Set up Portwood heading.'
+
 setupScreen.title:
   en: 'Set up Portwood'
   es: 'Configurar Portwood'
@@ -135,8 +141,8 @@ setupScreen.team.hint:
   description: 'Hint of the team step.'
 
 setupScreen.team.caption:
-  en: 'Your staff, by name'
-  es: 'Tu personal, por nombre'
+  en: 'Your staff, by name ({count})'
+  es: 'Tu personal, por nombre ({count})'
   es_review: true
   description: 'Caption of the staff table.'
 
@@ -171,10 +177,22 @@ setupScreen.team.none:
   description: 'Choice: the person gets no Portwood group.'
 
 setupScreen.team.empty:
-  en: 'We found no staff users.'
-  es: 'No encontramos usuarios del personal.'
+  en: 'We found no staff users. Add them in Salesforce Setup, or click Next and do it later.'
+  es: 'No encontramos usuarios del personal. Agrégalos en la Configuración de Salesforce o haz clic en Siguiente y hazlo después.'
   es_review: true
-  description: 'The staff table has no rows.'
+  description: 'The staff table has no rows: why, and what to do.'
+
+setupScreen.team.openUsers:
+  en: 'Open Users in Setup'
+  es: 'Abrir Usuarios en Configuración'
+  es_review: true
+  description: 'Link in the empty staff table that opens the Users page of Salesforce Setup in a new tab.'
+
+setupScreen.team.pager:
+  en: 'Pages of staff'
+  es: 'Páginas del personal'
+  es_review: true
+  description: 'Screen reader name of the pager under the staff table.'
 
 setupScreen.team.page:
   en: 'Page {page} of {pages}'

@@ -205,6 +205,7 @@ export function createSetupWizard({
         questionKey: 'setupScreen.portal.question',
         hintKey: 'setupScreen.portal.hint',
         ...help,
+        helpStep: 5,
         fields: [],
         content: () =>
           createElement(PortalCheck, {
@@ -219,6 +220,7 @@ export function createSetupWizard({
         questionKey: 'setupScreen.sample.question',
         hintKey: 'setupScreen.sample.hint',
         ...help,
+        helpStep: 6,
         fields: [
           {
             kind: 'radioCards',
@@ -234,7 +236,7 @@ export function createSetupWizard({
     ],
     review: {
       ...help,
-      helpStep: 5,
+      helpStep: 7,
       sentences: (a, i18n): ReviewSentence[] => [
         {
           key: 'setupScreen.review.org',
