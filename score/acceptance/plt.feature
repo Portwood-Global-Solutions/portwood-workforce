@@ -222,3 +222,20 @@ Feature: Platform: identity and sharing
     When the Code Analyzer scan runs with Portwood's custom rules
     Then the scan fails, naming the class, the line, and the rule
     And the same local in a class without that constant passes
+
+  @card:PLT-015 @api @security
+  Scenario: A shift lead cannot read another lead's Placement
+    Given Chapters is off
+    And "Leo Lead" and "Lee Lead" hold Portwood Shift Lead and are members of the PW_All_Staff group
+    And a Placement for "Ana Ruiz" with "Lee Lead" as Staff Supervisor, shared Read/Edit with PW_All_Staff for the reason All Staff
+    When Leo queries Placements in user mode, and opens Ana's Placement by its Id
+    Then Leo finds no Placement, and the record tells him he does not have access
+    And "Casey Coordinator" can still open and edit Ana's Placement
+
+  @card:PLT-015 @api @security
+  Scenario: Event staff cannot read or edit another event's Team Day Request
+    Given Chapters is on, and "Evan Events" holds Portwood Event Staff and is on the North chapter's staff
+    And a Team Day Request from "Acme Builders" for the "Spring Fun Run" event that other staff run, in the North chapter, shared Read/Edit with the North chapter's group and with PW_All_Staff
+    When Evan queries Team Day Requests in user mode, and saves a new Headcount on Acme's request
+    Then Evan finds no request, and the save is refused for lack of access
+    And "Casey Coordinator" can still open and edit Acme's request

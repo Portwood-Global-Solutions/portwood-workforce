@@ -169,56 +169,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Account__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Chapter__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Contact__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Earliest_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Event__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Interests__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Latest_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Program__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Requester_Email__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>PW_Team_Day_Request__c.PW_Requester_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Ticket_Type__c.PW_Active__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -307,11 +257,6 @@
         <allowCreate>true</allowCreate>
         <allowRead>true</allowRead>
         <object>PW_Shift__c</object>
-    </objectPermissions>
-    <objectPermissions>
-        <allowEdit>true</allowEdit>
-        <allowRead>true</allowRead>
-        <object>PW_Team_Day_Request__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

@@ -712,7 +712,7 @@ objects:
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      shiftLead: R
+      # A42: no shiftLead. A share (All Staff, or Chapter Member) would show a lead every Placement it names, and none is on a shift (staff-reach.test.ts).
       portal: R
     sample: { count: 15, fixtures: 2 }
     fields:
