@@ -206,7 +206,7 @@ public with sharing class PW_PortalIdentitySignInService implements PW_IPortalId
         // Read the portal's address once for every link; reading it costs queries.
         String portal = PW_MagicLinkService.portalBaseUrl();
         List<PW_Login_Challenge__c> challenges = new List<PW_Login_Challenge__c>();
-        for (Contact person : new PW_PortalIdentitySignInSelector().selectActiveWithEmail(asked)) {
+        for (Contact person : PW_PortalIdentitySignInSystem.activeWithEmail(asked)) {
             PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(
                 person.Id,
                 PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email))

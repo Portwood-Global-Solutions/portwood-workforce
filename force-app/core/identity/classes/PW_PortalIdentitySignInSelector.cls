@@ -1,6 +1,7 @@
 /**
- * Staff and system reads for the SignIn part of the PortalIdentity service, in user mode. Guest
- * reads before and right after sign-in go through `PW_PortalIdentitySignInSystem` instead.
+ * Staff reads for the SignIn part of the PortalIdentity service, in user mode. Guest reads before
+ * and right after sign-in, and the Contacts issueWelcomeLinks reads for its system callers (A39),
+ * go through `PW_PortalIdentitySignInSystem` instead.
  */
 public inherited sharing class PW_PortalIdentitySignInSelector extends PW_Selector {
     /** Volunteer Status of people who may get a welcome link. */

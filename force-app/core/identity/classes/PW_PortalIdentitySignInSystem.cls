@@ -10,9 +10,33 @@
  * a caller only ever reads its own records. Only `PW_PortalIdentitySignInService` calls this
  * class, and it returns DTOs with allow-listed fields, never these records. Writes to sessions and
  * challenges stay in `PW_IdentitySystem`.
+ *
+ * Welcome links (`activeWithEmail`, A39): issueWelcomeLinks is system-only, and Intake's
+ * auto-approval calls it as the Automated Process user, who holds no Portwood permission set and so
+ * cannot read the Contacts it was just asked to welcome. The read takes only the Contacts the
+ * system caller named (at most 200), keeps only Active people with an email, and the service turns
+ * each into a link for that person alone.
  */
 public without sharing class PW_PortalIdentitySignInSystem {
     private static final Integer MAX_SESSIONS = 200;
+    private static final Integer MAX_PEOPLE = 200;
+
+    /**
+     * Active volunteers with an email address, from these Contacts, whoever runs the call.
+     * @param contactIds the Contacts a system caller named
+     * @return the Contacts with Email, that are Active and have an email address
+     */
+    public static List<Contact> activeWithEmail(Set<Id> contactIds) {
+        Set<Id> ids = contactIds == null ? new Set<Id>() : contactIds;
+        String active = PW_PortalIdentitySignInSelector.STATUS_ACTIVE;
+        return [
+            SELECT Id, Email
+            FROM Contact
+            WHERE Id IN :ids AND Email != NULL AND PW_Volunteer_Status__c = :active
+            WITH SYSTEM_MODE
+            LIMIT :MAX_PEOPLE
+        ];
+    }
 
     /**
      * The Contact a new session belongs to, with what the portal shows after sign-in.
