@@ -1,0 +1,578 @@
+# Strings of the Groups screens: the list, New group, and one group (card GRP-004).
+# Format: score/labels/README.md.
+
+groups.menu:
+  en: 'Groups'
+  es: 'Grupos'
+  es_review: true
+  description: 'Menu item and page title for groups.'
+
+groups.intro:
+  en: 'Families, teams, and clubs that help together. Name a leader who can sign the group up.'
+  es: 'Familias, equipos y clubes que ayudan juntos. Nombra a un líder que pueda inscribir al grupo.'
+  es_review: true
+  description: 'Line under the Groups title.'
+
+groups.how.title:
+  en: 'How groups work'
+  es: 'Cómo funcionan los grupos'
+  es_review: true
+  description: 'Heading of the how-it-works strip.'
+
+groups.how.step1:
+  en: 'Press New group and give it a name.'
+  es: 'Presiona Nuevo grupo y ponle un nombre.'
+  es_review: true
+  description: 'How-it-works step 1.'
+
+groups.how.step2:
+  en: 'Add the people in it and pick a leader.'
+  es: 'Agrega a las personas y elige a un líder.'
+  es_review: true
+  description: 'How-it-works step 2.'
+
+groups.how.step3:
+  en: 'The leader signs the group up in the portal.'
+  es: 'El líder inscribe al grupo en el portal.'
+  es_review: true
+  description: 'How-it-works step 3.'
+
+groups.list.new:
+  en: 'New group'
+  es: 'Nuevo grupo'
+  es_review: true
+  description: 'Button that starts a new group.'
+
+groups.list.sort:
+  en: 'Sort by'
+  es: 'Ordenar por'
+  es_review: true
+  description: 'Label of the sort picker.'
+
+groups.list.sort.name:
+  en: 'Name, A to Z'
+  es: 'Nombre, de la A a la Z'
+  es_review: true
+  description: 'Sort choice.'
+
+groups.list.sort.newest:
+  en: 'Newest first'
+  es: 'Más nuevos primero'
+  es_review: true
+  description: 'Sort choice.'
+
+groups.list.sort.largest:
+  en: 'Most people first'
+  es: 'Más personas primero'
+  es_review: true
+  description: 'Sort choice.'
+
+groups.list.caption:
+  en: 'Groups ({count})'
+  es: 'Grupos ({count})'
+  es_review: true
+  description: 'Caption of the groups table, with how many.'
+
+groups.list.name:
+  en: 'Group'
+  es: 'Grupo'
+  es_review: true
+  description: 'Column.'
+
+groups.list.kind:
+  en: 'Kind'
+  es: 'Tipo'
+  es_review: true
+  description: 'Column.'
+
+groups.list.leader:
+  en: 'Leader'
+  es: 'Líder'
+  es_review: true
+  description: 'Column.'
+
+groups.list.people:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Column.'
+
+groups.list.hours:
+  en: 'Hours this year'
+  es: 'Horas este año'
+  es_review: true
+  description: 'Column.'
+
+groups.list.noLeader:
+  en: 'No leader yet'
+  es: 'Sin líder todavía'
+  es_review: true
+  description: 'A group with no leader.'
+
+groups.list.empty:
+  en: 'No groups yet. A group lets a family or team sign up together.'
+  es: 'Todavía no hay grupos. Un grupo permite que una familia o un equipo se inscriba junto.'
+  es_review: true
+  description: 'The list has no groups.'
+
+groups.list.retry:
+  en: 'Try again'
+  es: 'Intentar de nuevo'
+  es_review: true
+  description: 'Button after the list failed to load.'
+
+groups.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Where you are in the pages.'
+
+groups.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Pager button.'
+
+groups.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Pager button.'
+
+groups.kind.family:
+  en: 'Family'
+  es: 'Familia'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.kind.companyTeam:
+  en: 'Company team'
+  es: 'Equipo de empresa'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.kind.school:
+  en: 'School'
+  es: 'Escuela'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.kind.faithGroup:
+  en: 'Faith group'
+  es: 'Grupo de fe'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.kind.communityGroup:
+  en: 'Community group'
+  es: 'Grupo comunitario'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.kind.other:
+  en: 'Other'
+  es: 'Otro'
+  es_review: true
+  description: 'Kind of group.'
+
+groups.role.leader:
+  en: 'Leader'
+  es: 'Líder'
+  es_review: true
+  description: 'Part in a group.'
+
+groups.role.member:
+  en: 'Member'
+  es: 'Miembro'
+  es_review: true
+  description: 'Part in a group.'
+
+groups.role.minor:
+  en: 'Minor (under 18)'
+  es: 'Menor (menos de 18)'
+  es_review: true
+  description: 'Part in a group: a child.'
+
+groups.wizard.title:
+  en: 'New group'
+  es: 'Nuevo grupo'
+  es_review: true
+  description: 'Title of the new group page and wizard.'
+
+groups.wizard.intro:
+  en: 'Name the group, then add the people in it.'
+  es: 'Ponle nombre al grupo y luego agrega a las personas.'
+  es_review: true
+  description: 'Line under the New group title.'
+
+groups.wizard.details.name:
+  en: 'Group'
+  es: 'Grupo'
+  es_review: true
+  description: 'Step name.'
+
+groups.wizard.details.question:
+  en: 'What is the group called?'
+  es: '¿Cómo se llama el grupo?'
+  es_review: true
+  description: 'Step question.'
+
+groups.wizard.details.hint:
+  en: 'Use the name people know it by, and pick what kind it is.'
+  es: 'Usa el nombre que la gente conoce y elige qué tipo es.'
+  es_review: true
+  description: 'Step hint.'
+
+groups.wizard.details.groupName:
+  en: 'Group name'
+  es: 'Nombre del grupo'
+  es_review: true
+  description: 'Field label.'
+
+groups.wizard.details.kind:
+  en: 'Kind of group'
+  es: 'Tipo de grupo'
+  es_review: true
+  description: 'Field label.'
+
+groups.wizard.members.name:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Step name.'
+
+groups.wizard.members.question:
+  en: 'Who is in the group?'
+  es: '¿Quién está en el grupo?'
+  es_review: true
+  description: 'Step question.'
+
+groups.wizard.members.hint:
+  en: 'Find each person or add someone new. Pick one leader.'
+  es: 'Busca a cada persona o agrega a alguien nuevo. Elige un líder.'
+  es_review: true
+  description: 'Step hint.'
+
+groups.wizard.members.none:
+  en: 'Add at least one person.'
+  es: 'Agrega al menos a una persona.'
+  es_review: true
+  description: 'Step error: no one on the list.'
+
+groups.wizard.members.twoLeaders:
+  en: 'Pick only one leader.'
+  es: 'Elige solo un líder.'
+  es_review: true
+  description: 'Step error: more than one leader.'
+
+groups.wizard.review.name:
+  en: 'The group is called {name}.'
+  es: 'El grupo se llama {name}.'
+  es_review: true
+  description: 'Review sentence.'
+
+groups.wizard.review.kind:
+  en: 'It is a group of this kind: {kind}.'
+  es: 'Es un grupo de este tipo: {kind}.'
+  es_review: true
+  description: 'Review sentence.'
+
+groups.wizard.review.people:
+  en: '{count} people are in it: {names}.'
+  es: 'Hay {count} personas: {names}.'
+  es_review: true
+  description: 'Review sentence.'
+
+groups.wizard.review.leader:
+  en: '{name} leads it and can sign the group up in the portal.'
+  es: '{name} lo dirige y puede inscribir al grupo en el portal.'
+  es_review: true
+  description: 'Review sentence.'
+
+groups.wizard.review.noLeader:
+  en: 'It has no leader yet. You can pick one later.'
+  es: 'Todavía no tiene líder. Puedes elegir uno después.'
+  es_review: true
+  description: 'Review sentence.'
+
+groups.wizard.done:
+  en: '{name} is saved with {count} people.'
+  es: '{name} se guardó con {count} personas.'
+  es_review: true
+  description: 'After Publish works.'
+
+groups.wizard.next.open:
+  en: 'Open the group'
+  es: 'Abrir el grupo'
+  es_review: true
+  description: "What's next button."
+
+groups.wizard.next.list:
+  en: 'See all groups'
+  es: 'Ver todos los grupos'
+  es_review: true
+  description: "What's next button."
+
+groups.wizard.stopped:
+  en: 'Saved as a draft. You can finish it later.'
+  es: 'Guardado como borrador. Puedes terminarlo después.'
+  es_review: true
+  description: 'After Stop.'
+
+groups.adder.way:
+  en: 'How do you want to add them?'
+  es: '¿Cómo quieres agregarlos?'
+  es_review: true
+  description: 'Label of the find-or-new choice.'
+
+groups.adder.find:
+  en: 'Find someone'
+  es: 'Buscar a alguien'
+  es_review: true
+  description: 'Choice: find a person already in Salesforce.'
+
+groups.adder.new:
+  en: 'Someone new'
+  es: 'Alguien nuevo'
+  es_review: true
+  description: 'Choice: a new person.'
+
+groups.adder.search:
+  en: 'Name or email'
+  es: 'Nombre o correo'
+  es_review: true
+  description: 'Search box label.'
+
+groups.adder.searchButton:
+  en: 'Search'
+  es: 'Buscar'
+  es_review: true
+  description: 'Search button.'
+
+groups.adder.tooShort:
+  en: 'Type at least 2 letters.'
+  es: 'Escribe al menos 2 letras.'
+  es_review: true
+  description: 'Search too short.'
+
+groups.adder.noMatch:
+  en: 'No one matches {text}. Check the spelling, or add them as someone new.'
+  es: 'Nadie coincide con {text}. Revisa cómo se escribe o agrégalo como alguien nuevo.'
+  es_review: true
+  description: 'Search found no one.'
+
+groups.adder.found:
+  en: 'People found'
+  es: 'Personas encontradas'
+  es_review: true
+  description: 'Label of the search results.'
+
+groups.adder.firstName:
+  en: 'First name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Field label.'
+
+groups.adder.lastName:
+  en: 'Last name'
+  es: 'Apellido'
+  es_review: true
+  description: 'Field label.'
+
+groups.adder.birthdate:
+  en: 'Birthdate'
+  es: 'Fecha de nacimiento'
+  es_review: true
+  description: 'Field label.'
+
+groups.adder.email:
+  en: 'Email'
+  es: 'Correo'
+  es_review: true
+  description: 'Field label.'
+
+groups.adder.role:
+  en: 'Part in the group'
+  es: 'Papel en el grupo'
+  es_review: true
+  description: 'Field label.'
+
+groups.adder.add:
+  en: 'Add person'
+  es: 'Agregar persona'
+  es_review: true
+  description: 'Button that adds the person.'
+
+groups.adder.pickSomeone:
+  en: 'Pick a person from the list first.'
+  es: 'Primero elige a una persona de la lista.'
+  es_review: true
+  description: 'Add pressed with no one picked.'
+
+groups.adder.needLastName:
+  en: 'Type a last name.'
+  es: 'Escribe un apellido.'
+  es_review: true
+  description: 'Someone new with no last name.'
+
+groups.adder.minorBirthdate:
+  en: 'Add the birthdate of a minor.'
+  es: 'Agrega la fecha de nacimiento del menor.'
+  es_review: true
+  description: 'A new minor with no birthdate.'
+
+groups.adder.already:
+  en: '{name} is already on the list.'
+  es: '{name} ya está en la lista.'
+  es_review: true
+  description: 'The person was already added.'
+
+groups.adder.caption:
+  en: 'People to add ({count})'
+  es: 'Personas para agregar ({count})'
+  es_review: true
+  description: 'Caption of the list of people to add.'
+
+groups.adder.remove:
+  en: 'Remove'
+  es: 'Quitar'
+  es_review: true
+  description: 'Button that takes a person off the list.'
+
+groups.adder.removeFor:
+  en: 'Remove {name}'
+  es: 'Quitar a {name}'
+  es_review: true
+  description: 'Spoken name of the Remove button.'
+
+groups.adder.empty:
+  en: 'No one yet. Find a person above, or add someone new.'
+  es: 'Nadie todavía. Busca a una persona arriba o agrega a alguien nuevo.'
+  es_review: true
+  description: 'The list to add is empty.'
+
+groups.group.intro:
+  en: 'See who is in the group, add people, and pick the leader.'
+  es: 'Mira quién está en el grupo, agrega personas y elige al líder.'
+  es_review: true
+  description: "Line under a group's name."
+
+groups.group.back:
+  en: 'All groups'
+  es: 'Todos los grupos'
+  es_review: true
+  description: 'Link back to the list.'
+
+groups.group.caption:
+  en: 'People in the group ({count})'
+  es: 'Personas en el grupo ({count})'
+  es_review: true
+  description: 'Caption of the members table.'
+
+groups.group.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Column.'
+
+groups.group.role:
+  en: 'Part'
+  es: 'Papel'
+  es_review: true
+  description: 'Column.'
+
+groups.group.waiver:
+  en: 'Waiver'
+  es: 'Exención'
+  es_review: true
+  description: 'Column.'
+
+groups.group.waiverCurrent:
+  en: 'Signed'
+  es: 'Firmada'
+  es_review: true
+  description: 'The waiver is current.'
+
+groups.group.waiverMissing:
+  en: 'Not signed'
+  es: 'Sin firmar'
+  es_review: true
+  description: 'No current waiver.'
+
+groups.group.empty:
+  en: 'No one in this group yet. Add the first person below.'
+  es: 'Todavía no hay nadie en este grupo. Agrega a la primera persona abajo.'
+  es_review: true
+  description: 'The group has no members.'
+
+groups.group.add.title:
+  en: 'Add a person'
+  es: 'Agregar a una persona'
+  es_review: true
+  description: 'Heading of the add form.'
+
+groups.group.add.done:
+  en: '{name} is in the group now.'
+  es: '{name} ya está en el grupo.'
+  es_review: true
+  description: 'After a person is added.'
+
+groups.group.leader.title:
+  en: 'Leader'
+  es: 'Líder'
+  es_review: true
+  description: 'Heading of the leader section.'
+
+groups.group.leader.current:
+  en: '{name} leads this group and can sign up members in the portal.'
+  es: '{name} dirige este grupo y puede inscribir a los miembros en el portal.'
+  es_review: true
+  description: 'Who leads the group.'
+
+groups.group.leader.none:
+  en: 'No leader yet. Pick one so they can sign the group up in the portal.'
+  es: 'Todavía no hay líder. Elige uno para que pueda inscribir al grupo en el portal.'
+  es_review: true
+  description: 'The group has no leader.'
+
+groups.group.leader.field:
+  en: 'Who leads the group?'
+  es: '¿Quién dirige el grupo?'
+  es_review: true
+  description: 'Leader picker label.'
+
+groups.group.leader.save:
+  en: 'Save leader'
+  es: 'Guardar líder'
+  es_review: true
+  description: 'Button that saves the leader.'
+
+groups.group.leader.done:
+  en: '{name} leads the group now.'
+  es: '{name} dirige el grupo ahora.'
+  es_review: true
+  description: 'After the leader is saved.'
+
+groups.group.leader.addFirst:
+  en: 'Add a person first, then pick the leader.'
+  es: 'Primero agrega a una persona y luego elige al líder.'
+  es_review: true
+  description: 'No members to pick a leader from.'
+
+groups.list.open:
+  en: 'Open'
+  es: 'Abrir'
+  es_review: true
+  description: 'Row button that opens a group.'
+
+groups.list.openFor:
+  en: 'Open {name}'
+  es: 'Abrir {name}'
+  es_review: true
+  description: "Spoken name of the row's Open button."
+
+groups.list.pager:
+  en: 'Pages of groups'
+  es: 'Páginas de grupos'
+  es_review: true
+  description: 'Name of the pager.'

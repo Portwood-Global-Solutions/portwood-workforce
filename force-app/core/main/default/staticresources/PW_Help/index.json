@@ -826,6 +826,65 @@
         }
       ]
     },
+    "manage-groups-and-families": {
+      "title": "Manage groups and families",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-004"
+      ],
+      "prerequisites": [],
+      "next": "plan-a-company-team-day",
+      "resource": "PW_Help_manage_groups_and_families",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Groups",
+          "instruction": "Click People, then Groups, then New group.",
+          "image": "images/manage-groups-and-families/step-01.png",
+          "alt": "Step 1: The Groups page lists each group with its kind, leader, and people, and a New group button.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 2,
+          "title": "Name the group",
+          "instruction": "Type the group's name and pick what kind of group it is.",
+          "image": "images/manage-groups-and-families/step-02.png",
+          "alt": "Step 2: The New group steps ask for the group name and the kind of group.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 3,
+          "title": "Add the people",
+          "instruction": "Find each person or add someone new, pick their part, and click Add person.",
+          "image": "images/manage-groups-and-families/step-03.png",
+          "alt": "Step 3: The People step lists the people to add, each with their part in the group.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 4,
+          "title": "Check and publish",
+          "instruction": "Read the summary, then click Publish.",
+          "image": "images/manage-groups-and-families/step-04.png",
+          "alt": "Step 4: The check step reads back the group name, its kind, its people, and its leader.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 5,
+          "title": "Change the group later",
+          "instruction": "Open a group from the list to add people or pick a new leader.",
+          "image": "images/manage-groups-and-families/step-05.png",
+          "alt": "Step 5: A group's page shows its leader, its people with their waivers, and an Add a person box.",
+          "link": "/app/c__PW_Console#/groups/view",
+          "linkLabel": "A group"
+        }
+      ]
+    },
     "manage-shifts-on-the-calendar": {
       "title": "Manage shifts on the Calendar",
       "audience": "coordinator",
@@ -2080,6 +2139,26 @@
         "step": 7
       }
     ],
+    "/app/c__PW_Console#/groups": [
+      {
+        "slug": "manage-groups-and-families",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/groups/new": [
+      {
+        "slug": "manage-groups-and-families",
+        "step": 2
+      },
+      {
+        "slug": "manage-groups-and-families",
+        "step": 3
+      },
+      {
+        "slug": "manage-groups-and-families",
+        "step": 4
+      }
+    ],
     "/app/c__PW_Console#/groups/partner-report": [
       {
         "slug": "plan-a-company-team-day",
@@ -2107,6 +2186,12 @@
       },
       {
         "slug": "plan-a-company-team-day",
+        "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/groups/view": [
+      {
+        "slug": "manage-groups-and-families",
         "step": 5
       }
     ],
