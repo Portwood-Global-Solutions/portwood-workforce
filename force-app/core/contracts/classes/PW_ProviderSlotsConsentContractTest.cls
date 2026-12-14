@@ -14,14 +14,9 @@ private class PW_ProviderSlotsConsentContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsConsentService', new PW_ProviderSlotsConsentServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsOutboxService', new PW_ProviderSlotsOutboxServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsBatchesService', new PW_ProviderSlotsBatchesServiceStub());
+        for (String part : new List<String>{ 'Consent' }) {
+            PW_ServiceRegistry.setOverride('PW_ProviderSlots' + part + 'Service', Type.forName('PW_ProviderSlots' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

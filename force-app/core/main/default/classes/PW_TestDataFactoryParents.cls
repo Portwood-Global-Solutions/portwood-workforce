@@ -42,19 +42,32 @@ public with sharing class PW_TestDataFactoryParents {
     }
 
     /**
-     * @description Saves one parent per record for each own parent lookup the test did not set, and
-     * puts it on the records.
+     * @description Picks the builder class of each own parent lookup.
      * @param parents The builder class of each parent lookup.
      * @param ownParents The lookups that get one parent per record.
+     * @return The builder class of each own parent lookup.
+     */
+    public static Map<String, String> only(Map<String, String> parents, Set<String> ownParents) {
+        Map<String, String> ownBuilders = new Map<String, String>();
+        for (String field : ownParents) {
+            ownBuilders.put(field, parents.get(field));
+        }
+        return ownBuilders;
+    }
+
+    /**
+     * @description Saves one parent per record for each own parent lookup the test did not set, and
+     * puts it on the records.
+     * @param ownBuilders The builder class of each own parent lookup (see only).
      * @param records The built records.
      * @param given The fields the test set.
      */
-    public static void makeOwn(Map<String, String> parents, Set<String> ownParents, List<SObject> records, Set<String> given) {
-        for (String field : ownParents) {
+    public static void makeOwn(Map<String, String> ownBuilders, List<SObject> records, Set<String> given) {
+        for (String field : ownBuilders.keySet()) {
             if (given.contains(field) || records.isEmpty()) {
                 continue;
             }
-            PW_TestDataFactoryEngine.Builder parent = (PW_TestDataFactoryEngine.Builder) Type.forName(parents.get(field)).newInstance();
+            PW_TestDataFactoryEngine.Builder parent = (PW_TestDataFactoryEngine.Builder) Type.forName(ownBuilders.get(field)).newInstance();
             List<SObject> made = parent.engine().insertRecords(records.size());
             for (Integer index = 0; index < records.size(); index++) {
                 records[index].put(field, made[index].Id);

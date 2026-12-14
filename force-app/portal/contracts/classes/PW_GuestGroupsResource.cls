@@ -36,7 +36,8 @@ global without sharing class PW_GuestGroupsResource {
 
     /**
      * The JSON body of Groups.getMyGroup: the group or household the signed-in volunteer leads,
-     * with members.
+     * with members. A46: the answer holds at most 200 members, the leader first, then by name, and
+     * details.memberCount counts them all; the group is never read whole.
      *
      * Callers: guestToken. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader.
@@ -56,10 +57,26 @@ global without sharing class PW_GuestGroupsResource {
     /**
      * The JSON body of Groups.addMyGroupMembers: a group leader or household manager adds members.
      * With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML,
-     * counted here (A21).
+     * counted here (A21). A46 (red team RT-39 to RT-44): a Contact Id outside the leader's group
+     * and household answers PW_Error_Not_Found, never PW_Error_Not_Authorized, so the leader stays
+     * signed in and learns nothing about the Id. A new person whose email any Contact already uses
+     * (the leader's own, or another new person's in the same call) answers PW_Error_Idn_Email_Taken
+     * before anything is saved; those answers count through PW_RateLimiter per leader, 5 a day, and
+     * past that every call that names a new person's email answers PW_Error_Rate_Limited for the
+     * rest of the day. New minors get the leader as Guardian only when the leader is an adult (no
+     * Birthdate under Age Needing a Guardian and no Guardian of their own); otherwise the call
+     * answers PW_Error_Grp_Minor_Needs_Guardian. Every new person needs a birthdate
+     * (PW_Error_Grp_Birthdate_Needed); an existing person with no Birthdate whose Guardian is set
+     * counts as a minor. The role is Member or Minor; Leader answers PW_Error_Validation. Calls
+     * that make new Contacts count through PW_RateLimiter per leader, 10 a day, then
+     * PW_Error_Rate_Limited. Existing members are read only for the Contacts the call names. Budget
+     * counted, not measured: the email check adds 1 SOQL, the new-people count 1 SOQL and 1 DML,
+     * and 1 more of each when two calls make the same bucket at once (RT-09).
      *
-     * Callers: guestToken. Budget: 9 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found.
+     * Callers: guestToken. Budget: 12 SOQL, 7 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found,
+     * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Grp_Birthdate_Needed, PW_Error_Idn_Email_Taken,
+     * PW_Error_Rate_Limited.
      */
     public class AddMyGroupMembersCall implements PW_ContractSupport.Call {
         public String session;
@@ -76,7 +93,8 @@ global without sharing class PW_GuestGroupsResource {
 
     /**
      * The JSON body of Groups.removeMyGroupMember: a group leader takes someone out of their group
-     * (their Contact stays).
+     * (their Contact stays). A46: a Group Member of another group answers PW_Error_Not_Found, the
+     * same as one that is gone, with no query to tell them apart, and the leader stays signed in.
      *
      * Callers: guestToken. Budget: 4 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Grp_Not_Leader, PW_Error_Not_Found.
@@ -137,7 +155,9 @@ global without sharing class PW_GuestGroupsResource {
      * The JSON body of Groups.requestVerificationLetter: make the signed verification letter
      * through the document provider (setting documentProvider) once the hours are met, or return
      * the letter already made. The letter comes back in the answer; the file is stored on the
-     * requirement for staff only.
+     * requirement for staff only. A46: someone else's requirement answers PW_Error_Not_Found (404),
+     * the same as one that does not exist, never PW_Error_Not_Authorized (401), so the volunteer
+     * stays signed in and learns nothing about the Id.
      *
      * Callers: guestToken. Budget: 5 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet,

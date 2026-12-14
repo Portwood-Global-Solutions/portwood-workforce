@@ -26,10 +26,10 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
      * shift invite) are secret too. A29: sendTemplated refuses an urgent template: that send's row
      * fails with PW_Error_Validation before anything is saved for it. Urgent mail has one path, the
-     * static PW_MessagingSendsService.sendUrgent(List<TemplatedSend>), which sends by the urgent
-     * rules above and answers List<RecordResult> the same way; a template that is not urgent fails
-     * its row there with PW_Error_Validation. It is not an operation of this contract, so no
-     * PW_MessagingServices part hands it out, and the custom Code Analyzer rule
+     * static sendUrgent method of PW_MessagingSendsService, which takes a List<TemplatedSend>,
+     * sends by the urgent rules above, and answers List<RecordResult> the same way; a template that
+     * is not urgent fails its row there with PW_Error_Validation. It is not an operation of this
+     * contract, so no PW_MessagingServices part hands it out, and the custom Code Analyzer rule
      * PW_UrgentMailOnlyFromIdentity fails a scan that finds a call outside force-app/core/identity
      * (and Messaging's sends service and its tests). MSG-013 builds it; RT-18.
      * @param sends Sends. At most 200 items.

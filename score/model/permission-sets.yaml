@@ -87,3 +87,21 @@ permissionSets:
     apiName: PW_Contact_View_All
     label: Portwood Contact View All
     description: Optional. Read every Contact in the org, volunteers or not, including Contacts with no Account. Portwood never assigns it; an admin assigns it knowingly, on top of a Portwood permission set group, when volunteers must be seen without sharing.
+
+# A46 (the maintainer chose "Only their own"): shift leads read Placement, but only the Placements
+# whose Staff Supervisor is them. The model generator writes the custom permission and the restriction
+# rule (force-app/core/main/default/customPermissions and restrictionRules); score/permissions/
+# placements.yaml gives shift leads the permission. Salesforce Help ("Restriction Rule Considerations")
+# says an unlocked package can move restriction rules between orgs; PLC-006 proves the rule in a
+# scratch org (tools/generators/model/staff-reach.test.ts checks all three are here).
+customPermissions:
+  PW_Supervised_Placements_Only:
+    label: Supervised Placements Only
+    description: Shows the holder only the Placements whose Staff Supervisor is them (restriction rule PW_Placement_Supervised_Only). Portwood gives it to shift leads.
+restrictionRules:
+  PW_Placement_Supervised_Only:
+    object: PW_Placement__c
+    label: Supervised Placements Only
+    description: Users with Supervised Placements Only (shift leads) see only the Placements they supervise, whatever All Staff or chapter sharing gives them.
+    customPermission: PW_Supervised_Placements_Only
+    recordFilter: PW_Supervisor_User__c = $User.Id

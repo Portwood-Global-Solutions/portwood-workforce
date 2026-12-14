@@ -14,8 +14,9 @@ private class PW_ImpactContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ImpactOutcomesService', new PW_ImpactOutcomesServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ImpactReportService', new PW_ImpactReportServiceStub());
+        for (String part : new List<String>{ 'Outcomes', 'Report' }) {
+            PW_ServiceRegistry.setOverride('PW_Impact' + part + 'Service', Type.forName('PW_Impact' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

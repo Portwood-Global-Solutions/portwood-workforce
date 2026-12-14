@@ -35,6 +35,8 @@ force-app/portal/main/default/permissionsetgroups/
 # template name onto its own line, which changes the value Salesforce reads.
 force-app/portal/main/default/networks/
 force-app/core/main/default/globalValueSets/
+force-app/core/main/default/customPermissions/
+force-app/core/main/default/restrictionRules/
 force-app/core/main/default/classes/PW_TestDataFactory*.cls
 score/model/generated/
 # Tokens generator (tools/generators/tokens)

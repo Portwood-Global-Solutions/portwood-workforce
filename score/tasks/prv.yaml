@@ -1610,6 +1610,8 @@ cards:
       - PRV-019
       - PRV-020
       - PRV-021
+      - PLT-019
+      - PLT-021
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios: []
@@ -1636,6 +1638,9 @@ cards:
         - 'PRV-019: tests written apart from the code (PW_OutboxEventsTest.cls, PW_ProviderSlotsOutboxServiceTest.cls); regression scripts tests/regression/api/prv/PRV-019.spec.ts pass every scenario, with no fixme'
         - 'PRV-020: tests written apart from the code (PW_ProviderSlotsConsentServiceTest.cls); regression scripts tests/regression/api/prv/PRV-020.spec.ts pass every scenario, with no fixme'
         - 'PRV-021: tests written apart from the code (PW_ProviderSlotsBatchesServiceTest.cls); regression scripts tests/regression/api/prv/PRV-021.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): BackgroundCheckView.contactName (ProviderSlots.listBackgroundChecks, reviewBackgroundCheck; PW_ProviderSlotsChecksSelector) and ExpenseClaimView.contactName (listExpenseClaims; PW_ProviderSlotsStipendsSelector); move PRV-021's selectReadablePeople onto the shared helper come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "Scan (A46): Graph Engine stops with an internal error on PW_RecordGiftAction.cls:18 (record), at the Boolean comparison on line 38 that it cannot type inside a method call. Restructure that line (work the comparison out into a local Boolean first, then pass the local) and confirm npm run scan finishes the path. Never add an engine directive to skip it: the engine's own message suggests one, and that is a suppression"
+        - 'A50: move PW_ProviderRequestJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
