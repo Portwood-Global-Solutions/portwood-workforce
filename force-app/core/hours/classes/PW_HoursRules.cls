@@ -12,19 +12,11 @@ public inherited sharing class PW_HoursRules {
     public static final String PENDING = 'Pending';
     private static final String AUTOMATIC = 'Automatic';
     private static final String ORG_DEFAULT = 'Org Default';
-    private static final String REJECTED = 'Rejected';
+    /** The Hours Status and Time Entry Status of hours that do not count. */
+    public static final String REJECTED = 'Rejected';
     private static final Decimal DEFAULT_DAILY_LIMIT = 12;
     private static final String SETTINGS_RECORD = 'Default';
-    private static final Integer MAX_ROWS = 2000;
     private static final Long MILLIS_PER_HOUR = 3600000L;
-    private static final String PEOPLE_WITH_HOURS =
-        'SELECT Id, Name,' +
-        ' (SELECT PW_Date__c, PW_Hours__c FROM PW_Time_Entries__r' +
-        ' WHERE PW_Date__c >= :fromDay AND PW_Date__c <= :toDay AND PW_Status__c != :rejected),' +
-        ' (SELECT PW_Hours__c, PW_Shift__r.PW_Start__c FROM PW_Assignments__r' +
-        ' WHERE PW_Hours__c != NULL AND PW_Hours_Status__c != :rejected' +
-        ' AND PW_Shift__r.PW_Start__c >= :fromAt AND PW_Shift__r.PW_Start__c < :toAt)' +
-        ' FROM Contact WHERE Id IN :contactIds LIMIT :maxRows';
 
     /**
      * The Hours Status new hours get: the program's Who Approves Hours wins, and Org Default or no
@@ -92,22 +84,12 @@ public inherited sharing class PW_HoursRules {
      * Reads people with the hours that count toward some days, in one query.
      * @param contactIds the people
      * @param days the first and last day
-     * @param mode USER_MODE for staff, SYSTEM_MODE for a caller that already checked who may act;
-     *        sharing follows the caller, so system mode reads every record only for a PW_*System
-     *        (without sharing) caller
+     * @param mode USER_MODE for staff; SYSTEM_MODE, which reads every record through
+     *        PW_HoursRulesSystem, only for a caller that already checked who may act
      * @return the people with their Name, Time Entries and Assignments in those days
      */
     public static List<Contact> withHoursNear(Set<Id> contactIds, PW_DateRangeDto days, AccessLevel mode) {
-        Map<String, Object> binds = new Map<String, Object>{
-            'contactIds' => contactIds,
-            'fromDay' => days.startDate,
-            'toDay' => days.endDate,
-            'fromAt' => Datetime.newInstance(days.startDate.addDays(-1), Time.newInstance(0, 0, 0, 0)),
-            'toAt' => Datetime.newInstance(days.endDate.addDays(2), Time.newInstance(0, 0, 0, 0)),
-            'rejected' => REJECTED,
-            'maxRows' => MAX_ROWS
-        };
-        return (List<Contact>) Database.queryWithBinds(PEOPLE_WITH_HOURS, binds, mode);
+        return PW_HoursRulesSystem.withHoursNear(contactIds, days, mode);
     }
 
     /**

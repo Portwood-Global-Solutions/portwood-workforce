@@ -1,9 +1,5 @@
-/**
- * Tests for PW_HoursRules. Without sharing, like the PW_*System classes that pass SYSTEM_MODE: the
- * rules class has inherited sharing, so system mode reads every record only for such a caller.
- */
-@IsTest(testFor='ApexClass:PW_HoursRules')
-private without sharing class PW_HoursRulesTest {
+@IsTest(testFor='ApexClass:PW_HoursRules, ApexClass:PW_HoursRulesSystem')
+private class PW_HoursRulesTest {
     private static final Date SERVED_ON = Date.today().addDays(-2);
 
     @IsTest
