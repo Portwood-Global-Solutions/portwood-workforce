@@ -10,7 +10,9 @@ private class PW_ChaptersSharingRecordsTest {
         'PW_Qualification__c',
         'PW_Course_Enrollment__c',
         'PW_Screening_Plan__c',
-        'PW_Course__c'
+        'PW_Course__c',
+        'PW_Background_Check__c',
+        'PW_Expense_Claim__c'
     };
 
     private static User admin() {
@@ -71,6 +73,20 @@ private class PW_ChaptersSharingRecordsTest {
                 WHERE ParentId IN :ids AND RowCause IN :REASONS
             ]
         );
+        shares.addAll(
+            [
+                SELECT ParentId, UserOrGroupId, RowCause, AccessLevel
+                FROM PW_Background_Check__Share
+                WHERE ParentId IN :ids AND RowCause IN :REASONS
+            ]
+        );
+        shares.addAll(
+            [
+                SELECT ParentId, UserOrGroupId, RowCause, AccessLevel
+                FROM PW_Expense_Claim__Share
+                WHERE ParentId IN :ids AND RowCause IN :REASONS
+            ]
+        );
         Map<Id, String> found = new Map<Id, String>();
         for (SObject share : shares) {
             Assert.areEqual('Edit', share.get('AccessLevel'), 'Every Portwood share gives Read/Edit');
@@ -100,6 +116,8 @@ private class PW_ChaptersSharingRecordsTest {
             PW_TestDataFactoryScreening.screeningPlan().put('PW_Program__c', mentoring.Id).insertOne().Id
         );
         records.put('rolePlan', PW_TestDataFactoryScreening.screeningPlan().put('PW_Role__c', tutor.Id).insertOne().Id);
+        records.put('check', PW_TestDataFactoryProviderSlots.backgroundCheck().withContact(personId).insertOne().Id);
+        records.put('claim', PW_TestDataFactoryProviderSlots.expenseClaim().withContact(personId).insertOne().Id);
         records.put('course', PW_TestDataFactoryTraining.course().insertOne().Id);
         records.put('loosePlan', PW_TestDataFactoryScreening.screeningPlan().insertOne().Id);
         return records;
@@ -127,13 +145,15 @@ private class PW_ChaptersSharingRecordsTest {
             Assert.isTrue(Limits.getQueries() <= 12, 'shareChapterRecords should stay within 12 SOQL queries');
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
             Test.stopTest();
-            Assert.areEqual(8, changed, 'One share for each record');
+            Assert.areEqual(10, changed, 'One share for each record');
         }
         String northShare = groupOf(north.Id) + '/PW_Chapter_Member__c';
         String southShare = groupOf(south.Id) + '/PW_Chapter_Member__c';
         String staffShare = allStaff() + '/PW_All_Staff__c';
         Map<Id, String> shares = sharesOf(new Set<Id>(records.values()));
-        for (String key : new List<String>{ 'screening', 'reference', 'qualification', 'enrollment' }) {
+        for (
+            String key : new List<String>{ 'screening', 'reference', 'qualification', 'enrollment', 'check', 'claim' }
+        ) {
             Assert.areEqual(northShare, shares.get(records.get(key)), key + ' is shared with its Person\'s chapter');
         }
         Assert.areEqual(northShare, shares.get(records.get('programPlan')), 'A plan follows its Program');
@@ -147,17 +167,16 @@ private class PW_ChaptersSharingRecordsTest {
                 records.get('screening'),
                 records.get('reference'),
                 records.get('qualification'),
-                records.get('enrollment')
+                records.get('enrollment'),
+                records.get('check'),
+                records.get('claim')
             };
-            Assert.areEqual(
-                8,
-                SERVICE.shareChapterRecords(personal),
-                'Four North shares go and four South shares come'
-            );
+            Assert.areEqual(12, SERVICE.shareChapterRecords(personal), 'Six North shares go and six South shares come');
             Assert.areEqual(0, SERVICE.shareChapterRecords(personal), 'Sharing again changes nothing');
         }
-        shares = sharesOf(new Set<Id>{ records.get('screening'), records.get('enrollment') });
+        shares = sharesOf(new Set<Id>{ records.get('screening'), records.get('enrollment'), records.get('check') });
         Assert.areEqual(southShare, shares.get(records.get('screening')), 'The screening moved to South');
+        Assert.areEqual(southShare, shares.get(records.get('check')), 'The background check moved to South');
         Assert.areEqual(southShare, shares.get(records.get('enrollment')), 'The enrollment moved to South');
     }
 

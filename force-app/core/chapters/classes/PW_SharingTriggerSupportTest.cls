@@ -1,5 +1,5 @@
 @IsTest(
-    testFor='ApexClass:PW_SharingTriggerSupport, ApexTrigger:PW_VolunteerScreeningSharing, ApexTrigger:PW_ReferenceSharing, ApexTrigger:PW_QualificationSharing, ApexTrigger:PW_CourseEnrollmentSharing, ApexTrigger:PW_ScreeningPlanSharing, ApexTrigger:PW_CourseSharing'
+    testFor='ApexClass:PW_SharingTriggerSupport, ApexTrigger:PW_VolunteerScreeningSharing, ApexTrigger:PW_ReferenceSharing, ApexTrigger:PW_QualificationSharing, ApexTrigger:PW_CourseEnrollmentSharing, ApexTrigger:PW_ScreeningPlanSharing, ApexTrigger:PW_CourseSharing, ApexTrigger:PW_BackgroundCheckSharing, ApexTrigger:PW_ExpenseClaimSharing'
 )
 private class PW_SharingTriggerSupportTest {
     private static User admin() {
@@ -46,8 +46,6 @@ private class PW_SharingTriggerSupportTest {
 
     @IsTest
     static void onlyRowsWhosePathChangedAreQueued() {
-        PW_TriggerHandler.bypass('PW_Screening_Plan__c');
-        PW_TriggerHandler.bypass('PW_Course__c');
         System.runAs(admin()) {
             PW_Program__c tutoring = PW_TestDataFactoryPrograms.program().insertOne();
             PW_Screening_Plan__c plan = PW_TestDataFactoryScreening.screeningPlan().insertOne();
@@ -112,10 +110,14 @@ private class PW_SharingTriggerSupportTest {
             PW_Reference__c reference = PW_TestDataFactoryScreening.reference().insertOne();
             PW_Qualification__c qualification = PW_TestDataFactoryCompliance.qualification().insertOne();
             PW_Course_Enrollment__c enrollment = PW_TestDataFactoryTraining.courseEnrollment().insertOne();
+            PW_Background_Check__c check = PW_TestDataFactoryProviderSlots.backgroundCheck().insertOne();
+            PW_Expense_Claim__c claim = PW_TestDataFactoryProviderSlots.expenseClaim().insertOne();
             Test.stopTest();
             Assert.isNotNull(reference.Id, 'The reference is saved');
             Assert.isNotNull(qualification.Id, 'The qualification is saved');
             Assert.isNotNull(enrollment.Id, 'The enrollment is saved');
+            Assert.isNotNull(check.Id, 'The background check is saved');
+            Assert.isNotNull(claim.Id, 'The expense claim is saved');
         }
         Assert.areEqual(0, sharingRuns(), 'Nothing is queued while the service is a stub');
     }

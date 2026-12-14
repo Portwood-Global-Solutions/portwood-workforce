@@ -20,6 +20,8 @@ public inherited sharing class PW_ChaptersSharingRecords {
         new Row(PW_Reference__c.SObjectType, PW_Reference__Share.SObjectType, PERSON),
         new Row(PW_Qualification__c.SObjectType, PW_Qualification__Share.SObjectType, PERSON),
         new Row(PW_Course_Enrollment__c.SObjectType, PW_Course_Enrollment__Share.SObjectType, PERSON),
+        new Row(PW_Background_Check__c.SObjectType, PW_Background_Check__Share.SObjectType, PERSON),
+        new Row(PW_Expense_Claim__c.SObjectType, PW_Expense_Claim__Share.SObjectType, PERSON),
         new Row(
             PW_Screening_Plan__c.SObjectType,
             PW_Screening_Plan__Share.SObjectType,
