@@ -8,7 +8,7 @@ import type {
   ProgramView,
 } from '@/api/generated';
 import { useI18n } from '@/i18n';
-import { Button, Card, Notice, Page, usePageHelp } from '@/ui';
+import { Button, Card, HowItWorks, Notice, Page, usePageHelp } from '@/ui';
 import { ReportFilters } from './ReportFilters';
 import { ReportResult } from './ReportResult';
 import {
@@ -107,7 +107,20 @@ export function ImpactReportScreen({
   const formProblem = problems.find(p => !p.field);
 
   return (
-    <Page title={t('impactReport.menu.title')} intro={t('impactReport.intro')}>
+    <Page
+      title={t('impactReport.menu.title')}
+      eyebrow={t('console.menu.section.reports')}
+      icon="article"
+      intro={t('impactReport.intro')}
+    >
+      <HowItWorks
+        title={t('impactReport.how.title')}
+        steps={[
+          t('impactReport.how.pick'),
+          t('impactReport.how.show'),
+          t('impactReport.how.file'),
+        ]}
+      />
       <ReportFilters
         filters={filters}
         onChange={setFilters}

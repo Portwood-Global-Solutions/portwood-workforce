@@ -1,6 +1,7 @@
 import type { ImpactReport, ImpactRow } from '@/api/generated';
 import { useI18n } from '@/i18n';
 import {
+  ButtonLink,
   Heading,
   Notice,
   StatTile,
@@ -69,11 +70,21 @@ export function ReportResult({ report }: { report: ImpactReport }) {
         />
       </div>
       <Table
-        caption={t('impactReport.result.outcomes')}
+        caption={t('impactReport.result.outcomes', {
+          count: formatNumber(report.rows.length),
+        })}
         columns={columns}
         rows={report.rows}
         rowKey={r => `${r.metricName}|${r.programName ?? ''}`}
         emptyMessage={t('impactReport.result.noOutcomes')}
+        emptyAction={
+          <ButtonLink
+            variant="plain"
+            to="/impact/metrics"
+            icon="list"
+            label={t('impactReport.result.metrics')}
+          />
+        }
       />
       {report.suppressedGroups > 0 && (
         <Notice

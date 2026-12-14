@@ -510,6 +510,47 @@ const index = {
         }
       ]
     },
+    "make-an-impact-report-for-funders": {
+      "title": "Make an impact report for funders",
+      "audience": "coordinator",
+      "module": "impact",
+      "cards": [
+        "IMP-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_make_an_impact_report_for_funders",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the Impact report",
+          "instruction": "Click Reports, then Impact report.",
+          "image": "images/make-an-impact-report-for-funders/step-01.png",
+          "alt": "Step 1: The Impact report page with the date and program choices.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        },
+        {
+          "number": 2,
+          "title": "Pick the dates and programs",
+          "instruction": "Pick the dates and a program, then click Show report.",
+          "image": "images/make-an-impact-report-for-funders/step-02.png",
+          "alt": "Step 2: The report shows the hours, the people, the value of their time, and the outcomes.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        },
+        {
+          "number": 3,
+          "title": "Take it with you",
+          "instruction": "Click Download CSV, Print as PDF, or Print as Word.",
+          "image": "images/make-an-impact-report-for-funders/step-03.png",
+          "alt": "Step 3: The file is ready, with a link to open it.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        }
+      ]
+    },
     "manage-shifts-on-the-calendar": {
       "title": "Manage shifts on the Calendar",
       "audience": "coordinator",
@@ -1088,6 +1129,20 @@ const index = {
       {
         "slug": "create-an-event",
         "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/impact/report": [
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 1
+      },
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 2
+      },
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 3
       }
     ],
     "/app/c__PW_Console#/inbox": [

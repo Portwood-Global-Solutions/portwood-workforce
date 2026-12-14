@@ -151,6 +151,26 @@ describe('Impact report (IMP-004)', () => {
     ).toBeInTheDocument();
   });
 
+  it('says where to log impact when the dates have no outcomes', async () => {
+    const user = userEvent.setup();
+    setup({
+      handlers: {
+        'Impact.getImpactReport': () => ({
+          ...pantryReport,
+          rows: [],
+          suppressedGroups: 0,
+        }),
+      },
+    });
+    await showLastYearForPantry(user);
+    expect(
+      await screen.findByText(en['impactReport.result.noOutcomes'])
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: en['impactReport.result.metrics'] })
+    ).toHaveAttribute('href', expect.stringContaining('impact/metrics'));
+  });
+
   it('calls Impact.exportHoursCsv with the shown query and links the file on the org host', async () => {
     const user = userEvent.setup();
     const transport = setup();

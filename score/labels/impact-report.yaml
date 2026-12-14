@@ -128,14 +128,14 @@ impactReport.result.rate:
   description: 'Detail under the value tile.'
 
 impactReport.result.outcomes:
-  en: 'Outcomes'
-  es: 'Resultados'
+  en: 'Outcomes ({count})'
+  es: 'Resultados ({count})'
   es_review: true
-  description: 'Caption of the outcomes table.'
+  description: 'Caption of the outcomes table, with how many rows it has.'
 
 impactReport.result.noOutcomes:
-  en: 'No outcomes were logged in these dates.'
-  es: 'No se registraron resultados en estas fechas.'
+  en: 'No outcomes were logged in these dates. Log impact from the Impact metrics page.'
+  es: 'No se registraron resultados en estas fechas. Registra el impacto en la página Métricas de impacto.'
   es_review: true
   description: 'The outcomes table has no rows.'
 
@@ -222,3 +222,33 @@ impactReport.files.open:
   es: 'Abrir {fileName}'
   es_review: true
   description: 'Link that opens the file in a new tab.'
+
+impactReport.result.metrics:
+  en: 'Impact metrics'
+  es: 'Métricas de impacto'
+  es_review: true
+  description: 'Plain button under an empty outcomes table; opens the Impact metrics page.'
+
+impactReport.how.title:
+  en: 'How the impact report works'
+  es: 'Cómo funciona el informe de impacto'
+  es_review: true
+  description: 'Heading of the short steps under the Impact report intro.'
+
+impactReport.how.pick:
+  en: 'Pick the dates, and a program or grant if you want.'
+  es: 'Elige las fechas y, si quieres, un programa o una subvención.'
+  es_review: true
+  description: 'Step 1 of How the impact report works.'
+
+impactReport.how.show:
+  en: 'Click Show report to see the hours, people, and outcomes.'
+  es: 'Haz clic en Mostrar informe para ver las horas, las personas y los resultados.'
+  es_review: true
+  description: 'Step 2 of How the impact report works. Names the Show button.'
+
+impactReport.how.file:
+  en: 'Download the hours, or make a document to send.'
+  es: 'Descarga las horas o haz un documento para enviar.'
+  es_review: true
+  description: 'Step 3 of How the impact report works.'
