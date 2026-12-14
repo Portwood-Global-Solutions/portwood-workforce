@@ -887,6 +887,21 @@ export class SetupClient {
   buildEmbedSnippet(input: InputOf<'Setup.buildEmbedSnippet'>): Promise<OutputOf<'Setup.buildEmbedSnippet'>> {
     return this.transport.invoke('Setup.buildEmbedSnippet', input);
   }
+
+  /** A56: every job in the job catalog (PW_JobCatalog.entries()), sorted by class name, with its cron expression, whether it is scheduled, and its next run. Only a Portwood admin may call it. */
+  listScheduledJobs(): Promise<OutputOf<'Setup.listScheduledJobs'>> {
+    return this.transport.invoke('Setup.listScheduledJobs', {});
+  }
+
+  /** A56: schedule one catalog job through PW_JobCatalog.schedule, one job a call because System.schedule counts against limits. A job that is already scheduled is left as it is. A class that is not a catalog job answers PW_Error_Not_Found. */
+  scheduleJob(input: InputOf<'Setup.scheduleJob'>): Promise<OutputOf<'Setup.scheduleJob'>> {
+    return this.transport.invoke('Setup.scheduleJob', input);
+  }
+
+  /** A56: stop every Portwood scheduled job (PW_JobCatalog.unscheduleAll()), before a package upgrade or an uninstall, and answer the jobs that were scheduled, now stopped, so the screen can schedule the same ones again afterwards. Jobs that tests scheduled under their own prefix are left alone. */
+  stopAllJobs(): Promise<OutputOf<'Setup.stopAllJobs'>> {
+    return this.transport.invoke('Setup.stopAllJobs', {});
+  }
 }
 
 /** ShiftGeneration: Programs, roles, and shifts: the New program and New shift schedule wizards, repeating patterns that generate shifts weeks ahead (skipping closed dates), the calendar, bulk edit and copy, cancelling shifts, and the one-click bad-weather cancel for a location and day. A pattern run, a preview, or a copy makes at most Most Shifts per Pattern Run (PW_Shift_Limit__c, 500 by default) shifts at once. Who approves hours: a program's Who Approves Hours wins when it is not Org Default; Org Default uses Who Approves Hours in Portwood Settings. */

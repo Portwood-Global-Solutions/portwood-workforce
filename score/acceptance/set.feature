@@ -811,3 +811,51 @@ Feature: Setup
     When an admin posts Contacts to it
     Then the answer is 400 and nothing is saved
     And no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords
+
+  # SET-018 and SET-019: Portwood's scheduled jobs (A56)
+  @card:SET-018 @api @op:Setup.listScheduledJobs
+  Scenario: An admin sees which Portwood jobs are scheduled
+    Given an admin
+    And the job catalog holds PW_IdentityCleanupJob, scheduled, and PW_HoursRollupJob, not scheduled
+    When the admin calls Setup.listScheduledJobs
+    Then the answer lists both jobs by class name, each with its cron expression
+    And PW_IdentityCleanupJob is scheduled with its next run, and PW_HoursRollupJob is not
+      """
+      ScheduledJobView = { className, cronExpression, scheduled, nextRunAt }
+      """
+
+  @card:SET-018 @api @op:Setup.scheduleJob
+  Scenario: An admin schedules a Portwood job
+    Given an admin and PW_HoursRollupJob, not scheduled
+    When the admin calls Setup.scheduleJob with className "PW_HoursRollupJob"
+    Then the answer shows it scheduled, with its next run
+    And it is scheduled as PW_ScheduledWork under the name "Portwood: PW_HoursRollupJob"
+    And calling Setup.scheduleJob for it again leaves that one schedule as it is
+
+  @card:SET-018 @api @op:Setup.stopAllJobs
+  Scenario: An admin stops every Portwood job before an upgrade
+    Given an admin, and PW_IdentityCleanupJob and PW_HoursRollupJob scheduled
+    When the admin calls Setup.stopAllJobs
+    Then the answer lists both jobs, now stopped
+    And no Portwood job is scheduled, and jobs scheduled under another name are unchanged
+
+  @card:SET-018 @api @op:Setup.stopAllJobs @negative @security
+  Scenario: A coordinator cannot stop Portwood jobs
+    Given "Casey Coordinator" with the "Portwood Coordinator" permission set group, and PW_IdentityCleanupJob scheduled
+    When Casey calls Setup.stopAllJobs
+    Then the call is refused with "PW_Error_Set_Not_Admin"
+    And PW_IdentityCleanupJob is still scheduled
+
+  @card:SET-019 @ui
+  Scenario: An admin turns on every Portwood job
+    Given an admin on Scheduled jobs, where every job is off
+    When the admin clicks Turn on all
+    Then every job shows as on, with its next run, in plain words
+
+  @card:SET-019 @ui
+  Scenario: An admin stops the jobs for an upgrade and turns the same ones back on
+    Given an admin on Scheduled jobs, with PW_IdentityCleanupJob on and PW_HoursRollupJob off
+    When the admin clicks Stop all for an upgrade and confirms the question
+    Then every job shows as off
+    When the admin later clicks Turn them back on
+    Then PW_IdentityCleanupJob is on again and PW_HoursRollupJob is still off

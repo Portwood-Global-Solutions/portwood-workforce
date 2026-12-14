@@ -1121,6 +1121,153 @@ cards:
       ci_attempts: 3
       changed_lines: 320
 
+  - id: SET-018
+    title: 'Setup service: list, schedule, and stop Portwood scheduled jobs (A56)'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A56: docs/build/job-catalog.md says an admin schedules and stops Portwood's jobs in the setup assistant, but no operation did it, so in a customer org no job would ever run. Salesforce also refuses a deploy, and maybe a package upgrade, that includes PW_ScheduledWork while a job is scheduled through it, and an uninstall while any job is scheduled. Build the Jobs part of Setup in PW_SetupJobsService (with sharing), on PLT-021's PW_JobCatalog, which it calls and never changes: listScheduledJobs answers PW_JobCatalog.entries() as ScheduledJobViews; scheduleJob calls PW_JobCatalog.schedule(className) and answers PW_Error_Not_Found for a class that is not a catalog job; stopAllJobs reads the entries, calls PW_JobCatalog.unscheduleAll(), and answers the ones that were scheduled. Only a Portwood admin may call them (FeatureManagement.checkPermission('PW_Manage_Setup'), else PW_Error_Set_Not_Admin), like the other Setup operations."
+    score_slices:
+      - score/contracts/setup.yaml#Jobs
+    implements:
+      - Setup.listScheduledJobs
+      - Setup.scheduleJob
+      - Setup.stopAllJobs
+    consumes: []
+    files:
+      - force-app/core/setup/classes/PW_SetupJobsService.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupJobsServiceTest.cls
+      - tests/regression/api/set/SET-018.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - force-app/core/main/default/classes/PW_ScheduledWork.cls
+      - docs/build/job-catalog.md
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - PLT-021
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - An admin sees which Portwood jobs are scheduled
+        - An admin schedules a Portwood job
+        - An admin stops every Portwood job before an upgrade
+        - A coordinator cannot stop Portwood jobs
+    test_plan:
+      unit:
+        - 'listScheduledJobs: every catalog job sorted by class name, with scheduled and nextRunAt; budget 2 SOQL, 0 DML, 1000 ms CPU'
+        - 'scheduleJob: schedules one job as PW_ScheduledWork under the catalog name, and leaves a scheduled one as it is; budget 2 SOQL, 0 DML, 1000 ms CPU'
+        - 'stopAllJobs: stops every Portwood job and answers the ones that were scheduled; budget 3 SOQL, 0 DML, 1000 ms CPU'
+        - "the tests schedule under PLT-020's test prefix and never stop or count the org's own jobs"
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'stopAllJobs with every catalog job scheduled stays within its budget'
+      negative:
+        - 'listScheduledJobs, scheduleJob, and stopAllJobs refuse with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")'
+        - 'scheduleJob refuses PW_NoSuchJob and PW_JobCatalog with PW_Error_Not_Found and schedules nothing'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-018.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+
+  - id: SET-019
+    title: "Scheduled jobs: turn Portwood's jobs on, and stop them before an upgrade (A56)"
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - scheduled-jobs
+    goal: "A56: a Console page, Scheduled jobs (/setup/jobs, in the setup menu), where an admin sees every Portwood job with a plain name, one line on what it does, and when it runs next. Turn on schedules one job (Setup.scheduleJob); Turn on all calls it once for each job that is off. Stop all for an upgrade asks once, in words, then calls Setup.stopAllJobs and keeps the jobs it stopped in a wizard draft (Setup.saveWizardDraft), so Turn them back on schedules the same jobs again after the upgrade, then discards the draft. The article says when to stop the jobs. It depends on the package-upgrade probe of A56 (docs/build/job-catalog.md): if an upgrade is refused while a job is scheduled, the admin stops the jobs before the upgrade and turns them back on after it, or turns on Allow deployments of components when corresponding Apex jobs are pending or in progress in Setup, Deployment Settings, as the other way; if not, only an uninstall needs the stop. Ask the conductor which before writing the article. Labels in score/labels/scheduled-jobs.yaml, English and Spanish, with a plain name and line for each job in the job catalog's table and for PW_IdentityCleanupJob and PW_HouseholdCleanupJob; a job with no label shows its class name."
+    score_slices:
+      - score/contracts/setup.yaml#Jobs
+      - score/contracts/setup.yaml#saveWizardDraft
+      - score/contracts/setup.yaml#listWizardDrafts
+      - score/contracts/setup.yaml#discardWizardDraft
+    implements: []
+    consumes:
+      - Setup.listScheduledJobs
+      - Setup.scheduleJob
+      - Setup.stopAllJobs
+      - Setup.saveWizardDraft
+      - Setup.listWizardDrafts
+      - Setup.discardWizardDraft
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/scheduled-jobs/
+      - score/screens/scheduled-jobs.yaml
+      - score/labels/scheduled-jobs.yaml
+      - docs/how-to/run-portwood-scheduled-jobs.md
+      - docs/how-to/images/run-portwood-scheduled-jobs/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/scheduled-jobs/ScheduledJobsScreen.test.tsx
+      - tests/regression/ui/set/SET-019.spec.ts
+      - tests/regression/api/set/SET-019.spec.ts
+      - tests/journeys/docs/run-portwood-scheduled-jobs.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - docs/build/job-catalog.md
+      - score/design/tokens.json
+      - score/acceptance/set.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - An admin turns on every Portwood job
+        - An admin stops the jobs for an upgrade and turns the same ones back on
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Setup.listScheduledJobs through the generated client and shows each job's plain name, line, and next run
+        - Turn on all calls Setup.scheduleJob once for each job that is off, and shows each as on
+        - Stop all for an upgrade calls Setup.stopAllJobs, saves the stopped jobs in a wizard draft, and Turn them back on schedules those jobs and discards the draft
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 40 jobs stays usable: sorted by name and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Set_Not_Admin message in plain words when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words next to a job that is no longer in the catalog
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - Stop all for an upgrade asks once, in words, before any job stops
+      regression:
+        ui: tests/regression/ui/set/SET-019.spec.ts
+        api: tests/regression/api/set/SET-019.spec.ts
+    article:
+      slug: run-portwood-scheduled-jobs
+      title: "Run Portwood's scheduled jobs"
+      audience: admin
+      module: setup
+      prerequisites:
+        - set-up-portwood
+      next: index
+      steps:
+        - do: Open Scheduled jobs from the Console menu.
+          screen: The Scheduled jobs page with each job and when it runs next
+          link: '{{org}}/app/c__PW_Console#/setup/jobs'
+        - do: Click Turn on all.
+          screen: Every job shown as on, with its next run
+          link: '{{org}}/app/c__PW_Console#/setup/jobs'
+        - do: Before you upgrade or uninstall Portwood, click Stop all for an upgrade.
+          screen: The question that asks once before the jobs stop
+          link: '{{org}}/app/c__PW_Console#/setup/jobs'
+        - do: After the upgrade, click Turn them back on.
+          screen: The same jobs shown as on again
+          link: '{{org}}/app/c__PW_Console#/setup/jobs'
+    budget:
+      ci_attempts: 3
+      changed_lines: 380
+
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1149,6 +1296,8 @@ cards:
       - SET-015
       - SET-016
       - SET-017
+      - SET-018
+      - SET-019
     files: []
     test_files: []
     read_only:
@@ -1171,6 +1320,8 @@ cards:
       - SET-015
       - SET-016
       - SET-017
+      - SET-018
+      - SET-019
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -1192,6 +1343,8 @@ cards:
         - 'SET-015: tests written apart from the code (sample-data.test.ts); regression scripts tests/regression/api/set/SET-015.spec.ts pass every scenario, with no fixme'
         - 'SET-016: tests written apart from the code (PW_SampleDataStoryTest.cls, PW_SampleDataJobTest.cls); regression scripts tests/regression/api/set/SET-016.spec.ts pass every scenario, with no fixme'
         - 'SET-017: tests written apart from the code (PW_SeedGuardedRecordsTest.cls, sample-data.test.ts); regression scripts tests/regression/api/set/SET-017.spec.ts pass every scenario, with no fixme'
+        - 'SET-018: tests written apart from the code (PW_SetupJobsServiceTest.cls); regression scripts tests/regression/api/set/SET-018.spec.ts pass every scenario, with no fixme'
+        - 'SET-019: tests written apart from the code (ScheduledJobsScreen.test.tsx); regression scripts tests/regression/ui/set/SET-019.spec.ts pass every scenario, with no fixme; the article run-portwood-scheduled-jobs has a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

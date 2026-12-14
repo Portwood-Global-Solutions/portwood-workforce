@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_SetupServices, ApexClass:PW_SetupWizardServiceStub, ApexClass:PW_SetupSettingsServiceStub, ApexClass:PW_SetupDraftsServiceStub')
+@IsTest(testFor='ApexClass:PW_SetupServices, ApexClass:PW_SetupWizardServiceStub, ApexClass:PW_SetupSettingsServiceStub, ApexClass:PW_SetupDraftsServiceStub, ApexClass:PW_SetupJobsServiceStub')
 private class PW_SetupContractTest {
 
     private static User runner() {
@@ -14,7 +14,7 @@ private class PW_SetupContractTest {
     }
 
     private static void useStub() {
-        for (String part : new List<String>{ 'Wizard', 'Settings', 'Drafts' }) {
+        for (String part : new List<String>{ 'Wizard', 'Settings', 'Drafts', 'Jobs' }) {
             PW_ServiceRegistry.setOverride('PW_Setup' + part + 'Service', Type.forName('PW_Setup' + part + 'ServiceStub').newInstance());
         }
     }
@@ -25,6 +25,7 @@ private class PW_SetupContractTest {
             Assert.isInstanceOfType(PW_SetupServices.wizard(), PW_ISetupWizardService.class, 'The registry should hand out the Wizard part');
             Assert.isInstanceOfType(PW_SetupServices.settings(), PW_ISetupSettingsService.class, 'The registry should hand out the Settings part');
             Assert.isInstanceOfType(PW_SetupServices.drafts(), PW_ISetupDraftsService.class, 'The registry should hand out the Drafts part');
+            Assert.isInstanceOfType(PW_SetupServices.jobs(), PW_ISetupJobsService.class, 'The registry should hand out the Jobs part');
         }
     }
 
@@ -206,6 +207,45 @@ private class PW_SetupContractTest {
                 Assert.fail('buildEmbedSnippet should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Setup.buildEmbedSnippet', PW_ContractSupport.lastNotImplemented, 'The Settings part should answer buildEmbedSnippet');
+            }
+        }
+    }
+
+    @IsTest
+    static void listScheduledJobsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.jobs().listScheduledJobs();
+                Assert.fail('listScheduledJobs should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.listScheduledJobs', PW_ContractSupport.lastNotImplemented, 'The Jobs part should answer listScheduledJobs');
+            }
+        }
+    }
+
+    @IsTest
+    static void scheduleJobReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.jobs().scheduleJob(null);
+                Assert.fail('scheduleJob should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.scheduleJob', PW_ContractSupport.lastNotImplemented, 'The Jobs part should answer scheduleJob');
+            }
+        }
+    }
+
+    @IsTest
+    static void stopAllJobsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.jobs().stopAllJobs();
+                Assert.fail('stopAllJobs should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.stopAllJobs', PW_ContractSupport.lastNotImplemented, 'The Jobs part should answer stopAllJobs');
             }
         }
     }

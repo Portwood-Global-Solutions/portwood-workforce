@@ -689,6 +689,21 @@ export type OperationMap = {
     input: { kind: T.EmbedKind; };
     output: string;
   };
+  /** A56: every job in the job catalog (PW_JobCatalog.entries()), sorted by class name, with its cron expression, whether it is scheduled, and its next run. Only a Portwood admin may call it. */
+  'Setup.listScheduledJobs': {
+    input: Record<string, never>;
+    output: T.ScheduledJobView[];
+  };
+  /** A56: schedule one catalog job through PW_JobCatalog.schedule, one job a call because System.schedule counts against limits. A job that is already scheduled is left as it is. A class that is not a catalog job answers PW_Error_Not_Found. */
+  'Setup.scheduleJob': {
+    input: { className: string; };
+    output: T.ScheduledJobView;
+  };
+  /** A56: stop every Portwood scheduled job (PW_JobCatalog.unscheduleAll()), before a package upgrade or an uninstall, and answer the jobs that were scheduled, now stopped, so the screen can schedule the same ones again afterwards. Jobs that tests scheduled under their own prefix are left alone. */
+  'Setup.stopAllJobs': {
+    input: Record<string, never>;
+    output: T.ScheduledJobView[];
+  };
   /** Save the New program wizard's answers as a draft program with its roles, requirements, and skills. */
   'ShiftGeneration.saveProgramDraft': {
     input: { draft: T.ProgramDraft; };

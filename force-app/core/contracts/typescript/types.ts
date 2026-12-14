@@ -3046,6 +3046,18 @@ export interface ScanResult {
   messageKey: string;
 }
 
+/** One job in the job catalog, and whether it is scheduled (A56). */
+export interface ScheduledJobView {
+  /** class name */
+  className: string;
+  /** cron expression */
+  cronExpression: string;
+  /** scheduled */
+  scheduled: boolean;
+  /** next run at */
+  nextRunAt?: IsoDateTime | null;
+}
+
 /** One column of the Screening Board. */
 export interface ScreeningBoardColumn {
   /** step id */
@@ -4311,6 +4323,7 @@ export interface ContractTypes {
   SatisfactionQuery: SatisfactionQuery;
   SatisfactionRow: SatisfactionRow;
   ScanResult: ScanResult;
+  ScheduledJobView: ScheduledJobView;
   ScreeningBoardColumn: ScreeningBoardColumn;
   ScreeningCard: ScreeningCard;
   ScreeningPlanDraft: ScreeningPlanDraft;

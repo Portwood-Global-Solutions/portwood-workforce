@@ -46,4 +46,13 @@ public inherited sharing class PW_SetupServices {
     public static PW_ISetupDraftsService drafts() {
         return (PW_ISetupDraftsService) PW_ServiceRegistry.resolve('PW_SetupDraftsService', PW_SetupDraftsServiceStub.class);
     }
+
+    /**
+     * The Jobs part: portwood's scheduled jobs from the job catalog (docs/build/job-catalog.md),
+     * listed, scheduled, and stopped by an admin (A56).
+     * @return PW_SetupJobsService once it is built, else its generated stub
+     */
+    public static PW_ISetupJobsService jobs() {
+        return (PW_ISetupJobsService) PW_ServiceRegistry.resolve('PW_SetupJobsService', PW_SetupJobsServiceStub.class);
+    }
 }

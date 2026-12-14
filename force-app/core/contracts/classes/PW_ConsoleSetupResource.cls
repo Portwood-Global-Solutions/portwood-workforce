@@ -28,7 +28,10 @@ global with sharing class PW_ConsoleSetupResource {
         'listWizardDrafts' => ListWizardDraftsCall.class,
         'discardWizardDraft' => DiscardWizardDraftCall.class,
         'loadSampleData' => LoadSampleDataCall.class,
-        'buildEmbedSnippet' => BuildEmbedSnippetCall.class
+        'buildEmbedSnippet' => BuildEmbedSnippetCall.class,
+        'listScheduledJobs' => ListScheduledJobsCall.class,
+        'scheduleJob' => ScheduleJobCall.class,
+        'stopAllJobs' => StopAllJobsCall.class
     };
 
     /**
@@ -307,6 +310,62 @@ global with sharing class PW_ConsoleSetupResource {
          */
         public Object call() {
             return PW_SetupServices.settings().buildEmbedSnippet(kind);
+        }
+    }
+
+    /**
+     * The JSON body of Setup.listScheduledJobs: a56: every job in the job catalog
+     * (PW_JobCatalog.entries()), sorted by class name, with its cron expression, whether it is
+     * scheduled, and its next run. Only a Portwood admin may call it.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     */
+    public class ListScheduledJobsCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Setup.listScheduledJobs.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.jobs().listScheduledJobs();
+        }
+    }
+
+    /**
+     * The JSON body of Setup.scheduleJob: a56: schedule one catalog job through
+     * PW_JobCatalog.schedule, one job a call because System.schedule counts against limits. A job
+     * that is already scheduled is left as it is. A class that is not a catalog job answers
+     * PW_Error_Not_Found.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin,
+     * PW_Error_Not_Found.
+     */
+    public class ScheduleJobCall implements PW_ContractSupport.Call {
+        public String className;
+
+        /**
+         * Calls Setup.scheduleJob.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.jobs().scheduleJob(className);
+        }
+    }
+
+    /**
+     * The JSON body of Setup.stopAllJobs: a56: stop every Portwood scheduled job
+     * (PW_JobCatalog.unscheduleAll()), before a package upgrade or an uninstall, and answer the
+     * jobs that were scheduled, now stopped, so the screen can schedule the same ones again
+     * afterwards. Jobs that tests scheduled under their own prefix are left alone.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     */
+    public class StopAllJobsCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Setup.stopAllJobs.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.jobs().stopAllJobs();
         }
     }
 }
