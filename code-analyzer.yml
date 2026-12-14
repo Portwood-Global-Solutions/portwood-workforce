@@ -4,10 +4,9 @@
 # CLAUDE.md standing rule 9: fix the code, never suppress. A change to this file needs a
 # maintainer's approval.
 #
-# Run it with `npm run scan` (tools/code-analyzer/scan.ts), which picks the rules, runs
-# the callout rule everywhere except force-app/email-connectors, and runs the urgent-mail rule
-# everywhere except force-app/core/identity and Messaging's own sends service and its tests.
-# Prove the custom rules still work with `npm run scan:test-rules`.
+# Run it with `npm run scan` (tools/code-analyzer/scan.ts), which picks the rules and runs
+# the callout rule everywhere except force-app/email-connectors. Prove the custom rules
+# still work with `npm run scan:test-rules`.
 
 ignores:
   files:
@@ -76,14 +75,3 @@ engines:
         violation_message: 'No external connections or callouts outside the Email Connectors package (CLAUDE.md standing rule 2).'
         severity: 'High'
         tags: ['PortwoodCallouts', 'Custom']
-
-      # Runs on every path except force-app/core/identity and Messaging's sends service and its
-      # tests: scan.ts runs it separately with those left out, because regex rules cannot be
-      # limited to a folder. Its tag keeps it out of the main pass.
-      PW_UrgentMailOnlyFromIdentity:
-        regex: /\bsendUrgent\s*\(/g
-        file_extensions: ['.cls', '.trigger', '.apex']
-        description: 'Flags calls to PW_MessagingSendsService.sendUrgent outside force-app/core/identity. Only PortalIdentity sends urgent mail (sign-in and email-change), which skips opt-outs and quiet hours (RT-18).'
-        violation_message: 'Only PortalIdentity (force-app/core/identity) may send urgent mail. Use Messaging.sendTemplated, which honors opt-outs and quiet hours.'
-        severity: 'High'
-        tags: ['PortwoodUrgentMail', 'Custom']

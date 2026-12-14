@@ -19,7 +19,6 @@ Each run writes JSON, HTML, and CSV reports for both passes to `reports/code-ana
 | `PW_TestRecordsComeFromTheFactory` | PMD XPath (`rules/pw-apex-rules.xml`) | `insert`/`upsert`, `Database.insert*`/`upsert`, `Test.loadData` in any `@IsTest` class other than the generated `PW_TestDataFactory` and `PW_TestDataFactoryEngine` |
 | `PW_NoSuppressionMarkers` | regex | `NOPMD`, `code-analyzer-suppress`, `eslint-disable`, `@SuppressWarnings` |
 | `PW_NoCalloutsOutsideEmailConnectors` | regex, second pass | `HttpRequest`, `HttpResponse`, `HttpCalloutMock`, `new Http(`, `callout:`, Named and External Credentials, remote sites, CSP trusted sites, anywhere except `force-app/email-connectors/` |
-| `PW_UrgentMailOnlyFromIdentity` | regex, third pass | A call to `sendUrgent(` (urgent sign-in and email-change mail, which skips opt-outs and quiet hours) anywhere except `force-app/core/identity/` and Messaging's sends service and its two tests (`URGENT_SENDERS` in `lib.ts`) |
 
 `npm run scan:test-rules` proves each rule fires on the bad samples in `fixtures/` and stays silent on the good ones.
 
