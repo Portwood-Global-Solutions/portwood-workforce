@@ -12,3 +12,8 @@
   gap: var(--pw-space-3);
   margin: var(--pw-space-3) 0;
 }
+
+.pw-schedule__note {
+  grid-column: 1 / -1;
+  margin: 0;
+}

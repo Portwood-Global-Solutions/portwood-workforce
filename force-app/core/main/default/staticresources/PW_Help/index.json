@@ -148,37 +148,28 @@
       "steps": [
         {
           "number": 1,
-          "title": "Open Settings",
-          "instruction": "Click Setup, then Settings.",
+          "title": "Open Settings and turn on features",
+          "instruction": "Click Setup, tick the features you use, and click Next.",
           "image": "images/change-portwood-settings/step-01.png",
-          "alt": "Step 1: The Settings steps open at the first question.",
+          "alt": "Step 1: Settings opens on the features you can turn on.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         },
         {
           "number": 2,
-          "title": "Turn on features",
-          "instruction": "Turn on the features you use and click Next.",
+          "title": "Choose how they work",
+          "instruction": "Answer each question about how a feature works and click Next.",
           "image": "images/change-portwood-settings/step-02.png",
-          "alt": "Step 2: The Settings steps list the features you can turn on.",
+          "alt": "Step 2: The Settings steps ask how a feature should work.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         },
         {
           "number": 3,
-          "title": "Choose how they work",
-          "instruction": "Answer each question about how a feature works and click Next.",
-          "image": "images/change-portwood-settings/step-03.png",
-          "alt": "Step 3: The Settings steps ask how a feature should work.",
-          "link": "/app/c__PW_Console#/settings",
-          "linkLabel": "Settings"
-        },
-        {
-          "number": 4,
           "title": "Check and save",
           "instruction": "Check your answers and click Save.",
-          "image": "images/change-portwood-settings/step-04.png",
-          "alt": "Step 4: The last step lists your answers with the Save button.",
+          "image": "images/change-portwood-settings/step-03.png",
+          "alt": "Step 3: The last step lists your answers with the Save button.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         }
@@ -278,9 +269,9 @@
         {
           "number": 5,
           "title": "Start to close out",
-          "instruction": "When everyone has left, click Close out shift and say if anyone else came.",
+          "instruction": "When everyone has left, click Close out shift and tick anyone who came but was not checked in.",
           "image": "images/check-people-in-on-the-day/step-05.png",
-          "alt": "Step 5: The close out steps ask if anyone else came to the shift.",
+          "alt": "Step 5: The close out steps list the people who were not checked in, to tick if they came.",
           "link": "/app/c__PW_Console#/today",
           "linkLabel": "Today"
         },
@@ -296,9 +287,9 @@
         {
           "number": 7,
           "title": "Check and close out",
-          "instruction": "Check the hours on the last step and click the blue button to close out.",
+          "instruction": "Check who came and who did not on the last step, then click the blue button to close out.",
           "image": "images/check-people-in-on-the-day/step-07.png",
-          "alt": "Step 7: The last close out step shows the hours for each person.",
+          "alt": "Step 7: The last close out step says who came and who did not, with the close out button.",
           "link": "/app/c__PW_Console#/today",
           "linkLabel": "Today"
         }
@@ -457,9 +448,61 @@
           "title": "Send a test",
           "instruction": "Click Send a test on the slot to see that the provider answers.",
           "image": "images/connect-a-background-check-or-payment-provider/step-07.png",
-          "alt": "Step 7: The Providers page says the test request went to the slot.",
+          "alt": "Step 7: The Providers page says the test request went to the slot and shows when it was sent.",
           "link": "/app/c__PW_Console#/provider-slots",
           "linkLabel": "Providers"
+        }
+      ]
+    },
+    "create-a-waiver": {
+      "title": "Create a waiver",
+      "audience": "coordinator",
+      "module": "waivers",
+      "cards": [
+        "WVR-003"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_create_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Waivers",
+          "instruction": "Click People, then Waivers, then New waiver, type a name, and click Next.",
+          "image": "images/create-a-waiver/step-01.png",
+          "alt": "Step 1: The New waiver steps ask for the name of the waiver.",
+          "link": "/app/c__PW_Console#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 2,
+          "title": "Type the text",
+          "instruction": "Type what the waiver says and click Next.",
+          "image": "images/create-a-waiver/step-02.png",
+          "alt": "Step 2: The New waiver steps ask for the text of the waiver.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
+        },
+        {
+          "number": 3,
+          "title": "Pick who signs and how often",
+          "instruction": "Check each program whose people must sign, and click Next.",
+          "image": "images/create-a-waiver/step-03.png",
+          "alt": "Step 3: The New waiver steps list your programs with a box to check for each one.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
+        },
+        {
+          "number": 4,
+          "title": "Preview and activate",
+          "instruction": "Read the preview and click Publish to put the waiver in use.",
+          "image": "images/create-a-waiver/step-04.png",
+          "alt": "Step 4: The last step lists your answers and shows the waiver text as people will read it.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
         }
       ]
     },
@@ -701,6 +744,47 @@
         }
       ]
     },
+    "log-hours-for-your-ongoing-role": {
+      "title": "Log hours for your ongoing role",
+      "audience": "volunteer",
+      "module": "placements",
+      "cards": [
+        "PLC-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_log_hours_for_your_ongoing_role",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open My roles",
+          "instruction": "Click My roles in the portal menu.",
+          "image": "images/log-hours-for-your-ongoing-role/step-01.png",
+          "alt": "Step 1: My roles lists each of your ongoing roles with its days and hours.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        },
+        {
+          "number": 2,
+          "title": "Open Log hours",
+          "instruction": "On your role, click Log hours.",
+          "image": "images/log-hours-for-your-ongoing-role/step-02.png",
+          "alt": "Step 2: The Log hours box asks for the day, the hours, and what you did.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        },
+        {
+          "number": 3,
+          "title": "Send your hours",
+          "instruction": "Type the hours and what you did, then click Log hours.",
+          "image": "images/log-hours-for-your-ongoing-role/step-03.png",
+          "alt": "Step 3: The Log hours box is filled in and ready to send.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        }
+      ]
+    },
     "make-an-impact-report-for-funders": {
       "title": "Make an impact report for funders",
       "audience": "coordinator",
@@ -739,6 +823,65 @@
           "alt": "Step 3: The file is ready, with a link to open it.",
           "link": "/app/c__PW_Console#/impact/report",
           "linkLabel": "Impact report"
+        }
+      ]
+    },
+    "manage-groups-and-families": {
+      "title": "Manage groups and families",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-004"
+      ],
+      "prerequisites": [],
+      "next": "plan-a-company-team-day",
+      "resource": "PW_Help_manage_groups_and_families",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Groups",
+          "instruction": "Click People, then Groups, then New group.",
+          "image": "images/manage-groups-and-families/step-01.png",
+          "alt": "Step 1: The Groups page lists each group with its kind, leader, and people, and a New group button.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 2,
+          "title": "Name the group",
+          "instruction": "Type the group's name and pick what kind of group it is.",
+          "image": "images/manage-groups-and-families/step-02.png",
+          "alt": "Step 2: The New group steps ask for the group name and the kind of group.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 3,
+          "title": "Add the people",
+          "instruction": "Find each person or add someone new, pick their part, and click Add person.",
+          "image": "images/manage-groups-and-families/step-03.png",
+          "alt": "Step 3: The People step lists the people to add, each with their part in the group.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 4,
+          "title": "Check and publish",
+          "instruction": "Read the summary, then click Publish.",
+          "image": "images/manage-groups-and-families/step-04.png",
+          "alt": "Step 4: The check step reads back the group name, its kind, its people, and its leader.",
+          "link": "/app/c__PW_Console#/groups/new",
+          "linkLabel": "New group"
+        },
+        {
+          "number": 5,
+          "title": "Change the group later",
+          "instruction": "Open a group from the list to add people or pick a new leader.",
+          "image": "images/manage-groups-and-families/step-05.png",
+          "alt": "Step 5: A group's page shows its leader, its people with their waivers, and an Add a person box.",
+          "link": "/app/c__PW_Console#/groups/view",
+          "linkLabel": "A group"
         }
       ]
     },
@@ -1007,6 +1150,171 @@
         }
       ]
     },
+    "place-someone-in-an-ongoing-role": {
+      "title": "Place someone in an ongoing role",
+      "audience": "coordinator",
+      "module": "placements",
+      "cards": [
+        "PLC-002"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_place_someone_in_an_ongoing_role",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Placements",
+          "instruction": "Click People, then Placements, then New placement.",
+          "image": "images/place-someone-in-an-ongoing-role/step-01.png",
+          "alt": "Step 1: The Placements page lists each placement with its dates and status.",
+          "link": "/app/c__PW_Console#/placements",
+          "linkLabel": "Placements"
+        },
+        {
+          "number": 2,
+          "title": "Find the person",
+          "instruction": "Type part of their name or email and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-02.png",
+          "alt": "Step 2: The new placement steps ask who you are placing.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 3,
+          "title": "Pick the person",
+          "instruction": "Pick the right person from the list and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-03.png",
+          "alt": "Step 3: The new placement steps list the people who match.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 4,
+          "title": "Pick the role",
+          "instruction": "Pick the role they will have and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-04.png",
+          "alt": "Step 4: The new placement steps ask what role they will have.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 5,
+          "title": "Pick the supervisor",
+          "instruction": "Pick who on your staff approves their hours, or skip it, and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-05.png",
+          "alt": "Step 5: The new placement steps ask who supervises them.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 6,
+          "title": "Say when they help",
+          "instruction": "Type when they help, like Tuesdays 4 to 6 pm, and click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-06.png",
+          "alt": "Step 6: The new placement steps ask when they help and how many hours each week.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 7,
+          "title": "Pick the dates",
+          "instruction": "Pick the first day and the last day, then click Next.",
+          "image": "images/place-someone-in-an-ongoing-role/step-07.png",
+          "alt": "Step 7: The new placement steps ask when it starts and ends.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 8,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/place-someone-in-an-ongoing-role/step-08.png",
+          "alt": "Step 8: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/placements/new",
+          "linkLabel": "New placement"
+        },
+        {
+          "number": 9,
+          "title": "End a placement",
+          "instruction": "On Placements, click End on the row, pick why it is ending, and click End placement.",
+          "image": "images/place-someone-in-an-ongoing-role/step-09.png",
+          "alt": "Step 9: The End box asks for the last day and why it is ending.",
+          "link": "/app/c__PW_Console#/placements",
+          "linkLabel": "Placements"
+        }
+      ]
+    },
+    "plan-a-company-team-day": {
+      "title": "Plan a company team day",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_plan_a_company_team_day",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Team days",
+          "instruction": "Click Events, then Team days, and find the company's request.",
+          "image": "images/plan-a-company-team-day/step-01.png",
+          "alt": "Step 1: The Team days page lists each request with its people, dates, and a Make shift button.",
+          "link": "/app/c__PW_Console#/groups/team-days",
+          "linkLabel": "Team days"
+        },
+        {
+          "number": 2,
+          "title": "Pick the program",
+          "instruction": "Click Make shift on the request, then pick the program the team will help in.",
+          "image": "images/plan-a-company-team-day/step-02.png",
+          "alt": "Step 2: The Make shift steps ask which program the team day is for.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 3,
+          "title": "Pick the role and the time",
+          "instruction": "Pick what the team will do, then the day and the start and end times.",
+          "image": "images/plan-a-company-team-day/step-03.png",
+          "alt": "Step 3: The steps ask when the team will come, starting with the first open day.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 4,
+          "title": "Save spots and name the event",
+          "instruction": "Say how many spots to save for the team, then name the event.",
+          "image": "images/plan-a-company-team-day/step-04.png",
+          "alt": "Step 4: The steps ask how many spots to save for the team.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 5,
+          "title": "Check and publish",
+          "instruction": "Read your answers and click Publish to put the team day on the schedule.",
+          "image": "images/plan-a-company-team-day/step-05.png",
+          "alt": "Step 5: The last step reads back the team day with the Publish button.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 6,
+          "title": "Share their hours",
+          "instruction": "After the day, click Partner report and pick the dates to see each company's hours and match.",
+          "image": "images/plan-a-company-team-day/step-06.png",
+          "alt": "Step 6: The Partner report lists each company with its people, hours, and match amount.",
+          "link": "/app/c__PW_Console#/groups/partner-report",
+          "linkLabel": "Partner report"
+        }
+      ]
+    },
     "plan-a-recurring-schedule": {
       "title": "Plan a recurring schedule",
       "audience": "coordinator",
@@ -1088,6 +1396,49 @@
           "alt": "Step 2: The Upcoming and Past buttons over the list of shifts.",
           "link": "/app/c__PW_Console#/people",
           "linkLabel": "Person schedule"
+        }
+      ]
+    },
+    "see-who-signed-a-waiver": {
+      "title": "See who signed a waiver",
+      "audience": "coordinator",
+      "module": "waivers",
+      "cards": [
+        "WVR-004"
+      ],
+      "prerequisites": [
+        "create-a-waiver"
+      ],
+      "next": "index",
+      "resource": "PW_Help_see_who_signed_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Signed waivers",
+          "instruction": "Click People, then Signed waivers.",
+          "image": "images/see-who-signed-a-waiver/step-01.png",
+          "alt": "Step 1: The Signed waivers page lists each person, their waiver, and whether they signed.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
+        },
+        {
+          "number": 2,
+          "title": "Show who still needs to sign",
+          "instruction": "In Show, pick Only people who still need to sign.",
+          "image": "images/see-who-signed-a-waiver/step-02.png",
+          "alt": "Step 2: The list shows only the people who still need to sign.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
+        },
+        {
+          "number": 3,
+          "title": "Send a request",
+          "instruction": "Check the people to remind and click Send request.",
+          "image": "images/see-who-signed-a-waiver/step-03.png",
+          "alt": "Step 3: People are checked in the list, ready for the Send request button.",
+          "link": "/app/c__PW_Console#/waivers/signed",
+          "linkLabel": "Signed waivers"
         }
       ]
     },
@@ -1263,6 +1614,183 @@
         }
       ]
     },
+    "set-up-portwood": {
+      "title": "Set up Portwood",
+      "audience": "admin",
+      "module": "setup",
+      "cards": [
+        "SET-004"
+      ],
+      "prerequisites": [],
+      "next": "change-portwood-settings",
+      "resource": "PW_Help_set_up_portwood",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Set up Portwood",
+          "instruction": "Click Setup, then Set up Portwood.",
+          "image": "images/set-up-portwood/step-01.png",
+          "alt": "Step 1: The Set up Portwood steps open at the first question.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 2,
+          "title": "Name your organization",
+          "instruction": "Type your organization name, pick your time zone, and click Next.",
+          "image": "images/set-up-portwood/step-02.png",
+          "alt": "Step 2: The Your organization step asks for the name and the time zone.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 3,
+          "title": "Pick how volunteers sign in",
+          "instruction": "Pick Magic link or Salesforce logins and click Next.",
+          "image": "images/set-up-portwood/step-03.png",
+          "alt": "Step 3: The sign-in step shows Magic link and Salesforce logins.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 4,
+          "title": "Give your staff their jobs",
+          "instruction": "Pick a job for each person who uses Portwood and click Next.",
+          "image": "images/set-up-portwood/step-04.png",
+          "alt": "Step 4: The Your team step lists your staff with a job for each one.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 5,
+          "title": "Turn on the portal",
+          "instruction": "Turn on Digital Experiences in Salesforce Setup, then click Check it worked and Next.",
+          "image": "images/set-up-portwood/step-05.png",
+          "alt": "Step 5: The portal step asks if your volunteer portal is on and has a Check it worked button.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 6,
+          "title": "Choose sample data",
+          "instruction": "Pick how much sample data you want, or none, and click Next.",
+          "image": "images/set-up-portwood/step-06.png",
+          "alt": "Step 6: The sample data step lists the sizes you can pick.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 7,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/set-up-portwood/step-07.png",
+          "alt": "Step 7: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        }
+      ]
+    },
+    "sign-a-waiver": {
+      "title": "Sign a waiver",
+      "audience": "volunteer",
+      "module": "waiver",
+      "cards": [
+        "WVR-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_sign_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open your waivers",
+          "instruction": "Click Waivers at the top of the portal.",
+          "image": "images/sign-a-waiver/step-01.png",
+          "alt": "Step 1: The Waivers page lists the waivers to sign, with the Waivers tab outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 2,
+          "title": "Read the waiver",
+          "instruction": "Click the waiver's name and read it all the way to the end.",
+          "image": "images/sign-a-waiver/step-02.png",
+          "alt": "Step 2: The waiver text shows in a box, with the box outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 3,
+          "title": "Sign it",
+          "instruction": "Check the box to agree, type your full name, and click Sign.",
+          "image": "images/sign-a-waiver/step-03.png",
+          "alt": "Step 3: The agree box is checked and a name is typed, with the Sign button outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 4,
+          "title": "See the waivers you signed",
+          "instruction": "Click Signed and then click Download to get a signed copy.",
+          "image": "images/sign-a-waiver/step-04.png",
+          "alt": "Step 4: The Signed list shows each waiver with the date you signed it, with a Download link outlined.",
+          "link": "{{site}}/#/waivers",
+          "linkLabel": "Waivers"
+        }
+      ]
+    },
+    "sign-up-for-a-shift": {
+      "title": "Sign up for a shift",
+      "audience": "volunteer",
+      "module": "assignment",
+      "cards": [
+        "ASG-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_sign_up_for_a_shift",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the list of shifts",
+          "instruction": "Click Sign up for a shift in the portal menu.",
+          "image": "images/sign-up-for-a-shift/step-01.png",
+          "alt": "Step 1: The Sign up for a shift page lists open shifts with the day, the time, the place, and the spots left.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 2,
+          "title": "Open a shift",
+          "instruction": "Click the name of a shift to see the details.",
+          "image": "images/sign-up-for-a-shift/step-02.png",
+          "alt": "Step 2: One shift open, with the day and time, the place, the program, and the spots left.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 3,
+          "title": "Sign up",
+          "instruction": "Click Sign up to save your spot.",
+          "image": "images/sign-up-for-a-shift/step-03.png",
+          "alt": "Step 3: A green note says you are signed up and that we sent you an email.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 4,
+          "title": "Join the waitlist if it is full",
+          "instruction": "If the shift is full, click Join the waitlist instead.",
+          "image": "images/sign-up-for-a-shift/step-04.png",
+          "alt": "Step 4: A full shift with the Join the waitlist button.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        }
+      ]
+    },
     "start-a-new-program": {
       "title": "Start a new program",
       "audience": "coordinator",
@@ -1362,6 +1890,84 @@
           "alt": "Step 4: The Today page opens with the day, the shift, and the people on it.",
           "link": "/app/c__PW_Console#/today",
           "linkLabel": "Today"
+        }
+      ]
+    },
+    "update-your-profile": {
+      "title": "Update your profile",
+      "audience": "volunteer",
+      "module": "portal-identity",
+      "cards": [
+        "IDN-005",
+        "IDN-008"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_update_your_profile",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open your profile",
+          "instruction": "Click My profile at the top of the portal.",
+          "image": "images/update-your-profile/step-01.png",
+          "alt": "Step 1: The My profile page shows your details in a form, with the My profile tab outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 2,
+          "title": "Save your details",
+          "instruction": "Change what you need and click Save.",
+          "image": "images/update-your-profile/step-02.png",
+          "alt": "Step 2: The form says your profile is saved, with the Save button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 3,
+          "title": "Ask for a new email",
+          "instruction": "Type your new email in Email and click Save.",
+          "image": "images/update-your-profile/step-03.png",
+          "alt": "Step 3: A note asks you to check your old email and open the link we sent there.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 4,
+          "title": "Say yes from your old email",
+          "instruction": "Open the email we sent to your old email and click the link in it.",
+          "image": "images/update-your-profile/step-04.png",
+          "alt": "Step 4: The Your new email page thanks you and asks you to check your new email.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 5,
+          "title": "Open the link in your new email",
+          "instruction": "Open the email we sent to your new email, click the link, and then click Sign in.",
+          "image": "images/update-your-profile/step-05.png",
+          "alt": "Step 5: The Your new email page says your email is changed, with the Sign in button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 6,
+          "title": "Sign out a device you lost",
+          "instruction": "Under Devices, click Sign out next to a device you no longer use.",
+          "image": "images/update-your-profile/step-06.png",
+          "alt": "Step 6: The Devices list shows where you are signed in, with a Sign out button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
+        },
+        {
+          "number": 7,
+          "title": "Invite a friend",
+          "instruction": "Under Refer a friend, type your friend's name and email and click Send.",
+          "image": "images/update-your-profile/step-07.png",
+          "alt": "Step 7: The Refer a friend form is filled in, with the Send button outlined.",
+          "link": "{{site}}/#/profile",
+          "linkLabel": "My profile"
         }
       ]
     }
@@ -1533,6 +2139,62 @@
         "step": 7
       }
     ],
+    "/app/c__PW_Console#/groups": [
+      {
+        "slug": "manage-groups-and-families",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/groups/new": [
+      {
+        "slug": "manage-groups-and-families",
+        "step": 2
+      },
+      {
+        "slug": "manage-groups-and-families",
+        "step": 3
+      },
+      {
+        "slug": "manage-groups-and-families",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/groups/partner-report": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 6
+      }
+    ],
+    "/app/c__PW_Console#/groups/team-days": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/groups/team-days/make-shift": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 2
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 3
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 4
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/groups/view": [
+      {
+        "slug": "manage-groups-and-families",
+        "step": 5
+      }
+    ],
     "/app/c__PW_Console#/impact/metrics": [
       {
         "slug": "choose-what-impact-to-count",
@@ -1613,6 +2275,46 @@
       {
         "slug": "see-a-person-schedule-in-the-console",
         "step": 2
+      }
+    ],
+    "/app/c__PW_Console#/placements": [
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 1
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 9
+      }
+    ],
+    "/app/c__PW_Console#/placements/new": [
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 2
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 3
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 4
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 5
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 6
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 7
+      },
+      {
+        "slug": "place-someone-in-an-ongoing-role",
+        "step": 8
       }
     ],
     "/app/c__PW_Console#/programs": [
@@ -1697,10 +2399,36 @@
       {
         "slug": "change-portwood-settings",
         "step": 3
+      }
+    ],
+    "/app/c__PW_Console#/setup": [
+      {
+        "slug": "set-up-portwood",
+        "step": 1
       },
       {
-        "slug": "change-portwood-settings",
+        "slug": "set-up-portwood",
+        "step": 2
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 3
+      },
+      {
+        "slug": "set-up-portwood",
         "step": 4
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 5
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 6
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 7
       }
     ],
     "/app/c__PW_Console#/shifts/roster": [
@@ -1834,6 +2562,40 @@
       },
       {
         "slug": "move-from-volunteers-for-salesforce",
+        "step": 3
+      }
+    ],
+    "/app/c__PW_Console#/waivers": [
+      {
+        "slug": "create-a-waiver",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/waivers/new": [
+      {
+        "slug": "create-a-waiver",
+        "step": 2
+      },
+      {
+        "slug": "create-a-waiver",
+        "step": 3
+      },
+      {
+        "slug": "create-a-waiver",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/waivers/signed": [
+      {
+        "slug": "see-who-signed-a-waiver",
+        "step": 1
+      },
+      {
+        "slug": "see-who-signed-a-waiver",
+        "step": 2
+      },
+      {
+        "slug": "see-who-signed-a-waiver",
         "step": 3
       }
     ],

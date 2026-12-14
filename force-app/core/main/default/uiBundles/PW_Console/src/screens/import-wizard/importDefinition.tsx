@@ -69,13 +69,9 @@ export function createImportWizard({
             labelKey: 'importWizard.file.field',
             accept: '.csv,text/csv',
             // A resumed draft has its file staged already, so it needs no new one.
-            required: false,
+            required: a => !a.batchId,
           },
         ],
-        validate: a =>
-          a.file?.length || a.batchId
-            ? []
-            : [{ field: 'file', key: 'common.error.required' }],
       },
       {
         id: 'match',

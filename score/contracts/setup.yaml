@@ -114,7 +114,7 @@ types:
       defaultTimeZone: String
       organizationName: String?
       features: List<FeatureToggle>
-      values: { type: List<SettingValue>, description: Every setting by setting key, for the Settings screen }
+      values: { type: List<SettingValue>, description: 'Every setting by setting key, for the Settings screen' }
   SettingValue:
     description: One Portwood Setting as text, named by its setting key.
     fields:
@@ -134,7 +134,8 @@ types:
     description: How a settings save (one background deployment) is going.
     fields:
       state: SettingsSaveState
-      messageKey: { type: String, optional: true, description: When Failed, the label key that says why in plain words }
+      messageKey:
+        { type: String, optional: true, description: 'When Failed, the label key that says why in plain words' }
   SetupCheckResult:
     description: Whether a Salesforce click the admin made worked.
     fields:

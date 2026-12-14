@@ -58,6 +58,7 @@ enums:
 
 picklists:
   QuestionType: PW_Form_Question__c.PW_Answer_Type__c
+  ContactField: PW_Form_Question__c.PW_Maps_To_Field__c
   ApplicationStatus: PW_Application__c.PW_Status__c
   ReviewOutcome: { field: PW_Application__c.PW_Status__c, subset: true }
 
@@ -76,8 +77,7 @@ types:
         {
           type: ContactField,
           optional: true,
-          description: The Contact field the answer fills in. Only these fields; any other (OwnerId,
-          for one) is refused.
+          description: 'The Contact field the answer fills in. Only these fields; any other (OwnerId, for one) is refused.'
         }
   IntakeFormView:
     description: A form, ready to render.

@@ -95,6 +95,11 @@ jobs:
           npm run test:model
           npm run test:sample-data
           npm run test:security-todo
+          npm run test:journeys-lib
+
+      - name: Jest for Lightning web components, with the axe rules
+        # The harness proof (a missing label fails a test), then every test under force-app/**/lwc/**/__tests__.
+        run: npm run test:lwc
 
       - name: Regression scripts cover every scenario, and done cards have no fixme
         # Every @card:<ID> scenario has a test with the same title in that card's spec; a card marked

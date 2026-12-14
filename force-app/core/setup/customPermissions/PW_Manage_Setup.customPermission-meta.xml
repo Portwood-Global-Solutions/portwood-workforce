@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>
+        Lets a Portwood admin run Set up Portwood: save the organization profile, check setup steps, give people
+        Portwood permission set groups, and load sample data. Granted only through the Portwood Admin group.
+    </description>
+    <isLicensed>false</isLicensed>
+    <label>Manage Portwood Setup</label>
+</CustomPermission>

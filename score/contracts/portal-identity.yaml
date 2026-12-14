@@ -93,8 +93,7 @@ types:
           optional: true,
           maxLength: 80,
           format: email,
-          description: Answer only,
-          ignored when sent; the address an open email change moves to
+          description: 'Answer only, ignored when sent; the address an open email change moves to'
         }
   EmailChangeAck:
     description: Where an email change stands after a link from it was used.
@@ -348,7 +347,7 @@ operations:
     rest: PW_GuestLoginResource
     inputs:
       username: { type: String, maxLength: 80 }
-      credential: { type: String, maxLength: 128, description: The password, read from the POST body only }
+      credential: { type: String, maxLength: 128, description: 'The password, read from the POST body only' }
     output: String
     errors: [PW_Error_Not_Authorized, PW_Error_Rate_Limited, PW_Error_Validation, PW_Error_Feature_Off]
     reads: [User, RateLimitBucket, Settings]

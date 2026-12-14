@@ -46,7 +46,8 @@ public inherited sharing class PW_RegistrationRequestDto {
     public String lastName;
 
     /**
-     * When the ticket or event is full.
+     * When the ticket or event is full, true joins the waitlist (if the event has one) and false
+     * answers PW_Error_Evt_Sold_Out.
      */
     @AuraEnabled
     public Boolean joinWaitlist;

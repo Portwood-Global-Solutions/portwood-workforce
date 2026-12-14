@@ -1,0 +1,38 @@
+# Screen: the Set up Portwood wizard (card SET-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/
+key: setup-wizard
+card: SET-004
+labels: score/labels/setup-screen.yaml
+article: set-up-portwood
+routes:
+  - path: /setup
+    title: setupScreen.title
+    kind: wizard
+    wizard: setup-wizard
+    menu: { section: setup, label: setupScreen.menu, icon: check }
+    calls:
+      [
+        Setup.getSetupStatus,
+        Setup.listStaffUsers,
+        Setup.saveOrgProfile,
+        Setup.verifySetupStep,
+        Setup.assignPermissions,
+        Setup.loadSampleData,
+        Setup.saveWizardDraft,
+        Setup.listWizardDrafts,
+        Setup.discardWizardDraft
+      ]
+    steps:
+      - { id: organization, field: organizationName, required: true, default: 'timeZone: the browser time zone' }
+      - { id: signIn, field: identityMode, default: the Sign-In Mode getSetupStatus answers }
+      - { id: team, shows: Active staff from listStaffUsers by name, 25 a page, each with a job list; optional }
+      - { id: portal, shows: Check it worked (verifySetupStep Portal) and the Setup page link; optional }
+      - { id: sampleData, field: sampleSize, default: None }
+      - { id: review, publish: [saveOrgProfile, assignPermissions, loadSampleData] }
+    stop: Saves a Wizard Draft named "Finish setting up Portwood" through the Console's draft adapter.
+    errors:
+      PW_Error_Validation: organization
+      PW_Error_Too_Many: team
+      PW_Error_Set_Not_Admin: review
+      PW_Error_Set_Draft_Gone: stop
+    whats_next: [/programs/new, /settings, /]

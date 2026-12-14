@@ -1,0 +1,105 @@
+/* Waivers (WVR-005): the view switch, the waiver text box, the drawing box, and the pager. Works at 320 px. */
+.pw-sign-waivers {
+  display: grid;
+  gap: var(--pw-space-6);
+  min-width: 0;
+}
+
+.pw-sign-waivers__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+}
+
+.pw-sign-waivers__views [aria-pressed='true'] {
+  border-color: var(--pw-color-action-selected-border);
+  background: var(--pw-color-action-selected-bg);
+  box-shadow: inset 0 0 0 var(--pw-border-width-thin)
+    var(--pw-color-action-selected-border);
+}
+
+.pw-sign-waivers__name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-1);
+}
+
+.pw-sign-waivers__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-1) var(--pw-space-4);
+  margin: 0;
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-font-size-sm);
+}
+
+.pw-sign-waivers__form,
+.pw-sign-waivers__head,
+.pw-sign-waivers__pad {
+  display: grid;
+  gap: var(--pw-space-4);
+  min-width: 0;
+}
+
+.pw-sign-waivers__head {
+  gap: var(--pw-space-2);
+}
+
+.pw-sign-waivers__head h2,
+.pw-sign-waivers__guardian p {
+  margin: 0;
+}
+
+.pw-sign-waivers__guardian {
+  display: grid;
+  justify-items: start;
+  gap: var(--pw-space-2);
+}
+
+.pw-sign-waivers__text {
+  padding: var(--pw-space-4);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-control);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-surface-default);
+  overflow-wrap: anywhere;
+}
+
+.pw-sign-waivers__end {
+  display: block;
+  height: var(--pw-border-width-thin);
+}
+
+.pw-sign-waivers__text p {
+  margin: 0 0 var(--pw-space-3);
+}
+
+.pw-sign-waivers__read {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  margin: 0;
+  color: var(--pw-color-text-muted);
+}
+
+.pw-sign-waivers__surface {
+  min-width: 0;
+}
+
+.pw-sign-waivers__canvas {
+  display: block;
+  border: var(--pw-border-width-thin) dashed var(--pw-color-border-control);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-surface-default);
+  color: var(--pw-color-text-default);
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.pw-sign-waivers__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}

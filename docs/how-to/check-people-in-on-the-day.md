@@ -60,9 +60,11 @@ Click Add walk-in for someone who came but is not on the list.
 
 ### Step 5: Start to close out
 
-When everyone has left, click Close out shift and say if anyone else came.
+When everyone has left, click Close out shift and tick anyone who came but was not checked in.
 
-![Step 5: The close out steps ask if anyone else came to the shift.](images/check-people-in-on-the-day/step-05.png)
+> Tip: This step shows only when someone on the list was not checked in. If everyone was, Close out shift opens at the note.
+
+![Step 5: The close out steps list the people who were not checked in, to tick if they came.](images/check-people-in-on-the-day/step-05.png)
 
 **Open this screen:** [Today]({{org}}/app/c__PW_Console#/today)
 
@@ -76,9 +78,9 @@ Type a short note for the thank-you email, or leave it blank.
 
 ### Step 7: Check and close out
 
-Check the hours on the last step and click the blue button to close out.
+Check who came and who did not on the last step, then click the blue button to close out.
 
-![Step 7: The last close out step shows the hours for each person.](images/check-people-in-on-the-day/step-07.png)
+![Step 7: The last close out step says who came and who did not, with the close out button.](images/check-people-in-on-the-day/step-07.png)
 
 **Open this screen:** [Today]({{org}}/app/c__PW_Console#/today)
 

@@ -138,6 +138,17 @@ function meta(source: string): string {
     ]);
 }
 
+/** The allowed numbers of a field with min or max, in words: "from 0 to 23", "at least 1", or "at most 9". */
+export function numberRange(field: Field): string {
+    if (field.min !== undefined && field.max !== undefined) {
+        return `from ${field.min} to ${field.max}`;
+    }
+    if (field.min !== undefined) {
+        return `at least ${field.min}`;
+    }
+    return field.max === undefined ? '' : `at most ${field.max}`;
+}
+
 function describeField(field: Field, set: ContractSet): string {
     const parts: string[] = [];
     parts.push(field.description ? sentence(field.description) : sentence(capitalize(humanize(field.name))));
@@ -151,6 +162,10 @@ function describeField(field: Field, set: ContractSet): string {
     }
     if (field.maxLength) {
         parts.push(`At most ${field.maxLength} characters.`);
+    }
+    const range = numberRange(field);
+    if (range) {
+        parts.push(`${capitalize(range)}.`);
     }
     if (field.type.kind === 'list') {
         parts.push(`At most ${field.maxItems ?? DEFAULT_MAX_ITEMS} items.`);
