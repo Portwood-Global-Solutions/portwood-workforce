@@ -102,7 +102,9 @@ public interface PW_IPortalIdentitySignInService {
     /**
      * Make one Login Challenge per person, so a welcome email can carry a link that signs them in
      * once. The link works for welcomeLinkDays (default 7). People with no email, or not Active,
-     * get no link and are left out of the answer.
+     * get no link and are left out of the answer. A39: it is system-only, so it reads Contacts in
+     * system mode: Intake's auto-approve calls it as the Automated Process user, who cannot read
+     * Contacts in user mode.
      *
      * Callers: system. Budget: 2 SOQL, 1 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.

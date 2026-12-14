@@ -300,12 +300,12 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Read an active form by its web address, for the public Apply page. */
+  /** Read an active form by its web address, for the public Apply page. A41: it also answers formStamp, the time it served the form with a keyed check only Portwood code can make, which the page sends back (INT-016). */
   getPublicForm(input: InputOf<'Intake.getPublicForm'>): Promise<OutputOf<'Intake.getPublicForm'>> {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user. A41 (INT-010 red team): the new Contact is saved past the org's Alert duplicate rules (DuplicateRuleHeader.allowSave) and the application flagged Possible Duplicate; when a Block rule still refuses, the application goes to the oldest Contact the rule matched, flagged, and that Contact is never changed; any other save failure is logged and answered with the usual thank-you (INT-012). The email match is its own query (INT-012). Only document and picture files are taken, by their first bytes, and only on File questions (INT-013). Known and unknown emails do the same queries and the same DML (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is timed from formStamp, never from startedAt (INT-016). */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }
@@ -711,12 +711,12 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. */
+  /** The waivers the signed-in volunteer (or the minors they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed. */
   listWaiversToSign(input: InputOf<'Waiver.listWaiversToSign'>): Promise<OutputOf<'Waiver.listWaiversToSign'>> {
     return this.transport.invoke('Waiver.listWaiversToSign', input);
   }
 
-  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. */
+  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active Background Check Form, and the check must be the signer's or their minor's and at Consent Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs a Background Check Form. */
   signWaiver(input: InputOf<'Waiver.signWaiver'>): Promise<OutputOf<'Waiver.signWaiver'>> {
     return this.transport.invoke('Waiver.signWaiver', input);
   }

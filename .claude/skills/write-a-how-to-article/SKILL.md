@@ -29,7 +29,7 @@ A feature is not done until its article is merged and the in-app help panel link
     });
     ```
 
-    Use the same deep links as the article. `captureStep` hides dates, times, Ids, usernames, and emails; use `mask` for live numbers and `highlight` for what to click. Use `captureTerminal` for command-line steps. Use sample data only.
+    Use the same deep links as the article. `captureStep` hides dates, times, Ids, usernames, and emails; use `mask` for live numbers and `highlight` for what to click. Use `captureTerminal` for command-line steps. Use sample data only. Pictures never show the Salesforce header or app bar; when a step's action happens there (search, the App Launcher), capture the result of the step and say in the alt text what the reader sees then.
 5. **Take the pictures.** `npm run docs:screenshots -- --org <your scratch org alias> --article <slug>`. Look at every picture. Never edit one by hand.
 6. **Lint.** `npm run docs:lint` must pass: front matter, a screenshot file and a link on every step, a working next link, and grade 6 or lower.
 7. **Build the in-app help.** `npm run generate` (runs `tools/generators/help/index.ts`). Commit the article, the pictures, and the generated `PW_Help*` static resources together.

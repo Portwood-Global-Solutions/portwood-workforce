@@ -74,7 +74,9 @@ public class PW_TestDataFactoryProviderSlots {
      * @description Builds Background Check records (PW_Background_Check__c). One background check
      * and its result. Only safety officers and admins see the result details. A32 (RT-27): Status
      * and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015);
-     * the package, provider, consent, and dates are system-managed.
+     * the package, provider, consent, and dates are system-managed. A38: Authorization Form and
+     * Authorized On are set only by recordCheckConsent, when the person signs the Background Check
+     * Form for this check on the portal.
      */
     public class BackgroundCheckBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Background_Check__c.SObjectType)
@@ -569,7 +571,10 @@ public class PW_TestDataFactoryProviderSlots {
      * request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33):
      * its change-event trigger runs as the Automated Process user and calls
      * publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person
-     * needs Create on the event.
+     * needs Create on the event. A39: it also carries the Portwood events no person may publish
+     * (Kind): an application saves a row with Kind Application Submitted, and publishOutboxEvents
+     * publishes PW_Application_Submitted__e from the same trigger, so one Change Data Capture
+     * entity serves both.
      */
     public class ProviderOutboxBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Provider_Outbox__c.SObjectType);

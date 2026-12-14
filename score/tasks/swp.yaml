@@ -485,7 +485,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A37, from the SWP-006 builder. runAutoFill offered every open shift in the window, even ones the portal hides, so a volunteer could get a link to a shift they cannot open, and an Invite Only shift went to people who were not invited. Change the auto-fill shift query in PW_SwapsCoverageSelector so it takes only shifts whose program and role have Show on Portal checked and whose Who Can See It is not Invite Only (a role set to Same as Program takes the program's), with no extra query; coverage waves, which a coordinator asks for, stay as they are. Also pin, with tests, what SWP-006 built for Messaging's 200-send cap: each batch holds at most the smaller of 50 and 200 divided by People per Coverage Round, no sendTemplated call carries more than 200 sends, and a shift whose wave would pass 200 waits for the next run. A follow-up of SWP-002 and SWP-006."
+    goal: "A37, from the SWP-006 builder. runAutoFill offered every open shift in the window, even ones the portal hides, so a volunteer could get a link to a shift they cannot open, and an Invite Only shift went to people who were not invited. Change the auto-fill shift query in PW_SwapsCoverageSelector so it takes only shifts whose program and role are Active with Show on Portal checked and whose Who Can See It resolves to Public or Volunteers Only (a shift set to Same as Role takes the role's, and a role set to Same as Program takes the program's), as SHF-007 shows them on the sign-up page, with no extra query; coverage waves, which a coordinator asks for, stay as they are. Also pin, with tests, what SWP-006 built for Messaging's 200-send cap: each batch holds at most the smaller of 50 and 200 divided by People per Coverage Round, no sendTemplated call carries more than 200 sends, and a shift whose wave would pass 200 waits for the next run. A follow-up of SWP-002 and SWP-006. A38: accepted as built, with the Active check, the shift's own Invite Only, and Volunteers Only. PW_AutoFillJob.start now uses the same filter, so no batch is spent on a hidden shift."
     score_slices:
       - score/contracts/swaps.yaml#runAutoFill
       - score/contracts/swaps.yaml#sendCoverageWaves
@@ -499,6 +499,7 @@ cards:
     files:
       - force-app/core/swaps/classes/PW_SwapsCoverageSelector.cls
       - force-app/core/swaps/classes/PW_SwapsCoverageWaves.cls
+      - force-app/core/swaps/classes/PW_AutoFillJob.cls
     test_files:
       - force-app/core/swaps/classes/PW_AutoFillJobTest.cls
       - force-app/core/swaps/classes/PW_SwapsCoverageServiceTest.cls
@@ -518,13 +519,15 @@ cards:
         - 'Auto-fill never asks Messaging for more than 200 emails in one call'
     test_plan:
       unit:
-        - 'runAutoFill offers only shifts whose program and role show on the portal and are not Invite Only, and answers the number of shifts offered; budget 14 SOQL, 2 DML, 10000 ms CPU'
+        - 'runAutoFill offers only shifts the portal shows a signed-in volunteer (program and role Active with Show on Portal, Who Can See It Public or Volunteers Only after Same as Role and Same as Program), and answers the number of shifts offered; budget 14 SOQL, 2 DML, 10000 ms CPU'
+        - 'PW_AutoFillJob.start reads only those shifts'
         - 'sendCoverageWaves still sends for a hidden shift, because a coordinator asked for the cover'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
       bulk:
         - 'PW_AutoFillJob over 200 shifts, 40 of them hidden, offers the 160 others, with no sendTemplated call over 200 sends'
       negative:
         - 'a role set to Same as Program under an Invite Only program is skipped'
+        - 'a shift set to Invite Only, or under an Inactive role or program, is skipped'
         - 'with People per Coverage Round 30 a batch holds at most 6 shifts'
       guest: []
       blue_button: []
@@ -532,7 +535,7 @@ cards:
         api: tests/regression/api/swp/SWP-007.spec.ts
     budget:
       ci_attempts: 3
-      changed_lines: 160
+      changed_lines: 200
   - id: SWP-005
     title: 'Catch up the SWP cards: tests, articles, regression scripts, red team'
     section: catchup

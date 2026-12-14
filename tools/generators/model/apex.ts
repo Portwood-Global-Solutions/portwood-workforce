@@ -1,4 +1,7 @@
 // Writes PW_TestDataFactory: an engine, one builder class per area, the entry class, and its test.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 import type { AreaDef, FieldDef, Model, ObjectDef } from './model.ts';
 import { ScoreError, allFields, baseName, compare, isDataObject } from './model.ts';
 import { METADATA_ROOT, generatedHeader } from './metadata.ts';
@@ -157,22 +160,108 @@ function requiredDefault(field: FieldDef): string | undefined {
     }
 }
 
-function engineChain(model: Model, object: ObjectDef): string[] {
+/**
+ * A39: a join object whose unique pair (sample.unique) is a parent and a field every factory record shares,
+ * such as Chapter Staff's Chapter and its Staff Member (the running user), gets its own parent per record;
+ * with one shared parent a second record would repeat the pair, and a rule that refuses duplicates fails it.
+ * When every field of the pair is a parent, the records keep sharing their parents as before.
+ */
+export function ownParentFields(object: ObjectDef, parents: ReadonlySet<string>): ReadonlySet<string> {
+    const unique = object.sampleUnique;
+    if (unique.length < 2 || unique.every((name) => parents.has(name))) {
+        return new Set<string>();
+    }
+    return new Set(unique.filter((name) => parents.has(name)).slice(0, 1));
+}
+
+/**
+ * A40: object API name to the guard class (PW_<Service>Guard) that keeps its status for Portwood code, from
+ * the guards: entries in score/contracts. A guard trigger refuses a record saved past its first status, so
+ * the factory turns the guard on around its own inserts. The factory classes are @IsTest, so this is no
+ * public hook: only tests can run them.
+ */
+export function guardedObjects(root: string): Map<string, string> {
+    const folder = join(root, 'score/contracts');
+    const guarded = new Map<string, string>();
+    if (!existsSync(folder)) {
+        return guarded;
+    }
+    for (const file of readdirSync(folder)
+        .filter((name) => name.endsWith('.yaml'))
+        .sort(compare)) {
+        const doc = (parse(readFileSync(join(folder, file), 'utf8')) ?? {}) as {
+            service?: unknown;
+            objects?: Record<string, unknown>;
+            guards?: Record<string, { object?: unknown }>;
+        };
+        if (typeof doc.service !== 'string' || doc.guards === undefined || doc.guards === null) {
+            continue;
+        }
+        for (const guard of Object.values(doc.guards)) {
+            const apiName = doc.objects?.[String(guard?.object ?? '')];
+            if (typeof apiName === 'string') {
+                guarded.set(apiName, `PW_${doc.service}Guard`);
+            }
+        }
+    }
+    return guarded;
+}
+
+/**
+ * The guarded objects whose guard class is already in the repository (force-app/<package>/<area>/classes or
+ * force-app/<package>/main/default/classes). The guard class arrives with its card (PW_ProviderSlotsGuard with
+ * PRV-015), and the factory must compile in an org that does not have it yet, so the factory names a guard
+ * only once its class is there; a merge that brings the class makes npm run generate add the switch.
+ */
+export function presentGuards(root: string, guarded: ReadonlyMap<string, string>): Map<string, string> {
+    const appRoot = join(root, 'force-app');
+    const folders: string[] = [];
+    if (existsSync(appRoot)) {
+        for (const pkg of readdirSync(appRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+            folders.push(join(appRoot, pkg.name, 'main/default/classes'));
+            for (const area of readdirSync(join(appRoot, pkg.name), { withFileTypes: true })) {
+                if (area.isDirectory()) {
+                    folders.push(join(appRoot, pkg.name, area.name, 'classes'));
+                }
+            }
+        }
+    }
+    const present = new Map<string, string>();
+    for (const [apiName, guard] of guarded) {
+        if (folders.some((folder) => existsSync(join(folder, `${guard}.cls`)))) {
+            present.set(apiName, guard);
+        }
+    }
+    return present;
+}
+
+/** The inner class of an area's factory that turns one guard on and off. */
+function guardSwitchClass(guard: string): string {
+    return `${guard.replace(/^PW_/, '')}Switch`;
+}
+
+function engineChain(model: Model, object: ObjectDef, guards: ReadonlyMap<string, string>): string[] {
     const calls: string[] = [];
+    const guard = guards.get(object.apiName);
+    if (guard !== undefined) {
+        calls.push(`.byGuard(new ${guardSwitchClass(guard)}())`);
+    }
     if (object.nameField?.type === 'Text') {
         const pattern =
             object.nameSample?.kind === 'pattern' ? String(object.nameSample['pattern']) : `${object.label} {n}`;
         calls.push(engineCall('Name', apexString(pattern)));
     }
     const parents = new Set(autoParentFields(object).map((field) => field.apiName));
+    const ownParents = ownParentFields(object, parents);
     for (const field of allFields(object)) {
         if (parents.has(field.apiName)) {
             const target = model.byName.get(field.referenceTo ?? '');
             if (target === undefined) {
                 throw new ScoreError(`${object.apiName}.${field.apiName}: no builder for ${field.referenceTo ?? ''}`);
             }
+            const method = ownParents.has(field.apiName) ? 'byOwnParent' : 'byParent';
             calls.push(
-                `.byParent(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
+                `.${method}(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
             );
             continue;
         }
@@ -195,10 +284,10 @@ function withMethod(object: ObjectDef, field: FieldDef): string[] {
     ];
 }
 
-function builderBlock(model: Model, object: ObjectDef): string[] {
+function builderBlock(model: Model, object: ObjectDef, guards: ReadonlyMap<string, string>): string[] {
     const type = sobjectName(object);
     const builder = builderClass(object);
-    const chain = engineChain(model, object);
+    const chain = engineChain(model, object, guards);
     const lines = [
         ...doc('    ', `Builds ${object.label} records (${object.apiName}). ${object.description}`),
         `    public class ${builder} implements ${ENGINE}.Builder {`,
@@ -231,6 +320,21 @@ function builderBlock(model: Model, object: ObjectDef): string[] {
         '            factory.setField(field, value);',
         '            return this;',
         '        }',
+        ...(guards.has(object.apiName)
+            ? [
+                  '',
+                  ...doc(
+                      '        ',
+                      `Saves the next insert without turning ${guards.get(object.apiName) ?? ''} on, as a person saving by hand would, so a test can check the guard refuses it (A41). The insert after it is guarded again.`,
+                      [],
+                      'This builder.'
+                  ),
+                  `        public ${builder} unguarded() {`,
+                  '            factory.unguarded();',
+                  '            return this;',
+                  '        }'
+              ]
+            : []),
         '',
         ...doc('        ', 'Builds one record without saving it.', [], 'The record.'),
         `        public ${type} buildOne() {`,
@@ -295,7 +399,7 @@ function areaObjects(area: AreaDef): ObjectDef[] {
     return area.objects.filter(isDataObject).sort((a, b) => compare(a.apiName, b.apiName));
 }
 
-function areaFile(model: Model, area: AreaDef): string {
+function areaFile(model: Model, area: AreaDef, guards: ReadonlyMap<string, string>): string {
     const objects = areaObjects(area);
     const lines = [
         `// ${generatedHeader(area.sourceFile)}`,
@@ -321,7 +425,30 @@ function areaFile(model: Model, area: AreaDef): string {
         );
     });
     for (const object of objects) {
-        lines.push('', ...builderBlock(model, object));
+        lines.push('', ...builderBlock(model, object, guards));
+    }
+    const areaGuards = [
+        ...new Set(objects.map((object) => guards.get(object.apiName)).filter((guard) => guard !== undefined))
+    ].sort(compare);
+    for (const guard of areaGuards) {
+        lines.push(
+            '',
+            ...doc(
+                '    ',
+                `Turns ${guard} on around the factory's inserts (A40), so a test can start a record past its first status. Test-only: this class is @IsTest.`
+            ),
+            `    private class ${guardSwitchClass(guard)} implements ${ENGINE}.Guard {`,
+            ...doc('        ', `Turns ${guard} on.`),
+            '        public void turnOn() {',
+            `            ${guard}.turnOn();`,
+            '        }',
+            '',
+            ...doc('        ', `Turns ${guard} off.`),
+            '        public void turnOff() {',
+            `            ${guard}.turnOff();`,
+            '        }',
+            '    }'
+        );
     }
     lines.push('}');
     return classFile(lines);
@@ -346,12 +473,26 @@ function engineFile(): string {
         `${i1}private final Map<String, String> patterns = new Map<String, String>();`,
         `${i1}private final Set<String> sequences = new Set<String>();`,
         `${i1}private final Map<String, String> parents = new Map<String, String>();`,
+        `${i1}private final Set<String> ownParents = new Set<String>();`,
         `${i1}private final Map<String, Object> overrides = new Map<String, Object>();`,
+        `${i1}private Guard guard;`,
+        `${i1}private Boolean unguardedOnce = false;`,
         '',
         ...doc(i1, 'A typed builder that exposes its engine, so the engine can make parent records.'),
         `${i1}public interface Builder {`,
         ...doc(i2, 'Returns the engine behind the builder.', [], 'The engine.'),
         `${i2}${ENGINE} engine();`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'A Portwood guard the engine turns on around its inserts (A40): an object with a guards: entry in score/contracts, whose trigger refuses a record saved past its first status outside Portwood code.'
+        ),
+        `${i1}public interface Guard {`,
+        ...doc(i2, 'Turns the guard on.'),
+        `${i2}void turnOn();`,
+        ...doc(i2, 'Turns the guard off.'),
+        `${i2}void turnOff();`,
         `${i1}}`,
         '',
         ...doc(i1, 'Creates an engine for one object.', ['targetType The object to build.']),
@@ -389,6 +530,28 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
+            'Turns a Portwood guard on around every insert of this engine (A40).',
+            ['guard The guard switch.'],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} byGuard(Guard guard) {`,
+        `${i2}this.guard = guard;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves the next insert without turning the guard on, as a person saving by hand would (A41). Only that insert: the one after it is guarded again.',
+            [],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} unguarded() {`,
+        `${i2}unguardedOnce = true;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
             'Makes a parent record for a lookup when a test does not set one.',
             [
                 'field The lookup field API name.',
@@ -398,6 +561,21 @@ function engineFile(): string {
         ),
         `${i1}public ${ENGINE} byParent(String field, String builderType) {`,
         `${i2}parents.put(field, builderType);`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Like byParent, but each record gets its own parent: for a join object whose pair must be unique while its other field is the same on every record.',
+            [
+                'field The lookup field API name.',
+                'builderType The builder class that makes the parents, such as PW_TestDataFactoryPrograms.ChapterBuilder.'
+            ],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} byOwnParent(String field, String builderType) {`,
+        `${i2}parents.put(field, builderType);`,
+        `${i2}ownParents.add(field);`,
         `${i2}return this;`,
         `${i1}}`,
         '',
@@ -428,17 +606,19 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
-            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set.',
+            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set (one per record for an own parent).',
             ['count How many records.'],
             'The saved records.'
         ),
         `${i1}public List<SObject> insertRecords(Integer count) {`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(new Set<String>(overrides.keySet()));`,
+        `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
+        `${i2}Map<String, Object> parentIds = createMissingParents(given);`,
         `${i2}List<SObject> records = build(count);`,
         `${i2}for (SObject record : records) {`,
         `${i2}    putAll(record, parentIds);`,
         `${i2}}`,
-        `${i2}return save(records);`,
+        `${i2}putOwnParents(records, given);`,
+        `${i2}return saveGuarded(records);`,
         `${i1}}`,
         '',
         ...doc(
@@ -462,7 +642,8 @@ function engineFile(): string {
         `${i2}        records[index].put(field, rows[index].get(field));`,
         `${i2}    }`,
         `${i2}}`,
-        `${i2}return save(records);`,
+        `${i2}putOwnParents(records, given);`,
+        `${i2}return saveGuarded(records);`,
         `${i1}}`,
         '',
         ...doc(i1, 'Returns the next record number for this transaction.', [], 'The next number, starting at 1.'),
@@ -503,7 +684,7 @@ function engineFile(): string {
         `${i1}private Map<String, Object> createMissingParents(Set<String> given) {`,
         `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
         `${i2}for (String field : parents.keySet()) {`,
-        `${i2}    if (!given.contains(field)) {`,
+        `${i2}    if (!given.contains(field) && !ownParents.contains(field)) {`,
         `${i2}        Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
         `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
         `${i2}    }`,
@@ -511,9 +692,36 @@ function engineFile(): string {
         `${i2}return parentIds;`,
         `${i1}}`,
         '',
+        `${i1}private void putOwnParents(List<SObject> records, Set<String> given) {`,
+        `${i2}for (String field : ownParents) {`,
+        `${i2}    if (given.contains(field) || records.isEmpty()) {`,
+        `${i2}        continue;`,
+        `${i2}    }`,
+        `${i2}    Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
+        `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}        records[index].put(field, made[index].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
         `${i1}private static void putAll(SObject record, Map<String, Object> values) {`,
         `${i2}for (String field : values.keySet()) {`,
         `${i2}    record.put(field, values.get(field));`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        `${i1}private List<SObject> saveGuarded(List<SObject> records) {`,
+        `${i2}Boolean byHand = unguardedOnce;`,
+        `${i2}unguardedOnce = false;`,
+        `${i2}if (guard == null || byHand) {`,
+        `${i2}    return save(records);`,
+        `${i2}}`,
+        `${i2}guard.turnOn();`,
+        `${i2}try {`,
+        `${i2}    return save(records);`,
+        `${i2}} finally {`,
+        `${i2}    guard.turnOff();`,
         `${i2}}`,
         `${i1}}`,
         '',
@@ -1042,7 +1250,7 @@ function testFile(model: Model): string {
 }
 
 /** Every factory class and its meta file. */
-export function apexFiles(model: Model): Map<string, string> {
+export function apexFiles(model: Model, guards: ReadonlyMap<string, string> = new Map()): Map<string, string> {
     const files = new Map<string, string>();
     const add = (name: string, body: string): void => {
         files.set(`${CLASSES}/${name}.cls`, body);
@@ -1052,7 +1260,7 @@ export function apexFiles(model: Model): Map<string, string> {
     add(ENTRY, entryFile(model));
     add(TEST, testFile(model));
     for (const area of model.areas.filter((item) => areaObjects(item).length > 0)) {
-        add(areaClass(area.area), areaFile(model, area));
+        add(areaClass(area.area), areaFile(model, area, guards));
     }
     return files;
 }

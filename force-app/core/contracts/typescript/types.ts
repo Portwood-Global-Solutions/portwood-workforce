@@ -380,6 +380,8 @@ export interface ApplicationSubmission {
   honeypot?: string | null;
   /** started at */
   startedAt: IsoDateTime;
+  /** A41: the formStamp getPublicForm answered, sent back unchanged; Fastest Human Form is timed from it (INT-016) (at most 255 characters) */
+  formStamp?: string | null;
 }
 
 /** One application in the queue. */
@@ -1784,6 +1786,8 @@ export interface IntakeFormView {
   active: boolean;
   /** questions (at most 200 items) */
   questions: FormQuestionView[];
+  /** A41: when the server served this form, with a keyed check, for submitApplication (INT-016) */
+  formStamp?: string | null;
 }
 
 /** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */
@@ -3422,6 +3426,8 @@ export interface SignWaiverRequest {
   scrolledToEnd: boolean;
   /** text digest shown (at most 64 characters) */
   textDigestShown: string;
+  /** The check this signature allows (A38), from listWaiversToSign */
+  backgroundCheckId?: RecordId | null;
 }
 
 /** The stored acceptance. */
@@ -3984,6 +3990,10 @@ export interface WaiverToSign {
   forContactName: string;
   /** guardian signing */
   guardianSigning: boolean;
+  /** Set when this is the Background Check Form for one check (A38); sign it with this Id */
+  backgroundCheckId?: RecordId | null;
+  /** The check's package, such as Driving Record (A38) (at most 80 characters) */
+  checkPackage?: string | null;
 }
 
 /** Someone who showed up without signing up. They still sign the waiver at the kiosk. */
