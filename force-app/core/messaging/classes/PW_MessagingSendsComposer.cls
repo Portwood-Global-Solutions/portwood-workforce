@@ -40,13 +40,6 @@ public inherited sharing class PW_MessagingSendsComposer {
     };
     private static final String HIDDEN_VALUE_LABEL = 'PW_Email_Hidden_Value';
     // The greeting with the first name, or the one for when it is not known.
-    private static final Map<Boolean, String> GREETING_BY_NAMED = new Map<Boolean, String>{
-        true => 'PW_Email_Greeting',
-        false => 'PW_Email_Greeting_No_Name'
-    };
-    private static final String FOOTER_LABEL = 'PW_Email_Footer';
-    private static final String UNSUBSCRIBE_LABEL = 'PW_Email_Footer_Unsubscribe';
-    private static final String PREFERENCES_PATH = '/#/messages';
     private static final Set<String> NEWS_TEMPLATES = new Set<String>{
         'PW_Shift_Invite',
         'PW_We_Miss_You',
@@ -79,7 +72,7 @@ public inherited sharing class PW_MessagingSendsComposer {
     private final Map<Id, Contact> contacts;
     private final Map<Id, User> users;
     private final QuietHours quiet;
-    private final Words words = new Words();
+    private final Words words;
 
     /** Labels read in English because the person's language has no translation; for tests. */
     @TestVisible
@@ -106,6 +99,7 @@ public inherited sharing class PW_MessagingSendsComposer {
         contacts = PW_MessagingSendsSystem.contactsForSend(contactIds);
         users = PW_MessagingSendsSystem.usersForSend(userIds);
         quiet = new QuietHours(now);
+        words = new Words(untranslated, UNSUBSCRIBE_TEMPLATES);
     }
 
     /**
@@ -302,9 +296,31 @@ public inherited sharing class PW_MessagingSendsComposer {
      * greeting and footer around a template's body.
      */
     private inherited sharing class Words {
+        // Words keeps its own constants: an inner class built while the outer one is being made
+        // can read the outer constants as null.
+        private final String english = 'en_US';
+        private final Map<Boolean, String> greetingByNamed = new Map<Boolean, String>{
+            true => 'PW_Email_Greeting',
+            false => 'PW_Email_Greeting_No_Name'
+        };
+        private final String footerLabel = 'PW_Email_Footer';
+        private final String unsubscribeLabel = 'PW_Email_Footer_Unsubscribe';
+        private final String preferencesPath = '/#/messages';
         private final Map<String, String> labelCache = new Map<String, String>();
         private final String orgName = PW_Settings__mdt.getInstance('Default')?.PW_Org_Display_Name__c ??
             UserInfo.getOrganizationName();
+        private final Set<String> untranslated;
+        private final Set<String> unsubscribeTemplates;
+
+        /**
+         * Starts the words of one call.
+         * @param untranslated labels to treat as having no translation, for tests
+         * @param unsubscribeTemplates templates whose footer offers a way to get fewer emails
+         */
+        Words(Set<String> untranslated, Set<String> unsubscribeTemplates) {
+            this.untranslated = untranslated;
+            this.unsubscribeTemplates = unsubscribeTemplates;
+        }
 
         String text(String name, String language, Map<String, String> mergeValues) {
             return render(label(name, language), mergeValues);
@@ -320,13 +336,13 @@ public inherited sharing class PW_MessagingSendsComposer {
         String framed(PW_TemplatedSendDto send, String language, Map<String, String> mergeValues) {
             String firstName = send.mergeValues?.get('firstName');
             String greeting = render(
-                label(GREETING_BY_NAMED.get(String.isNotBlank(firstName)), language),
+                label(greetingByNamed.get(String.isNotBlank(firstName)), language),
                 new Map<String, String>{ 'firstName' => firstName }
             );
-            String footer = render(label(FOOTER_LABEL, language), new Map<String, String>{ 'orgName' => orgName });
-            if (UNSUBSCRIBE_TEMPLATES.contains(send.templateKey)) {
-                String link = (PW_PortalAddress.baseUrl() ?? '') + PREFERENCES_PATH;
-                footer += ' ' + render(label(UNSUBSCRIBE_LABEL, language), new Map<String, String>{ 'link' => link });
+            String footer = render(label(footerLabel, language), new Map<String, String>{ 'orgName' => orgName });
+            if (unsubscribeTemplates.contains(send.templateKey)) {
+                String link = (PW_PortalAddress.baseUrl() ?? '') + preferencesPath;
+                footer += ' ' + render(label(unsubscribeLabel, language), new Map<String, String>{ 'link' => link });
             }
             return greeting + '\n\n' + text(labelName(send, 'Body'), language, mergeValues) + '\n\n' + footer;
         }
@@ -346,11 +362,11 @@ public inherited sharing class PW_MessagingSendsComposer {
         private String labelOrNull(String name, String language) {
             String english;
             try {
-                english = System.Label.get('', name, ENGLISH);
+                english = System.Label.get('', name, this.english);
             } catch (System.InvalidParameterValueException missing) {
                 return null;
             }
-            if (language == ENGLISH) {
+            if (language == this.english) {
                 return english;
             }
             if (untranslated.contains(name) || !System.Label.translationExists('', name, language)) {
