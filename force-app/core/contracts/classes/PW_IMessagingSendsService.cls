@@ -22,7 +22,12 @@ public interface PW_IMessagingSendsService {
      * their place (RT-18). Secret values live only in memory, so a send that carries one is never
      * held to send later from its Message: it goes now, or its row fails (with
      * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
-     * language (blank is English).
+     * language (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped
+     * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
+     * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
+     * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
+     * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
+     * shift invite) are secret too.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Msg_Daily_Limit, PW_Error_Validation.

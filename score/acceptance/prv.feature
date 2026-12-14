@@ -526,9 +526,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       """json
       { "registrationIds": ["{Registration R-1}"] }
       """
-    Then the call returns 1 ProviderRequestResult with published true
-    And one Payment (PW_Payment__c) is saved with Registration "R-1", For "Registration", Amount 40.00, and Status "Pending"
-    And a "Provider Request" event (PW_Provider_Request__e) is published with Slot "Payment", Record ID of that Payment, and a Correlation ID equal to the requestKey
+    Then the call returns 1 ProviderRequestResult with published false
+    And one Payment (PW_Payment__c) is saved with Registration "R-1", For "Registration", Amount 40.00, Status "Pending", Request ID equal to the requestKey, and Request Sent On blank
+    And no "Provider Request" event (PW_Provider_Request__e) is published by this call: the flow sends it (PRV-013)
 
   @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @negative
   Scenario: Request checkout is refused when the slot is not ready
@@ -568,8 +568,36 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And the Payments slot uses the "Demo" adapter
     And 200 Registrations with Amount Due 40.00 and Payment Status "Pending"
     When the system calls ProviderSlots.requestCheckout with all 200 registrationIds
-    Then 200 Payments are saved and 200 Provider Request events are published
+    Then 200 Payments are saved with Status "Pending", each with its own Request ID, and no event is published by this call
     And the call uses at most 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
+
+  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system
+  Scenario: A saved checkout request goes out from the flow as the Automated Process user
+    Given the Payments slot uses the "Demo" adapter
+    And no session
+    When anyone books one paid ticket on the portal, which saves a Pending Payment "P-1" with a Request ID
+    And the scheduled path of the flow PW_Payment_Request_Publish runs
+      """
+      PW_Payment__c (PW_Status__c, PW_Request_Id__c, PW_Request_Sent_On__c); PW_Provider_Request__e
+      """
+    Then one PW_Provider_Request__e is published by the Automated Process user, with Slot "Payment", Record ID of "P-1", and its Request ID as Correlation ID
+    And "P-1" has Request Sent On set
+
+  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system @negative
+  Scenario: The hourly job sends checkout requests the flow missed, once
+    Given a Pending Payment "P-2" with a Request ID, saved 20 minutes ago, with Request Sent On blank
+    And a Pending Payment "P-3" with Request Sent On set an hour ago, and a Paid Payment "P-4" never sent
+    When PW_CheckoutRequestJob runs twice
+    Then exactly one PW_Provider_Request__e is published, for "P-2"
+    And "P-2" has Request Sent On set, and "P-3" and "P-4" are unchanged
+
+  @card:PRV-013 @api @op:ProviderSlots.publishCheckoutRequests @system @bulk
+  Scenario: Send 200 saved checkout requests in one call
+    Given the Payments slot uses the "Demo" adapter
+    And 200 Pending Payments with a Request ID and Request Sent On blank
+    When the system calls ProviderSlots.publishCheckoutRequests with all 200 paymentIds
+    Then the answer is 200, and 200 Provider Request events are published
+    And the call uses at most 2 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults
   Scenario: Store payment results and confirm or release the registrations
@@ -676,7 +704,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       | kind is "Mileage" and miles is missing           |
       | amount is -10                                    |
       | claimDate is 5 days from today                   |
-      | the receipt file is larger than 3 MB             |
+      | the receipt file is larger than 2 MB             |
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a claim where the case's problem
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And no Expense Claim is saved
@@ -733,7 +761,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ben Ortiz" with an Assignment "A-9" on a Shift that ended yesterday
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim that names Assignment "A-9"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Expense Claim is saved
 
   @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims
@@ -1488,9 +1516,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a Published Event "Spring Fun Run" with Ticket Type "Supporter" at price 25.00
     And no session
     When anyone books one "Supporter" ticket with email "noa.park@example.org"
-    Then one PW_Provider_Request__e is published, from PW_ProviderSlotsPaymentsSystem, for Noa's Registration
-    And its Record ID and payload name only that Registration and its amount, and no other Contact or Registration
-    And the site guest user has no Create access on PW_Provider_Request__e
+    Then one Payment is saved, from PW_ProviderSlotsPaymentsSystem, for Noa's Registration, with a Request ID and Request Sent On blank
+    And the guest's transaction publishes no PW_Provider_Request__e, and the site guest user has no Create access on it
+    And the Payment names only that Registration and its amount, and no other Contact or Registration
 
   @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @negative @security
   Scenario: A payment result needs the provider intake permission and an open request

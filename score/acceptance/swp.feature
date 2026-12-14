@@ -156,7 +156,7 @@ Feature: Swaps
     And a volunteer "Ana Ruiz" who has no Invite for that shift
     And Ana is signed in to the portal
     When Ana claims Ben's offer by its Shift Swap Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And the Shift Swap still has Status "Offered"
 
   @card:SWP-001 @api @op:Swaps.withdrawMyOffer @guest
@@ -281,7 +281,7 @@ Feature: Swaps
     Then every Shift Swap has Status "Approved"
     And 200 offered Assignments are "Cancelled" and 200 new Confirmed Assignments have Source "Swap"
     And the answer has 200 RecordResults with success true
-    And the call stays within 14 SOQL queries, 3 DML statements, and 3000 ms of CPU
+    And the call stays within 14 SOQL queries, 4 DML statements, and 3000 ms of CPU
 
   @card:SWP-001 @api @op:Swaps.expireSwaps @system
   Scenario: Expire offers and claims for shifts that have started

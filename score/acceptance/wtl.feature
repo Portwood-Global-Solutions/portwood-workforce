@@ -88,19 +88,20 @@ Feature: Waitlist
     And the answer has openSpotsLeft 0
 
   @card:WTL-001 @api @op:Waitlist.promoteNext @system @negative
-  Scenario: Promote next is refused for more than 200 shifts
-    Given 201 Shifts, each with one open spot and one waitlisted person
-    When the system promotes the next people on all 201 shifts in one call
+  Scenario: Promote next is refused for more than 50 shifts
+    Given 51 Shifts, each with one open spot and one waitlisted person
+    When the system promotes the next people on all 51 shifts in one call
     Then the call is refused with "PW_Error_Too_Many"
     And no Assignment changes
 
   @card:WTL-001 @api @op:Waitlist.promoteNext @system @bulk
-  Scenario: Promote the next person on 200 shifts in one call
-    Given 200 Shifts, each with 1 open spot and 2 eligible waitlisted people
-    When the system promotes the next people on all 200 shifts in one call
+  Scenario: Promote the next person on 50 shifts in one call
+    Given 50 Shifts, each with 1 open spot and 2 eligible waitlisted people
+    When the system promotes the next people on all 50 shifts in one call
     Then on each shift the person at position 1 has Status "Confirmed" and the other is at position 1 of the waitlist
-    And 200 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
-    And 200 PW_Assignment_Changed__e events are published
+    And 50 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
+    And 50 PW_Assignment_Changed__e events are published
+    And Eligibility.checkEligibility is called once
     And the call stays within 14 SOQL queries, 3 DML statements, and 5000 ms of CPU
 
   @card:WTL-001 @api @op:Waitlist.promoteManually
@@ -335,7 +336,7 @@ Feature: Waitlist
     And a full Shift "Saturday Food Sort" with Ana Ruiz, Ben Cole, and Cara Diaz waitlisted at positions 1, 2, and 3
     When the coordinator opens the "Saturday Food Sort" Shift record
       """
-      {{org}}/lightning/o/PW_Shift__c/list, then the record; component pwWaitlistCard
+      {{org}}/lightning/o/PW_Shift__c/list, then the record; component pwWaitlist
       """
     Then the Waitlist card lists Ana, Ben, and Cara in that order, each with their position
 

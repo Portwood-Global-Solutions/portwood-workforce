@@ -50,7 +50,7 @@ global with sharing class PW_ConsoleSwapsResource {
      * PW_Swap_Approved; a decline leaves the shift with the person who offered it and the claimant
      * gets PW_Swap_Declined.
      *
-     * Callers: staff. Budget: 14 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 14 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Asg_Not_Eligible.
      */
     public class DecideSwapsCall implements PW_ContractSupport.Call {

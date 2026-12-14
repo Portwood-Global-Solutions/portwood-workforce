@@ -4,7 +4,7 @@
  *
  * Whether a volunteer has passed every required step for a role.
  *
- * Used by Screening.getClearance.
+ * Used by Screening.getClearance, Screening.getClearanceAsSystem.
  */
 public inherited sharing class PW_ClearanceViewDto {
     /**

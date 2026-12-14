@@ -9,7 +9,10 @@
 public inherited sharing class PW_ScreeningReferencesServiceStub implements PW_IScreeningReferencesService {
     /**
      * Not built yet: email referees a single-use link to the reference form (PW_Reference_Request,
-     * sent to the referee's address). The link expires after Reference Link Lifetime (Days).
+     * sent to the referee's address). The link expires after Reference Link Lifetime (Days). A23:
+     * the link is {portal}/#/reference/<key> and formLink is secret. Building it reads
+     * PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are
+     * saved, and requestReferences itself sends nothing.
      * @param requests Requests. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -18,7 +21,9 @@ public inherited sharing class PW_ScreeningReferencesServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: open the public reference form behind a single-use link.
+     * Not built yet: open the public reference form behind a single-use link. A23: the questions
+     * come from the newest active intake form whose Purpose is Reference Check. The rate limit is
+     * one bucket per network, referenceForm: plus the network, at Public Forms per Hour.
      * @param referenceKey Reference key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -27,7 +32,10 @@ public inherited sharing class PW_ScreeningReferencesServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: store a referee's answers and use up the link.
+     * Not built yet: store a referee's answers and use up the link. A23: Would Recommend
+     * (PW_Recommends__c) comes from the answer to the question whose Maps To Field is
+     * PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and
+     * No. It shares the referenceForm: bucket with getReferenceForm.
      * @param response Response.
      * @return never returns; throws PW_Error_Not_Implemented
      */
