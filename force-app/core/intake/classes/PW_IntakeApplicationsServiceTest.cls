@@ -268,7 +268,11 @@ private class PW_IntakeApplicationsServiceTest {
         }
         Assert.areEqual('PW_Error_Rate_Limited', fourth, 'The fourth is refused');
         Assert.areEqual(3, [SELECT COUNT() FROM PW_Application__c], 'No new Application');
-        for (PW_Rate_Limit_Bucket__c bucket : [SELECT PW_Bucket_Digest__c FROM PW_Rate_Limit_Bucket__c]) {
+        for (PW_Rate_Limit_Bucket__c bucket : [
+            SELECT PW_Bucket_Digest__c
+            FROM PW_Rate_Limit_Bucket__c
+            WITH SYSTEM_MODE
+        ]) {
             Assert.isFalse(bucket.PW_Bucket_Digest__c.contains('ava'), 'A digest, not the email');
             Assert.areEqual(64, bucket.PW_Bucket_Digest__c.length(), 'SHA-256 hex');
         }

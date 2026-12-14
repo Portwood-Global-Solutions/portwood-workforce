@@ -20,7 +20,7 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
     private static final Integer DEFAULT_FORMS_PER_HOUR = 30;
     private static final Integer DAY_SECONDS = 86400;
     private static final Integer HOUR_SECONDS = 3600;
-    private static final Set<String> STATUSES = new Set<String>{
+    private static final Set<String> KNOWN_STATUSES = new Set<String>{
         'Submitted',
         'In Review',
         'Approved',
@@ -104,14 +104,14 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
      */
     public List<PW_ApplicationSummaryDto> listReviewQueue(PW_ReviewQueueFilterDto filter) {
         List<String> asked = filter == null ? null : filter.statuses;
-        Set<String> statuses = asked == null || asked.isEmpty() ? WAITING : new Set<String>(asked);
-        if (!STATUSES.containsAll(statuses)) {
+        Set<String> wanted = asked == null || asked.isEmpty() ? WAITING : new Set<String>(asked);
+        if (!KNOWN_STATUSES.containsAll(wanted)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown application status');
         }
         if (!Schema.SObjectType.PW_Application__c.isAccessible()) {
             throw PW_Exception.notAuthorized('The user cannot read applications');
         }
-        return new PW_IntakeApplicationsViews(selector).summaries(selector.queue(statuses, filter));
+        return new PW_IntakeApplicationsViews(selector).summaries(selector.queue(wanted, filter));
     }
 
     /**
