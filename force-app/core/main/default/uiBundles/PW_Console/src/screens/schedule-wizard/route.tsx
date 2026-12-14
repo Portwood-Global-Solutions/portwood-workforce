@@ -10,6 +10,7 @@ function NewSchedule() {
 /** New schedule (#/schedules/new), card SHF-005. */
 export const route: ConsoleScreenRoute = {
   path: 'schedules/new',
+  help: 'plan-a-recurring-schedule',
   element: <NewSchedule />,
   menu: {
     section: 'shifts',

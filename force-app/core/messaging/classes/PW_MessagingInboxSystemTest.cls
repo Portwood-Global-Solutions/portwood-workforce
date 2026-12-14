@@ -170,8 +170,8 @@ private class PW_MessagingInboxSystemTest {
                 try {
                     new PW_MessagingInboxService().replyAsVolunteer(identityOf(ava.Id), 'Hi', target);
                     Assert.fail('Answering someone else\'s message should be refused');
-                } catch (PW_Exception.NotAuthorizedException error) {
-                    Assert.areEqual('PW_Error_Not_Authorized', error.getLabelKey(), 'It is not authorized');
+                } catch (PW_Exception error) {
+                    Assert.areEqual('PW_Error_Not_Found', error.getLabelKey(), 'It is not found (A21)');
                 }
             }
         }

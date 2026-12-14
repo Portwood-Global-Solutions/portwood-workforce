@@ -2,8 +2,11 @@
  * The Checks part of the ProviderSlots service: order background checks, store the results a
  * provider sends back, and let a safety officer review them.
  *
- * Portwood never calls out. Ordering a check publishes a Provider Request event with a fresh
- * Correlation ID, saved as the check's Request ID; an adapter answers only through
+ * Portwood never calls out, and nothing here publishes (A32, RT-21). Ordering a check saves an
+ * Outgoing Provider Request (Action Order) with a fresh Correlation ID, saved as the check's
+ * Request ID; the outbox's change-event trigger sends it (A33). A check is ordered only when its
+ * own Authorization Form was signed for its package within the last 30 days (RT-27). Status and
+ * Person change only with PW_ProviderSlotsGuard on. An adapter answers only through
  * `PW_RecordBackgroundCheckResultAction`, and a result must bring that ID back. A check keeps only
  * its status, dates, the provider's reference, and the Request ID, never a report. Ordering, lists,
  * and reviews run in user mode, so only safety officers and admins see or change checks; results
@@ -42,6 +45,9 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         'Adverse Action' => STATUS_NOT_ELIGIBLE
     };
     private static final Integer DEFAULT_WAIT_DAYS = 5;
+    /** How long a check's own consent counts, in days. */
+    public static final Integer CONSENT_DAYS = 30;
+    private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
     private static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
     private static final String LABEL_NOT_READY = 'PW_Error_Prv_Slot_Not_Ready';
     private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
@@ -50,9 +56,10 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
     private static final PW_ProviderSlotsChecksSelector SELECTOR = new PW_ProviderSlotsChecksSelector();
 
     /**
-     * Orders checks. People who signed the consent form get a check with Status Requested and a
-     * Provider Request event; the others get a check with Status Consent Needed and the consent
-     * email. A person with a check already out gets that check back, not a second one.
+     * Orders checks. A person whose check for this package waits on consent they gave within the
+     * last 30 days gets it ordered: Status Requested and an Outgoing Provider Request. Everyone else
+     * gets a check with Status Consent Needed (the waiting one, or a new one) and the consent email
+     * again. A person with a check already out gets that check back, not a second one.
      * @param request the people and the check package
      * @return one entry per person
      */
@@ -199,10 +206,7 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         private final Map<Id, PW_ProviderRequestResultDto> results = new Map<Id, PW_ProviderRequestResultDto>();
         private final List<PW_Background_Check__c> toOrder = new List<PW_Background_Check__c>();
         private final List<PW_Background_Check__c> toAsk = new List<PW_Background_Check__c>();
-        private final Map<Boolean, List<PW_Background_Check__c>> byConsent = new Map<Boolean, List<PW_Background_Check__c>>{
-            true => toOrder,
-            false => toAsk
-        };
+        private final List<PW_Background_Check__c> newChecks = new List<PW_Background_Check__c>();
 
         private Ordering(PW_BackgroundCheckRequestDto request) {
             this.request = request;
@@ -216,13 +220,11 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             require(Schema.SObjectType.PW_Background_Check__c.isCreateable(), PW_Exception.LABEL_NOT_AUTHORIZED);
             String adapter = readyAdapter();
             for (PW_Background_Check__c check : SELECTOR.selectByContactIds(history.keySet())) {
-                history.get(check.PW_Contact__c).add(check);
+                history.get(check.PW_Contact__c).add(check, request.packageName);
             }
             plan(adapter);
-            List<PW_Background_Check__c> toSave = new List<PW_Background_Check__c>(toOrder);
-            toSave.addAll(toAsk);
-            Database.upsert(toSave, AccessLevel.USER_MODE);
-            List<PW_ProviderRequestResultDto> sent = PW_ProviderSlotsChecksSystem.order(toOrder, adapter);
+            permit();
+            List<PW_ProviderRequestResultDto> sent = PW_ProviderSlotsChecksSystem.save(newChecks, toOrder, adapter);
             for (Integer i = 0; i < sent.size(); i++) {
                 results.put(toOrder[i].PW_Contact__c, sent[i]);
             }
@@ -252,10 +254,40 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         private void plan(String adapter) {
             for (Id contactId : contactIds) {
                 ContactChecks past = history.get(contactId);
-                if (past.open == null) {
-                    PW_Background_Check__c next = past.next(contactId, request.packageName, adapter);
-                    byConsent.get(past.consented).add(next);
+                if (past.open != null) {
+                    continue;
                 }
+                if (past.consented()) {
+                    toOrder.add(past.waiting);
+                    continue;
+                }
+                PW_Background_Check__c check = past.waiting ?? past.newCheck(contactId, request.packageName, adapter);
+                if (check.Id == null) {
+                    newChecks.add(check);
+                }
+                toAsk.add(check);
+            }
+        }
+
+        // A user-mode save of the new checks (Person and Status only) and of the checks to order
+        // (no change) proves the caller may create the one and edit the other; Portwood then writes
+        // the system-managed fields.
+        private void permit() {
+            List<PW_Background_Check__c> rows = new List<PW_Background_Check__c>();
+            for (PW_Background_Check__c check : newChecks) {
+                rows.add(
+                    new PW_Background_Check__c(PW_Contact__c = check.PW_Contact__c, PW_Status__c = STATUS_CONSENT)
+                );
+            }
+            for (PW_Background_Check__c check : toOrder) {
+                rows.add(new PW_Background_Check__c(Id = check.Id));
+            }
+            if (rows.isEmpty()) {
+                return;
+            }
+            Database.upsert(rows, AccessLevel.USER_MODE);
+            for (Integer i = 0; i < newChecks.size(); i++) {
+                newChecks[i].Id = rows[i].Id;
             }
         }
 
@@ -277,39 +309,40 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         }
     }
 
-    /** One person's earlier checks: whether they consented, and any check still out or waiting. */
+    /** One person's earlier checks: any check still out, and the one waiting on consent for this package. */
     private inherited sharing class ContactChecks {
-        private Boolean consented = false;
         private PW_Background_Check__c open;
         private PW_Background_Check__c waiting;
 
-        private void add(PW_Background_Check__c check) {
-            consented = consented || check.PW_Consent_Given_On__c != null || check.PW_Consent_Waiver__c != null;
+        private void add(PW_Background_Check__c check, String packageName) {
             if (OPEN_STATUSES.contains(check.PW_Status__c)) {
                 open = open ?? check;
             }
-            if (check.PW_Status__c == STATUS_CONSENT) {
+            if (check.PW_Status__c == STATUS_CONSENT && check.PW_Package_Name__c == packageName) {
                 waiting = waiting ?? check;
             }
+        }
+
+        // Consent counts only when the waiting check's own Authorization Form was signed within the
+        // last 30 days; consent on another check or for another package never does (RT-27).
+        private Boolean consented() {
+            Datetime given = waiting?.PW_Consent_Given_On__c;
+            return waiting?.PW_Consent_Waiver__c != null &&
+                given != null &&
+                given >= Datetime.now().addDays(-CONSENT_DAYS);
         }
 
         private PW_ProviderRequestResultDto openResult() {
             return PW_ProviderSlotsChecksSystem.requestResult(open.Id, open.PW_Request_Id__c);
         }
 
-        private PW_Background_Check__c next(Id contactId, String packageName, String adapter) {
-            PW_Background_Check__c check = new PW_Background_Check__c(
-                Id = waiting?.Id,
+        private PW_Background_Check__c newCheck(Id contactId, String packageName, String adapter) {
+            return new PW_Background_Check__c(
                 PW_Contact__c = contactId,
                 PW_Package_Name__c = packageName,
                 PW_Provider__c = adapter,
                 PW_Status__c = STATUS_CONSENT
             );
-            if (consented) {
-                check.PW_Status__c = STATUS_REQUESTED;
-                check.PW_Requested_On__c = Datetime.now();
-            }
-            return check;
         }
     }
 
@@ -338,12 +371,20 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             check = found[0];
             require(check.PW_Status__c == STATUS_REVIEW, PW_Exception.LABEL_VALIDATION);
             waitDays = waitDays();
-            Database.update(decision(), AccessLevel.USER_MODE);
+            PW_Background_Check__c decided = decision();
+            PW_ProviderSlotsGuard.turnOn();
+            try {
+                Database.update(decided, AccessLevel.USER_MODE);
+            } finally {
+                PW_ProviderSlotsGuard.turnOff();
+            }
             notifyPerson();
             return view(check, waitDays);
         }
 
         private PW_Background_Check__c decision() {
+            // A notice already waiting is not sent again: the wait does not restart and no email goes out.
+            require(review.outcome != OUTCOME_NOTICE || check.PW_Notice_Sent_On__c == null, LABEL_BAD_CHANGE);
             if (STATUS_BY_OUTCOME.get(review.outcome) == STATUS_NOT_ELIGIBLE) {
                 Date due = check.PW_Notice_Sent_On__c?.addDays(waitDays);
                 require(due != null && Date.today() >= due, LABEL_WAITING);

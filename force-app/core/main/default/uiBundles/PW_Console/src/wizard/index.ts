@@ -26,6 +26,7 @@ export {
   describeAnswer,
   draftErrorKey,
   isEmptyAnswer,
+  isRequired,
   labeledErrorKey,
   mapWizardError,
   ownDraftKey,

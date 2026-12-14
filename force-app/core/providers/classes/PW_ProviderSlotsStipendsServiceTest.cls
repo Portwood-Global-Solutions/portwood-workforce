@@ -1,6 +1,8 @@
 /**
  * Tests for PW_ProviderSlotsStipendsService: a volunteer's own claims, on their own assignments
- * only, the staff review with the Yearly Stipend Limit, payout batches with their requests and CSV,
+ * only, priced by Portwood, with receipts checked by their bytes and claims rate limited, the staff
+ * review with the Yearly Stipend Limit, payout batches built once per period by a payout manager,
+ * sending nothing, and their CSV without Request IDs,
  * and payout results stored only against the Correlation ID of an open Payout, as an allowed next
  * step, by a holder of the PW_Provider_Intake custom permission. The Slots part and Messaging are
  * test doubles.
@@ -10,6 +12,12 @@ private class PW_ProviderSlotsStipendsServiceTest {
     private static final List<PW_TemplatedSendDto> MAIL = new List<PW_TemplatedSendDto>();
     private static final PW_IProviderSlotsStipendsService SERVICE = new PW_ProviderSlotsStipendsService();
     private static Boolean stipendSlotOn = true;
+    /** The amount the claims helper gives each claim. */
+    private static Decimal claimAmount = 20;
+    /** The first bytes of a JPEG, a PDF, and plain text. */
+    private static final String JPEG = EncodingUtil.base64Encode(EncodingUtil.convertFromHex('ffd8ffe000104a46494600'));
+    private static final String PDF = EncodingUtil.base64Encode(Blob.valueOf('%PDF-1.4 a scanned receipt'));
+    private static final String TEXT = EncodingUtil.base64Encode(Blob.valueOf('just some words'));
 
     private static void stubOut(Boolean stipendsOn, Decimal yearlyLimit) {
         PW_ProviderSlotsStipendsService.settingsOverride = (PW_Settings__mdt) JSON.deserialize(
@@ -37,7 +45,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
         claim.description = 'Food delivery route';
         claim.receipt = new PW_FileInputDto();
         claim.receipt.fileName = 'odometer.jpg';
-        claim.receipt.fileBase64 = EncodingUtil.base64Encode(Blob.valueOf('a small jpeg'));
+        claim.receipt.fileBase64 = JPEG;
         return claim;
     }
 
@@ -48,13 +56,19 @@ private class PW_ProviderSlotsStipendsServiceTest {
                 new Map<SObjectField, Object>{
                     PW_Expense_Claim__c.PW_Contact__c => person.Id,
                     PW_Expense_Claim__c.PW_Category__c => 'Supplies',
-                    PW_Expense_Claim__c.PW_Amount__c => 20,
+                    PW_Expense_Claim__c.PW_Amount__c => claimAmount,
                     PW_Expense_Claim__c.PW_Spent_On__c => spentOn,
                     PW_Expense_Claim__c.PW_Status__c => status
                 }
             );
         }
-        return PW_TestDataFactoryProviderSlots.expenseClaim().insertRows(rows);
+        // Claims in a later status are saved as Portwood code saves them: with the guard on.
+        PW_ProviderSlotsGuard.turnOn();
+        try {
+            return PW_TestDataFactoryProviderSlots.expenseClaim().insertRows(rows);
+        } finally {
+            PW_ProviderSlotsGuard.turnOff();
+        }
     }
 
     // A Sent batch with one payout per person, Request IDs key-0, key-1, ...
@@ -133,12 +147,19 @@ private class PW_ProviderSlotsStipendsServiceTest {
             statements = Limits.getDmlStatements();
             Test.stopTest();
         }
-        Assert.isTrue(queries <= 3, 'At most 3 queries: ' + queries);
-        Assert.isTrue(statements <= 3, 'At most 3 DML statements: ' + statements);
+        Assert.isTrue(queries <= 4, 'At most 4 queries with an assignment and a receipt: ' + queries);
+        Assert.isTrue(statements <= 4, 'At most 4 DML statements: ' + statements);
         Assert.areEqual('Mileage', view.kind, 'Mileage');
         Assert.areEqual('Submitted', view.status, 'Waiting for approval');
         PW_Expense_Claim__c saved = [
-            SELECT PW_Contact__c, PW_Miles__c, PW_Amount__c, PW_Description__c, PW_Receipt_File_Id__c, PW_Booking__c
+            SELECT
+                Name,
+                PW_Contact__c,
+                PW_Miles__c,
+                PW_Amount__c,
+                PW_Description__c,
+                PW_Receipt_File_Id__c,
+                PW_Booking__c
             FROM PW_Expense_Claim__c
             WITH SYSTEM_MODE
         ];
@@ -147,9 +168,9 @@ private class PW_ProviderSlotsStipendsServiceTest {
         Assert.areEqual(24, saved.PW_Miles__c, 'The miles');
         Assert.areEqual(12.00, saved.PW_Amount__c, 'Miles times the rate');
         Assert.areEqual(
-            'odometer.jpg',
+            'Receipt ' + saved.Name,
             [SELECT Title FROM ContentDocument WHERE Id = :saved.PW_Receipt_File_Id__c WITH SYSTEM_MODE].Title,
-            'The receipt photo'
+            'The receipt photo, titled Receipt and the claim number, never the uploaded name'
         );
     }
 
@@ -173,7 +194,22 @@ private class PW_ProviderSlotsStipendsServiceTest {
         bad[5].amount = -10;
         bad[6].claimDate = Date.today().addDays(5);
         bad[7].receipt.fileBase64 = 'a'.repeat(2796205);
-        bad[8].receipt.fileName = 'receipt.exe';
+        bad[8].receipt.fileBase64 = TEXT;
+        // Out of range: miles, a date before January 1 of last year, and amounts.
+        bad.addAll(
+            new List<PW_ExpenseClaimInputDto>{
+                mileage(PW_ProviderSlotsStipendsService.MAX_MILES + 1),
+                mileage(0.05),
+                mileage(10),
+                mileage(null),
+                mileage(null)
+            }
+        );
+        bad[11].claimDate = Date.newInstance(Date.today().year() - 1, 1, 1).addDays(-1);
+        bad[12].kind = 'Meals';
+        bad[12].amount = PW_ProviderSlotsStipendsService.MAX_AMOUNT + 0.01;
+        bad[13].kind = 'Other';
+        bad[13].amount = 0;
         PW_ExpenseClaimInputDto notMine = mileage(null);
         notMine.kind = 'Supplies';
         notMine.amount = 30;
@@ -182,7 +218,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
             for (Integer i = 0; i < bad.size(); i++) {
                 Assert.areEqual('PW_Error_Validation', submitRefusal(ava, bad[i]), 'Case ' + i);
             }
-            Assert.areEqual('PW_Error_Validation', submitRefusal(ava, mileage(10)), 'No mileage rule and no amount');
+            Assert.areEqual('PW_Error_Prv_No_Mileage_Rule', submitRefusal(ava, mileage(10)), 'No mileage rule');
             Assert.areEqual(
                 'PW_Error_Not_Authorized',
                 submitRefusal(new PW_Identity(ava.contactId, PW_Identity.MODE_KIOSK, null), mileage(10)),
@@ -197,20 +233,96 @@ private class PW_ProviderSlotsStipendsServiceTest {
     }
 
     @IsTest
-    static void aSuppliesClaimKeepsItsAmount() {
+    static void aReceiptMustReallyBeAnImageOrAPdfAndIsCheckedBeforeAnythingIsSaved() {
         stubOut(true, null);
+        PW_Identity ava = new PW_Identity(
+            PW_TestDataFactory.createContacts(1)[0].Id,
+            PW_Identity.MODE_MAGIC_LINK,
+            null
+        );
+        PW_ExpenseClaimInputDto textAsJpeg = mileage(null);
+        textAsJpeg.kind = 'Supplies';
+        textAsJpeg.amount = 20;
+        textAsJpeg.receipt.fileName = 'receipt.jpg';
+        textAsJpeg.receipt.fileBase64 = TEXT;
+        PW_ExpenseClaimInputDto png = mileage(null);
+        png.kind = 'Supplies';
+        png.amount = 20;
+        png.receipt.fileBase64 = EncodingUtil.base64Encode(EncodingUtil.convertFromHex('89504e470d0a1a0a0000000d'));
+        PW_ExpenseClaimInputDto heic = mileage(null);
+        heic.kind = 'Meals';
+        heic.amount = 12;
+        heic.receipt.fileBase64 = EncodingUtil.base64Encode(EncodingUtil.convertFromHex('000000186674797068656963'));
         PW_ExpenseClaimInputDto supplies = mileage(null);
         supplies.kind = 'Supplies';
         supplies.amount = 30;
-        PW_ExpenseClaimViewDto view;
+        supplies.receipt.fileName = 'scan.exe';
+        supplies.receipt.fileBase64 = PDF;
+        PW_ExpenseClaimViewDto suppliesView;
+        String refusal;
+        Set<Id> claimIds = new Set<Id>();
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
-            view = SERVICE
-                .submitMyExpenseClaim(
-                    new PW_Identity(PW_TestDataFactory.createContacts(1)[0].Id, PW_Identity.MODE_MAGIC_LINK, null),
-                    supplies
-                );
+            refusal = submitRefusal(ava, textAsJpeg);
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WITH SYSTEM_MODE], 'Not even counted');
+            claimIds.add(SERVICE.submitMyExpenseClaim(ava, png).claimId);
+            claimIds.add(SERVICE.submitMyExpenseClaim(ava, heic).claimId);
+            suppliesView = SERVICE.submitMyExpenseClaim(ava, supplies);
+            claimIds.add(suppliesView.claimId);
         }
-        Assert.areEqual(30, view.amount, 'The amount given');
+        Assert.areEqual(30, suppliesView.amount, 'A supplies claim keeps the amount given');
+        Assert.areEqual('PW_Error_Validation', refusal, 'Text named .jpg is not a receipt');
+        List<ContentDocumentLink> files = [
+            SELECT ContentDocument.FileExtension
+            FROM ContentDocumentLink
+            WHERE LinkedEntityId IN :claimIds
+            WITH SYSTEM_MODE
+            ORDER BY ContentDocument.FileExtension
+        ];
+        Assert.areEqual(3, files.size(), 'One file each');
+        Assert.areEqual('heic', files[0].ContentDocument.FileExtension, 'A HEIC photo by its bytes');
+        Assert.areEqual('pdf', files[1].ContentDocument.FileExtension, 'A PDF by its bytes, whatever its name');
+        Assert.areEqual('png', files[2].ContentDocument.FileExtension, 'A PNG by its bytes');
+        Assert.areEqual(3, [SELECT COUNT() FROM PW_Expense_Claim__c WITH SYSTEM_MODE], 'Only the real receipts');
+    }
+
+    @IsTest
+    static void claimsAreRateLimitedPerPersonAndPerNetwork() {
+        stubOut(true, null);
+        List<Contact> people = PW_TestDataFactory.createContacts(2);
+        String network = PW_ProviderSlotsStipendsService.NETWORK_KEY + PW_SourceNetwork.subject(null);
+        // Ten claims today already from the first person.
+        PW_RateLimiter.tryAcquire(
+            new List<PW_RateLimiter.Rule>{
+                new PW_RateLimiter.Rule(
+                        PW_ProviderSlotsStipendsService.PERSON_KEY + people[0].Id,
+                        PW_ProviderSlotsStipendsService.CLAIMS_PER_PERSON_A_DAY,
+                        86400
+                    )
+                    .withCost(PW_ProviderSlotsStipendsService.CLAIMS_PER_PERSON_A_DAY)
+            }
+        );
+        PW_ExpenseClaimInputDto supplies = mileage(null);
+        supplies.kind = 'Supplies';
+        supplies.amount = 20;
+        String eleventh;
+        String thirtyFirst;
+        System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
+            Test.startTest();
+            eleventh = submitRefusal(new PW_Identity(people[0].Id, PW_Identity.MODE_MAGIC_LINK, null), supplies);
+            // Thirty claims this hour already from the network address.
+            PW_RateLimiter.tryAcquire(
+                new List<PW_RateLimiter.Rule>{
+                    new PW_RateLimiter.Rule(network, PW_ProviderSlotsStipendsService.CLAIMS_PER_NETWORK_AN_HOUR, 3600)
+                        .withCost(PW_ProviderSlotsStipendsService.CLAIMS_PER_NETWORK_AN_HOUR)
+                }
+            );
+            thirtyFirst = submitRefusal(new PW_Identity(people[1].Id, PW_Identity.MODE_MAGIC_LINK, null), supplies);
+            Test.stopTest();
+        }
+        Assert.areEqual('PW_Error_Rate_Limited', eleventh, 'The 11th claim in a day from one person');
+        Assert.areEqual('PW_Error_Rate_Limited', thirtyFirst, 'The 31st in an hour from one network address');
+        Assert.areEqual(0, [SELECT COUNT() FROM PW_Expense_Claim__c WITH SYSTEM_MODE], 'Nothing saved');
+        Assert.areEqual(0, [SELECT COUNT() FROM ContentVersion WITH SYSTEM_MODE], 'No file saved');
     }
 
     @IsTest
@@ -245,16 +357,14 @@ private class PW_ProviderSlotsStipendsServiceTest {
         User casey = staff('PW_Coordinator');
         List<Id> claimIds = new List<Id>();
         System.runAs(casey) {
-            for (
-                PW_Expense_Claim__c claim : claims(PW_TestDataFactory.createContacts(200), 'Submitted', Date.today())
-            ) {
-                claimIds.add(claim.Id);
-            }
+            List<Contact> people = PW_TestDataFactory.createContacts(200);
+            claimIds.addAll(new Map<Id, PW_Expense_Claim__c>(claims(people, 'Submitted', Date.today())).keySet());
+            claims(people, 'Submitted', Date.today().addYears(-1));
             Test.startTest();
-            Assert.areEqual(200, SERVICE.listExpenseClaims(new List<String>{ 'Submitted' }).size(), 'All listed');
+            Assert.areEqual(400, SERVICE.listExpenseClaims(new List<String>{ 'Submitted' }).size(), 'All listed');
             Assert.areEqual(1, Limits.getQueries(), 'One query to list');
             List<PW_RecordResultDto> outcomes = SERVICE.decideExpenseClaims(claimIds, 'Approved', null);
-            Assert.isTrue(Limits.getQueries() <= 3, 'Two queries to decide');
+            Assert.isTrue(Limits.getQueries() - 1 <= 3, 'At most 3 queries to decide, across two calendar years');
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'At most 2 DML statements');
             Test.stopTest();
             Assert.isTrue(outcomes[199].success, 'All approved');
@@ -278,16 +388,18 @@ private class PW_ProviderSlotsStipendsServiceTest {
             Assert.isTrue(outcomes[0].success, 'Rejected');
             Assert.areEqual('PW_Error_Validation', outcomes[1].errorKey, 'Already decided');
         }
-        Map<String, PW_Expense_Claim__c> byStatus = new Map<String, PW_Expense_Claim__c>();
-        for (PW_Expense_Claim__c claim : [
-            SELECT PW_Status__c, PW_Approved_By__c, PW_Decision_Note__c
-            FROM PW_Expense_Claim__c
-            WITH SYSTEM_MODE
-        ]) {
-            byStatus.put(claim.PW_Status__c, claim);
-        }
-        Assert.areEqual(casey.Id, byStatus.get('Approved').PW_Approved_By__c, 'Approved by the coordinator');
-        Assert.areEqual('No receipt', byStatus.get('Rejected').PW_Decision_Note__c, 'With the reason');
+        Assert.areEqual(
+            casey.Id,
+            [SELECT PW_Approved_By__c FROM PW_Expense_Claim__c WHERE PW_Status__c = 'Approved' WITH SYSTEM_MODE]
+            .PW_Approved_By__c,
+            'Approved by the coordinator'
+        );
+        Assert.areEqual(
+            'No receipt',
+            [SELECT PW_Decision_Note__c FROM PW_Expense_Claim__c WHERE PW_Status__c = 'Rejected' WITH SYSTEM_MODE]
+            .PW_Decision_Note__c,
+            'With the reason'
+        );
         Assert.areEqual('PW_Claim_Rejected', MAIL[1].templateKey, 'Rejection email');
         Assert.areEqual('No receipt', MAIL[1].mergeValues.get('reason'), 'With the reason');
     }
@@ -351,21 +463,76 @@ private class PW_ProviderSlotsStipendsServiceTest {
     }
 
     @IsTest
+    static void theYearlyLimitCountsApprovedClaimsNotYetPaidAndARejectionNeverNeedsANote() {
+        stubOut(true, 500);
+        Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        claimAmount = 400;
+        List<String> results = new List<String>();
+        List<PW_Expense_Claim__c> given;
+        System.runAs(staff('PW_Coordinator')) {
+            given = claims(new List<Contact>{ ava, ava }, 'Submitted', Date.today());
+            claims(new List<Contact>{ ava }, 'Approved', Date.today().addYears(-1));
+            results.add(SERVICE.decideExpenseClaims(new List<Id>{ given[0].Id }, 'Approved', null)[0].errorKey);
+            results.add(SERVICE.decideExpenseClaims(new List<Id>{ given[1].Id }, 'Approved', null)[0].errorKey);
+            results.add(SERVICE.decideExpenseClaims(new List<Id>{ given[1].Id }, 'Declined', null)[0].errorKey);
+        }
+        Assert.isNull(results[0], 'Last year\'s approved claim does not count toward this year');
+        Assert.areEqual('PW_Error_Prv_Needs_Note', results[1], 'The first approval, not yet paid, counts');
+        Assert.isNull(results[2], 'A rejection needs no note, even past the limit');
+        Assert.areEqual(
+            'Rejected',
+            [SELECT PW_Status__c FROM PW_Expense_Claim__c WHERE Id = :given[1].Id WITH SYSTEM_MODE].PW_Status__c,
+            'Rejected'
+        );
+    }
+
+    @IsTest
     static void aBatchGathersLastMonthsApprovedClaims() {
         stubOut(true, null);
         List<Contact> people = PW_TestDataFactory.createContacts(3);
         Date lastMonth = Date.today().toStartOfMonth().addMonths(-1);
         claims(new List<Contact>{ people[0], people[0], people[1] }, 'Approved', lastMonth.addDays(3));
         PW_Expense_Claim__c thisMonth = claims(new List<Contact>{ people[2] }, 'Approved', Date.today())[0];
+        // Repaid by a payout whose batch later failed: a claim with a Payout is never gathered again (A32).
+        Id failedBatch = PW_TestDataFactoryProviderSlots.payoutBatch()
+                .insertRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{ PW_Payout_Batch__c.PW_Status__c => 'Failed' }
+                    }
+                )[0]
+            .Id;
+        PW_TestDataFactoryProviderSlots.expenseClaim()
+            .insertRows(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{
+                        PW_Expense_Claim__c.PW_Contact__c => people[2].Id,
+                        PW_Expense_Claim__c.PW_Category__c => 'Supplies',
+                        PW_Expense_Claim__c.PW_Amount__c => claimAmount,
+                        PW_Expense_Claim__c.PW_Spent_On__c => lastMonth.addDays(3),
+                        PW_Expense_Claim__c.PW_Status__c => 'Approved',
+                        PW_Expense_Claim__c.PW_Payout__c => PW_TestDataFactoryProviderSlots.payout()
+                            .withPayoutBatch(failedBatch)
+                            .withContact(people[2].Id)
+                            .insertOne()
+                            .Id
+                    }
+                }
+            );
         PW_PayoutBatchViewDto view;
+        Integer queries;
         Integer statements;
+        String taken;
         System.runAs(staff('PW_Admin')) {
             Test.startTest();
             view = SERVICE.buildPayoutBatch(lastMonth());
+            queries = Limits.getQueries();
             statements = Limits.getDmlStatements();
             Test.stopTest();
+            taken = batchRefusal(lastMonth());
         }
-        Assert.isTrue(statements <= 4, 'Batch, payouts, publish, claims: ' + statements);
+        Assert.isTrue(queries <= 6, 'At most 6 SOQL queries: ' + queries);
+        Assert.isTrue(statements <= 4, 'Batch, payouts, links: ' + statements);
+        Assert.areEqual('PW_Error_Prv_Period_Taken', taken, 'A period is built once');
         Assert.areEqual(2, view.payouts, 'One payout per person');
         Assert.areEqual(60, view.total, 'The total');
         Assert.areEqual('Draft', view.status, 'A draft');
@@ -377,10 +544,22 @@ private class PW_ProviderSlotsStipendsServiceTest {
             WITH SYSTEM_MODE
         ];
         Assert.areEqual(40, payouts[0].PW_Amount__c, 'Two claims for one person');
-        Assert.isNotNull(payouts[0].PW_Request_Id__c, 'With a Correlation ID');
+        Assert.isNull(payouts[0].PW_Request_Id__c, 'Nothing is sent until the batch is approved (A32)');
+        Assert.areEqual(0, [SELECT COUNT() FROM PW_Provider_Outbox__c WITH SYSTEM_MODE], 'No provider request saved');
+        Assert.areEqual(
+            String.valueOf(lastMonth().startDate) + '/' + String.valueOf(lastMonth().endDate),
+            [SELECT PW_Covered_Period__c FROM PW_Payout_Batch__c WHERE Id = :view.batchId WITH SYSTEM_MODE]
+            .PW_Covered_Period__c,
+            'Covered Period is the first and last day'
+        );
         Assert.areEqual(
             3,
-            [SELECT COUNT() FROM PW_Expense_Claim__c WHERE PW_Payout__c != NULL WITH SYSTEM_MODE],
+            [
+                SELECT COUNT()
+                FROM PW_Expense_Claim__c
+                WHERE PW_Payout__r.PW_Payout_Batch__c = :view.batchId
+                WITH SYSTEM_MODE
+            ],
             'Last month claims point at payouts'
         );
         Assert.isNull(
@@ -443,12 +622,16 @@ private class PW_ProviderSlotsStipendsServiceTest {
             stipendSlotOn = false;
             refusals.add(batchRefusal(lastMonth()));
         }
+        System.runAs(staff('PW_Event_Staff')) {
+            refusals.add(batchRefusal(lastMonth()));
+        }
         Assert.areEqual(
             new List<String>{
                 'PW_Error_Validation',
                 'PW_Error_Validation',
                 'PW_Error_Validation',
-                'PW_Error_Prv_Slot_Not_Ready'
+                'PW_Error_Prv_Slot_Not_Ready',
+                'PW_Error_Not_Authorized'
             },
             refusals,
             'Each refused'
@@ -482,8 +665,20 @@ private class PW_ProviderSlotsStipendsServiceTest {
         List<String> lines = csv.trim().split('\r\n');
         Assert.areEqual(3, lines.size(), 'A header and two payouts');
         Assert.isTrue(csv.contains('"30.00"'), 'With the amounts');
+        Assert.isTrue(lines[0].contains(PW_Payout__c.PW_Hours__c.getDescribe().getLabel()), 'With the hours');
         Assert.isTrue(csv.contains('\'=SUM(A1)'), 'A formula is kept as text');
+        Assert.isFalse(csv.contains('key-'), 'No Request ID anywhere (A32, RT-29)');
+        Assert.isFalse(csv.contains(PW_Payout__c.PW_Request_Id__c.getDescribe().getLabel()), 'No Request ID column');
         Assert.areEqual('PW_Error_Not_Found', refused, 'Not a batch');
+    }
+
+    private static String resultsRefusal(List<PW_PayoutResultDto> results) {
+        try {
+            SERVICE.recordPayoutResults(results);
+        } catch (PW_Exception error) {
+            return error.getLabelKey();
+        }
+        return null;
     }
 
     @IsTest
@@ -541,11 +736,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
         }
         String refused;
         System.runAs(staff('PW_Coordinator')) {
-            try {
-                SERVICE.recordPayoutResults(new List<PW_PayoutResultDto>{ payoutResult('key-2', 'Paid') });
-            } catch (PW_Exception error) {
-                refused = error.getLabelKey();
-            }
+            refused = resultsRefusal(new List<PW_PayoutResultDto>{ payoutResult('key-2', 'Paid') });
         }
         Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, refused, 'No intake permission');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[0].errorKey, 'Unknown key');
@@ -582,11 +773,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
             Assert.isTrue(Limits.getDmlStatements() <= 3, 'At most 3 DML statements');
             Test.stopTest();
             Assert.isTrue(outcomes[199].success, 'All stored');
-            try {
-                SERVICE.recordPayoutResults(tooMany);
-            } catch (PW_Exception error) {
-                refused = error.getLabelKey();
-            }
+            refused = resultsRefusal(tooMany);
         }
         Assert.areEqual('PW_Error_Too_Many', refused, 'More than 200');
         Assert.areEqual(

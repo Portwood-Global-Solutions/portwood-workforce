@@ -322,6 +322,34 @@ describe('Credentials to check (TRN-004)', () => {
     expect(await screen.findByText(en['credentials.list.empty'])).toBeVisible();
   });
 
+  it('names a credential sent without a name by its type, never "null"', async () => {
+    // The org returns no name when the person left Credential Name empty.
+    const unnamed = credential({
+      credentialId: idOf(3),
+      contactName: 'Maya Greer',
+      name: null as unknown as string,
+      credentialType: 'Training',
+    });
+    const blank = credential({
+      credentialId: idOf(4),
+      contactName: 'Amir Petrov',
+      name: '  ',
+      credentialType: 'License',
+    });
+    setup([unnamed, blank]);
+    expect(
+      await screen.findByRole('button', {
+        name: 'Check Training from Maya Greer',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Check License from Amir Petrov' })
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/null/)).not.toBeInTheDocument();
+    const { dialog } = await openRow('Check Training from Maya Greer');
+    expect(within(dialog).queryByText(/null/)).not.toBeInTheDocument();
+  });
+
   it('offers Try again when listCredentialsToVerify fails', async () => {
     setup([], {
       failures: {

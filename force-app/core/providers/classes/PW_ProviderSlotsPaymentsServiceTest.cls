@@ -1,6 +1,6 @@
 /**
- * Tests for PW_ProviderSlotsPaymentsService: checkout requests published for paid registrations,
- * and payment results stored only against the Correlation ID of an open Payment, as an allowed
+ * Tests for PW_ProviderSlotsPaymentsService: checkout requests saved, never published, for paid
+ * registrations, and payment results stored only against the Correlation ID of an open Payment, as an allowed
  * next step, by a holder of the PW_Provider_Intake custom permission. The Slots part and
  * Messaging are test doubles.
  */
@@ -16,8 +16,7 @@ private class PW_ProviderSlotsPaymentsServiceTest {
     }
 
     // Request ID is read-only for every permission set, so a saved checkout shows the system-mode
-    // write. Admins also have Create on the Provider Request event, which publishing needs, and
-    // hold the PW_Provider_Intake custom permission.
+    // write. Admins hold the PW_Provider_Intake custom permission.
     private static User admin() {
         return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
     }
@@ -52,6 +51,23 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         return PW_TestDataFactoryProviderSlots.payment().insertRows(rows);
     }
 
+    // Where Change Data Capture is on for Outgoing Provider Requests (scratch orgs deploy
+    // force-app/scratch-only), its change-event trigger also runs in tests whenever events are
+    // delivered, at Test.stopTest or Test.getEventBus().deliver(), and sends what was saved. A test
+    // that checks a request waits unsent holds the trigger first, so it passes with CDC on or off.
+    private static void holdRequests() {
+        PW_TriggerHandler.bypass('PW_Provider_Outbox__ChangeEvent');
+    }
+
+    private static List<PW_Provider_Outbox__c> savedRequests() {
+        return [
+            SELECT PW_Slot__c, PW_Action__c, PW_Record_Id__c, PW_Correlation_Id__c, PW_Payload_Json__c, PW_Sent_On__c
+            FROM PW_Provider_Outbox__c
+            WITH SYSTEM_MODE
+            LIMIT 1000
+        ];
+    }
+
     private static PW_PaymentResultDto result(String key, String status) {
         PW_PaymentResultDto result = new PW_PaymentResultDto();
         result.requestKey = key;
@@ -75,7 +91,8 @@ private class PW_ProviderSlotsPaymentsServiceTest {
     }
 
     @IsTest
-    static void checkoutSavesAPendingPaymentAndPublishesARequest() {
+    static void checkoutSavesAPendingPaymentAndAnOutgoingRequest() {
+        holdRequests();
         useDoubles();
         PW_Registration__c registration = registrations(1, 'Pending')[0];
         List<PW_ProviderRequestResultDto> results;
@@ -83,7 +100,7 @@ private class PW_ProviderSlotsPaymentsServiceTest {
             results = new PW_ProviderSlotsPaymentsService().requestCheckout(new List<Id>{ registration.Id });
         }
         Assert.areEqual(1, results.size(), 'One entry');
-        Assert.isTrue(results[0].published, 'Published');
+        Assert.isFalse(results[0].published, 'Saved, never published');
         Assert.areEqual('Payment', results[0].slot, 'The Payment slot');
         PW_Payment__c payment = [
             SELECT PW_Registration__c, PW_Purpose__c, PW_Amount__c, PW_Status__c, PW_Request_Id__c, PW_Provider__c
@@ -97,6 +114,14 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         Assert.areEqual('Pending', payment.PW_Status__c, 'Waiting on the provider');
         Assert.areEqual(results[0].requestKey, payment.PW_Request_Id__c, 'The Correlation ID is the Request ID');
         Assert.areEqual('Demo', payment.PW_Provider__c, 'The slot adapter');
+        List<PW_Provider_Outbox__c> requests = savedRequests();
+        Assert.areEqual(1, requests.size(), 'One Outgoing Provider Request');
+        Assert.areEqual('Payment', requests[0].PW_Slot__c, 'For the Payment slot');
+        Assert.areEqual('Checkout', requests[0].PW_Action__c, 'A checkout');
+        Assert.areEqual(String.valueOf(results[0].recordId), requests[0].PW_Record_Id__c, 'About the Payment');
+        Assert.areEqual(payment.PW_Request_Id__c, requests[0].PW_Correlation_Id__c, 'Carrying its Request ID');
+        Assert.isTrue(requests[0].PW_Payload_Json__c.contains('"amount":40'), 'Priced from the amount due');
+        Assert.isNull(requests[0].PW_Sent_On__c, 'Left for publishProviderRequests');
     }
 
     @IsTest
@@ -116,9 +141,9 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         ];
         Assert.areEqual('Pending', payment.PW_Status__c, 'The Payment is saved in system mode');
         Assert.areEqual(results[0].requestKey, payment.PW_Request_Id__c, 'With its Correlation ID');
-        // The platform checks Create on the event for the running user even in system mode, so a
-        // user with no access at all gets the Payment but not the event; the entry says so.
-        Assert.isFalse(results[0].published, 'Not published without Create on the event');
+        // Nobody needs Create on the event: the request is saved, and publishProviderRequests sends it.
+        Assert.isFalse(results[0].published, 'Saved, not published');
+        Assert.areEqual(1, savedRequests().size(), 'Its Outgoing Provider Request is saved too');
     }
 
     @IsTest
@@ -137,8 +162,9 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         }
         Assert.areEqual(200, results.size(), 'One entry each');
         Assert.areEqual(200, [SELECT COUNT() FROM PW_Payment__c WITH SYSTEM_MODE], 'One Payment each');
+        Assert.areEqual(200, savedRequests().size(), 'One Outgoing Provider Request each');
         Assert.isTrue(queries <= 3, 'At most 3 queries: ' + queries);
-        Assert.isTrue(statements <= 2, 'One insert and one publish: ' + statements);
+        Assert.isTrue(statements <= 2, 'Payments and requests, one save each: ' + statements);
     }
 
     @IsTest
@@ -147,12 +173,15 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         List<PW_Registration__c> paid = registrations(1, 'Pending');
         pendingPayments(paid);
         PW_Registration__c free = registrations(1, 'Not Needed')[0];
+        PW_Registration__c alreadyPaid = registrations(1, 'Paid')[0];
         List<PW_ProviderRequestResultDto> results;
         System.runAs(admin()) {
             results = new PW_ProviderSlotsPaymentsService()
-                .requestCheckout(new List<Id>{ paid[0].Id, free.Id, paid[0].Id });
+                .requestCheckout(new List<Id>{ paid[0].Id, free.Id, paid[0].Id, alreadyPaid.Id });
         }
-        Assert.areEqual(3, results.size(), 'One entry per item');
+        Assert.areEqual(4, results.size(), 'One entry per item');
+        Assert.isNull(results[3].requestKey, 'A paid registration gets no request');
+        Assert.isTrue(savedRequests().isEmpty(), 'No Outgoing Provider Request');
         Assert.areEqual(results[0].recordId, results[2].recordId, 'A repeated Id gets the same entry');
         Assert.areEqual('key-0', results[0].requestKey, 'The checkout already waiting');
         Assert.isFalse(results[0].published, 'Not sent twice');
@@ -275,6 +304,71 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         PW_Payment__c payment = [SELECT PW_Status__c, PW_Refunded_Amount__c FROM PW_Payment__c WITH SYSTEM_MODE];
         Assert.areEqual('Refunded', payment.PW_Status__c, 'Refunded');
         Assert.areEqual(15, payment.PW_Refunded_Amount__c, 'With the refunded amount');
+    }
+
+    @IsTest
+    static void aPaymentResultMustMatchTheAmountDue() {
+        useDoubles();
+        List<PW_Registration__c> given = registrations(1, 'Pending');
+        pendingPayments(given);
+        System.runAs(admin()) {
+            for (Decimal wrong : new List<Decimal>{ 0.01, -5, 400 }) {
+                PW_PaymentResultDto paid = result('key-0', 'Paid');
+                paid.amount = wrong;
+                Assert.areEqual(
+                    'PW_Error_Prv_Wrong_Amount',
+                    record(new List<PW_PaymentResultDto>{ paid })[0].errorKey,
+                    'Paid ' + wrong
+                );
+            }
+            PW_PaymentResultDto failed = result('key-0', 'Failed');
+            failed.amount = -1;
+            Assert.areEqual(
+                'PW_Error_Prv_Wrong_Amount',
+                record(new List<PW_PaymentResultDto>{ failed })[0].errorKey,
+                'Negative'
+            );
+        }
+        PW_Payment__c untouched = [
+            SELECT PW_Amount__c, PW_Status__c, PW_Paid_Amount__c
+            FROM PW_Payment__c
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(40, untouched.PW_Amount__c, 'Amount kept');
+        Assert.areEqual('Pending', untouched.PW_Status__c, 'Still Pending');
+        Assert.isNull(untouched.PW_Paid_Amount__c, 'Nothing received');
+        Assert.areEqual(
+            'Pending',
+            [SELECT PW_Payment_Status__c FROM PW_Registration__c WHERE Id = :given[0].Id WITH SYSTEM_MODE]
+            .PW_Payment_Status__c,
+            'The registration is not confirmed'
+        );
+
+        PW_PaymentResultDto first = result('key-0', 'Refunded');
+        first.amount = 30;
+        PW_PaymentResultDto second = result('key-0', 'Refunded');
+        second.amount = 20;
+        PW_PaymentResultDto last = result('key-0', 'Refunded');
+        last.amount = 10;
+        System.runAs(admin()) {
+            Assert.isTrue(record(new List<PW_PaymentResultDto>{ result('key-0', 'Paid') })[0].success, 'Paid 40.00');
+            Assert.isTrue(record(new List<PW_PaymentResultDto>{ first })[0].success, 'Refunded 30.00');
+            Assert.areEqual(
+                'PW_Error_Prv_Wrong_Amount',
+                record(new List<PW_PaymentResultDto>{ second })[0].errorKey,
+                'Refunds past 40.00'
+            );
+            Assert.isTrue(record(new List<PW_PaymentResultDto>{ last })[0].success, 'A further refund up to 40.00');
+        }
+        PW_Payment__c payment = [
+            SELECT PW_Amount__c, PW_Paid_Amount__c, PW_Refunded_Amount__c, PW_Status__c
+            FROM PW_Payment__c
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(40, payment.PW_Amount__c, 'Amount never changes');
+        Assert.areEqual(40, payment.PW_Paid_Amount__c, 'Amount Received');
+        Assert.areEqual(40, payment.PW_Refunded_Amount__c, 'Refunds add up');
+        Assert.areEqual('Refunded', payment.PW_Status__c, 'Refunded');
     }
 
     @IsTest

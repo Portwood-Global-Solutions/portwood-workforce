@@ -2,9 +2,10 @@
  * The Payments part of the ProviderSlots service: checkout requests and payment results for paid
  * registrations.
  *
- * Portwood never calls out and never sees a card number. A checkout saves a Pending Payment and
- * publishes a Provider Request event with a fresh Correlation ID, saved as the Payment's Request
- * ID, both through `PW_ProviderSlotsPaymentsSystem` so a portal guest's checkout publishes too. The
+ * Portwood never calls out and never sees a card number. A checkout saves a Pending Payment, with
+ * a fresh Correlation ID as its Request ID, and an Outgoing Provider Request, both through
+ * `PW_ProviderSlotsPaymentsSystem`, so a portal guest's checkout works the same as staff's; it
+ * never publishes (A32, RT-29), and `publishProviderRequests` sends the request. The
  * org's payment app or Flow answers only through `PW_RecordPaymentAction`, as a user holding the
  * `PW_Provider_Intake` custom permission, and a result must bring that ID back. A Paid result
  * confirms the registration; a Failed or Cancelled one lets the spot go.
@@ -24,8 +25,9 @@ public with sharing class PW_ProviderSlotsPaymentsService implements PW_IProvide
 
     /**
      * Asks the payment provider to take payment for registrations. Each registration with an
-     * amount due and Payment Status Pending gets a Pending Payment and a Provider Request event. A
-     * registration that already has a checkout waiting gets that one back, not a second one; a
+     * amount due and Payment Status Pending gets a Pending Payment, priced from its Amount Due, and
+     * an Outgoing Provider Request. A registration that already has an open Payment gets that one
+     * back, not a second one; a
      * registration with nothing to pay gets an entry with no request key. An Id that is not a
      * registration refuses the whole call.
      * @param registrationIds the registrations, at most 200
@@ -111,7 +113,7 @@ public with sharing class PW_ProviderSlotsPaymentsService implements PW_IProvide
             for (PW_Registration__c registration : registrations) {
                 plan(registration, adapter);
             }
-            List<PW_ProviderRequestResultDto> sent = PW_ProviderSlotsPaymentsSystem.checkout(payments, adapter);
+            List<PW_ProviderRequestResultDto> sent = PW_ProviderSlotsPaymentsSystem.checkout(payments);
             for (Integer i = 0; i < sent.size(); i++) {
                 results.put(payments[i].PW_Registration__c, sent[i]);
             }

@@ -47,7 +47,7 @@ interface Filter {
  */
 export function InboxScreen({ client }: { client: ConsoleClient }) {
   const i18n = useI18n();
-  const { t, formatDate, formatTime } = i18n;
+  const { t, formatDateTime } = i18n;
   const [threads, setThreads] = useState<ThreadView[]>([]);
   const [state, setState] = useState<TableState>('loading');
   const [listError, setListError] = useState<string | null>(null);
@@ -155,7 +155,7 @@ export function InboxScreen({ client }: { client: ConsoleClient }) {
   };
 
   const whenOf = (value?: string | null) =>
-    value ? `${formatDate(value)} ${formatTime(value)}` : '';
+    value ? formatDateTime(value) : '';
   const columns: TableColumn<ThreadView>[] = [
     {
       id: 'person',
@@ -215,6 +215,7 @@ export function InboxScreen({ client }: { client: ConsoleClient }) {
       <form className="pw-inbox__filter" onSubmit={find} role="search">
         <TextField
           name="searchText"
+          type="search"
           label={t('inbox.search')}
           value={search}
           onChange={setSearch}

@@ -38,6 +38,7 @@
     "seed:reset": "node tools/sample-data/index.ts --reset",
     "test:sample-data": "node --test tools/sample-data/*.test.ts",
     "test:security-todo": "node --test tools/generators/security-todo/*.test.ts",
+    "test:journeys-lib": "node --test tests/journeys/lib/*.test.ts",
     "cards:changed": "node scripts/ci/changed-cards.ts",
     "pool:lease": "node scripts/pool/lease.ts",
     "pool:release": "node scripts/pool/release.ts",

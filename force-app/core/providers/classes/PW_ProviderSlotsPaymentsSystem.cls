@@ -1,7 +1,7 @@
 /**
  * The Payment work only Portwood itself may do, for `PW_ProviderSlotsPaymentsService`: read the
- * registrations a checkout is for, save the Pending Payments, publish their Provider Requests, and
- * store the results an adapter sends back.
+ * registrations a checkout is for, save the Pending Payments and their Outgoing Provider Requests,
+ * and store the results an adapter sends back. Nothing here publishes (A32, RT-21).
  *
  * Why system mode and without sharing: checkout is asked for by other Portwood services (event
  * registration), most often while a volunteer or a member of the public registers in the portal.
@@ -9,23 +9,28 @@
  * registering may not share the event's records. A Payment's Request ID is read-only for every
  * permission set (systemManaged in the score), so no person can forge a Correlation ID. The calling
  * service has already limited the registration Ids to the person it resolved; this class reads only
- * those registrations, writes only new Pending Payments for them, and each event carries only that
- * Payment's own Id, amount, and registration. Results come in as the user the adapter runs as, who
+ * those registrations, writes only new Pending Payments for them, and each request carries only
+ * that Payment's own Id, amount, and registration. Results come in as the user the adapter runs as, who
  * holds no Payment access: the service lets only a holder of the `PW_Provider_Intake` custom
  * permission reach `recordResults`, and a result is stored only when its Correlation ID matches an
  * open Payment and its status is an allowed next step.
  */
 public without sharing class PW_ProviderSlotsPaymentsSystem {
     private static final String SLOT = 'Payment';
+    private static final String ACTION_CHECKOUT = 'Checkout';
     private static final String PENDING = 'Pending';
     private static final String PAID = 'Paid';
     private static final String REFUNDED = 'Refunded';
     private static final String FAILED = 'Failed';
     private static final String CANCELLED = 'Cancelled';
-    /** The statuses an open Payment may move to: a Pending one settles, a Paid one can only be refunded. */
+    /**
+     * The statuses an open Payment may move to: a Pending one settles, a Paid one can only be
+     * refunded, and a refunded one can take more refunds up to what was received.
+     */
     private static final Map<String, Set<String>> NEXT_BY_STATUS = new Map<String, Set<String>>{
         PENDING => new Set<String>{ PAID, FAILED, CANCELLED },
-        PAID => new Set<String>{ REFUNDED }
+        PAID => new Set<String>{ REFUNDED },
+        REFUNDED => new Set<String>{ REFUNDED }
     };
     private static final Map<String, String> REGISTRATION_PAYMENT_STATUS = new Map<String, String>{
         PAID => PAID,
@@ -68,6 +73,10 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
         true => null,
         false => 'PW_Error_Prv_Bad_Status_Change'
     };
+    private static final Map<Boolean, String> WRONG_AMOUNT_IF_FALSE = new Map<Boolean, String>{
+        true => null,
+        false => 'PW_Error_Prv_Wrong_Amount'
+    };
 
     /**
      * The registrations to take payment for.
@@ -85,16 +94,15 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
     }
 
     /**
-     * Checkouts already asked for and still waiting on the provider, so a registration never gets
-     * two at once.
+     * Open Payments, still waiting on the provider, so a registration never gets two at once.
      * @param registrationIds the registrations
-     * @return the Pending Payments that carry a Request ID
+     * @return the Pending Payments
      */
     public static List<PW_Payment__c> selectPendingPayments(Set<Id> registrationIds) {
         return [
             SELECT Id, PW_Registration__c, PW_Request_Id__c
             FROM PW_Payment__c
-            WHERE PW_Registration__c IN :registrationIds AND PW_Status__c = :PENDING AND PW_Request_Id__c != NULL
+            WHERE PW_Registration__c IN :registrationIds AND PW_Status__c = :PENDING
             WITH SYSTEM_MODE
             ORDER BY CreatedDate DESC
             LIMIT 2000
@@ -102,44 +110,36 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
     }
 
     /**
-     * Saves new Pending Payments, each with a fresh Correlation ID as its Request ID, and publishes
-     * a checkout request for each.
+     * Saves new Pending Payments, each with a fresh Correlation ID as its Request ID, and one
+     * Outgoing Provider Request (Action Checkout) for each, through PW_ProviderRequestOutbox. It
+     * never publishes (A22, A32, RT-29): `publishProviderRequests` sends the requests.
      * @param payments the payments, not yet saved
-     * @param adapter the adapter that fills the slot
-     * @return one entry per payment, in order
+     * @return one entry per payment, in order, each with published false
      */
-    public static List<PW_ProviderRequestResultDto> checkout(List<PW_Payment__c> payments, String adapter) {
+    public static List<PW_ProviderRequestResultDto> checkout(List<PW_Payment__c> payments) {
         List<PW_ProviderRequestResultDto> rows = new List<PW_ProviderRequestResultDto>();
         if (payments.isEmpty()) {
             return rows;
         }
+        List<PW_ProviderRequestOutbox.Request> requests = new List<PW_ProviderRequestOutbox.Request>();
         for (PW_Payment__c payment : payments) {
-            payment.PW_Request_Id__c = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
+            PW_ProviderRequestOutbox.Request request = PW_ProviderRequestOutbox.request(
+                SLOT,
+                ACTION_CHECKOUT,
+                new Map<String, Object>{
+                    'amount' => payment.PW_Amount__c,
+                    'registrationId' => payment.PW_Registration__c
+                }
+            );
+            payment.PW_Request_Id__c = request.correlationId;
+            requests.add(request);
         }
         Database.insert(payments, AccessLevel.SYSTEM_MODE);
-        List<PW_Provider_Request__e> events = new List<PW_Provider_Request__e>();
-        for (PW_Payment__c payment : payments) {
-            rows.add(requestResult(payment.Id, payment.PW_Request_Id__c));
-            events.add(
-                new PW_Provider_Request__e(
-                    PW_Slot__c = SLOT,
-                    PW_Adapter_Name__c = adapter,
-                    PW_Action__c = 'Checkout',
-                    PW_Record_Id__c = payment.Id,
-                    PW_Correlation_Id__c = payment.PW_Request_Id__c,
-                    PW_Payload_Json__c = JSON.serialize(
-                        new Map<String, Object>{
-                            'amount' => payment.PW_Amount__c,
-                            'registrationId' => payment.PW_Registration__c
-                        }
-                    )
-                )
-            );
+        for (Integer i = 0; i < payments.size(); i++) {
+            requests[i].recordId = payments[i].Id;
+            rows.add(requestResult(payments[i].Id, payments[i].PW_Request_Id__c));
         }
-        List<Database.SaveResult> published = EventBus.publish(events);
-        for (Integer i = 0; i < published.size(); i++) {
-            rows[i].published = published[i].isSuccess();
-        }
+        PW_ProviderRequestOutbox.save(requests);
         return rows;
     }
 
@@ -154,7 +154,7 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
         row.requestKey = requestKey;
         row.slot = SLOT;
         row.recordId = recordId;
-        row.action = 'Checkout';
+        row.action = ACTION_CHECKOUT;
         row.published = false;
         return row;
     }
@@ -215,6 +215,8 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
                     Id,
                     PW_Status__c,
                     PW_Amount__c,
+                    PW_Paid_Amount__c,
+                    PW_Refunded_Amount__c,
                     PW_Contact__c,
                     PW_Request_Id__c,
                     PW_Provider_Ref__c,
@@ -241,7 +243,7 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
         private void judge(PW_PaymentResultDto item) {
             PW_Payment__c payment = byKey.get(item?.requestKey);
             String errorKey = unknown(item, payment) ?? replayed(item, payment) ?? badChange(item, payment) ??
-                invalid(item, payment);
+                wrongAmount(item, payment) ?? invalid(item, payment);
             PW_RecordResultDto row = new PW_RecordResultDto();
             row.recordId = payment?.Id;
             row.success = errorKey == null;
@@ -260,9 +262,26 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
             return UNKNOWN_IF_FALSE.get(known);
         }
 
-        // A Payment already in the status the result brings, or already answered in this call.
+        // A Payment already in the status the result brings (a further refund aside), or already
+        // answered in this call.
         private String replayed(PW_PaymentResultDto item, PW_Payment__c payment) {
-            return REPLAYED_IF_FALSE.get(item.status != payment.PW_Status__c && !used.contains(item.requestKey));
+            Boolean again = item.status == payment.PW_Status__c && item.status != REFUNDED;
+            return REPLAYED_IF_FALSE.get(!again && !used.contains(item.requestKey));
+        }
+
+        // A32 (RT-25): no negative amount, a Paid amount equal to the Payment's Amount, and refunds
+        // that add up to no more than Amount Received.
+        private String wrongAmount(PW_PaymentResultDto item, PW_Payment__c payment) {
+            Boolean fits = (item.amount ?? 0) >= 0;
+            if (item.status == PAID) {
+                fits = fits && (item.amount == null || item.amount == payment.PW_Amount__c);
+            }
+            if (item.status == REFUNDED) {
+                Decimal received = payment.PW_Paid_Amount__c ?? 0;
+                Decimal refundedSoFar = payment.PW_Refunded_Amount__c ?? 0;
+                fits = fits && refundedSoFar + (item.amount ?? received - refundedSoFar) <= received;
+            }
+            return WRONG_AMOUNT_IF_FALSE.get(fits);
         }
 
         // An allowed next step for the Payment's status; a closed Payment takes none.
@@ -318,12 +337,17 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
                 PW_Status__c = item.status,
                 PW_Provider_Ref__c = item.providerReference ?? found.PW_Provider_Ref__c
             );
+            // Amount never changes (A32, RT-25): Paid keeps what came in as Amount Received, and each
+            // refund adds to Refunded Amount.
+            Decimal refundedSoFar = found.PW_Refunded_Amount__c ?? 0;
             Map<String, Map<SObjectField, Object>> changesByStatus = new Map<String, Map<SObjectField, Object>>{
                 PAID => new Map<SObjectField, Object>{
                     PW_Payment__c.PW_Paid_On__c => Datetime.now(),
-                    PW_Payment__c.PW_Amount__c => amount()
+                    PW_Payment__c.PW_Paid_Amount__c => amount()
                 },
-                REFUNDED => new Map<SObjectField, Object>{ PW_Payment__c.PW_Refunded_Amount__c => amount() }
+                REFUNDED => new Map<SObjectField, Object>{
+                    PW_Payment__c.PW_Refunded_Amount__c => refundedSoFar + refund()
+                }
             };
             Map<SObjectField, Object> changes = changesByStatus.get(item.status) ?? new Map<SObjectField, Object>();
             for (SObjectField field : changes.keySet()) {
@@ -341,6 +365,12 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
 
         private Decimal amount() {
             return item.amount ?? found.PW_Amount__c;
+        }
+
+        // A refund with no amount refunds what is left of Amount Received.
+        private Decimal refund() {
+            Decimal received = found.PW_Paid_Amount__c ?? 0;
+            return item.amount ?? received - (found.PW_Refunded_Amount__c ?? 0);
         }
 
         private void addMessage(List<PW_TemplatedSendDto> sends) {

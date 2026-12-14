@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { OPERATIONS } from '@/api/generated';
 import { expectNoAxeViolations } from '../test/axe';
-import { AVA, renderPortal } from '../test/portal';
+import { AVA, renderPortal, TEST_PAGES } from '../test/portal';
 import { applyBranding, siteLogo, textOn } from './PortalLayout';
 
 afterEach(() => {
@@ -122,6 +122,18 @@ describe('the portal menu', () => {
       .map(link => link.textContent);
     expect(entries).toEqual(['Home', 'Program', 'Sign in']);
     expect(portalCalls(transport.calls)).toEqual([]);
+  });
+
+  it('leaves out Sign in when this build has no Sign in page', async () => {
+    renderPortal({
+      pages: TEST_PAGES.filter(page => page.path !== 'sign-in'),
+    });
+    const menu = await screen.findByRole('navigation', { name: 'Portal menu' });
+    expect(
+      within(menu)
+        .getAllByRole('link')
+        .map(link => link.textContent)
+    ).toEqual(['Home', 'Program']);
   });
 
   it('adds signed-in pages for a volunteer, but no lead tools', async () => {

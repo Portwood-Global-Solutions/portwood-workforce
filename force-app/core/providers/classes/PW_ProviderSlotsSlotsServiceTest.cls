@@ -285,26 +285,37 @@ private class PW_ProviderSlotsSlotsServiceTest {
         Assert.isTrue(deployer.fullNames.isEmpty(), 'Nothing is saved');
     }
 
+    private static Integer savedTests() {
+        return [SELECT COUNT() FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Test' WITH SYSTEM_MODE];
+    }
+
     @IsTest
-    static void sendTestRequestPublishesThroughAReadySlot() {
+    static void sendTestRequestSavesOneOutgoingRequestThroughAReadySlot() {
         System.runAs(admin()) {
             PW_SlotStatusDto before = new PW_ProviderSlotsSlotsService().getSlotStatuses()[0];
             Test.startTest();
             String refusal = testRefusal(before.slot);
             Integer queries = Limits.getQueries();
+            Integer statements = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.isTrue(queries <= 2, 'A test request should use at most 2 SOQL queries, used ' + queries);
+            Assert.isTrue(statements <= 1, 'A test request should use at most 1 DML statement, used ' + statements);
+            Map<Boolean, String> expected = new Map<Boolean, String>{
+                true => null,
+                false => PW_ProviderSlotsSlotsService.LABEL_NOT_READY
+            };
             Assert.areEqual(
-                before.ready ? null : PW_ProviderSlotsSlotsService.LABEL_NOT_READY,
+                expected.get(before.ready),
                 refusal,
                 'A ready slot takes a test request; a slot that is not ready refuses it'
             );
+            Assert.areEqual(before.ready, savedTests() == 1, 'One Outgoing Provider Request for a ready slot');
         }
     }
 
     @IsTest
-    static void sendTestRequestReportsWhenItWasSent() {
+    static void sendTestRequestReportsWhenItWasSaved() {
         System.runAs(admin()) {
             PW_SlotStatusDto status;
             for (PW_SlotStatusDto row : new PW_ProviderSlotsSlotsService().getSlotStatuses()) {
@@ -312,22 +323,36 @@ private class PW_ProviderSlotsSlotsServiceTest {
                     status = new PW_ProviderSlotsSlotsService().sendTestRequest(row.slot);
                 }
             }
-            Assert.isTrue(status == null || status.lastTestAt != null, 'A sent test says when it was sent');
-            Assert.isTrue(status == null || status.ready, 'And that the slot is ready');
+            Boolean sent = status != null;
+            Assert.areEqual(sent, status?.lastTestAt != null, 'A saved test says when it was saved');
+            Assert.areEqual(sent, status?.ready == true, 'And that the slot is ready');
+        }
+    }
+
+    private static void assertRefusedFor(User person) {
+        System.runAs(person) {
+            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, testRefusal('Background Check'), 'Refused');
+            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, testRefusal('Coffee'), 'Refused before anything else');
         }
     }
 
     @IsTest
-    static void sendTestRequestRefusesASlotThatIsNotReady() {
-        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
-        System.runAs(nobody) {
-            Assert.areEqual(
-                PW_ProviderSlotsSlotsService.LABEL_NOT_READY,
-                testRefusal('Payment'),
-                'A slot with no adapter the user can see is not ready'
-            );
+    static void sendTestRequestIsForAdminsOnly() {
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne());
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Safety_Officer').insertOne());
+            assertRefusedFor(PW_TestDataFactory.user().withPermissionSetGroup('PW_Event_Staff').insertOne());
+            assertRefusedFor(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>()));
+            Assert.areEqual(0, savedTests(), 'Nothing is saved');
+        }
+    }
+
+    @IsTest
+    static void sendTestRequestRefusesAnUnknownSlot() {
+        System.runAs(admin()) {
             Assert.areEqual(PW_Exception.LABEL_VALIDATION, testRefusal('Coffee'), 'An unknown slot is refused');
         }
+        Assert.areEqual(0, savedTests(), 'Nothing is saved');
     }
 
     /** Records adapter deployments instead of starting them, since tests cannot deploy metadata. */

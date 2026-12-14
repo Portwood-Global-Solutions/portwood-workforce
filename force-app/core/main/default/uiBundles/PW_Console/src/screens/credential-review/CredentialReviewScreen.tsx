@@ -24,6 +24,7 @@ import {
   summarize,
   TOO_MANY_KEY,
   typeKey,
+  credentialWords,
 } from './credentialReview';
 import { ReviewDialog } from './ReviewDialog';
 import './credential-review.css';
@@ -129,10 +130,7 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
   const decided = (credential: CredentialView, status: CredentialStatus) => {
     drop(new Set([credential.credentialId]));
     setOpen(null);
-    const words = {
-      name: credential.name ?? '',
-      person: credential.contactName,
-    };
+    const words = credentialWords(credential, t);
     setMessage({
       tone: 'success',
       text:
@@ -144,10 +142,7 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
 
   const dateOf = (value?: string | null) =>
     value ? formatDate(value) : t('credentials.list.none');
-  const words = (c: CredentialView) => ({
-    name: c.name ?? '',
-    person: c.contactName,
-  });
+  const words = (c: CredentialView) => credentialWords(c, t);
   const columns: TableColumn<CredentialView>[] = [
     {
       id: 'pick',

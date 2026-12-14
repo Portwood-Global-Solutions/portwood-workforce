@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   AssignmentResult,
   EligibilityReason,
@@ -12,6 +12,7 @@ import { Button, Card, CheckboxField, Heading, Notice } from '@/ui';
 import {
   errorKey,
   formatShiftTime,
+  isFull,
   isSignedOut,
   reasonActionKey,
   reasonKey,
@@ -30,6 +31,8 @@ export interface ShiftDetailsProps {
   members: readonly GroupMember[];
   /** Called when an operation answers that the session is gone. */
   onSignedOut: () => void;
+  /** Moves focus to Sign up once it shows (a shift opened from an email link). */
+  focusSignUp?: boolean;
 }
 
 type Check =
@@ -60,12 +63,26 @@ function ReasonList({ reasons }: { reasons: readonly EligibilityReason[] }) {
   );
 }
 
+/**
+ * What happened to one member. A member who could not go comes back with no
+ * booking and the reasons; one already booked keeps that booking's status.
+ */
+function groupResultKey(result: AssignmentResult): MessageKey {
+  if (result.assignmentId == null || result.status === 'Cancelled') {
+    return 'signUp.group.notDone';
+  }
+  if (result.status === 'Waitlisted') return 'signUp.group.waitlisted';
+  if (result.status === 'Requested') return 'signUp.group.requested';
+  return 'signUp.group.confirmed';
+}
+
 /** One open shift: its details, whether the person may take it, and the sign-up buttons. */
 export function ShiftDetails({
   client,
   shift,
   members,
   onSignedOut,
+  focusSignUp = false,
 }: ShiftDetailsProps) {
   const { t, plural, locale } = useI18n();
   const [check, setCheck] = useState<Check>({ state: 'checking' });
@@ -76,6 +93,8 @@ export function ShiftDetails({
   const [groupError, setGroupError] = useState<MessageKey | null>(null);
   const [groupBusy, setGroupBusy] = useState(false);
   const [groupResults, setGroupResults] = useState<AssignmentResult[]>([]);
+  const go = useRef<HTMLDivElement>(null);
+  const focused = useRef(false);
 
   const fail = (caught: unknown): MessageKey => {
     if (isSignedOut(caught)) onSignedOut();
@@ -167,9 +186,7 @@ export function ShiftDetails({
   const blocking = reasons.filter(
     reason => reason.blocking && reason.code !== 'CapacityFull'
   );
-  const full =
-    shift.spotsLeft <= 0 ||
-    reasons.some(reason => reason.blocking && reason.code === 'CapacityFull');
+  const full = isFull(shift, reasons);
   const eligible = check.state === 'ready' && check.result?.eligible === true;
   const canAct =
     check.state === 'ready' &&
@@ -179,8 +196,17 @@ export function ShiftDetails({
   const nameOf = (contactId: string) =>
     members.find(member => member.contactId === contactId)?.name ?? '';
 
+  useEffect(() => {
+    if (!focusSignUp || !canAct || focused.current) return;
+    const button = go.current?.querySelector<HTMLElement>('button');
+    if (!button) return;
+    focused.current = true;
+    button.focus();
+    button.scrollIntoView?.({ block: 'center' });
+  }, [focusSignUp, canAct]);
+
   return (
-    <Card title={shift.roleName} level={2} icon="calendar">
+    <Card title={t('signUp.details.heading')} level={2} icon="calendar">
       <dl className="pw-signup__facts">
         <dt>{t('signUp.column.when')}</dt>
         <dd>{when}</dd>
@@ -195,7 +221,11 @@ export function ShiftDetails({
           </>
         )}
         <dt>{t('signUp.column.spots')}</dt>
-        <dd>{plural('signUp.spotsLeft', shift.spotsLeft)}</dd>
+        <dd>
+          {shift.spotsLeft == null
+            ? t('signUp.spots.noLimit')
+            : plural('signUp.spotsLeft', shift.spotsLeft)}
+        </dd>
       </dl>
 
       {check.state === 'checking' && (
@@ -249,18 +279,20 @@ export function ShiftDetails({
       )}
 
       {canAct && (
-        <Button
-          variant="go"
-          icon={full ? 'people' : 'check'}
-          label={t(
-            full ? 'signUp.action.joinWaitlist' : 'signUp.action.signUp'
-          )}
-          busy={busy}
-          busyLabel={t(
-            full ? 'signUp.action.joining' : 'signUp.action.signingUp'
-          )}
-          onClick={() => void signUp()}
-        />
+        <div ref={go} className="pw-signup__go">
+          <Button
+            variant="go"
+            icon={full ? 'people' : 'check'}
+            label={t(
+              full ? 'signUp.action.joinWaitlist' : 'signUp.action.signUp'
+            )}
+            busy={busy}
+            busyLabel={t(
+              full ? 'signUp.action.joining' : 'signUp.action.signingUp'
+            )}
+            onClick={() => void signUp()}
+          />
+        </div>
       )}
 
       {canAct && members.length > 0 && (
@@ -295,14 +327,9 @@ export function ShiftDetails({
           <ul>
             {groupResults.map(result => (
               <li key={result.contactId}>
-                {t(
-                  result.status === 'Waitlisted'
-                    ? 'signUp.group.waitlisted'
-                    : result.status === 'Requested' ||
-                        result.status === 'Cancelled'
-                      ? 'signUp.group.notDone'
-                      : 'signUp.group.confirmed',
-                  { name: nameOf(result.contactId) }
+                {t(groupResultKey(result), { name: nameOf(result.contactId) })}
+                {result.assignmentId == null && result.reasons.length > 0 && (
+                  <ReasonList reasons={result.reasons} />
                 )}
               </li>
             ))}

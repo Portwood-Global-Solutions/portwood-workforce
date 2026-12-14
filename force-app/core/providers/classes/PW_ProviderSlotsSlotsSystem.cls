@@ -8,7 +8,10 @@
  *   most staff cannot query.
  * - A gift's Provider Reference must be refused when any gift in the org already has it, including
  *   gifts the running user cannot see; only the matching references come back, never the gifts.
- * - Provider Request events are published here, as the score asks of every part.
+ * - Gifts are saved here (A14): the donation adapter's user holds the PW_Provider_Intake custom
+ *   permission, which the service checks first, and need not have access to gifts.
+ * - A test request is saved here as an Outgoing Provider Request, which no permission set may
+ *   create (A32, RT-21); the service checks PW_Manage_Setup first. Nothing here publishes.
  * - Saving a slot's adapter deploys custom metadata, which only Apex in system context can do; the
  *   service checks that the user is a Portwood admin first.
  * Nothing here returns records.
@@ -141,20 +144,25 @@ public without sharing class PW_ProviderSlotsSlotsSystem {
     }
 
     /**
-     * Publishes a test Provider Request through a slot. It names no record and carries no data.
-     * @param slot the slot
-     * @param adapterName the slot's adapter
-     * @return true when the event was published
+     * Saves gifts the service has checked, in system mode. Each gift succeeds or fails on its own.
+     * Call only after the service has checked the PW_Provider_Intake custom permission.
+     * @param gifts the gifts to insert
+     * @return one save result per gift, in order
      */
-    public static Boolean publishTest(String slot, String adapterName) {
-        PW_Provider_Request__e request = new PW_Provider_Request__e(
-            PW_Slot__c = slot,
-            PW_Adapter_Name__c = adapterName,
-            PW_Action__c = ACTION_TEST,
-            PW_Correlation_Id__c = EncodingUtil.convertToHex(Crypto.generateAesKey(128)),
-            PW_Payload_Json__c = JSON.serialize(new Map<String, Object>{ 'test' => true })
+    public static List<Database.SaveResult> saveGifts(List<PW_Gift__c> gifts) {
+        return Database.insert(gifts, false, AccessLevel.SYSTEM_MODE);
+    }
+
+    /**
+     * Saves a test request for a slot as an Outgoing Provider Request (A32, RT-29). It names no
+     * record and carries no data, and nothing here publishes it: `publishProviderRequests` sends it.
+     * @param slot the slot
+     * @return the test request's Correlation ID
+     */
+    public static String saveTest(String slot) {
+        return PW_ProviderRequestOutbox.save(
+            PW_ProviderRequestOutbox.request(slot, ACTION_TEST, new Map<String, Object>{ 'test' => true })
         );
-        return EventBus.publish(request).isSuccess();
     }
 
     /**

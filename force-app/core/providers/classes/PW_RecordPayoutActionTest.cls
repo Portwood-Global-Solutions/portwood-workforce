@@ -154,6 +154,17 @@ private class PW_RecordPayoutActionTest {
         /**
          * Not used by the action.
          * @param batchId the batch
+         * @param overLimit Hold or Send
+         * @param note the note
+         * @return nothing
+         */
+        public PW_PayoutBatchViewDto approvePayoutBatch(Id batchId, String overLimit, String note) {
+            return null;
+        }
+
+        /**
+         * Not used by the action.
+         * @param batchId the batch
          * @return nothing
          */
         public PW_FileLinkDto exportPayoutCsv(Id batchId) {

@@ -1,0 +1,382 @@
+# Words for the portal page Waivers ({{site}}/#/waivers), card WVR-005.
+# Format: score/labels/README.md.
+
+signWaivers.title:
+  en: Waivers
+  es: Exenciones
+  es_review: true
+  description: Heading of the portal page for signing waivers, and its portal menu entry.
+
+signWaivers.eyebrow:
+  en: Before you help
+  es: Antes de ayudar
+  es_review: true
+  description: Short line above the Waivers heading.
+
+signWaivers.intro:
+  en: Read and sign the waivers your shifts need. You can also see the ones you signed.
+  es: Lee y firma las exenciones que piden tus turnos. También puedes ver las que firmaste.
+  es_review: true
+  description: One line under the Waivers heading.
+
+signWaivers.view.label:
+  en: Show waivers
+  es: Mostrar exenciones
+  es_review: true
+  description: Name of the pair of buttons that switch between waivers to sign and signed waivers.
+
+signWaivers.view.toSign:
+  en: To sign
+  es: Por firmar
+  es_review: true
+  description: Button that shows the waivers still to sign.
+
+signWaivers.view.signed:
+  en: Signed
+  es: Firmadas
+  es_review: true
+  description: Button that shows the waivers already signed.
+
+signWaivers.toSign.caption:
+  plural:
+    one: { en: Waivers to sign (1), es: Exenciones por firmar (1) }
+    other: { en: 'Waivers to sign ({count})', es: 'Exenciones por firmar ({count})' }
+  es_review: true
+  description: Caption of the table of waivers to sign, with the count.
+
+signWaivers.toSign.empty:
+  en: You have no waivers to sign right now. You can see the ones you signed.
+  es: No tienes exenciones por firmar ahora. Puedes ver las que firmaste.
+  es_review: true
+  description: Shown when there is no waiver to sign.
+
+signWaivers.toSign.emptyAction:
+  en: See signed
+  es: Ver firmadas
+  es_review: true
+  description: Button in the empty To sign list that shows the signed waivers.
+
+signWaivers.column.waiver:
+  en: Waiver
+  es: Exención
+  es_review: true
+  description: Table column with the waiver name.
+
+signWaivers.column.for:
+  en: For
+  es: Para
+  es_review: true
+  description: Table column with the person the waiver covers.
+
+signWaivers.column.signer:
+  en: Who signs
+  es: Quién firma
+  es_review: true
+  description: Table column that says who must sign the waiver.
+
+signWaivers.signer.you:
+  en: You
+  es: Tú
+  es_review: true
+  description: The volunteer signs this waiver for themselves.
+
+signWaivers.signer.guardian:
+  en: A parent signs
+  es: Firma un padre
+  es_review: true
+  description: Badge on a waiver a parent or guardian must sign for a minor.
+
+signWaivers.open.label:
+  en: '{name} for {person}'
+  es: '{name} para {person}'
+  es_review: true
+  description: Screen reader name of the button that opens a waiver, such as "Warehouse Waiver for Mia Cole".
+
+signWaivers.version:
+  en: Version {version}
+  es: Versión {version}
+  es_review: true
+  description: The waiver version under its name.
+
+signWaivers.signed.caption:
+  plural:
+    one: { en: Waivers you signed (1), es: Exenciones que firmaste (1) }
+    other: { en: 'Waivers you signed ({count})', es: 'Exenciones que firmaste ({count})' }
+  es_review: true
+  description: Caption of the table of signed waivers, with the count.
+
+signWaivers.signed.empty:
+  en: You haven't signed a waiver yet. Your shifts may need one.
+  es: Aún no has firmado una exención. Tus turnos pueden pedir una.
+  es_review: true
+  description: Shown when the volunteer has signed no waiver.
+
+signWaivers.signed.emptyAction:
+  en: See to sign
+  es: Ver por firmar
+  es_review: true
+  description: Button in the empty Signed list that shows the waivers to sign.
+
+signWaivers.column.signedOn:
+  en: Signed
+  es: Firmada
+  es_review: true
+  description: Table column with the date the waiver was signed.
+
+signWaivers.column.ends:
+  en: Ends
+  es: Termina
+  es_review: true
+  description: Table column with the date the signed waiver ends.
+
+signWaivers.column.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: Table column with the signed waiver's status.
+
+signWaivers.column.copy:
+  en: Signed copy
+  es: Copia firmada
+  es_review: true
+  description: Table column with the link to the signed PDF.
+
+signWaivers.ends.never:
+  en: No end date
+  es: Sin fecha de fin
+  es_review: true
+  description: A signed waiver that never ends.
+
+signWaivers.ends.soon:
+  en: Ends soon
+  es: Termina pronto
+  es_review: true
+  description: Badge on a signed waiver that ends within the reminder window.
+
+signWaivers.status.valid:
+  en: Signed
+  es: Firmada
+  es_review: true
+  description: Status of a signed waiver that is in force.
+
+signWaivers.status.pending:
+  en: Waiting
+  es: En espera
+  es_review: true
+  description: Status of a signed waiver that is not in force yet.
+
+signWaivers.status.expired:
+  en: Ended
+  es: Terminada
+  es_review: true
+  description: Status of a signed waiver past its end date.
+
+signWaivers.status.revoked:
+  en: Taken back
+  es: Retirada
+  es_review: true
+  description: Status of a signed waiver that staff took back.
+
+signWaivers.download:
+  en: Download
+  es: Descargar
+  es_review: true
+  description: Link that opens the signed PDF of a waiver.
+
+signWaivers.download.label:
+  en: Download {name}
+  es: Descargar {name}
+  es_review: true
+  description: Screen reader name of the Download link, such as "Download Warehouse Waiver".
+
+signWaivers.download.none:
+  en: Not ready yet
+  es: Aún no está lista
+  es_review: true
+  description: Shown when a signed waiver has no PDF to download yet.
+
+signWaivers.page.label:
+  en: Pages of waivers
+  es: Páginas de exenciones
+  es_review: true
+  description: Name of the paging controls under a waiver table.
+
+signWaivers.page.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  description: Button that shows the previous page of waivers.
+
+signWaivers.page.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button that shows the next page of waivers.
+
+signWaivers.page.status:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Which page of waivers is showing.
+
+signWaivers.sign.back:
+  en: Back to waivers
+  es: Volver a exenciones
+  es_review: true
+  description: Link from one waiver back to the list.
+
+signWaivers.sign.for:
+  en: For {name}
+  es: Para {name}
+  es_review: true
+  description: Who the open waiver covers.
+
+signWaivers.sign.guardianNote:
+  en: '{name} is under 18, so a parent or guardian signs. Type your own name, not theirs.'
+  es: '{name} es menor de 18, así que firma su madre, padre o tutor. Escribe tu propio nombre, no el suyo.'
+  es_review: true
+  description: Shown on a waiver a parent or guardian signs for a minor.
+
+signWaivers.sign.text:
+  en: Waiver text
+  es: Texto de la exención
+  es_review: true
+  description: Screen reader name of the scrolling box that holds the waiver text.
+
+signWaivers.sign.readHint:
+  en: Scroll to the end of the waiver to read it all.
+  es: Baja hasta el final de la exención para leerla toda.
+  es_review: true
+  description: Hint under the waiver text until the reader reaches the end.
+
+signWaivers.sign.readDone:
+  en: You read to the end.
+  es: Leíste hasta el final.
+  es_review: true
+  description: Shown once the reader reaches the end of the waiver text.
+
+signWaivers.sign.consent:
+  en: I agree to sign this waiver online.
+  es: Acepto firmar esta exención en línea.
+  es_review: true
+  description: Checkbox to agree to sign online.
+
+signWaivers.sign.name:
+  en: Type your full name
+  es: Escribe tu nombre completo
+  es_review: true
+  description: Label of the box for the signer's typed name.
+
+signWaivers.sign.guardianName:
+  en: Type your full name (parent or guardian)
+  es: Escribe tu nombre completo (madre, padre o tutor)
+  es_review: true
+  description: Label of the typed name box when a parent or guardian signs.
+
+signWaivers.sign.nameHint:
+  en: Typing your name is your signature.
+  es: Escribir tu nombre es tu firma.
+  es_review: true
+  description: Hint under the typed name box.
+
+signWaivers.sign.nameMissing:
+  en: Type your full name to sign.
+  es: Escribe tu nombre completo para firmar.
+  es_review: true
+  description: Error when Sign is pressed with no typed name.
+
+signWaivers.sign.draw:
+  en: Draw your signature
+  es: Dibuja tu firma
+  es_review: true
+  description: Label of the box to draw a signature with a finger or mouse.
+
+signWaivers.sign.drawHint:
+  en: Use your finger or mouse. You can skip this.
+  es: Usa tu dedo o el ratón. Puedes saltar esto.
+  es_review: true
+  description: Hint under the box to draw a signature.
+
+signWaivers.sign.clear:
+  en: Clear
+  es: Borrar
+  es_review: true
+  description: Button that clears the drawn signature.
+
+signWaivers.sign.go:
+  en: Sign
+  es: Firmar
+  es_review: true
+  description: The blue button that signs the waiver.
+
+signWaivers.sign.busy:
+  en: Signing…
+  es: Firmando…
+  es_review: true
+  description: The Sign button while the waiver is being signed.
+
+signWaivers.done.title:
+  en: You signed {name}.
+  es: Firmaste {name}.
+  es_review: true
+  description: Shown after a waiver is signed.
+
+signWaivers.done.ends:
+  en: It lasts until {date}.
+  es: Vale hasta el {date}.
+  es_review: true
+  description: When the waiver just signed ends.
+
+signWaivers.done.noEnd:
+  en: It has no end date.
+  es: No tiene fecha de fin.
+  es_review: true
+  description: The waiver just signed never ends.
+
+signWaivers.done.download:
+  en: Download the signed copy
+  es: Descargar la copia firmada
+  es_review: true
+  description: Link to the signed PDF after signing.
+
+signWaivers.error.load:
+  en: We couldn't load your waivers. Check your connection and try again.
+  es: No pudimos cargar tus exenciones. Revisa tu conexión e inténtalo otra vez.
+  es_review: true
+  description: A waiver list failed to load.
+
+signWaivers.error.sign:
+  en: We couldn't sign the waiver. Check your connection and press Sign again.
+  es: No pudimos firmar la exención. Revisa tu conexión y pulsa Firmar otra vez.
+  es_review: true
+  description: Signing failed for a reason the page cannot name.
+
+signWaivers.checkForm.name:
+  en: 'Background check form: {package}'
+  es: 'Formulario de verificación de antecedentes: {package}'
+  es_review: true
+  description: Name of a background check form to sign (A38, WVR-011), with the check's package, for example Driving Record.
+
+signWaivers.checkForm.noPackage:
+  en: background check
+  es: verificación de antecedentes
+  es_review: true
+  description: Stands in for the package in signWaivers.checkForm.name when the check names none.
+
+signWaivers.checkForm.note:
+  en: Signing this form lets us start this one check. Each check needs its own form.
+  es: Firmar este formulario nos deja empezar esta verificación. Cada verificación necesita su propio formulario.
+  es_review: true
+  description: One line on the open background check form, under its name.
+
+signWaivers.checkForm.consent:
+  en: I agree to sign this background check form online.
+  es: Acepto firmar este formulario de verificación de antecedentes en línea.
+  es_review: true
+  description: Checkbox to agree to sign a background check form online (WVR-011), in place of signWaivers.sign.consent.
+
+signWaivers.checkForm.notFound:
+  en: This check doesn't need your form anymore. Go back to your list to see what's left.
+  es: Esta verificación ya no necesita tu formulario. Vuelve a tu lista para ver lo que falta.
+  es_review: true
+  description: Shown on the form when signing a background check form fails because the check no longer waits for it.

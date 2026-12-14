@@ -27,6 +27,21 @@ export function typeKey(type: CredentialView['credentialType']): MessageKey {
   return TYPE_KEYS[type] ?? 'credentials.type.other';
 }
 
+/**
+ * The words that name a credential in buttons and messages: its name, or its
+ * type when the person sent it without one ("Check Training from Maya Greer").
+ */
+export function credentialWords(
+  credential: CredentialView,
+  t: (key: MessageKey) => string
+): { name: string; person: string } {
+  const name = credential.name?.trim();
+  return {
+    name: name || t(typeKey(credential.credentialType)),
+    person: credential.contactName,
+  };
+}
+
 const IMAGE = /\.(png|jpe?g|gif|webp|bmp)$/i;
 
 /** True when the file can be shown as a picture; other files open in a new tab. */

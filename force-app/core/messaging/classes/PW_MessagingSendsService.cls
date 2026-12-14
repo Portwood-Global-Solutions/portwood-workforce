@@ -11,6 +11,11 @@
  *
  * - daily limit: a send past Salesforce's daily single-email allowance stays Queued and its row
  *   fails with PW_Error_Msg_Daily_Limit; a later release sends it.
+ * - urgent mail (optOut urgent: sign-in and email-change mail) goes only through `sendUrgent`,
+ *   which only PortalIdentity calls: the Code Analyzer rule PW_UrgentMailOnlyFromIdentity fails a
+ *   scan that finds a call anywhere else. `sendTemplated` fails an urgent send's row with
+ *   PW_Error_Validation before anything is saved, so no other service can skip a person's
+ *   opt-out or quiet hours.
  */
 public with sharing class PW_MessagingSendsService implements PW_IMessagingSendsService {
     /** The most sends one call takes. */
@@ -22,6 +27,7 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
 
     private static final Integer RELEASE_BATCH = 200;
     private static final Integer RELEASE_GRACE_MINUTES = 2;
+    private static final String WRONG_PATH_DETAIL = 'Urgent templates go only through sendUrgent, and it takes no others: ';
     private static final String DAILY_LIMIT_DETAIL = 'The daily email limit was reached; this email waits for the next release.';
 
     /** Overrides the time in tests. */
@@ -31,15 +37,47 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
     @TestVisible
     private static Integer capacityOverride;
 
+    // Which entry point a call came in by.
+    private enum Path {
+        ORDINARY,
+        URGENT
+    }
+
     /**
-     * Logs one Queued Message per good send and queues the ones that may go out now.
+     * Logs one Queued Message per good send and queues the ones that may go out now. An urgent
+     * template's row fails with PW_Error_Validation and nothing is saved for it: urgent mail goes
+     * through sendUrgent.
      * @param sends the sends, at most 200
      * @return one result per send, in order; recordId is the Message
      * @throws PW_Exception PW_Error_Too_Many for more than 200 sends
      */
     public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> sends) {
+        return send(sends, Path.ORDINARY);
+    }
+
+    /**
+     * Sends urgent mail (optOut urgent: sign-in and email-change mail) at once, past opt-outs and
+     * quiet hours. Only PortalIdentity calls this; Code Analyzer (PW_UrgentMailOnlyFromIdentity)
+     * fails a scan that finds a call outside force-app/core/identity. A send whose template is not
+     * urgent fails its row with PW_Error_Validation. When a test has put a double in place of the
+     * Sends service, the double gets the sends.
+     * @param sends the sends, at most 200
+     * @return one result per send, in order; recordId is the Message
+     * @throws PW_Exception PW_Error_Too_Many for more than 200 sends
+     */
+    public static List<PW_RecordResultDto> sendUrgent(List<PW_TemplatedSendDto> sends) {
+        PW_IMessagingSendsService registered = PW_MessagingServices.sends();
+        if (!(registered instanceof PW_MessagingSendsService)) {
+            // Only a test sets another Sends service (PW_ServiceRegistry.setOverride is test-only),
+            // and its double records urgent mail the same way it records the rest.
+            return registered.sendTemplated(sends);
+        }
+        return send(sends, Path.URGENT);
+    }
+
+    private static List<PW_RecordResultDto> send(List<PW_TemplatedSendDto> sends, Path way) {
         List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
-        if (sends == null || sends.isEmpty()) {
+        if (sends?.isEmpty() ?? true) {
             return results;
         }
         if (sends.size() > MAX_SENDS) {
@@ -52,6 +90,7 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
             result.success = false;
             results.add(result);
             try {
+                requirePath(send, way);
                 ledger.add(new Prepared(result, composer.compose(send)));
             } catch (PW_Exception refused) {
                 result.errorKey = refused.getLabelKey();
@@ -60,6 +99,14 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
         ledger.applyDailyLimit(remainingDailyEmails(), canQueue());
         queueForDelivery(ledger.save(), ledger.hiddenBodies);
         return results;
+    }
+
+    // Urgent templates go only through sendUrgent, and sendUrgent takes only urgent templates.
+    private static void requirePath(PW_TemplatedSendDto send, Path way) {
+        Boolean urgent = PW_MessagingSendsComposer.isUrgent(send?.templateKey);
+        if (urgent != (way == Path.URGENT)) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, WRONG_PATH_DETAIL + send?.templateKey);
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ function Credentials() {
 /** Credentials to check (#/training/credentials), card TRN-004. */
 export const route: ConsoleScreenRoute = {
   path: 'training/credentials',
+  help: 'check-uploaded-credentials',
   element: <Credentials />,
   menu: {
     section: 'people',

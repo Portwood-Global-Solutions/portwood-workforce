@@ -1,0 +1,80 @@
+/* Sign up for a shift: the toolbar, the two-line cells, the pager, and the
+   shift's details. Page width and gutters come from Page (no max-width here). */
+.pw-signup__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pw-space-4);
+}
+
+.pw-signup__toolbar .pw-field {
+  margin: 0;
+}
+
+/* The main words on one line, the time or program under them, muted. */
+.pw-signup__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-1);
+}
+
+.pw-signup__meta {
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-type-caption-size);
+  line-height: var(--pw-type-caption-line-height);
+}
+
+.pw-signup__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}
+
+.pw-signup__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--pw-space-2) var(--pw-space-6);
+  margin: 0 0 var(--pw-space-6);
+}
+
+.pw-signup__facts dt {
+  font-weight: var(--pw-type-label-weight);
+}
+
+.pw-signup__facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.pw-signup__reasons {
+  margin: 0;
+  padding-inline-start: var(--pw-space-6);
+}
+
+.pw-signup__group {
+  display: grid;
+  gap: var(--pw-space-4);
+  margin-block-start: var(--pw-space-8);
+}
+
+@media (max-width: 480px) {
+  .pw-signup__facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--pw-space-1);
+  }
+
+  .pw-signup__facts dd + dt {
+    margin-block-start: var(--pw-space-3);
+  }
+}
+
+/* The note an email link adds above the list: its words, then See all. */
+.pw-signup__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--pw-space-2) var(--pw-space-4);
+}

@@ -10,6 +10,7 @@ function Inbox() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'inbox',
+    help: 'answer-volunteer-replies',
     element: <Inbox />,
     menu: {
       section: 'messages',
@@ -18,5 +19,9 @@ export const routes: ConsoleScreenRoute[] = [
       order: 20,
     },
   },
-  { path: 'messages/inbox', element: <Inbox /> },
+  {
+    path: 'messages/inbox',
+    element: <Inbox />,
+    help: 'answer-volunteer-replies',
+  },
 ];

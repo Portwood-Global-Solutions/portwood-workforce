@@ -6,9 +6,10 @@ import type {
 import { PwApiError } from '@/api/generated';
 import type { MessageKey } from '@/i18n';
 import { keyByCustomLabel } from '@/i18n/generated/catalog';
+import { labeledErrorKey } from '@/wizard';
 
-/** Shifts shown on one page of the list. */
-export const PAGE_SIZE = 20;
+/** Shifts shown on one page of the list (docs/design/standard.md, section 7). */
+export const PAGE_SIZE = 25;
 
 export type SortOrder = 'soonest' | 'latest';
 
@@ -40,33 +41,56 @@ export function pageOf<Row>(
   return rows.slice((page - 1) * size, page * size);
 }
 
+/** The day of a shift in the short form tables use, such as "Sat, Mar 6". */
+export function shiftDay(startsAt: string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(startsAt));
+}
+
+/** The hours of a shift, such as "9:00 AM – 12:00 PM", in the person's time zone. */
+export function shiftHours(
+  startsAt: string,
+  endsAt: string,
+  locale: string
+): string {
+  return new Intl.DateTimeFormat(locale, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).formatRange(new Date(startsAt), new Date(endsAt));
+}
+
 /** "Sat, Mar 6, 9:00 AM – 12:00 PM" in the person's language and time zone. */
 export function formatShiftTime(
   startsAt: string,
   endsAt: string,
   locale: string
 ): string {
-  const day = new Intl.DateTimeFormat(locale, {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-  });
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: 'numeric',
-    minute: '2-digit',
-  });
-  const start = new Date(startsAt);
-  const end = new Date(endsAt);
-  return `${day.format(start)}, ${time.formatRange(start, end)}`;
+  return `${shiftDay(startsAt, locale)}, ${shiftHours(startsAt, endsAt, locale)}`;
+}
+
+/**
+ * True when the shift has no spot left: the list said none are left, or the
+ * eligibility check says it is full (CapacityFull, which never blocks, because
+ * the person can still join the waitlist). An Open-Ended shift (spotsLeft
+ * blank) is never full.
+ */
+export function isFull(
+  shift: OpenShiftView,
+  reasons: readonly EligibilityReason[]
+): boolean {
+  const none = shift.spotsLeft != null && shift.spotsLeft <= 0;
+  return none || reasons.some(reason => reason.code === 'CapacityFull');
 }
 
 /** The catalog key for an error any operation threw. */
 export function errorKey(error: unknown): MessageKey {
-  if (error instanceof PwApiError) {
-    const key = keyByCustomLabel[error.labelKey];
-    if (key) return key;
-  }
-  return 'shared.error.unexpected';
+  return (
+    (error instanceof PwApiError ? labeledErrorKey(error) : null) ??
+    'shared.error.unexpected'
+  );
 }
 
 /** True when the error means the portal session is gone. */

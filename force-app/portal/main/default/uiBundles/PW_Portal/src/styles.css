@@ -10,6 +10,17 @@ body {
   background: var(--pw-portal-page-bg);
 }
 
+/* One left edge for every page: the same width and gutters as the Console. */
 #pw-main {
-  padding: var(--pw-space-6) var(--pw-space-4);
+  padding: var(--pw-space-10) var(--pw-space-6) var(--pw-space-16);
+}
+#pw-main > * {
+  width: var(--pw-size-full);
+  max-width: var(--pw-size-page);
+  margin-inline: auto;
+}
+@media (max-width: 48rem) {
+  #pw-main {
+    padding: var(--pw-space-6) var(--pw-space-4) var(--pw-space-12);
+  }
 }

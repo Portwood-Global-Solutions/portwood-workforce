@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import type { MessageKey, Translator } from '@/i18n';
+import { labeledErrorKey } from '@/wizard/engine';
 import { createMockTransport } from '@/api/mocks';
 import {
   createConsoleClient,
@@ -78,10 +78,9 @@ const UNEXPECTED: MessageKey = 'shared.error.unexpected';
 
 /** The catalog key for a failed call: the error's label, else "something went wrong". */
 export function apiErrorKey(error: unknown): MessageKey {
-  if (error instanceof PwApiError) {
-    return keyByCustomLabel[error.labelKey] ?? UNEXPECTED;
-  }
-  return UNEXPECTED;
+  return error instanceof PwApiError
+    ? (labeledErrorKey(error) ?? UNEXPECTED)
+    : UNEXPECTED;
 }
 
 /** Plain words for a failed call, in the user's language. Never raw JSON. */

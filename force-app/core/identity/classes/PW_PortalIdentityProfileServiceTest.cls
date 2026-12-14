@@ -176,6 +176,7 @@ private class PW_PortalIdentityProfileServiceTest {
                     PW_Volunteer_Status__c
                 FROM Contact
                 WHERE Id = :self.Id
+                WITH SYSTEM_MODE
             ];
             Assert.areEqual('555-0199', after.Phone, 'The phone is saved, trimmed');
             Assert.areEqual('555-0142', after.PW_Emergency_Contact_Phone__c, 'The emergency phone is saved');
@@ -188,36 +189,17 @@ private class PW_PortalIdentityProfileServiceTest {
     }
 
     @IsTest
-    static void saveMyProfileChangesTheEmailAndEndsTheSessions() {
+    static void saveMyProfileStartsNoChangeWhenOnlyTheCaseDiffers() {
         System.runAs(runner()) {
             Contact self = ana();
-            String sessionValue = PW_Digest.randomUrlValue();
-            PW_TestDataFactory.createPortalSessions(
-                new List<Map<Schema.SObjectField, Object>>{
-                    new Map<Schema.SObjectField, Object>{
-                        PW_Portal_Session__c.PW_Contact__c => self.Id,
-                        PW_Portal_Session__c.PW_Session_Digest__c => PW_Digest.sha256Hex(sessionValue)
-                    }
-                }
-            );
-            PW_Identity identity = PW_IdentityResolver.resolve(sessionValue);
+            PW_Identity identity = identityOf(self.Id);
             PW_MyProfileDto profile = profileFor(identity);
-            profile.email = 'ana.r@example.net';
-            Test.startTest();
+            profile.email = 'Ana.Ruiz@Example.org';
             PW_MyProfileDto saved = new PW_PortalIdentityProfileService().saveMyProfile(identity, profile);
-            Test.stopTest();
-            Assert.areEqual(
-                'ana.r@example.net',
-                [SELECT Email FROM Contact WHERE Id = :self.Id].Email,
-                'The new email is saved'
-            );
-            Assert.areEqual('ana.r@example.net', saved.email, 'The answer shows the new email');
-            try {
-                PW_IdentityResolver.resolve(sessionValue);
-                Assert.fail('A new email must end the sessions made for the old one');
-            } catch (PW_Exception.NotAuthorizedException error) {
-                Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, error.getLabelKey(), 'The old session is refused');
-            }
+            Assert.isNull(saved.messageKey, 'No change starts');
+            Assert.isNull(saved.pendingEmail, 'Nothing is pending');
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Login_Challenge__c WITH SYSTEM_MODE], 'No challenge is made');
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WITH SYSTEM_MODE], 'Nothing is counted');
         }
     }
 
@@ -236,10 +218,14 @@ private class PW_PortalIdentityProfileServiceTest {
             } catch (Exception error) {
                 Assert.areEqual('PW_Error_Idn_Email_Taken', labelOf(error), 'The email is taken');
             }
-            Contact after = [SELECT Email, Phone FROM Contact WHERE Id = :self.Id];
+            Contact after = [SELECT Email, Phone FROM Contact WHERE Id = :self.Id WITH SYSTEM_MODE];
             Assert.areEqual('ana.ruiz@example.org', after.Email, 'Ana keeps her email');
             Assert.areEqual('555-0100', after.Phone, 'Nothing of Ana changes');
-            Assert.areEqual('555-0300', [SELECT Phone FROM Contact WHERE Id = :ben.Id].Phone, 'Ben is unchanged');
+            Assert.areEqual(
+                '555-0300',
+                [SELECT Phone FROM Contact WHERE Id = :ben.Id WITH SYSTEM_MODE].Phone,
+                'Ben is unchanged'
+            );
         }
     }
 
@@ -254,7 +240,7 @@ private class PW_PortalIdentityProfileServiceTest {
             new PW_PortalIdentityProfileService().saveMyProfile(identity, profile);
             Assert.areEqual(
                 '555-0111',
-                [SELECT Phone FROM Contact WHERE Id = :self.Id].Phone,
+                [SELECT Phone FROM Contact WHERE Id = :self.Id WITH SYSTEM_MODE].Phone,
                 'An unchanged email is no reason to refuse'
             );
         }
@@ -298,7 +284,11 @@ private class PW_PortalIdentityProfileServiceTest {
                     Assert.areEqual(PW_Exception.LABEL_VALIDATION, labelOf(error), 'Refused as validation: ' + bad);
                 }
             }
-            Assert.areEqual('Ruiz', [SELECT LastName FROM Contact WHERE Id = :self.Id].LastName, 'Nothing changes');
+            Assert.areEqual(
+                'Ruiz',
+                [SELECT LastName FROM Contact WHERE Id = :self.Id WITH SYSTEM_MODE].LastName,
+                'Nothing changes'
+            );
         }
     }
 
@@ -420,7 +410,11 @@ private class PW_PortalIdentityProfileServiceTest {
                 }
             }
             Assert.areEqual(0, sends.sent.size(), 'Nothing is sent');
-            Assert.areEqual(0, [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c], 'A refused answer counts nothing');
+            Assert.areEqual(
+                0,
+                [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WITH SYSTEM_MODE],
+                'A refused answer counts nothing'
+            );
         }
     }
 
@@ -524,7 +518,11 @@ private class PW_PortalIdentityProfileServiceTest {
             } catch (PW_Exception error) {
                 Assert.areEqual('PW_Error_Feature_Off', error.getLabelKey(), 'Feature off');
             }
-            Assert.areEqual(0, [SELECT COUNT() FROM User WHERE ContactId = :self.Id], 'No user is made');
+            Assert.areEqual(
+                0,
+                [SELECT COUNT() FROM User WHERE ContactId = :self.Id WITH SYSTEM_MODE],
+                'No user is made'
+            );
         }
     }
 }

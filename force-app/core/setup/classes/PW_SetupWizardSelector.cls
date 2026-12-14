@@ -151,6 +151,36 @@ public virtual inherited sharing class PW_SetupWizardSelector {
     }
 
     /**
+     * Lists active staff users by name, at most 200.
+     * @return the users with their name and email
+     */
+    public List<User> staffUsers() {
+        return [
+            SELECT Id, Name, Email
+            FROM User
+            WHERE IsActive = TRUE AND UserType = 'Standard'
+            WITH USER_MODE
+            ORDER BY Name
+            LIMIT 200
+        ];
+    }
+
+    /**
+     * Reads which of the given permission set groups the given users hold.
+     * @param userIds the users
+     * @param groupNames the groups' API names
+     * @return the assignments with the group's API name
+     */
+    public List<PermissionSetAssignment> groupsHeldBy(Set<Id> userIds, Set<String> groupNames) {
+        return [
+            SELECT AssigneeId, PermissionSetGroup.DeveloperName
+            FROM PermissionSetAssignment
+            WHERE AssigneeId IN :userIds AND PermissionSetGroup.DeveloperName IN :groupNames
+            WITH USER_MODE
+        ];
+    }
+
+    /**
      * Reads permission set groups by API name.
      * @param groupNames the groups' API names
      * @return the groups

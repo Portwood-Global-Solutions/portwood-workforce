@@ -1,13 +1,24 @@
 /**
- * Tests for gifts from the donation slot: ProviderSlots.recordGifts stores gifts in user mode,
- * refuses a reference already recorded, an incomplete gift, and more than 200, and fits its budget;
- * the PW_RecordGiftAction Flow action passes gifts on 200 at a time and turns a refused batch into
- * one outcome per gift.
+ * Tests for gifts from the donation slot: ProviderSlots.recordGifts needs the PW_Provider_Intake
+ * custom permission, then stores gifts through the System class, refuses a reference already
+ * recorded, an incomplete gift, and more than 200, and fits its budget; the PW_RecordGiftAction
+ * Flow action refuses a user without the permission before any query, passes gifts on 200 at a
+ * time, and turns a refused batch into one outcome per gift.
  */
 @IsTest(testFor='ApexClass:PW_RecordGiftAction, ApexClass:PW_ProviderSlotsSlotsService')
 private class PW_RecordGiftActionTest {
+    // An admin holds the PW_Provider_Intake custom permission.
     private static User admin() {
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+    }
+
+    private static String refusalFor(List<PW_GiftInputDto> rows) {
+        try {
+            new PW_ProviderSlotsSlotsService().recordGifts(rows);
+        } catch (PW_Exception error) {
+            return error.getLabelKey();
+        }
+        return null;
     }
 
     private static PW_RecordGiftAction.Request request(Id contactId, String reference) {
@@ -145,17 +156,51 @@ private class PW_RecordGiftActionTest {
     }
 
     @IsTest
-    static void recordGiftsNeedsAccessToGifts() {
+    static void aGiftNeedsTheProviderIntakePermission() {
+        Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        PW_TestDataFactoryProviderSlots.gift()
+            .put('PW_Contact__c', ava.Id)
+            .put('PW_Provider_Ref__c', 'OLD')
+            .insertOne();
+        List<PW_GiftInputDto> rows = new List<PW_GiftInputDto>{ gift(ava.Id, 'DEMO-GIFT-0001'), gift(ava.Id, 'OLD') };
+        rows[0].amount = 20.00;
+        User coordinator = PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Coordinator' }
+        );
         User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
-        System.runAs(nobody) {
-            String refusal;
-            try {
-                new PW_ProviderSlotsSlotsService().recordGifts(new List<PW_GiftInputDto>{ gift(null, 'X') });
-            } catch (PW_Exception error) {
-                refusal = error.getLabelKey();
-            }
-            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, refusal, 'A user who cannot create gifts is refused');
+        User adapter = admin();
+        String coordinatorRefusal;
+        String nobodyRefusal;
+        List<PW_RecordResultDto> results;
+        System.runAs(coordinator) {
+            coordinatorRefusal = refusalFor(rows);
         }
+        System.runAs(nobody) {
+            nobodyRefusal = refusalFor(rows);
+        }
+        Integer giftsBefore = giftCount();
+        System.runAs(adapter) {
+            results = new PW_ProviderSlotsSlotsService().recordGifts(rows);
+        }
+
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, coordinatorRefusal, 'A coordinator is refused');
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, nobodyRefusal, 'A user with no access is refused');
+        Assert.areEqual(1, giftsBefore, 'No gift is saved for them');
+        Assert.isTrue(results[0].success, 'A user with the permission stores it: ' + results[0].errorKey);
+        PW_Gift__c saved = [
+            SELECT PW_Contact__c, PW_Amount__c
+            FROM PW_Gift__c
+            WHERE Id = :results[0].recordId
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(ava.Id, saved.PW_Contact__c, 'For Ava');
+        Assert.areEqual(20.00, saved.PW_Amount__c, 'For 20.00');
+        Assert.areEqual(
+            PW_ProviderSlotsSlotsService.LABEL_REPLAYED,
+            results[1].errorKey,
+            'A reference already recorded is still refused'
+        );
     }
 
     @IsTest
@@ -219,17 +264,90 @@ private class PW_RecordGiftActionTest {
     }
 
     @IsTest
-    static void aRefusedBatchRefusesEachGift() {
-        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
-        System.runAs(nobody) {
-            List<PW_RecordGiftAction.Result> outcomes = PW_RecordGiftAction.record(
+    static void aUserWithoutTheIntakePermissionIsRefusedBeforeAnyQuery() {
+        User coordinator = PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Coordinator' }
+        );
+        List<PW_RecordGiftAction.Result> outcomes;
+        Integer queries;
+        System.runAs(coordinator) {
+            Integer queriesBefore = Limits.getQueries();
+            outcomes = PW_RecordGiftAction.record(
                 new List<PW_RecordGiftAction.Request>{ request(null, 'A'), request(null, 'B') }
             );
-            Assert.areEqual(2, outcomes.size(), 'One outcome per gift');
-            for (PW_RecordGiftAction.Result outcome : outcomes) {
-                Assert.isFalse(outcome.success, 'Not stored');
-                Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, outcome.errorKey, 'A user who cannot create gifts');
-            }
+            queries = Limits.getQueries() - queriesBefore;
+        }
+        Assert.areEqual(2, outcomes.size(), 'One outcome per gift');
+        for (PW_RecordGiftAction.Result outcome : outcomes) {
+            Assert.isFalse(outcome.success, 'Not stored');
+            Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, outcome.errorKey, 'Without the intake permission');
+        }
+        Assert.areEqual(0, queries, 'Refused before any query');
+        Assert.areEqual(0, giftCount(), 'No gift is saved');
+    }
+
+    @IsTest
+    static void aRefusedBatchRefusesEachGift() {
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new RefusingSlots());
+        List<PW_RecordGiftAction.Result> outcomes;
+        System.runAs(admin()) {
+            outcomes = PW_RecordGiftAction.record(
+                new List<PW_RecordGiftAction.Request>{ request(null, 'A'), request(null, 'B') }
+            );
+        }
+        Assert.areEqual(2, outcomes.size(), 'One outcome per gift');
+        for (PW_RecordGiftAction.Result outcome : outcomes) {
+            Assert.isFalse(outcome.success, 'Not stored');
+            Assert.areEqual(PW_ProviderSlotsSlotsService.LABEL_TOO_MANY, outcome.errorKey, 'With the batch refusal');
+        }
+    }
+
+    /**
+     * A Slots service that refuses every batch of gifts.
+     */
+    private class RefusingSlots implements PW_IProviderSlotsSlotsService {
+        /**
+         * Not used.
+         * @return nothing
+         */
+        public List<PW_SlotStatusDto> getSlotStatuses() {
+            return null;
+        }
+
+        /**
+         * Not used.
+         * @param input the answers
+         * @return nothing
+         */
+        public PW_SlotStatusDto configureSlot(PW_SlotConfigInputDto input) {
+            return null;
+        }
+
+        /**
+         * Not used.
+         * @param slot the slot
+         * @return nothing
+         */
+        public PW_SlotStatusDto sendTestRequest(String slot) {
+            return null;
+        }
+
+        /**
+         * Refuses the batch.
+         * @param gifts the gifts
+         * @return never returns
+         */
+        public List<PW_RecordResultDto> recordGifts(List<PW_GiftInputDto> gifts) {
+            throw PW_Exception.validation(PW_ProviderSlotsSlotsService.LABEL_TOO_MANY, 'Refused');
+        }
+
+        /**
+         * Not used.
+         * @return nothing
+         */
+        public String getGiveLink() {
+            return null;
         }
     }
 }

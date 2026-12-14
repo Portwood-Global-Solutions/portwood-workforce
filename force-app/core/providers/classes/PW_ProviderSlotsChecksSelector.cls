@@ -16,7 +16,14 @@ public inherited sharing class PW_ProviderSlotsChecksSelector {
      */
     public List<PW_Background_Check__c> selectByContactIds(Set<Id> contactIds) {
         return [
-            SELECT Id, PW_Contact__c, PW_Status__c, PW_Request_Id__c, PW_Consent_Given_On__c, PW_Consent_Waiver__c
+            SELECT
+                Id,
+                PW_Contact__c,
+                PW_Status__c,
+                PW_Package_Name__c,
+                PW_Request_Id__c,
+                PW_Consent_Given_On__c,
+                PW_Consent_Waiver__c
             FROM PW_Background_Check__c
             WHERE PW_Contact__c IN :contactIds
             WITH USER_MODE
