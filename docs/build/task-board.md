@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-275 task cards in 31 modules, in 10 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+277 task cards in 31 modules, in 11 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -33,13 +33,13 @@
 | REC | Recognition | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
 | SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
-| SET | Setup | 12 | 5 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
+| SET | Setup | 14 | 6 | 3 | 0 | 0 | 0 | 0 | 4 | 1 |
 | SHF | ShiftGeneration | 13 | 7 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
 | SWP | Swaps | 6 | 3 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 9 | 3 | 2 | 1 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **275** | **112** | **54** | **31** | **14** | **6** | **2** | **24** | **32** |
+| **Total** |  | **277** | **113** | **55** | **31** | **14** | **6** | **2** | **24** | **32** |
 
 ## Slice: first
 
@@ -84,9 +84,10 @@
 | 5 | 17 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-010, HRS-015, IDN-011, INS-008, INT-007, MSG-008, PLT-003, PRV-016, SET-009, SHF-012, SWP-005 |
 | 6 | 12 | ASG-010, CHP-009, CON-007, EVT-008, HRS-014, HRS-016, IDN-007, INS-007, KSK-008, PRV-017, SET-010, SHF-013 |
 | 7 | 8 | CHP-011, CON-003, HRS-013, IMP-008, KSK-007, PRV-018, SET-011, SHF-008 |
-| 8 | 4 | CHP-012, IMP-006, PRV-010, SET-006 |
-| 9 | 1 | CHP-006 |
-| 10 | 1 | CON-005 |
+| 8 | 4 | CHP-012, IMP-006, PRV-010, SET-013 |
+| 9 | 2 | CHP-006, SET-014 |
+| 10 | 1 | SET-006 |
+| 11 | 1 | CON-005 |
 
 ## Cards
 
@@ -136,7 +137,7 @@
 | CON-002 | Pick up a wizard where you stopped | screen | 2 | CON-001 |
 | CON-003 | Catch up the CON cards: tests, articles, regression scripts, red team | catchup | 7 | PLT-012, CON-001, CON-002, CON-004, CON-006, CON-007 |
 | CON-004 | Wizard engine: labeled publish errors and custom step content | platform | 1 | - |
-| CON-005 | Restore the full rules: --full is the default for every merge | catchup | 10 | PLT-012, ASG-010, CHP-006, CON-003, DRQ-005, ELG-004, EVT-008, GRP-010, HRS-013, IDN-007, IMP-006, INC-007, INS-007, INT-007, KSK-007, MAT-006, MIG-005, MSG-008, PLC-005, PLT-003, POR-003, PPL-002, PRV-010, REC-005, RET-006, SCR-007, SET-006, SHF-008, SWP-005, TRN-006, WTL-004, WVR-007, PLT-004 |
+| CON-005 | Restore the full rules: --full is the default for every merge | catchup | 11 | PLT-012, ASG-010, CHP-006, CON-003, DRQ-005, ELG-004, EVT-008, GRP-010, HRS-013, IDN-007, IMP-006, INC-007, INS-007, INT-007, KSK-007, MAT-006, MIG-005, MSG-008, PLC-005, PLT-003, POR-003, PPL-002, PRV-010, REC-005, RET-006, SCR-007, SET-006, SHF-008, SWP-005, TRN-006, WTL-004, WVR-007, PLT-004 |
 | CON-006 | Wizard engine: an async onNext hook and a main button label per wizard | platform | 2 | CON-004 |
 | CON-007 | Console menu: hide the parts that are turned off | platform | 6 | CON-001, INS-008 |
 
@@ -398,7 +399,7 @@
 | PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012, PRV-013, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018 |
 | PRV-011 | Provider slots service: gift intake needs the intake permission | service | 2 | PRV-001, PRV-002 |
 | PRV-012 | Provider slots service: hourly and per-shift stipends | service | 4 | PRV-004, HRS-001 |
-| PRV-013 | Provider slots service: send every provider request from a flow, signed | service | 3 | PRV-003 |
+| PRV-013 | Provider slots service: send every provider request from the outbox change-event trigger, signed | service | 3 | PRV-003 |
 | PRV-014 | Provider slots service: test requests for admins only, and checkouts and payment results checked | service | 4 | PRV-001, PRV-011, PRV-003, PRV-013 |
 | PRV-015 | Background checks: only Portwood code sets status, consent, and dates | service | 4 | PRV-002, PRV-013 |
 | PRV-016 | Expense claims: priced and checked by Portwood, and never rewritten by hand | service | 5 | PRV-004, PRV-012, PRV-015 |
@@ -447,13 +448,15 @@
 | SET-003 | Setup service: drafts | service | 1 | - |
 | SET-004 | Set up Portwood | screen | 2 | CON-001 |
 | SET-005 | Change Portwood settings | screen | 2 | CON-001 |
-| SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 8 | PLT-012, SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010, SET-011, SET-012 |
+| SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 10 | PLT-012, SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010, SET-011, SET-012, SET-013, SET-014 |
 | SET-007 | Sample data loader: the plan as a static resource | platform | 3 | SET-001, POR-002 |
 | SET-008 | Sample data loader: the job and the basic rules | platform | 4 | SET-001, SET-007 |
 | SET-009 | Sample data loader: people, places, and words | platform | 5 | SET-007, SET-008 |
 | SET-010 | Sample data loader: planned counts and the Load button | platform | 6 | SET-001, SET-007, SET-008, SET-009 |
 | SET-011 | Setup service: list staff users | service | 7 | SET-001, SET-010 |
 | SET-012 | Setup service: say when a settings save is done | service | 2 | SET-002 |
+| SET-013 | Setup checks: provider requests need Change Data Capture | service | 8 | SET-001, SET-010, SET-011 |
+| SET-014 | Turn on sending to providers in Set up Portwood | screen | 9 | SET-004, SET-013 |
 
 ### SHF
 

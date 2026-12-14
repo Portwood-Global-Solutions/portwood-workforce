@@ -2578,6 +2578,7 @@ export const providerOutboxFixtures: readonly ProviderOutboxRecord[] = [
     PW_Record_Id__c: null,
     PW_Correlation_Id__c: "JUR565ZC32MQ33BCAQJS4W2XL8LJ86N7",
     PW_Payload_Json__c: null,
+    PW_Attempts__c: 0,
     PW_Sent_On__c: null,
     PW_Seed_Ref__c: null,
   },
