@@ -17,8 +17,28 @@
  * after an update that sets a Volunteer Status or clears the Account, a volunteer with no Account
  * is given a household Account of their own through `People.assignHouseholds`. The nightly
  * `PW_HouseholdJob` catches any the trigger missed.
+ *
+ * A41 (RT-34): the public form holds the household step for the Contact it inserts (holdHouseholds,
+ * then releaseHouseholds, in one transaction), so a known and an unknown email cost the guest the
+ * same work. The Application Submitted follow-up, run by the Automated Process user, gives that
+ * Contact its household instead.
  */
 public inherited sharing class PW_ContactTriggerHandler extends PW_TriggerHandler {
+    // True while the public form inserts its applicant; lasts one transaction at most.
+    private static Boolean householdsHeld = false;
+
+    /**
+     * Holds the after-insert household step until releaseHouseholds, for Contacts whose household
+     * is given later (the public form's applicant, A41).
+     */
+    public static void holdHouseholds() {
+        householdsHeld = true;
+    }
+
+    /** Ends holdHouseholds, so Contacts inserted after this get their household at once again. */
+    public static void releaseHouseholds() {
+        householdsHeld = false;
+    }
     /**
      * Ends sign-ins for Contacts about to be deleted or merged away.
      * @param oldMap Trigger.oldMap
@@ -32,7 +52,9 @@ public inherited sharing class PW_ContactTriggerHandler extends PW_TriggerHandle
      * @param records Trigger.new
      */
     protected override void afterInsert(List<SObject> records) {
-        giveHouseholds(records, new Map<Id, SObject>());
+        if (!householdsHeld) {
+            giveHouseholds(records, new Map<Id, SObject>());
+        }
     }
 
     /**

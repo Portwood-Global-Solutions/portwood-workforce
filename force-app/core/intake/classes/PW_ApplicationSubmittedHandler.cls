@@ -1,6 +1,8 @@
 /**
- * Handles PW_Application_Submitted__e: hands the applications that just came in, from the Apply
- * page or on paper, to Intake.autoApproveApplications, at most 200 per run. It sets a resume
+ * Handles PW_Application_Submitted__e: settles the Contacts the Apply page made (household, owner,
+ * and staff sharing; A41, PW_IntakeApplicationsNewApplicants.settle), then hands the
+ * applications that just came in, from the Apply page or on paper, to
+ * Intake.autoApproveApplications, at most 200 per run. It sets a resume
  * checkpoint after the last event it took, so the rest of a larger batch arrives in a new run.
  *
  * A39: the events come from the outbox (PW_OutboxEvents, published by
@@ -35,6 +37,8 @@ public inherited sharing class PW_ApplicationSubmittedHandler extends PW_Trigger
         }
         Savepoint beforeChunk = Database.setSavepoint();
         try {
+            // A41: the public form's new applicants get their household, owner, and sharing here.
+            PW_IntakeApplicationsNewApplicants.settle(applicationIds);
             PW_IntakeServices.autoApprove().autoApproveApplications(new List<Id>(applicationIds));
         } catch (Exception error) {
             Database.rollback(beforeChunk);

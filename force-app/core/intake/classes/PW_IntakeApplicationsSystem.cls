@@ -108,7 +108,38 @@ public without sharing class PW_IntakeApplicationsSystem {
          * @return what happened
          */
         public PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person) {
-            return PW_IntakeApplicationsNewPerson.save(person, AccessLevel.SYSTEM_MODE);
+            // A41 (RT-34): the public form's new Contact gets its household from the Application
+            // Submitted follow-up, not in the guest's transaction.
+            PW_ContactTriggerHandler.holdHouseholds();
+            try {
+                return PW_IntakeApplicationsNewPerson.save(person, AccessLevel.SYSTEM_MODE);
+            } finally {
+                PW_ContactTriggerHandler.releaseHouseholds();
+            }
+        }
+
+        /**
+         * Saves the name and phone an applicant matched by email typed as one As sent answer, in its
+         * own insert (A41, RT-34); a new Contact already holds what they typed.
+         * @param application the saved application
+         * @param typed what the applicant sent
+         */
+        public void keepAsSent(PW_Application__c application, PW_ApplicationSubmissionDto typed) {
+            if (application.PW_Matched_Existing__c != true) {
+                return;
+            }
+            List<String> parts = new List<String>{ typed.firstName.trim() + ' ' + typed.lastName.trim() };
+            if (String.isNotBlank(typed.phone)) {
+                parts.add(typed.phone.trim());
+            }
+            Database.insert(
+                new PW_Application_Answer__c(
+                    PW_Application__c = application.Id,
+                    PW_Question_Text__c = PW_IntakeApplicationsSubmission.AS_SENT,
+                    PW_Answer_Text__c = String.join(parts, ', ')
+                ),
+                AccessLevel.SYSTEM_MODE
+            );
         }
 
         /**

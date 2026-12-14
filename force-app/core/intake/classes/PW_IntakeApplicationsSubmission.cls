@@ -20,6 +20,8 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     private static final Integer MAX_FILE_NAME = 255;
     private static final Integer MAX_FILE_BASE64 = 2796204;
     private static final Integer MAX_QUESTION_TEXT = 255;
+    /** The Question Text of the answer that keeps what a known applicant typed (A41, RT-34). */
+    public static final String AS_SENT = 'As sent';
 
     /** What was sent. */
     public final PW_ApplicationSubmissionDto input;
@@ -150,6 +152,9 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
             PW_Possible_Duplicate__c = ruleMatched || !duplicates.isEmpty()
         );
         PW_IntakeApplicationsSystem.insertApplication(application);
+        // A41 (RT-34): where an unknown applicant's Contact is inserted, a known one's typed name and
+        // phone are kept in their own insert, so both cost the same work; the Contact keeps its own.
+        writer.keepAsSent(application, input);
         Map<Id, Id> documentByQuestion = saveFiles(application.Id, writer);
         List<PW_Application_Answer__c> answers = new List<PW_Application_Answer__c>();
         for (PW_AnswerInputDto answer : input.answers) {
@@ -314,6 +319,14 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
         PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person);
 
         /**
+         * Keeps what an applicant matched by email typed, where the public form would have inserted
+         * their Contact (A41, RT-34).
+         * @param application the saved application
+         * @param typed what the applicant sent
+         */
+        void keepAsSent(PW_Application__c application, PW_ApplicationSubmissionDto typed);
+
+        /**
          * Reads saved file versions back for their ContentDocument Ids.
          * @param versionIds the versions
          * @return the versions with ContentDocumentId
@@ -340,6 +353,15 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
          */
         public PW_IntakeApplicationsNewPerson.Result insertPerson(Contact person) {
             return PW_IntakeApplicationsNewPerson.save(person, AccessLevel.USER_MODE);
+        }
+
+        /**
+         * Staff see the Contact and type the application themselves, so nothing extra is kept.
+         * @param application the saved application
+         * @param typed what was typed
+         */
+        public void keepAsSent(PW_Application__c application, PW_ApplicationSubmissionDto typed) {
+            return;
         }
 
         /**
