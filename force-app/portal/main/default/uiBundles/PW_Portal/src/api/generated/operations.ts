@@ -319,7 +319,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once (renderCalendarFeed answers 404 for it). */
+  /** Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once (renderCalendarFeed answers 404 for it). A53: feedUrl starts with PW_PortalAddress.baseUrl (2 SOQL, read once a transaction), so the budget is 1 SOQL plus those 2, as Screening counts it. */
   'Messaging.newMyCalendarFeed': {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
