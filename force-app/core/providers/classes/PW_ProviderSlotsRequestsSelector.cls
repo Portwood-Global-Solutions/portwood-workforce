@@ -5,9 +5,13 @@
  * these queries run in system mode. Each one filters by the Ids it is given or by Sent On.
  */
 public inherited sharing class PW_ProviderSlotsRequestsSelector {
+    // A row saved before Kind existed has none, and is a provider request.
+    private static final String PROVIDER_REQUEST = 'Provider Request';
+
     /**
-     * Reads the given requests that have not been sent, and locks them so two runs cannot send
-     * the same request.
+     * Reads the given provider requests (Kind Provider Request, or none) that have not been sent,
+     * and locks them so two runs cannot send the same request. Portwood event rows are left to
+     * `selectUnsentEventsForUpdate`.
      * @param requestIds the requests
      * @return the unsent ones
      */
@@ -22,7 +26,24 @@ public inherited sharing class PW_ProviderSlotsRequestsSelector {
                 PW_Correlation_Id__c,
                 PW_Payload_Json__c
             FROM PW_Provider_Outbox__c
-            WHERE Id IN :requestIds AND PW_Sent_On__c = NULL
+            WHERE Id IN :requestIds AND PW_Sent_On__c = NULL AND (PW_Kind__c = NULL OR PW_Kind__c = :PROVIDER_REQUEST)
+            WITH SYSTEM_MODE
+            LIMIT 200
+            FOR UPDATE
+        ];
+    }
+
+    /**
+     * Reads the given Portwood event rows (Kind Application Submitted) that have not been sent, and
+     * locks them so two runs cannot publish the same event (A39).
+     * @param requestIds the rows
+     * @return the unsent event rows, with their Record ID and details
+     */
+    public List<PW_Provider_Outbox__c> selectUnsentEventsForUpdate(Set<Id> requestIds) {
+        return [
+            SELECT Id, PW_Record_Id__c, PW_Payload_Json__c
+            FROM PW_Provider_Outbox__c
+            WHERE Id IN :requestIds AND PW_Sent_On__c = NULL AND PW_Kind__c = :PW_OutboxEvents.APPLICATION_SUBMITTED
             WITH SYSTEM_MODE
             LIMIT 200
             FOR UPDATE
