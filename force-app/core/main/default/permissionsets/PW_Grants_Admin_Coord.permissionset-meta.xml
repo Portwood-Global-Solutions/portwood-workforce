@@ -37,6 +37,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Chapter_Staff__c.PW_User__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Chapter__c.PW_Active__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -295,6 +300,13 @@
         <allowRead>true</allowRead>
         <object>PW_Broadcast__c</object>
         <viewAllRecords>true</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>true</allowDelete>
+        <allowEdit>true</allowEdit>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter_Staff__c</object>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

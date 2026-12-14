@@ -650,6 +650,20 @@ export interface ChapterFollowRecord {
   PW_Seed_Ref__c: string | null;
 }
 
+/** Chapter Staff (PW_Chapter_Staff__c). A staff member who works in a chapter. Portwood adds them to the chapter's public group, so they can change the chapter's programs, shifts, and sign-ups as far as their own access allows. */
+export interface ChapterStaffRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** Chapter Staff Number */
+  Name: string;
+  /** Chapter. The chapter this person works in. */
+  PW_Chapter__c: SalesforceId;
+  /** Staff Member. The staff member. They can change this chapter's programs, shifts, and sign-ups. */
+  PW_User__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
+}
+
 /** Chapter (PW_Chapter__c). A branch, site, or affiliate. Programs, people, and records carry a Chapter field so chapter sharing rules can follow it. */
 export interface ChapterRecord {
   /** Record Id. */
@@ -664,7 +678,7 @@ export interface ChapterRecord {
   PW_Region__c: string | null;
   /** Chapter Coordinator. The staff member who runs this chapter. Portwood shares the chapter's programs, volunteers, and hours with this person. */
   PW_Coordinator__c: SalesforceId | null;
-  /** Sharing Group ID. The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator. */
+  /** Sharing Group ID. The public group Portwood keeps for this chapter. Records in the chapter are shared with it. Its members are the Chapter Coordinator and the chapter's staff. */
   PW_Sharing_Group_Id__c: string | null;
   /** Chapter Email. Where chapter questions should go. */
   PW_Email__c: string | null;
@@ -3794,6 +3808,7 @@ export const OBJECT_API_NAMES = {
   badge: "PW_Badge__c",
   broadcast: "PW_Broadcast__c",
   chapterFollow: "PW_Chapter_Follow__c",
+  chapterStaff: "PW_Chapter_Staff__c",
   chapter: "PW_Chapter__c",
   closedDate: "PW_Closed_Date__c",
   courseEnrollment: "PW_Course_Enrollment__c",

@@ -364,6 +364,7 @@ private class PW_HoursRosterServiceTest {
 
     @IsTest
     static void undoAndUnknownActionsAnswerPerRow() {
+        recordCollaborators();
         User staff = coordinator();
         PW_Shift__c foodSort = shift(0, 'Automatic');
         PW_Assignment__c ana = booking(foodSort.Id, null, 'Confirmed');

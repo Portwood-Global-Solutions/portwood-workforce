@@ -56,7 +56,12 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-43 | Medium | Safeguarding | A child added with no birthdate skipped the under-13 and guardian rules | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal needs a birthdate for each new person) |
 | RT-44 | Low | Privilege | A portal leader could add someone with role Leader | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal takes Member or Minor only) |
 | RT-45 | Medium | Information leak | A user-mode query answers a lookup's parent fields (such as `PW_Contact__r.Name`) for a parent the caller cannot open: sharing filters the rows of the object queried, not the records its lookups point at | 25 selectors in 19 areas (Details) | Test (PRV-021) | Open: owner PLT-019 (`PW_ReadableRecords`), then each area's catch-up |
+<<<<<<< HEAD
 | RT-46 | Medium | Weak secret | The calendar feed key was HMAC(Contact Id, pepper): one fixed key per volunteer that could not be revoked or replaced, on a class the guest user calls | `PW_MessagingPreferencesService.cls` (`getMyCalendarFeed`, `renderCalendarFeed`) (MSG-003) | Review | Open: owner MSG-003 (A47: 32 random bytes, only the SHA-256 stored, new link and turn off, one 404); the planner's clean-up clears old digests |
+=======
+| RT-46 | Medium | Weak secret | The calendar feed key was HMAC(Contact Id, pepper): one fixed key per volunteer that could not be revoked or replaced, on a class the guest user calls | `PW_MessagingPreferencesService.cls` (`getMyCalendarFeed`, `renderCalendarFeed`) (MSG-003) | Review + Apex | Fixed (MSG-003, A47): `PW_RedTeamCalendarFeedTest` rt46a-rt46i pass; the conductor runs `scripts/migrations/a47-clear-old-calendar-feeds.apex` to clear old digests |
+| RT-47 | Low | Input handling | The feed took the key from the last path segment only, so `/calendar/<anything>/<key>.ics` and other extra segments served the feed, and keys of any shape reached the Contact lookup | `PW_GuestCalendarFeedResource.cls` (`feed`) (MSG-003) | Apex | Fixed (MSG-003): the key is everything after `/portwood/v1/calendar/` and must be 43 base64url characters; `rt47MalformedOversizedAndTraversingKeysAnswerNotFound` passes |
+>>>>>>> origin/MSG-003-feed-revocable
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. At that point nothing blocked merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2). **Re-test 3: RT-13 is fixed, but its fix introduced RT-14, a High: one network can slow or stop sign-in for the whole org, and with enough concurrent requests hit the org's limit on long-running requests, which refuses everyone's requests. RT-14 blocks merging `m0/security-fixes` into main until it is fixed.** **Re-test 4: RT-14 is fixed and verified, and no high is open, so no finding blocks merging `m0/security-fixes` into main.** The risk the builder accepted with the fix is RT-15 (Medium): requests that pass their own limits still go through the org one at a time, so a flood from a few hundred IPv4 addresses does what RT-14 did from one. It needs a fix, or the product owner's written acceptance, before a portal goes live. **Re-test 5 (`20d60ba`): RT-15 is fixed and RT-13 and RT-14 stay fixed, and no high is open. One medium is open: RT-16, which brings RT-15's queue back while the org's email count sits in one of two 16-email bands just under a warning threshold. Under the rule used so far it does not block the merge; it needs a fix (small) or the product owner's written acceptance before a portal goes live.** Also open: RT-17 (Low), RT-06 (portal card), and the choice of 8-digit codes (note R8).
 
@@ -476,6 +481,33 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 
 **Remediation.** Make both paths take the same locks and writes. For example, put the org's daily email rule in every request and count it 0 for an address that belongs to no one (lock and save the row either way). Alternatively, read the org count without a lock in the request and leave the counting to the job's own cap. Then calibrate the wait against end-to-end time, not Apex time, and re-run the timing check in Re-test 2.
 
+<<<<<<< HEAD
+=======
+### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
+
+**What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
+holds some sends to go out later from that record (quiet hours, the daily limit). The sign-in email
+carries the 8-digit code and the sign-in link, and the email-change emails carry the approve and verify
+links. Anyone who can read Messages, or the error log when a send fails, could use them to sign in as a
+volunteer or approve a change of their email. The address-change emails were also `transactional`, so
+quiet hours could hold the approve link past its 30 minutes, an Email Opt Out could skip it, and the
+"your address changed" notice could arrive too late to warn the person. Mail to the new address, which is
+on no Contact yet, always went in English.
+
+**Found by.** Review of the planned contract and the MSG-001 branch before it merged; no live attack.
+
+**Remediation (in the score).** Merge values can be marked `secret: true` in `score/templates`. A
+secret value goes only into the email handed to Salesforce; the Message, the error log, and debug output
+get the label `email.hiddenValue`. An email that carries one is never held: it is sent at once, or its
+row fails. The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`,
+`myDataLink`, `manageLink`, and `actionKey`. A new `urgent` class (sign-in and email-change mail, sent only
+by PortalIdentity) ignores opt-outs and quiet hours. `TemplatedSend.language` writes mail to a plain
+address in the person's language. `npm run contracts:validate` checks each template's secret names and
+who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
+scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
+secrets reach only the email").
+
+>>>>>>> origin/MSG-003-feed-revocable
 ### RT-14 (High, re-test 3): one network can stall sign-in for the whole org
 
 **What is wrong.** To fix RT-13, `PW_SignInLimits.countRequest` now puts the org's daily email rule (`request:all:day`) in every request (L57-74). `PW_RateLimiter.tryAcquire` locks every rule's row in one `FOR UPDATE` query (`PW_RateLimitSystem` L24) before any rule answers (L64-67). So every sign-in request in the org, including one its own address or network limit will refuse a moment later, queues for that one row and holds it until its transaction ends. Before `9aebdb8`, only requests for known addresses took it.
@@ -527,6 +559,7 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 **Failing test.** None committed: the race happens inside one request. Reproduce with the scratch-only endpoint in How to reproduce.
 
 **Remediation.** Count the wrong code before the code is compared, on one of the five rows, and take the count back (roll back to a savepoint set just before it) when the code is right. The unlocked check still turns a flood away once the limit is full, so the row is held only by the few checks that count. At the least, save the code's try again after the rollback, so five wrong codes still end a code.
+<<<<<<< HEAD
 ### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
 
 **What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
@@ -550,6 +583,8 @@ address in the person's language. `npm run contracts:validate` checks each templ
 who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
 scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
 secrets reach only the email").
+=======
+>>>>>>> origin/MSG-003-feed-revocable
 
 **Follow-up (A29).** The rule that only PortalIdentity sends urgent mail was checked only in the score
 (each template's `sentBy`), so any service could still pass an urgent template to `sendTemplated` and skip
@@ -776,6 +811,22 @@ each with a UID, its times, the shift's name, and the location's name. `PW_RedTe
 (tests/security/apex) proves each of these. *Migration:* once the new code is live, the conductor clears
 Calendar Feed Digest on every Contact whose Calendar Feed Made On is blank (made under the old scheme),
 first in pwv-preview (`scripts/migrations/a47-clear-old-calendar-feeds.apex`, MSG-003).
+
+*Red-team results (MSG-003, `PW_RedTeamCalendarFeedTest`, run as a user with no object access, through
+`PW_GuestCalendarFeedResource` with no session):*
+
+| Test | Attack | Result |
+| --- | --- | --- |
+| `rt46aGuessedKeysAnswerNotFoundAndHitTheNetworkLimit` | 21 well-formed random keys from one network, then the real key from that network and from another | 20 answer 404, the 21st 429; the real key answers 429 from the guessing network and 200 from another |
+| `rt46bAKeyOfTheWrongShapeLooksNobodyUpButStillCounts` | A 64-character hex key, then a well-formed unknown key | 404; the wrong shape reads only its rate bucket (1 query), the well-formed one adds the digest lookup (2) |
+| `rt46cAnOldKeyStopsTheMomentANewLinkIsMade` | The first link after Get a new link | 404; the new link answers 200 |
+| `rt46dAKeyStopsWhenTheFeedIsTurnedOff` | The link after Turn off | 404; digest and Made On are blank |
+| `rt46eOneVolunteersKeyNeverShowsAnothersShifts` | Ava's key; Ben's stored digest used as a key | Ava's feed holds only her shift, Assignment, and none of Ben's data; the digest answers 404 |
+| `rt46fInactiveAndDoNotPlaceVolunteersGetNoFeed` | Keys of Inactive, Do Not Place, and Active volunteers | 404, 404, 200 |
+| `rt47MalformedOversizedAndTraversingKeysAnswerNotFound` | Empty, `.ics` only, oversized, 42 and 44 characters, padding, `+/`, double ending, SOQL quote, `%2F` and `../` traversal, extra segments before and after, trailing slash, whitespace, non-ASCII, a Contact Id | Every one 404 with only `labelKey` and `message`, no technical detail; `.ICS` in capitals still works |
+| `rt46gTheFeedHoldsOnlyShiftTimesNamesAndPlaces` | Read the ICS for a volunteer with email, phone, and a shift with notes and a check-in code | Only the allowed ICS properties; no name, email, phone, Contact Id, notes, check-in code, key, or digest; `no-store` |
+| `rt46hTheResourceReachesNoOtherObject` | Shift and Assignment Ids, `Contact/<Id>`, a SOQL query string, `../messaging/...`, `../../sobjects/...` | Every one 404 with no record data; the user has no Contact access of its own |
+| `rt46iTwoHundredShiftsStayWithinHeapCpuAndQueryLimits` | A feed with 200 upcoming shifts | 200 events, under 1500 ms CPU, under 1 MB heap, at most 4 SOQL and 1 DML |
 
 **Functional findings, not security (GRP-010).** Picking an existing member as a group's leader left
 their member type Member (GRP-018). A finished requirement showed its saved status, not Met: the status

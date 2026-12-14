@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>PW_Background_Check__c$Name</field>
+    </columns>
+    <columns>
+        <field>PW_Background_Check__c$PW_Contact__c</field>
+    </columns>
+    <columns>
+        <field>PW_Background_Check__c$PW_Package_Name__c</field>
+    </columns>
+    <columns>
+        <field>PW_Background_Check__c$PW_Requested_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Background_Check__c$PW_Completed_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Background_Check__c$PW_Expires_On__c</field>
+    </columns>
+    <description>Every background check by status, for the safety officer.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>PW_Background_Check__c$PW_Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Background Checks by Status</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>PW_Background_Checks__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

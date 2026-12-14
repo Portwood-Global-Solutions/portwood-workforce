@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>PW_Course_Enrollment__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>
+        Training people have done and training that is due: each course enrollment with its status, completion date, and
+        expiry.
+    </description>
+    <label>Portwood Course Enrollments</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Contact__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Course__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Status__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Completed_On__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Expires_On__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Score__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Attempts__c</field>
+            <table>PW_Course_Enrollment__c</table>
+        </columns>
+        <masterLabel>Course Enrollments</masterLabel>
+    </sections>
+</ReportType>

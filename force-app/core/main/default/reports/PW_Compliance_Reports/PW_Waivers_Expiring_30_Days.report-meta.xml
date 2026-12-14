@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>PW_Waiver_Acceptance__c$PW_Contact__c</field>
+    </columns>
+    <columns>
+        <field>PW_Waiver_Acceptance__c$PW_Template_Version__c</field>
+    </columns>
+    <columns>
+        <field>PW_Waiver_Acceptance__c$PW_Accepted_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Waiver_Acceptance__c$PW_Expires_On__c</field>
+    </columns>
+    <columns>
+        <field>PW_Waiver_Acceptance__c$Name</field>
+    </columns>
+    <description>Valid waiver signatures that run out in the next 30 days, by waiver, so people can sign again in time.</description>
+    <filter>
+        <criteriaItems>
+            <column>PW_Waiver_Acceptance__c$PW_Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Valid</value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>PW_Waiver_Acceptance__c$PW_Waiver_Template__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Waivers Expiring in 30 Days</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>PW_Waiver_Acceptances__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>PW_Waiver_Acceptance__c$PW_Expires_On__c</dateColumn>
+        <interval>INTERVAL_NEXT30</interval>
+    </timeFrameFilter>
+</Report>

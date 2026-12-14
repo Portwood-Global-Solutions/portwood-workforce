@@ -130,7 +130,14 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
   const decided = (credential: CredentialView, status: CredentialStatus) => {
     drop(new Set([credential.credentialId]));
     setOpen(null);
+<<<<<<< HEAD
     const words = credentialWords(credential, t);
+=======
+    const words = {
+      name: credential.name ?? '',
+      person: credential.contactName,
+    };
+>>>>>>> origin/MSG-003-feed-revocable
     setMessage({
       tone: 'success',
       text:
@@ -142,7 +149,14 @@ export function CredentialReviewScreen({ client }: { client: ConsoleClient }) {
 
   const dateOf = (value?: string | null) =>
     value ? formatDate(value) : t('credentials.list.none');
+<<<<<<< HEAD
   const words = (c: CredentialView) => credentialWords(c, t);
+=======
+  const words = (c: CredentialView) => ({
+    name: c.name ?? '',
+    person: c.contactName,
+  });
+>>>>>>> origin/MSG-003-feed-revocable
   const columns: TableColumn<CredentialView>[] = [
     {
       id: 'pick',

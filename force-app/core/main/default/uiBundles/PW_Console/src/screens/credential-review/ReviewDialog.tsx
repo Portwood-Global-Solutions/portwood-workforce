@@ -37,7 +37,11 @@ function FilePreview({ credential }: { credential: CredentialView }) {
   if (!file) {
     return <Notice tone="warning">{t('credentials.review.noFile')}</Notice>;
   }
+<<<<<<< HEAD
   const words = credentialWords(credential, t);
+=======
+  const words = { name: credential.name ?? '', person: credential.contactName };
+>>>>>>> origin/MSG-003-feed-revocable
   return (
     <figure className="pw-credential-review__file">
       {isImage(file.fileName) && (
@@ -122,7 +126,11 @@ export function ReviewDialog({
   };
 
   const words = credential
+<<<<<<< HEAD
     ? credentialWords(credential, t)
+=======
+    ? { name: credential.name ?? '', person: credential.contactName }
+>>>>>>> origin/MSG-003-feed-revocable
     : { name: '', person: '' };
 
   return (

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <buckets>
+        <bucketType>picklist</bucketType>
+        <developerName>BucketField_Booking</developerName>
+        <masterLabel>Booking</masterLabel>
+        <nullTreatment>n</nullTreatment>
+        <sourceColumnName>PW_Event__c.PW_Registrations__r$PW_Status__c</sourceColumnName>
+        <useOther>false</useOther>
+        <values>
+            <sourceValues>
+                <sourceValue>Registered</sourceValue>
+            </sourceValues>
+            <sourceValues>
+                <sourceValue>Attended</sourceValue>
+            </sourceValues>
+            <value>Registered</value>
+        </values>
+        <values>
+            <sourceValues>
+                <sourceValue>Waitlisted</sourceValue>
+            </sourceValues>
+            <value>Waitlisted</value>
+        </values>
+        <values>
+            <sourceValues>
+                <sourceValue>Cancelled</sourceValue>
+            </sourceValues>
+            <value>Cancelled</value>
+        </values>
+        <values>
+            <sourceValues>
+                <sourceValue>No Show</sourceValue>
+            </sourceValues>
+            <value>No Show</value>
+        </values>
+    </buckets>
+    <columns>
+        <field>PW_Event__c.PW_Registrations__r$Name</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>PW_Event__c.PW_Registrations__r$PW_Party_Size__c</field>
+    </columns>
+    <description>Bookings per event: registered (including attended), waitlisted, cancelled, and no-shows.</description>
+    <format>Matrix</format>
+    <groupingsAcross>
+        <dateGranularity>Day</dateGranularity>
+        <field>BucketField_Booking</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsAcross>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>PW_Event__c$Name</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Registrations by Event</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>PW_Registrations_With_Events__c</reportType>
+    <scope>organization</scope>
+    <showDetails>false</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+    <timeFrameFilter>
+        <dateColumn>PW_Event__c$PW_Start__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>
