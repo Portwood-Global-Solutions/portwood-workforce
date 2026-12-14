@@ -1966,6 +1966,18 @@ export interface LogHoursRequest {
   entries: TimeEntryInput[];
 }
 
+/** Public applications from the last 7 days that could not be saved. Counts, times, and form names only: never a log message, stack, or Id. */
+export interface LostApplications {
+  /** The days counted: always 7 */
+  days: number;
+  /** How many could not be saved in those days */
+  count: number;
+  /** When the newest one came in; blank when count is 0 */
+  lastAt?: IsoDateTime | null;
+  /** The names of the forms they were sent on that the caller can read (at most 200 items) */
+  formNames: string[];
+}
+
 /** The Match columns step's answers. */
 export interface MappingInput {
   /** batch id */
@@ -4251,6 +4263,7 @@ export interface ContractTypes {
   LetterResult: LetterResult;
   LocationSummary: LocationSummary;
   LogHoursRequest: LogHoursRequest;
+  LostApplications: LostApplications;
   MappingInput: MappingInput;
   MatchCandidate: MatchCandidate;
   MemberInput: MemberInput;

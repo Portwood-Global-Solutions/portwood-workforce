@@ -25,4 +25,15 @@ test.describe('INT-013 Intake: the public form takes only document and picture f
         // When the site guest answers that question with a file and no text
         // Then the answer is "PW_Error_Validation", and nothing is saved
     });
+    test.fixme(
+        'A file sent through the real portal site is saved with its application @card:INT-013',
+        { tag: '@api' },
+        async () => {
+            // Given the form "Volunteer With Us" has File questions "Your resume" and "A photo ID"
+            // When the site guest applies with a real PDF for "Your resume" and a real JPEG for "A photo ID" through the real portal site (the site's address and its API path)
+            // Then the answer is the usual thank-you
+            // And one application is saved, and each File answer names the ContentDocument linked to it, titled with its question and the application number
+            // And no Portwood Error Log entry with Source "PW_IntakeApplicationsService.submitApplication" was written
+        }
+    );
 });

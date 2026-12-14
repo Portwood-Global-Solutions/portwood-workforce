@@ -1142,7 +1142,7 @@ cards:
       PW_Error_Rate_Limited. (5) decideExpenseClaims: the yearly-limit total is, for the calendar year
       of each claim's Date, the person's Sent and Paid payouts, plus every Approved claim not yet in a
       payout, plus the claims approved in this call; only an approval can need a note, never a
-      rejection; Status is set with the guard on and Approved By through the System class. A38: the guard has no public hook; besides the services, only the packaged sample data loader (SET-016) and the scratch-only seed class PW_SeedGuardedRecords (SET-017) turn it on."
+      rejection; Status is set with the guard on and Approved By through the System class. A38: the guard has no public hook; besides the services, only the packaged sample data loader (SET-016) and the scratch-only seed class PW_SeedGuardedRecords (SET-017) turn it on. A58: a file the site guest saves belongs to the site's default owner at once, so reading the receipt's ContentVersion back answers no rows even in system mode, and renaming it fails with INSUFFICIENT_ACCESS; every portal claim with a receipt answered 500, and the Apex tests missed it because they run as a user who owns the file. Read the claim number first, insert the receipt with Title Receipt and the claim number, and take its ContentDocumentId from ContentDocumentLink on the claim. Never query or update the ContentVersion. submitMyExpenseClaim's budget is 5 SOQL (was 4)."
     score_slices:
       - score/contracts/provider-slots.yaml#submitMyExpenseClaim
       - score/contracts/provider-slots.yaml#decideExpenseClaims
@@ -1183,6 +1183,7 @@ cards:
         - A receipt must really be an image or a PDF, and claims are rate limited
         - The yearly limit counts approved claims not yet paid
         - Rejecting a claim never needs a note
+        - A receipt sent through the real portal site is saved on its claim
     test_plan:
       unit:
         - 'PW_ExpenseClaimGuard: a portal or coordinator change to Status, Person, or Date, or a hand-made claim saved as Approved, fails with PW_Error_Prv_Portwood_Only; decideExpenseClaims still approves'
@@ -1191,6 +1192,8 @@ cards:
         - 'decideExpenseClaims: with a 500.00 limit, two 400.00 claims approved in separate calls make the second need a note; budget 3 SOQL, 2 DML'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'A58: the receipt is inserted once with Title Receipt and the claim number, never read back or updated; its ContentDocumentId comes from ContentDocumentLink on the claim; budget 5 SOQL'
+        - "A58: the receipt path is in the card's regression script through the real portal site, because Apex tests run as the file's owner"
       bulk:
         - 'decideExpenseClaims with 200 claims across two calendar years stays within its budget'
       negative:

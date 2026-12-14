@@ -344,6 +344,11 @@ export type OperationMap = {
     input: { filter: T.ReviewQueueFilter; };
     output: T.ApplicationSummary[];
   };
+  /** A58 (INT-013): how many public applications could not be saved in the last 7 days. The applicant got the usual thank-you (RT-30), so without this no one would know. Counts Portwood Error Log entries with Source PW_IntakeApplicationsService.submitApplication and Severity ERROR whose Occurred At is in the last 7 days, in system mode, because the log is admin-only. Answers the count, the newest Occurred At, and the names of the forms in their Context IDs that the caller can read (user mode). A caller who cannot read applications gets PW_Error_Not_Authorized. Staff only: no guest or portal route. */
+  'Intake.getLostApplications': {
+    input: Record<string, never>;
+    output: T.LostApplications;
+  };
   /** Read one application with its answers and possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   'Intake.getApplicationDetail': {
     input: { applicationId: T.RecordId; };

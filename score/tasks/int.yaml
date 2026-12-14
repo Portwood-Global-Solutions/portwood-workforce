@@ -811,7 +811,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A41, from the INT-010 red team (RT-31 and RT-32; INT-RT-01 and INT-RT-02). (1) RT-31 (Medium): a File answer is saved whatever it is, so an HTML page, an SVG with script, or a program becomes a ContentVersion on the application that a reviewer opens from the Console. Take only PDF, PNG, JPEG, GIF, and HEIC, judged by the file's first bytes and never by its name, as PRV-016 checks receipts; refuse anything else with PW_Error_Validation and save nothing. Portwood sets the saved file's title (the question's label and the application number) and its extension (from the type found), never the uploaded name. Build the check as PW_FileTypes in force-app/core/main/default/classes, with no Intake words in it, so PRV-016's receipts can use it later. (2) RT-32 (Medium): a file sent with an answer to a question that is not a File question is saved and counts as the answer to a required text question. Refuse a file on any question but a File question with PW_Error_Validation; a required File question needs a file, and a required text question needs text. Done when PW_RedTeamIntakeTest.rtFileAnswersTakeOnlyDocumentAndPictureTypes and rtAFileIsTakenOnlyForAFileQuestion pass. Follows INT-012 (both change PW_IntakeApplicationsSubmission)."
+    goal: "A41, from the INT-010 red team (RT-31 and RT-32; INT-RT-01 and INT-RT-02). (1) RT-31 (Medium): a File answer is saved whatever it is, so an HTML page, an SVG with script, or a program becomes a ContentVersion on the application that a reviewer opens from the Console. Take only PDF, PNG, JPEG, GIF, and HEIC, judged by the file's first bytes and never by its name, as PRV-016 checks receipts; refuse anything else with PW_Error_Validation and save nothing. Portwood sets the saved file's title (the question's label and the application number) and its extension (from the type found), never the uploaded name. Build the check as PW_FileTypes in force-app/core/main/default/classes, with no Intake words in it, so PRV-016's receipts can use it later. (2) RT-32 (Medium): a file sent with an answer to a question that is not a File question is saved and counts as the answer to a required text question. Refuse a file on any question but a File question with PW_Error_Validation; a required File question needs a file, and a required text question needs text. Done when PW_RedTeamIntakeTest.rtFileAnswersTakeOnlyDocumentAndPictureTypes and rtAFileIsTakenOnlyForAFileQuestion pass. Follows INT-012 (both change PW_IntakeApplicationsSubmission). A58: a file the site guest saves belongs to the site's default owner at once, so reading its ContentVersion back (the versions step after insertAll) answers no rows even in system mode. That lost every application with a file, and the Apex tests missed it because they run as the file's owner. Keep the Title at insert as now (the application number is already read first). Take each file's ContentDocumentId from ContentDocumentLink on the record it was published to, never from ContentVersion. One link query takes the place of the version query, so submitApplication stays at 13 SOQL. To map several files on one application back to their questions, read ContentDocument.LatestPublishedVersionId through the link if the real-site step shows the guest gets it; if not, publish each file to its own answer record. The lost-application log entry: Source PW_IntakeApplicationsService.submitApplication, Severity ERROR, Context ID the form Id, and a message with the stage and the exception type only (no name, email, phone, or answer), so INT-017 can count it."
     score_slices:
       - score/contracts/intake.yaml#submitApplication
       - score/contracts/intake.yaml#submitPaperApplication
@@ -846,11 +846,14 @@ cards:
       scenarios:
         - 'The public form refuses a file that is not a document or a picture'
         - 'A file is taken only for a File question'
+        - A file sent through the real portal site is saved with its application
     test_plan:
       unit:
         - 'PW_FileTypes names PDF, PNG, JPEG, GIF, and HEIC from their first bytes and nothing else, whatever the name says (a PDF named .exe is a PDF; HTML named .pdf is refused)'
         - "a saved file's title is the question label and the application number, and its extension comes from the type found"
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+        - 'A58: no ContentVersion query or update after the insert; each ContentDocumentId comes from ContentDocumentLink; submitApplication stays at 13 SOQL'
+        - 'a public application that cannot be saved logs one PW_ErrorLog entry: Source PW_IntakeApplicationsService.submitApplication, Severity ERROR, Context ID the form Id, message the stage and exception type only; the answer is the usual thank-you'
       bulk:
         - 'a submission with the most File answers the contract allows is checked within the heap budget'
       negative:
@@ -1081,6 +1084,128 @@ cards:
       ci_attempts: 3
       changed_lines: 260
 
+  - id: INT-017
+    title: 'Intake service: count public applications that could not be saved'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A58, from the INT-013 builder: a public application that cannot be saved still gets the usual thank-you (RT-30), and INT-013 logs one ERROR entry for it, so a silent loss would show only to an admin who reads Portwood Error Logs. Build the Lost part of Intake, PW_IntakeLostService (getLostApplications): refuse a caller without Read on Applications with PW_Error_Not_Authorized before anything else; count the entries with Source PW_IntakeApplicationsService.submitApplication and Severity ERROR from the last 7 days in system mode, as one aggregate query; and answer only the count, the newest Occurred At, and the names of their forms (by Context ID) that the caller can read in user mode, never a message, stack, or Id. INT-018 shows it on the review queue. Nothing about this ever reaches the Apply page or the person who applied.'
+    score_slices:
+      - score/contracts/intake.yaml#getLostApplications
+      - score/contracts/intake.yaml#LostApplications
+      - score/model/platform.yaml#PW_Error_Log__c
+    implements:
+      - Intake.getLostApplications
+    consumes: []
+    files:
+      - force-app/core/intake/classes/PW_IntakeLostService.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeLostServiceTest.cls
+      - tests/regression/api/int/INT-017.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/PW_IIntakeLostService.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-013
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - Staff count public applications that could not be saved
+        - A lost application is never shown to the person who applied, or to staff without access
+    test_plan:
+      unit:
+        - 'getLostApplications counts only Source PW_IntakeApplicationsService.submitApplication entries with Severity ERROR from the last 7 days, and answers the newest time and the readable form names'
+        - 'the answer holds no log message, stack, Context ID, or record Id'
+        - 'PW_IntakeLostServiceTest gets its records from PW_TestDataFactory and names the class it tests in @IsTest(testFor=...)'
+      bulk:
+        - '10,000 matching log entries answer within 2 SOQL, counted by one aggregate query'
+      negative:
+        - 'a user without Read on Applications gets PW_Error_Not_Authorized and no count'
+        - 'no PW_Guest resource or portal route answers getLostApplications, and submitApplication answers the same thank-you whether the save worked or not'
+        - 'a form the caller cannot read is counted but not named'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-017.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 140
+  - id: INT-018
+    title: 'Applications: a warning when public applications could not be saved'
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - review-queue
+    goal: "A58: on the Console's review queue, show a warning banner when Intake.getLostApplications (INT-017) answers a count above 0, so coordinators, who open Applications each day, see a lost application within a day. No banner when count is 0. Labels in score/labels/review-queue.yaml under review.lost, English and Spanish: title (Some applications could not be saved), body ({count} applications sent from the Apply page in the last 7 days could not be saved, the last on {date}. Forms: {forms}.), why (The people who sent them saw the usual thank-you, so they may think they applied.), and action (Ask your Portwood admin to look at Portwood Error Logs for PW_IntakeApplicationsService.submitApplication.)."
+    score_slices:
+      - score/contracts/intake.yaml#getLostApplications
+      - score/contracts/intake.yaml#LostApplications
+      - score/labels/review-queue.yaml
+    implements: []
+    consumes:
+      - Intake.getLostApplications
+    follows:
+      - INT-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/
+      - score/labels/review-queue.yaml
+      - docs/how-to/notice-applications-that-could-not-be-saved.md
+      - docs/how-to/images/notice-applications-that-could-not-be-saved/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/LostApplicationsBanner.test.tsx
+      - tests/regression/ui/int/INT-018.spec.ts
+      - tests/regression/api/int/INT-018.spec.ts
+      - tests/journeys/docs/notice-applications-that-could-not-be-saved.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-004
+      - INT-017
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - Coordinators see that public applications could not be saved
+        - No banner shows when nothing was lost
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Intake.getLostApplications through the generated client and shows the banner only when count is above 0
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - 'shows the review queue as before, with no banner, when getLostApplications fails with PW_Error_Not_Authorized'
+        - 'keyboard-only: the banner is announced to screen readers and reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/int/INT-018.spec.ts
+        api: tests/regression/api/int/INT-018.spec.ts
+    article:
+      slug: notice-applications-that-could-not-be-saved
+      title: Notice applications that could not be saved
+      audience: coordinator
+      module: intake
+      prerequisites:
+        - review-new-applications
+      next: apply-to-volunteer
+      steps:
+        - do: Open Applications from the Console menu.
+          screen: The review queue with a warning that 2 applications could not be saved
+          link: '{{org}}/app/c__PW_Console#/applications'
+        - do: Read which forms they came from, and when the last one came in.
+          screen: The warning with the form name and time
+          link: '{{org}}/app/c__PW_Console#/applications'
+        - do: Ask your Portwood admin to look at Portwood Error Logs.
+          screen: The warning's last line, naming what the admin looks for
+          link: '{{org}}/app/c__PW_Console#/applications'
+    budget:
+      ci_attempts: 3
+      changed_lines: 160
   - id: INT-007
     title: 'Catch up the INT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1106,6 +1231,8 @@ cards:
       - INT-014
       - INT-015
       - INT-016
+      - INT-017
+      - INT-018
     files: []
     test_files: []
     read_only:
@@ -1126,6 +1253,8 @@ cards:
       - INT-015
       - INT-016
       - PLT-019
+      - INT-017
+      - INT-018
     acceptance:
       feature: score/acceptance/int.feature
       scenarios: []
@@ -1145,6 +1274,8 @@ cards:
         - 'INT-015: tests written apart from the code (PW_IntakeLimitsTest.cls); regression scripts tests/regression/api/int/INT-015.spec.ts pass every scenario, with no fixme'
         - 'INT-016: tests written apart from the code (PW_IntakeFormStampTest.cls, ApplyScreen.test.tsx); regression scripts tests/regression/api/int/INT-016.spec.ts pass every scenario, with no fixme'
         - "RT-45 (A46): ApplicationSummary.contactName (Intake.listReviewQueue, getApplicationDetail, submitPaperApplication); INT-014 makes new applicants readable to coordinators, and the check keeps a name hidden where they still are not come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
+        - 'INT-017: tests written apart from the code (PW_IntakeLostServiceTest.cls); regression scripts tests/regression/api/int/INT-017.spec.ts pass every scenario, with no fixme'
+        - 'INT-018: tests written apart from the code (LostApplicationsBanner.test.tsx); regression scripts tests/regression/ui/int/INT-018.spec.ts and tests/regression/api/int/INT-018.spec.ts pass every scenario, with no fixme; the article notice-applications-that-could-not-be-saved with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

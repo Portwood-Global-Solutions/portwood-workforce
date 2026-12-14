@@ -21,9 +21,12 @@ public interface PW_IProviderSlotsStipendsService {
      * the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per
      * person a day and 30 per network address an hour (PW_RateLimiter); past either,
      * PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the
-     * portal needs only Read on claims.
+     * portal needs only Read on claims. A58: the receipt belongs to the site's default owner once
+     * it is saved, so the guest cannot read it back or rename it. The claim number is read first,
+     * the receipt is inserted with its final title, and its ContentDocumentId comes from
+     * ContentDocumentLink on the claim: 5 SOQL.
      *
-     * Callers: guestToken. Budget: 4 SOQL, 4 DML, 1500 ms CPU, 6000 KB heap. Errors:
+     * Callers: guestToken. Budget: 5 SOQL, 4 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found,
      * PW_Error_Rate_Limited, PW_Error_Prv_No_Mileage_Rule.
      * @param identity the resolved portal identity; limit every read and write to it

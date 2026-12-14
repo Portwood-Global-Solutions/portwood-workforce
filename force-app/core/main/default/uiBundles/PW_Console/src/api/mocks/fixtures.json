@@ -968,6 +968,12 @@
         }
       ]
     },
+    "LostApplications": {
+      "days": 3,
+      "count": 3,
+      "lastAt": "2027-03-06T15:00:00.000Z",
+      "formNames": ["Sample form names"]
+    },
     "MappingInput": {
       "batchId": "a0PPW0000847391924",
       "columns": [
@@ -2900,6 +2906,12 @@
         "contactHidden": true
       }
     ],
+    "Intake.getLostApplications": {
+      "days": 3,
+      "count": 3,
+      "lastAt": "2027-03-06T15:00:00.000Z",
+      "formNames": ["Sample form names"]
+    },
     "Intake.getApplicationDetail": {
       "summary": {
         "applicationId": "a0PPW0002464562514",

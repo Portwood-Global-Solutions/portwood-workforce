@@ -230,4 +230,10 @@ test.describe('SET-002 Setup service: settings', () => {
         // Then the answer has organizationName "Riverside Food Bank" and no logoUrl
         // And the call stays within 2 SOQL queries, 0 DML statements, and 200 ms of CPU
     });
+    test.fixme('The logo loads through the real portal site @card:SET-002', { tag: '@api' }, async () => {
+        // Given an admin saved a PNG logo in Set up Portwood
+        // When a signed-out person asks for the portal's branding through the real portal site (the site's address and its API path)
+        // Then the answer has a logoUrl
+        // And that address answers HTTP 200 with an image through the real site
+    });
 });

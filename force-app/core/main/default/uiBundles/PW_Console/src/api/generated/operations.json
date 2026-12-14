@@ -677,6 +677,15 @@
     "inputs": ["filter"],
     "errors": ["PW_Error_Validation"]
   },
+  "Intake.getLostApplications": {
+    "service": "Intake",
+    "operation": "getLostApplications",
+    "path": "/portwood/v1/console/intake/getLostApplications",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
   "Intake.getApplicationDetail": {
     "service": "Intake",
     "operation": "getApplicationDetail",
