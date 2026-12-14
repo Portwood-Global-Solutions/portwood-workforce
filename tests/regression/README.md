@@ -21,11 +21,16 @@ npm run regression -- --org my-org --project api    # only the API scripts (or u
 ```
 
 `--fresh` creates a scratch org from `config/project-scratch-def.json` for one day, using the Dev Hub
-named by `--dev-hub`, `PW_DEV_HUB`, or the Salesforce CLI's default Dev Hub. It builds the Console,
-deploys `force-app/core` and `force-app/portal`, runs every local Apex test with the coverage gate
-(`scripts/ci/apex-tests.ts`; skip it with `--no-apex`), assigns the `PW_Admin` permission set group
-and the `PW_Demographics` permission set, loads the sample data at the regression size (`npm run seed -- --target-org <alias> --size regression`), runs
-the scripts, and deletes the org unless you add `--keep`. Without `--fresh` the runner uses `--org`
+named by `--dev-hub`, `PW_DEV_HUB`, or the Salesforce CLI's default Dev Hub. It builds the Console and
+the portal, deploys `force-app/core` and `force-app/portal`, then `force-app/scratch-only` (metadata
+the package leaves out, such as the Change Data Capture channel member for provider requests; A34),
+runs every local Apex test with the coverage gate (`scripts/ci/apex-tests.ts`; skip it with
+`--no-apex`), assigns the `PW_Admin` permission set group and the `PW_Demographics` permission set,
+makes the staff persona users (below), gives the portal site's guest user the `PW_Guest` permission
+set if it lacks it (Apex class access only, as the install steps do), loads the sample data at the
+regression size (`npm run seed -- --target-org <alias> --size regression`), runs the nightly hours
+rollup (`PW_HoursRollupJob`) once so Contact totals are filled, runs the scripts, and deletes the org
+unless you add `--keep`. Without `--fresh` the runner uses `--org`
 (or `PW_TARGET_ORG`), runs the Apex tests only when you add `--apex`, assigns the admin access if it is missing, and reloads the sample data
 with `--reset`. Add `--no-seed` to skip the load.
 
@@ -91,10 +96,12 @@ Helpers in `lib/`:
 
 | File          | What it gives you                                                                                                                                                                                                                  |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fixtures.ts` | `test` and `expect`, with `org` (a page logged in through frontdoor, from `tests/journeys/lib/org-auth.ts`) and `orgApi` (`request` with the org session, `anonymous` with none); `apexRest('<module>/<operation>')` for paths |
+| `fixtures.ts` | `test` and `expect`, with `org` (a page logged in through frontdoor, from `tests/journeys/lib/org-auth.ts`) and `orgApi` (`request` with the org session, `anonymous` with none); `asPersona(name)` and `guest` (below); `apexRest('<module>/<operation>')` for paths |
 | `console.ts`  | `openConsole(page, org, '<route>')` opens `{{org}}/app/c__PW_Console#/<route>`                                                                                                                                                 |
 | `wizard.ts`   | `runBlueButton` and `runKeyboardOnly` drive any wizard on the shared engine, as the Vitest harnesses do on the mocks                                                                                                                |
 | `labels.ts`   | `label(key, params)`, `errorLabel('PW_Error_...')`, and `labelPattern(key)` read the words from `score/labels`, so scripts never copy user-facing text                                                                           |
+| `personas.ts` | `PERSONAS`, `ensurePersonas(alias, { names })` (the runner calls it), `persona(name)`, `personaAlias(alias, name)`. The `asPersona` fixture uses it                                                                                     |
+| `portalSession.ts` | `siteBase(api)`, `guestContext`, `portalSession(guest, contactId)` and `issueSignInLink(contactId)` (the sign-in Messaging double). The `guest` fixture uses it                                                                   |
 
 Rules for every script:
 
@@ -109,3 +116,52 @@ Rules for every script:
   wave, a broadcast) registers a Messaging double with `PW_ServiceRegistry.setOverride` and checks the
   sends it was handed; it never counts on real email arriving. Scripts that need a sign-in code read it
   from that double too (PLT-012).
+
+## Acting as a staff persona (PLT-012)
+
+Scenarios start with a named staff user. The runner makes one active Standard user per persona, each
+with exactly its own Portwood permission set group, and reuses them on later runs:
+
+| Persona             | Permission set group      |
+| ------------------- | ------------------------- |
+| `Adrian Admin`      | `PW_Admin`                |
+| `Casey Coordinator` | `PW_Coordinator`          |
+| `Sam Safety`        | `PW_Safety_Officer`       |
+| `Erin Events`       | `PW_Event_Staff`          |
+| `Lee Lead`          | `PW_Shift_Lead`           |
+| `Chris Chapter`     | `PW_Chapter_Coordinator`  |
+| `Una Unlisted`      | none (for user-mode checks) |
+
+```ts
+test('A coordinator cannot pick an adapter @card:PRV-001', async ({ asPersona }) => {
+    const casey = await asPersona('Casey Coordinator');
+    const response = await casey.api.request.post(apexRest('console/provider-slots/configureSlot'), { data: { ... } });
+    const { page, org } = await casey.page(); // a browser page signed in as Casey, for UI scripts
+});
+```
+
+- An unknown name fails at once with the list of personas, before any request.
+- Sign-in goes through the Salesforce CLI: `sf org create user` keeps each persona's sign-in in the
+  CLI's own store under the alias `<org alias>-persona-<key>`, and `asPersona` opens frontdoor or an API
+  session for that alias. The users have no password; nothing prints a username or session.
+- Usernames are `<key>.<org Id>@persona.example.org` and emails `<key>@persona.example.org`, a reserved
+  domain. Making a user sends no email (the org's single-email count does not move).
+- **Licenses.** An Enterprise scratch org has 5 Salesforce licenses and the admin holds one. The runner
+  makes Adrian Admin, Casey Coordinator, Sam Safety, and Una Unlisted. Erin Events, Lee Lead, and Chris
+  Chapter are made the first time a script asks for one; when no license is free, a persona the script
+  did not ask for is turned off (Chris, Lee, Erin, Una, then the rest) and turned back on when next
+  asked for. A script that needs Erin, Lee, or Chris should run with `--workers 1`.
+- Givens that need history ("was paid 590.00 this year") are set up through the card's own operations
+  as the right persona, never by inserting records.
+
+## Guest calls and portal sessions (PLT-012)
+
+- `guest` posts to the portal site's own address (found in the org's DomainSite table) with no
+  session, so a call reaches a `PW_Guest*Resource` as the real site guest user:
+  `await guest.post('provider-slots/getGiveLink')`.
+- `portalSession(guest, contactId)` signs a volunteer in (small org mode). The magic-link email is
+  replaced by a test double: the admin issues the sign-in challenge through the same core code
+  `requestSignIn` uses (`PW_LoginChallengeDomain.issue`), and the double hands the one-time link value
+  to the script instead of emailing it; the script trades it through the real public `exchangeLink`.
+  No email is sent. `session.post('portal-identity/whoAmI')` adds the session to the body; the session
+  key is never returned or printed.
