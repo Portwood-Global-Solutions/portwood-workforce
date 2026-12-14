@@ -62,22 +62,23 @@ private class PW_IntakeApplicationsSystemTest {
             new PW_IntakeApplicationsService().submitApplication(sent);
         }
         PW_Application__c saved = [SELECT Id FROM PW_Application__c WITH SYSTEM_MODE LIMIT 1];
-        List<ContentVersion> files = [
-            SELECT Title, ContentDocumentId
-            FROM ContentVersion
-            WHERE FirstPublishLocationId = :saved.Id
+        List<PW_Application_Answer__c> fileAnswers = [
+            SELECT PW_File_Id__c
+            FROM PW_Application_Answer__c
+            WHERE PW_Application__c = :saved.Id AND PW_File_Id__c != NULL
             WITH SYSTEM_MODE
         ];
-        Assert.areEqual(1, files.size(), 'The file is kept with the application');
+        Assert.areEqual(1, fileAnswers.size(), 'The resume answer points at its file');
+        Id documentId = fileAnswers[0].PW_File_Id__c;
         Assert.areEqual(
             1,
             [
                 SELECT COUNT()
-                FROM PW_Application_Answer__c
-                WHERE PW_File_Id__c = :files[0].ContentDocumentId
+                FROM ContentDocumentLink
+                WHERE ContentDocumentId = :documentId AND LinkedEntityId = :saved.Id
                 WITH SYSTEM_MODE
             ],
-            'The answer points at the file'
+            'The file is kept with the application'
         );
     }
 }
