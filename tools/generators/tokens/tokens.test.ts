@@ -12,6 +12,7 @@ import {
     renderAll,
     renderPortalThemeJson,
     renderSldsCss,
+    renderThemesCss,
     renderTokensCss,
     resolveToken,
     tokenMap,
@@ -97,9 +98,10 @@ test('CSS outputs hold the variables, hooks, and reduced-motion rule', () => {
 test('portal files wait for the portal bundle', () => {
     const all = Object.keys(renderAll(tokens));
     const withoutPortal = renderAll(tokens, (path) => path !== PORTAL_BUNDLE_META);
-    assert.equal(all.length, 5);
+    assert.equal(all.length, 6);
     assert.deepEqual(Object.keys(withoutPortal), [
         'force-app/core/main/default/uiBundles/PW_Console/src/styles/tokens.css',
+        'force-app/core/main/default/uiBundles/PW_Console/src/styles/themes.css',
         'force-app/core/main/default/staticresources/PW_Tokens.css'
     ]);
     assert.deepEqual(waitingOutputs((path) => path !== PORTAL_BUNDLE_META).length, 3);
@@ -107,6 +109,13 @@ test('portal files wait for the portal bundle', () => {
         waitingOutputs(() => true),
         []
     );
+});
+
+test('the portal bundle is in the repository, so the portal styles are written', () => {
+    const exists = (path: string): boolean => existsSync(resolve(ROOT, path));
+    assert.ok(exists(PORTAL_BUNDLE_META), `${PORTAL_BUNDLE_META} is missing`);
+    assert.deepEqual(waitingOutputs(exists), []);
+    assert.equal(Object.keys(renderAll(tokens, exists)).length, 6);
 });
 
 test('the committed outputs match the tokens (drift check)', () => {
@@ -120,4 +129,37 @@ test('Go and Stop colors are never brandable', () => {
     for (const path of tokens.portal?.brandable ?? []) {
         assert.ok(!path.startsWith('color.action.'), `${path} must not be brandable`);
     }
+});
+
+test('a theme overrides tokens under its data-pw-theme selector', () => {
+    const themed: TokenFile = {
+        ...tiny,
+        palette: { ...(tiny.palette as object), navy: '#0B2B5E' },
+        themes: { calm: { tokens: { 'color.go': '{palette.navy}' } } }
+    };
+    const css = renderThemesCss(themed);
+    assert.match(css, /GENERATED/);
+    assert.match(css, /:root\[data-pw-theme='calm'\] \{\n {2}--pw-color-go: var\(--pw-palette-navy\);\n\}/);
+    assert.equal(renderThemesCss(tiny).includes(':root['), false);
+});
+
+test('every contrast pair is checked again under each theme', () => {
+    const bad: TokenFile = {
+        ...tiny,
+        palette: { ...(tiny.palette as object), pale: '#DDEEFF' },
+        themes: { pale: { tokens: { 'color.go': '{palette.pale}' } } }
+    };
+    const results = checkContrast(bad);
+    assert.equal(results.length, 2);
+    const themed = results.find((r) => r.theme === 'pale');
+    assert.equal(themed?.pass, false);
+    assert.equal(results.find((r) => !r.theme)?.pass, true);
+});
+
+test('a theme may only set tokens that exist, under a plain name', () => {
+    assert.throws(
+        () => renderThemesCss({ ...tiny, themes: { calm: { tokens: { 'color.nope': '#000000' } } } }),
+        /not a token/
+    );
+    assert.throws(() => renderThemesCss({ ...tiny, themes: { Calm: { tokens: {} } } }), /lowercase/);
 });

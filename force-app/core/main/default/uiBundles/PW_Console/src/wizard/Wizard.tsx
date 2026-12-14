@@ -5,6 +5,7 @@ import {
   useMemo,
   useRef,
   type FormEvent,
+  type ReactNode,
 } from 'react';
 import { useI18n } from '@/i18n';
 import {
@@ -23,8 +24,10 @@ import { useWizard, type WizardController } from './useWizard';
 import { WizardField } from './WizardField';
 import type {
   Answers,
+  StepContentContext,
   WizardDefinition,
   WizardDraft,
+  WizardErrorMapper,
   WizardExit,
 } from './types';
 
@@ -35,6 +38,8 @@ export interface WizardProps<A extends Answers> {
   initialDraft?: WizardDraft | null;
   /** Called after Stop saves a draft; the page usually goes back to Home. */
   onExit?: (exit: WizardExit) => void;
+  /** Plain messages for Publish and Stop errors this page knows (see useWizard). */
+  errorKey?: WizardErrorMapper<A>;
 }
 
 /**
@@ -46,6 +51,7 @@ export function Wizard<A extends Answers>({
   adapters,
   initialDraft,
   onExit,
+  errorKey,
 }: WizardProps<A>) {
   const fromContext = useContext(WizardAdaptersContext);
   const resolved = adapters ?? fromContext;
@@ -58,6 +64,7 @@ export function Wizard<A extends Answers>({
     adapters: resolved,
     initialDraft,
     onExit,
+    errorKey,
   });
   return (
     <div className="pw-wizard" data-pw-wizard={definition.id}>
@@ -104,6 +111,7 @@ function WizardStepForm<A extends Answers>({
   const ids = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const alertsRef = useRef<HTMLDivElement>(null);
   const { status, currentStep, isReview, issues, failure } = wizard;
 
   // Each new step: focus its question, so a screen reader reads it first.
@@ -118,8 +126,11 @@ function WizardStepForm<A extends Answers>({
     if (wizard.issueVersion === handledIssues.current) return;
     handledIssues.current = wizard.issueVersion;
     const first = wizard.issues.find(issue => issue.field)?.field;
+    // A field's problem is read with the field; a problem with the whole step
+    // is read from the message itself.
     const target =
       (first ? fieldElement(formRef.current, first) : null) ??
+      alertsRef.current ??
       headingRef.current;
     target?.focus();
   }, [wizard.issueVersion, wizard.issues]);
@@ -143,7 +154,7 @@ function WizardStepForm<A extends Answers>({
 
   const questionKey = isReview
     ? 'common.wizard.review.question'
-    : currentStep?.questionKey;
+    : (currentStep?.questionKey ?? currentStep?.nameKey);
   const hintKey = isReview ? 'common.wizard.review.hint' : currentStep?.hintKey;
   const helpSlug = isReview
     ? definition.review.helpSlug
@@ -171,7 +182,7 @@ function WizardStepForm<A extends Answers>({
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={headingId}
-      aria-describedby={hintId}
+      aria-describedby={hintKey ? hintId : undefined}
       data-pw-wizard-step={isReview ? REVIEW_STEP_ID : currentStep?.id}
       data-pw-state={status}
     >
@@ -184,11 +195,18 @@ function WizardStepForm<A extends Answers>({
       >
         {questionKey ? t(questionKey) : null}
       </h2>
-      <p id={hintId} className="pw-wizard__hint">
-        {hintKey ? t(hintKey) : null}
-      </p>
+      {hintKey && (
+        <p id={hintId} className="pw-wizard__hint">
+          {t(hintKey)}
+        </p>
+      )}
 
-      <div role="alert" className="pw-wizard__alerts">
+      <div
+        ref={alertsRef}
+        role="alert"
+        tabIndex={-1}
+        className="pw-wizard__alerts"
+      >
         {issues.length > 0 && (
           <Notice
             tone="danger"
@@ -203,7 +221,9 @@ function WizardStepForm<A extends Answers>({
             )}
           </Notice>
         )}
-        {failure && <Notice tone="danger" title={t(failure)} />}
+        {failure && (
+          <Notice tone="danger" title={t(failure, wizard.failureParams)} />
+        )}
       </div>
 
       {status === 'loading' && (
@@ -215,6 +235,18 @@ function WizardStepForm<A extends Answers>({
 
       {!isReview && currentStep && status !== 'loading' && (
         <div className="pw-wizard__fields">
+          {currentStep.content && (
+            <StepContent
+              key={currentStep.id}
+              render={currentStep.content}
+              context={{
+                answers: wizard.answers,
+                setAnswer: wizard.setAnswer,
+                issues,
+                i18n,
+              }}
+            />
+          )}
           {currentStep.fields.map(field => {
             const issue = fieldIssues.get(field.name);
             return (
@@ -316,6 +348,21 @@ function WizardStepForm<A extends Answers>({
         {t('common.wizard.stopHint')}
       </p>
     </form>
+  );
+}
+
+/** A step's own content, as its own component so it may use hooks; keyed by step. */
+function StepContent<A extends Answers>({
+  render,
+  context,
+}: {
+  render: (context: StepContentContext<A>) => ReactNode;
+  context: StepContentContext<A>;
+}) {
+  return (
+    <div className="pw-wizard__content" data-pw-step-content="">
+      {render(context)}
+    </div>
   );
 }
 

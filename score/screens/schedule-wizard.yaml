@@ -1,0 +1,36 @@
+# Screen: the Recurring schedule wizard (card SHF-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/schedule-wizard/
+key: schedule-wizard
+card: SHF-005
+labels: score/labels/schedule-wizard.yaml
+article: plan-a-recurring-schedule
+routes:
+  - path: /schedules/new
+    query: { program: picks the program, draft: resumes a wizard draft }
+    title: schedules.wizard.title
+    kind: wizard
+    wizard: shf-schedule-wizard
+    menu: { section: shifts, label: schedules.menu.new, icon: repeat }
+    calls:
+      [
+        ShiftGeneration.listPrograms,
+        EventRegistration.listEvents,
+        ShiftGeneration.previewPattern,
+        ShiftGeneration.publishPattern,
+        Setup.saveWizardDraft
+      ]
+    steps:
+      - { id: program, field: program, required: true, note: programs with at least one role }
+      - { id: role, field: role, required: true, note: the picked program's roles (ProgramView.roles, A1) }
+      - { id: event, field: event, optional: true, note: Draft and Published events a year ahead (A2) }
+      - { id: days, fields: [day0, day1, day2, day3, day4, day5, day6], checks: [at least one day] }
+      - { id: times, fields: [start, end], default: '09:00 to 12:00', checks: [ends after it starts] }
+      - { id: people, field: people, default: 6, checks: [1 or more] }
+      - { id: dates, fields: [firstDay, weeks], default: 'first picked day from today, 8 weeks' }
+      - { id: review, preview: 'previewPattern, ten a page, skipped dates in words', publish: publishPattern }
+    stop: Saves a wizard draft through the Console's draft adapter (Setup.saveWizardDraft); no pattern or shift.
+    errors:
+      PW_Error_Shf_Bad_Rule: days
+      PW_Error_Shf_Too_Many_Shifts: dates
+      PW_Error_Validation: people
+    whats_next: [/calendar]

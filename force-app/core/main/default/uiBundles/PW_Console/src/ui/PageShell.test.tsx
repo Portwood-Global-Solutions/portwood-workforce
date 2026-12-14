@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Outlet } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { renderRoutes } from '@/test/render';
+import { renderRoutes, renderWithProviders } from '@/test/render';
 import { expectNoAxeViolations } from '@/test/axe';
 import { ButtonLink } from './Button';
 import { Page, PageShell } from './PageShell';
@@ -66,7 +66,7 @@ describe('PageShell', () => {
       screen.getByRole('navigation', { name: 'Main menu' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass(
-      'pw-nav-link--active'
+      'pw-tab--active'
     );
     await expectNoAxeViolations();
   });
@@ -104,5 +104,24 @@ describe('PageShell', () => {
     ).toBeInTheDocument();
     await user.click(button);
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  });
+});
+
+describe('Page', () => {
+  it('shows an optional eyebrow and icon tile around the one h1', async () => {
+    const { container } = renderWithProviders(
+      <Page title="Today" eyebrow="Hours" icon="clock" intro="Check in." />
+    );
+    const heading = screen.getByRole('heading', { level: 1, name: 'Today' });
+    expect(screen.getByText('Hours')).toBeInTheDocument();
+    expect(heading.previousElementSibling).toHaveTextContent('Hours');
+    expect(container.querySelector('.pw-page__icon svg')).not.toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it('leaves the eyebrow and icon out when not given', () => {
+    const { container } = renderWithProviders(<Page title="Programs" />);
+    expect(container.querySelector('.pw-page__eyebrow')).toBeNull();
+    expect(container.querySelector('.pw-page__icon')).toBeNull();
   });
 });

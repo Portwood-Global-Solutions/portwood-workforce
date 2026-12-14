@@ -1,0 +1,325 @@
+# Words of the shift Calendar (SHF-006): one week of shifts, and the actions on them.
+# Errors from the service use errors-common.yaml and errors-shift-generation.yaml.
+
+calendar.menu:
+  en: Calendar
+  es: Calendario
+  es_review: true
+  note: Menu item and Home button that open the Calendar.
+calendar.title:
+  en: Calendar
+  es: Calendario
+  es_review: true
+  note: Page title.
+calendar.intro:
+  en: See one week of shifts. Pick shifts to change, copy, or cancel them.
+  es: Mira una semana de turnos. Elige turnos para cambiarlos, copiarlos o cancelarlos.
+  es_review: true
+  note: One line under the title.
+calendar.week.caption:
+  en: Shifts from {start} to {end}
+  es: Turnos del {start} al {end}
+  es_review: true
+  note: Table caption that names the week shown.
+calendar.week.previous:
+  en: Last week
+  es: Semana anterior
+  es_review: true
+  note: Button that shows the week before.
+calendar.week.next:
+  en: Next week
+  es: Semana siguiente
+  es_review: true
+  note: Button that shows the week after.
+calendar.week.today:
+  en: This week
+  es: Esta semana
+  es_review: true
+  note: Button that goes back to the current week.
+calendar.empty:
+  en: No shifts this week.
+  es: No hay turnos esta semana.
+  es_review: true
+  note: Shown when the week has no shifts.
+calendar.column.pick:
+  en: Pick
+  es: Elegir
+  es_review: true
+  note: Header of the checkbox column.
+calendar.column.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  note: Header of the role and program column.
+calendar.column.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  note: Header of the day and time column.
+calendar.column.where:
+  en: Where
+  es: Dónde
+  es_review: true
+  note: Header of the place column.
+calendar.column.filled:
+  en: Filled
+  es: Ocupados
+  es_review: true
+  note: Header of the people signed up column.
+calendar.column.status:
+  en: Status
+  es: Estado
+  es_review: true
+  note: Header of the status column.
+calendar.row.pick:
+  en: Pick {shift} on {when}
+  es: Elegir {shift} el {when}
+  es_review: true
+  note: Hidden label of a row's checkbox, read aloud.
+calendar.row.shift:
+  en: '{role}, {program}'
+  es: '{role}, {program}'
+  es_review: true
+  note: A shift's role and program.
+calendar.row.when:
+  en: '{day}, {time}'
+  es: '{day}, {time}'
+  es_review: true
+  note: A shift's day and hours.
+calendar.row.filled:
+  en: '{filled} of {capacity}'
+  es: '{filled} de {capacity}'
+  es_review: true
+  note: People signed up out of people needed.
+calendar.row.edit:
+  en: Change
+  es: Cambiar
+  es_review: true
+  note: Button on a row that opens the shift to change it.
+calendar.row.editLabel:
+  en: Change {shift} on {when}
+  es: Cambiar {shift} el {when}
+  es_review: true
+  note: Read-aloud name of a row's Change button.
+calendar.status.open:
+  en: Open
+  es: Abierto
+  es_review: true
+  note: Shift status.
+calendar.status.full:
+  en: Full
+  es: Lleno
+  es_review: true
+  note: Shift status.
+calendar.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  note: Shift status.
+calendar.status.completed:
+  en: Done
+  es: Terminado
+  es_review: true
+  note: Shift status.
+calendar.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  note: Which page of shifts is shown.
+calendar.page.previous:
+  en: Earlier shifts
+  es: Turnos anteriores
+  es_review: true
+  note: Button for the page before.
+calendar.page.next:
+  en: Later shifts
+  es: Turnos siguientes
+  es_review: true
+  note: Button for the page after.
+calendar.picked:
+  plural:
+    one: { en: 1 shift picked, es: 1 turno elegido }
+    other: { en: '{count} shifts picked', es: '{count} turnos elegidos' }
+  es_review: true
+  description: How many shifts are picked for an action.
+calendar.action.add:
+  en: Add a shift
+  es: Agregar un turno
+  es_review: true
+  note: Button that opens the box to add one shift.
+calendar.action.copy:
+  en: Copy
+  es: Copiar
+  es_review: true
+  note: Button that copies the picked shifts.
+calendar.action.cancel:
+  en: Cancel shifts
+  es: Cancelar turnos
+  es_review: true
+  note: Button that cancels the picked shifts.
+calendar.add.title:
+  en: Add a shift
+  es: Agregar un turno
+  es_review: true
+  note: Title of the box to add one shift.
+calendar.add.role:
+  en: Which role?
+  es: ¿Qué rol?
+  es_review: true
+  note: Label of the role list, shown as Program - Role.
+calendar.add.roleOption:
+  en: '{program}: {role}'
+  es: '{program}: {role}'
+  es_review: true
+  note: One choice in the role list.
+calendar.add.noRoles:
+  en: Add a program with a role first.
+  es: Primero agrega un programa con un rol.
+  es_review: true
+  note: Shown when there is no role to pick.
+calendar.add.day:
+  en: Day
+  es: Día
+  es_review: true
+  note: Label of the date box.
+calendar.add.save:
+  en: Add shift
+  es: Agregar turno
+  es_review: true
+  note: Blue button that saves the new shift.
+calendar.field.start:
+  en: Starts at
+  es: Empieza a las
+  es_review: true
+  note: Label of the start time box.
+calendar.field.end:
+  en: Ends at
+  es: Termina a las
+  es_review: true
+  note: Label of the end time box.
+calendar.field.spots:
+  en: People needed
+  es: Personas necesarias
+  es_review: true
+  note: Label of the spots box.
+calendar.field.required:
+  en: Fill this in.
+  es: Llena esto.
+  es_review: true
+  note: Shown on a box left empty.
+calendar.field.spotsInvalid:
+  en: Type a whole number, 1 or more.
+  es: Escribe un número entero, 1 o más.
+  es_review: true
+  note: Shown when the spots box is not a whole number of 1 or more.
+calendar.edit.title:
+  en: Change {shift}
+  es: Cambiar {shift}
+  es_review: true
+  note: Title of the box to change one shift.
+calendar.edit.hint:
+  en: People on the shift get an email if the time changes.
+  es: Las personas del turno reciben un correo si cambia la hora.
+  es_review: true
+  note: One line in the change box.
+calendar.edit.save:
+  en: Save changes
+  es: Guardar cambios
+  es_review: true
+  note: Blue button that saves the changed shift.
+calendar.edit.saved:
+  en: Saved.
+  es: Guardado.
+  es_review: true
+  note: Shown after a change is saved.
+calendar.copy.title:
+  en: Copy shifts
+  es: Copiar turnos
+  es_review: true
+  note: Title of the copy box.
+calendar.copy.weeks:
+  en: How many weeks ahead?
+  es: ¿Cuántas semanas después?
+  es_review: true
+  note: Label of the weeks box. 1 means next week.
+calendar.copy.weeksHint:
+  en: 1 puts the copies on the same days next week.
+  es: 1 pone las copias en los mismos días de la próxima semana.
+  es_review: true
+  note: Hint under the weeks box.
+calendar.copy.save:
+  en: Copy shifts
+  es: Copiar turnos
+  es_review: true
+  note: Blue button that makes the copies.
+calendar.copy.done:
+  plural:
+    one: { en: We made 1 new shift., es: Hicimos 1 turno nuevo. }
+    other: { en: 'We made {count} new shifts.', es: 'Hicimos {count} turnos nuevos.' }
+  es_review: true
+  description: Shown after copying.
+calendar.cancel.title:
+  en: Cancel shifts
+  es: Cancelar turnos
+  es_review: true
+  note: Title of the cancel box.
+calendar.cancel.hint:
+  en: Everyone on these shifts gets an email with your reason.
+  es: Todas las personas de estos turnos reciben un correo con tu motivo.
+  es_review: true
+  note: One line in the cancel box.
+calendar.cancel.reason:
+  en: Why?
+  es: ¿Por qué?
+  es_review: true
+  note: Label of the reason box.
+calendar.cancel.offer:
+  en: Offer them other open shifts in the same role
+  es: Ofrecerles otros turnos libres del mismo rol
+  es_review: true
+  note: Checkbox in the cancel box.
+calendar.cancel.save:
+  en: Cancel shifts
+  es: Cancelar turnos
+  es_review: true
+  note: Red button that cancels the shifts.
+calendar.cancel.done:
+  en: 'Shifts cancelled: {shifts}. People told: {people}.'
+  es: 'Turnos cancelados: {shifts}. Personas avisadas: {people}.'
+  es_review: true
+  note: Shown after cancelling.
+calendar.how.title:
+  en: How the Calendar works
+  es: Cómo funciona el Calendario
+  es_review: true
+  note: Heading of the three short steps under the Calendar intro.
+calendar.how.week:
+  en: Pick a week with Last week, This week, or Next week.
+  es: Elige una semana con Semana pasada, Esta semana o Semana siguiente.
+  es_review: true
+  note: Step 1 of How the Calendar works.
+calendar.how.change:
+  en: Click Change on a shift to fix its time or how many people it needs.
+  es: Haz clic en Cambiar en un turno para cambiar la hora o cuántas personas necesita.
+  es_review: true
+  note: Step 2 of How the Calendar works.
+calendar.how.pick:
+  en: Tick shifts to copy them to later weeks, or to cancel them.
+  es: Marca turnos para copiarlos a otras semanas o para cancelarlos.
+  es_review: true
+  note: Step 3 of How the Calendar works.
+calendar.empty.next:
+  en: Add one shift, or plan a schedule that repeats.
+  es: Agrega un turno o planea un horario que se repite.
+  es_review: true
+  note: Second line of the empty week, under "No shifts this week.", above its two buttons.
+calendar.empty.schedule:
+  en: Plan a schedule
+  es: Planear un horario
+  es_review: true
+  note: Button in an empty week. It opens the schedule wizard.
+calendar.add.noRoles.action:
+  en: Start a new program
+  es: Empezar un programa nuevo
+  es_review: true
+  note: Button under "Add a program with a role first." in the Add a shift box.

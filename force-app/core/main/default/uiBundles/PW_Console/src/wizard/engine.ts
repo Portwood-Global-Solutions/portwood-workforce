@@ -1,5 +1,6 @@
 // The wizard's rules, with no React in them, so they are easy to test.
-import type { Translator } from '@/i18n';
+import type { MessageKey, Translator } from '@/i18n';
+import { en, keyByCustomLabel } from '@/i18n/generated/catalog';
 import type {
   Answers,
   AnswerValue,
@@ -8,6 +9,9 @@ import type {
   ReviewSentence,
   ValidationIssue,
   WizardDefinition,
+  WizardErrorContext,
+  WizardErrorMapper,
+  WizardErrorTarget,
   WizardStep,
 } from './types';
 
@@ -36,6 +40,11 @@ export function buildSteps<A extends Answers>(
   }
   const ids = new Set<string>();
   for (const step of steps) {
+    if (!step.questionKey && !step.content) {
+      throw new Error(
+        `Wizard ${definition.id} step "${step.id}" needs a question or content of its own.`
+      );
+    }
     if (step.id === REVIEW_STEP_ID || ids.has(step.id)) {
       throw new Error(
         `Wizard ${definition.id} has a step id "${step.id}" that is used twice or reserved.`
@@ -254,4 +263,67 @@ export function customFieldSentences<A extends Answers>(
       },
       stepId: CUSTOM_FIELDS_STEP_ID,
     }));
+}
+
+/**
+ * Asks each error mapper in turn (the wizard's, the page's, the app's) for the
+ * plain message of a failed Publish or Stop. Null when none knows the error;
+ * the engine then shows its generic message. A mapper that throws is skipped.
+ */
+export function mapWizardError<A extends Answers>(
+  error: unknown,
+  context: WizardErrorContext<A>,
+  mappers: (WizardErrorMapper<A> | undefined)[]
+): WizardErrorTarget<A> | null {
+  for (const mapper of mappers) {
+    if (!mapper) continue;
+    let found: ReturnType<WizardErrorMapper<A>>;
+    try {
+      found = mapper(error, context);
+    } catch {
+      continue;
+    }
+    if (typeof found === 'string') return { key: found };
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * The catalog message for a service error's label key, if the catalog has one.
+ * The key may be the custom label name (PW_Error_*) or the catalog key itself.
+ * The Console's apiErrorKey uses this too, so a screen and a wizard always show
+ * the same words for the same failure.
+ */
+export function labeledErrorKey(error: unknown): MessageKey | null {
+  const labelKey =
+    typeof error === 'object' && error !== null && 'labelKey' in error
+      ? (error as { labelKey: unknown }).labelKey
+      : undefined;
+  if (typeof labelKey !== 'string') return null;
+  if (labelKey in keyByCustomLabel) return keyByCustomLabel[labelKey] ?? null;
+  return labelKey in en ? (labelKey as MessageKey) : null;
+}
+
+/** The catalog key a wizard's own draft message would have: wizard.<wizardKey in camel case>.draftFailed. */
+export function ownDraftKey(wizardKey: string): string {
+  const camel = wizardKey
+    .toLowerCase()
+    .replace(/[^a-z0-9]+([a-z0-9])/g, (_, letter: string) =>
+      letter.toUpperCase()
+    )
+    .replace(/[^a-zA-Z0-9]/g, '');
+  return `wizard.${camel}.draftFailed`;
+}
+
+/**
+ * The message for a draft that could not be saved: the wizard's own (ownDraftKey) when the
+ * catalog has it, else the general one.
+ */
+export function draftErrorKey(
+  wizardKey: string,
+  inCatalog: (key: string) => boolean = key => key in en
+): MessageKey {
+  const own = ownDraftKey(wizardKey);
+  return inCatalog(own) ? (own as MessageKey) : 'common.wizard.draftFailed';
 }

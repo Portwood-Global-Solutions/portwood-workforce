@@ -14,7 +14,7 @@ test.describe('TRN-003 Build a training course', () => {
             // Tags: @card:TRN-003 @api @ui @op:Training.saveCourse @op:Training.listCourses
             // Given a coordinator has the Console open on New Course
             //   """
-            //   {{org}}/lightning/n/PW_Console#/training/new
+            //   {{org}}/app/c__PW_Console#/training/new
             //   """
             // When the coordinator names the course "Safe Lifting", adds a video link, adds three quiz questions with their right answers, sets the passing score to 80, presses the blue button on each step, and presses Publish on the review step
             // Then the review step read back "Safe Lifting, video, 3 questions, pass at 80%" before Publish

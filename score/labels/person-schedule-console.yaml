@@ -1,0 +1,168 @@
+# Words of the Console person schedule (ASG-009): one person's Upcoming and Past shifts, with totals.
+# Errors from the services use errors-common.yaml.
+
+personSchedule.title:
+  en: Schedule
+  es: Horario
+  es_review: true
+  note: Page title when the person's name is not known yet.
+personSchedule.titleFor:
+  en: 'Schedule for {person}'
+  es: 'Horario de {person}'
+  es_review: true
+  note: Page title with the person's name.
+personSchedule.intro:
+  en: "See this person's shifts: what is coming up and what is done."
+  es: 'Mira los turnos de esta persona: lo que viene y lo que ya pasó.'
+  es_review: true
+  note: One line under the title.
+personSchedule.view.label:
+  en: Which shifts
+  es: Qué turnos
+  es_review: true
+  note: Name of the Upcoming and Past button group.
+personSchedule.view.upcoming:
+  en: Upcoming
+  es: Próximos
+  es_review: true
+  note: Button that shows shifts from today on.
+personSchedule.view.past:
+  en: Past
+  es: Pasados
+  es_review: true
+  note: Button that shows shifts before today.
+personSchedule.caption.upcoming:
+  en: Shifts from today on
+  es: Turnos desde hoy
+  es_review: true
+  note: Table caption for upcoming shifts.
+personSchedule.caption.past:
+  en: Shifts in the last year
+  es: Turnos del último año
+  es_review: true
+  note: Table caption for past shifts.
+personSchedule.empty.upcoming:
+  en: No shifts coming up.
+  es: No hay turnos próximos.
+  es_review: true
+  note: Shown when there are no upcoming shifts.
+personSchedule.empty.past:
+  en: No shifts in the last year.
+  es: No hubo turnos en el último año.
+  es_review: true
+  note: Shown when there are no past shifts.
+personSchedule.column.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  note: Column header.
+personSchedule.column.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  note: Column header.
+personSchedule.column.where:
+  en: Where
+  es: Dónde
+  es_review: true
+  note: Column header.
+personSchedule.column.status:
+  en: Status
+  es: Estado
+  es_review: true
+  note: Column header.
+personSchedule.column.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  note: Column header.
+personSchedule.row.shift:
+  en: '{role}: {shift}'
+  es: '{role}: {shift}'
+  es_review: true
+  note: The role and shift name in one cell.
+personSchedule.row.when:
+  en: '{day}, {time}'
+  es: '{day}, {time}'
+  es_review: true
+  note: The day and time of a shift.
+personSchedule.row.noHours:
+  en: None yet
+  es: Ninguna aún
+  es_review: true
+  note: Shown when a shift has no hours.
+personSchedule.status.requested:
+  en: Asked to join
+  es: Pidió unirse
+  es_review: true
+  note: Assignment status Requested.
+personSchedule.status.confirmed:
+  en: Booked
+  es: Reservado
+  es_review: true
+  note: Assignment status Confirmed.
+personSchedule.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  note: Assignment status Waitlisted.
+personSchedule.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  note: Assignment status Cancelled.
+personSchedule.status.checkedIn:
+  en: Came (checked in)
+  es: Vino (registrado)
+  es_review: true
+  note: Assignment status Checked In.
+personSchedule.status.completed:
+  en: Came
+  es: Vino
+  es_review: true
+  note: 'Assignment status Completed: the person attended.'
+personSchedule.status.noShow:
+  en: Did not come
+  es: No vino
+  es_review: true
+  note: Assignment status No Show.
+personSchedule.totals.label:
+  en: Totals
+  es: Totales
+  es_review: true
+  note: Name of the totals area.
+personSchedule.totals.thisYear:
+  en: Hours this year
+  es: Horas este año
+  es_review: true
+  note: Stat tile.
+personSchedule.totals.lifetime:
+  en: Hours in all
+  es: Horas en total
+  es_review: true
+  note: Stat tile.
+personSchedule.totals.completed:
+  en: Shifts done
+  es: Turnos hechos
+  es_review: true
+  note: Stat tile.
+personSchedule.totals.noShows:
+  en: Missed shifts
+  es: Turnos perdidos
+  es_review: true
+  note: Stat tile for no-shows.
+personSchedule.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  note: Which page is shown.
+personSchedule.page.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  note: Button.
+personSchedule.page.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  note: Button.
