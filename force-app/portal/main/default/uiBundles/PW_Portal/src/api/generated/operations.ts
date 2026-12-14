@@ -134,7 +134,7 @@ export type OperationMap = {
     input: { requirementId: T.RecordId; };
     output: T.LetterResult;
   };
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   'Hours.applyLedRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
@@ -144,7 +144,7 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -264,7 +264,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.OfflineRoster[];
   };
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28: a kiosk never refuses a check-out, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015). */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015). */
   'Kiosk.syncOfflineActions': {
     input: { actions: T.OfflineRosterAction[]; };
     output: T.RosterActionResult[];

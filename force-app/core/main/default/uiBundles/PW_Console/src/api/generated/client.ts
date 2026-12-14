@@ -49,7 +49,7 @@ export class ChaptersClient {
     return this.transport.invoke('Chapters.saveChapter', input);
   }
 
-  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. */
+  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013). */
   listChapters(input: InputOf<'Chapters.listChapters'>): Promise<OutputOf<'Chapters.listChapters'>> {
     return this.transport.invoke('Chapters.listChapters', input);
   }
@@ -204,7 +204,7 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. A29: a CheckOut is never refused for the daily limit (D15): past dailyHoursLimit for the person on that day, counting the hours already there, the Assignment is still Completed, with Hours capped at what fits and Hours Status Pending for approval (PW_HoursRules, HRS-015). */
   applyRosterActions(input: InputOf<'Hours.applyRosterActions'>): Promise<OutputOf<'Hours.applyRosterActions'>> {
     return this.transport.invoke('Hours.applyRosterActions', input);
   }
@@ -214,12 +214,12 @@ export class HoursClient {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
 
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. A29: a person still Checked In is checked out by the same rule as a CheckOut: past dailyHoursLimit on that day, Hours is capped at what fits and Hours Status is Pending for approval (D15; PW_HoursRules, HRS-015). */
   closeOutShift(input: InputOf<'Hours.closeOutShift'>): Promise<OutputOf<'Hours.closeOutShift'>> {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
 
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
   logHours(input: InputOf<'Hours.logHours'>): Promise<OutputOf<'Hours.logHours'>> {
     return this.transport.invoke('Hours.logHours', input);
   }
