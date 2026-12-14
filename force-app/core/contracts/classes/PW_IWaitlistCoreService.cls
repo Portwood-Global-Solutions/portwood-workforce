@@ -20,9 +20,10 @@
  */
 public interface PW_IWaitlistCoreService {
     /**
-     * List the line for a shift in order.
+     * List the line for a shift in order. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param shiftId Shift id.
      * @return one entry per item: one person in line for a shift.
      */
@@ -55,9 +56,10 @@ public interface PW_IWaitlistCoreService {
     List<PW_PromotionResultDto> promoteManually(List<Id> assignmentIds);
 
     /**
-     * Staff put the line for one shift in a new order.
+     * Staff put the line for one shift in a new order. A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wtl_Order_Mismatch.
      * @param shiftId Shift id.
      * @param orderedAssignmentIds Ordered assignment ids. At most 200 items.

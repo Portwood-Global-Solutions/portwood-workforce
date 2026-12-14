@@ -41,9 +41,10 @@ global with sharing class PW_ConsoleGroupsResource {
      * saved with no members and a blank leader name. A46: a leader or group the user cannot see
      * answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is
      * already a member gets Member Type Leader, and the member who led before becomes a Member, in
-     * the same save.
+     * the same save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
      */
     public class SaveGroupCall implements PW_ContractSupport.Call {
@@ -63,9 +64,10 @@ global with sharing class PW_ConsoleGroupsResource {
      * action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2
      * DML (the household Account insert from PW_ContactTrigger and the Contact update that moves
      * them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the
-     * user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21).
+     * user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 9 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Not_Found.
      */
     public class AddMembersCall implements PW_ContractSupport.Call {
@@ -87,9 +89,11 @@ global with sharing class PW_ConsoleGroupsResource {
      * most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier
      * answer, continues after it. Only groups the user can see are listed (user mode). A35:
      * hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each
-     * night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget.
+     * night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget
+     * counts its rows too.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 2001 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 4001 rows. Errors: PW_Error_Validation.
      */
     public class ListGroupsCall implements PW_ContractSupport.Call {
         public String sortBy;
@@ -109,9 +113,10 @@ global with sharing class PW_ConsoleGroupsResource {
      * current, for staff. A group that does not exist or that the user cannot see answers
      * PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in
      * listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it
-     * to list everyone in the group, before and after a save.
+     * to list everyone in the group, before and after a save. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetGroupCall implements PW_ContractSupport.Call {
         public Id groupId;
@@ -187,8 +192,9 @@ global with sharing class PW_ConsoleGroupsResource {
 
     /**
      * The JSON body of Groups.getPartnerReport: hours by company and the matching amount each owes.
+     * A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Account).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
      * PW_Error_Validation.
      */
     public class GetPartnerReportCall implements PW_ContractSupport.Call {
@@ -205,9 +211,10 @@ global with sharing class PW_ConsoleGroupsResource {
 
     /**
      * The JSON body of Groups.saveServiceRequirement: track court, school, or scholarship hours
-     * against a target.
+     * against a target. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class SaveServiceRequirementCall implements PW_ContractSupport.Call {
         public PW_ServiceRequirementDraftDto draft;
@@ -223,9 +230,10 @@ global with sharing class PW_ConsoleGroupsResource {
 
     /**
      * The JSON body of Groups.listServiceRequirements: service requirements for volunteers, with
-     * progress.
+     * progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
      */
     public class ListServiceRequirementsCall implements PW_ContractSupport.Call {
         public List<Id> contactIds;

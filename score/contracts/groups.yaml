@@ -218,7 +218,7 @@ operations:
       Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or
       group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A
       leader who is already a member gets Member Type Leader, and the member who led before becomes a Member,
-      in the same save.
+      in the same save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -227,7 +227,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Not_Found]
     reads: [VolunteerGroup, Contact, Account]
     writes: [VolunteerGroup, GroupMember]
-    budget: { soql: 3, dml: 2, cpuMs: 500 }
+    budget: { soql: 4, dml: 2, cpuMs: 500 }
   addMembers:
     part: Groups
     summary: >-
@@ -235,7 +235,7 @@ operations:
       Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger
       and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a
       group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist
-      (A21).
+      (A21). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -245,7 +245,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Not_Found]
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: [Contact, GroupMember, Account]
-    budget: { soql: 8, dml: 4, cpuMs: 1500 }
+    budget: { soql: 9, dml: 4, cpuMs: 1500 }
   listGroups:
     part: Directory
     summary: >-
@@ -253,7 +253,7 @@ operations:
       sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId
       of the last group of an earlier answer, continues after it. Only groups the user can see are listed
       (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills
-      each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget.
+      each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -264,14 +264,14 @@ operations:
     errors: [PW_Error_Validation]
     reads: [VolunteerGroup, Contact]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 2001 }
+    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 4001 }
   getGroup:
     part: Directory
     summary: >-
       One group with its members and whether each one's waiver is current, for staff. A group that does
       not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the
       group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the
-      group members card (GRP-009) reads it to list everyone in the group, before and after a save.
+      group members card (GRP-009) reads it to list everyone in the group, before and after a save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -280,7 +280,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 800 }
+    budget: { soql: 4, dml: 0, cpuMs: 800 }
 
   recalculateGroupHours:
     part: Rollup
@@ -427,7 +427,7 @@ operations:
     budget: { soql: 8, dml: 6, cpuMs: 1500 }
   getPartnerReport:
     part: TeamDays
-    summary: Hours by company and the matching amount each owes.
+    summary: 'Hours by company and the matching amount each owes. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Account).'
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -437,10 +437,10 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Account, Contact, Assignment, TimeEntry]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 3000, rows: 40000 }
+    budget: { soql: 4, dml: 0, cpuMs: 3000, rows: 40000 }
   saveServiceRequirement:
     part: Requirements
-    summary: Track court, school, or scholarship hours against a target.
+    summary: 'Track court, school, or scholarship hours against a target. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -449,10 +449,10 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Contact, ServiceRequirement]
     writes: [ServiceRequirement]
-    budget: { soql: 3, dml: 1, cpuMs: 500 }
+    budget: { soql: 4, dml: 1, cpuMs: 500 }
   listServiceRequirements:
     part: Requirements
-    summary: Service requirements for volunteers, with progress.
+    summary: 'Service requirements for volunteers, with progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -462,7 +462,7 @@ operations:
     errors: [PW_Error_Too_Many]
     reads: [ServiceRequirement, Assignment, TimeEntry, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1000 }
   listMyServiceRequirements:
     part: Requirements
     summary: The signed-in volunteer's service requirements and progress.

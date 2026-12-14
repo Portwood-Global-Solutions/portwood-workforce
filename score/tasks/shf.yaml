@@ -235,12 +235,12 @@ cards:
           people first'
     test_plan:
       unit:
-        - 'createShift: Make one shift by hand; budget 3 SOQL, 1 DML, 500 ms CPU'
-        - 'listCalendar: Shifts for the calendar, colored by fill rate on the screen; budget 2 SOQL, 0 DML,
+        - 'createShift: Make one shift by hand; budget 4 SOQL, 1 DML, 500 ms CPU'
+        - 'listCalendar: Shifts for the calendar, colored by fill rate on the screen; budget 3 SOQL, 0 DML,
           1500 ms CPU'
         - 'updateShifts: Change time, place, capacity, role, or visibility for many shifts at once (also drag
           to reschedule); budget 4 SOQL, 2 DML, 2500 ms CPU'
-        - 'copyShifts: Copy shifts to new dates; budget 3 SOQL, 1 DML, 2500 ms CPU'
+        - 'copyShifts: Copy shifts to new dates; budget 4 SOQL, 1 DML, 2500 ms CPU'
         - 'cancelShifts: Cancel shifts, tell everyone on them, and offer open shifts in the same role; budget
           6 SOQL, 3 DML, 4000 ms CPU'
         - 'cancelLocationDay: Cancel every shift and event at a location for one day and notify everyone
@@ -1059,7 +1059,7 @@ cards:
         - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
         - 'SHF-012: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-012.spec.ts pass every scenario, with no fixme'
         - 'SHF-013: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-013.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): ShiftView.leadName when the lead is a Contact (PW_Lead_Contact__c; ShiftGeneration.listCalendar, createShift, copyShifts, updateShifts) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): ShiftView.leadName when the lead is a Contact (PW_Lead_Contact__c; ShiftGeneration.listCalendar, createShift, copyShifts, updateShifts) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - 'Scan (A46): CPD finds tests/regression/api/shf/SHF-007.spec.ts lines 61 to 63 repeated in SHF-009.spec.ts lines 39 to 41. Move the shared steps into one helper under tests/regression/lib that both scripts call'
         - 'A50: move PW_ShiftGenerationJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []

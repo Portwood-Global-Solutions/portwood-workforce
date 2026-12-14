@@ -20,12 +20,12 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.cancelAssignments', input);
   }
 
-  /** List everyone on a shift, first-timers flagged (roster card, Shift page). */
+  /** List everyone on a shift, first-timers flagged (roster card, Shift page). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listShiftRoster(input: InputOf<'Assignment.listShiftRoster'>): Promise<OutputOf<'Assignment.listShiftRoster'>> {
     return this.transport.invoke('Assignment.listShiftRoster', input);
   }
 
-  /** List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). */
+  /** List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listPersonSchedule(input: InputOf<'Assignment.listPersonSchedule'>): Promise<OutputOf<'Assignment.listPersonSchedule'>> {
     return this.transport.invoke('Assignment.listPersonSchedule', input);
   }
@@ -68,7 +68,7 @@ export class DataRequestsClient {
     this.transport = transport;
   }
 
-  /** Data requests for an admin. */
+  /** Data requests for an admin. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listDataRequests(input: InputOf<'DataRequests.listDataRequests'>): Promise<OutputOf<'DataRequests.listDataRequests'>> {
     return this.transport.invoke('DataRequests.listDataRequests', input);
   }
@@ -131,7 +131,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.listEvents', input);
   }
 
-  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each Attendee's check-in time. */
+  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each Attendee's check-in time. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   scanTicket(input: InputOf<'EventRegistration.scanTicket'>): Promise<OutputOf<'EventRegistration.scanTicket'>> {
     return this.transport.invoke('EventRegistration.scanTicket', input);
   }
@@ -150,22 +150,22 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   saveGroup(input: InputOf<'Groups.saveGroup'>): Promise<OutputOf<'Groups.saveGroup'>> {
     return this.transport.invoke('Groups.saveGroup', input);
   }
 
-  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
   }
 
-  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. */
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   listGroups(input: InputOf<'Groups.listGroups'>): Promise<OutputOf<'Groups.listGroups'>> {
     return this.transport.invoke('Groups.listGroups', input);
   }
 
-  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. */
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in the group, before and after a save. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
     return this.transport.invoke('Groups.getGroup', input);
   }
@@ -185,17 +185,17 @@ export class GroupsClient {
     return this.transport.invoke('Groups.convertTeamDay', input);
   }
 
-  /** Hours by company and the matching amount each owes. */
+  /** Hours by company and the matching amount each owes. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Account). */
   getPartnerReport(input: InputOf<'Groups.getPartnerReport'>): Promise<OutputOf<'Groups.getPartnerReport'>> {
     return this.transport.invoke('Groups.getPartnerReport', input);
   }
 
-  /** Track court, school, or scholarship hours against a target. */
+  /** Track court, school, or scholarship hours against a target. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   saveServiceRequirement(input: InputOf<'Groups.saveServiceRequirement'>): Promise<OutputOf<'Groups.saveServiceRequirement'>> {
     return this.transport.invoke('Groups.saveServiceRequirement', input);
   }
 
-  /** Service requirements for volunteers, with progress. */
+  /** Service requirements for volunteers, with progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listServiceRequirements(input: InputOf<'Groups.listServiceRequirements'>): Promise<OutputOf<'Groups.listServiceRequirements'>> {
     return this.transport.invoke('Groups.listServiceRequirements', input);
   }
@@ -224,7 +224,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
 
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   logHours(input: InputOf<'Hours.logHours'>): Promise<OutputOf<'Hours.logHours'>> {
     return this.transport.invoke('Hours.logHours', input);
   }
@@ -234,7 +234,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.getHoursTotals', input);
   }
 
-  /** Hours waiting for staff approval, with lines that look wrong flagged. */
+  /** Hours waiting for staff approval, with lines that look wrong flagged. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   listHoursForApproval(input: InputOf<'Hours.listHoursForApproval'>): Promise<OutputOf<'Hours.listHoursForApproval'>> {
     return this.transport.invoke('Hours.listHoursForApproval', input);
   }
@@ -253,12 +253,12 @@ export class ImpactClient {
     this.transport = transport;
   }
 
-  /** Save an outcome the org counts. Retire one by saving it with active false. */
+  /** Save an outcome the org counts. Retire one by saving it with active false. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c). */
   saveMetric(input: InputOf<'Impact.saveMetric'>): Promise<OutputOf<'Impact.saveMetric'>> {
     return this.transport.invoke('Impact.saveMetric', input);
   }
 
-  /** The org's outcomes with totals this year and how many entries each has. */
+  /** The org's outcomes with totals this year and how many entries each has. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c). */
   listMetrics(): Promise<OutputOf<'Impact.listMetrics'>> {
     return this.transport.invoke('Impact.listMetrics', {});
   }
@@ -268,7 +268,7 @@ export class ImpactClient {
     return this.transport.invoke('Impact.logImpact', input);
   }
 
-  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, Contact). */
   getImpactReport(input: InputOf<'Impact.getImpactReport'>): Promise<OutputOf<'Impact.getImpactReport'>> {
     return this.transport.invoke('Impact.getImpactReport', input);
   }
@@ -346,22 +346,22 @@ export class IncidentsClient {
     this.transport = transport;
   }
 
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   reportIncident(input: InputOf<'Incidents.reportIncident'>): Promise<OutputOf<'Incidents.reportIncident'>> {
     return this.transport.invoke('Incidents.reportIncident', input);
   }
 
-  /** Incidents for staff and the safety officer; others see the ones they reported, without private details. */
+  /** Incidents for staff and the safety officer; others see the ones they reported, without private details. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   listIncidents(input: InputOf<'Incidents.listIncidents'>): Promise<OutputOf<'Incidents.listIncidents'>> {
     return this.transport.invoke('Incidents.listIncidents', input);
   }
 
-  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact). */
   updateIncident(input: InputOf<'Incidents.updateIncident'>): Promise<OutputOf<'Incidents.updateIncident'>> {
     return this.transport.invoke('Incidents.updateIncident', input);
   }
 
-  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c). */
   getSatisfaction(input: InputOf<'Incidents.getSatisfaction'>): Promise<OutputOf<'Incidents.getSatisfaction'>> {
     return this.transport.invoke('Incidents.getSatisfaction', input);
   }
@@ -439,12 +439,12 @@ export class IntakeClient {
     return this.transport.invoke('Intake.publishForm', input);
   }
 
-  /** List applications waiting for a decision. */
+  /** List applications waiting for a decision. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   listReviewQueue(input: InputOf<'Intake.listReviewQueue'>): Promise<OutputOf<'Intake.listReviewQueue'>> {
     return this.transport.invoke('Intake.listReviewQueue', input);
   }
 
-  /** Read one application with its answers and possible duplicate Contacts. */
+  /** Read one application with its answers and possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   getApplicationDetail(input: InputOf<'Intake.getApplicationDetail'>): Promise<OutputOf<'Intake.getApplicationDetail'>> {
     return this.transport.invoke('Intake.getApplicationDetail', input);
   }
@@ -468,12 +468,12 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.registerDevice', input);
   }
 
-  /** Registered kiosks. */
+  /** Registered kiosks. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c). */
   listDevices(): Promise<OutputOf<'Kiosk.listDevices'>> {
     return this.transport.invoke('Kiosk.listDevices', {});
   }
 
-  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. */
+  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c). */
   retireDevice(input: InputOf<'Kiosk.retireDevice'>): Promise<OutputOf<'Kiosk.retireDevice'>> {
     return this.transport.invoke('Kiosk.retireDevice', input);
   }
@@ -531,12 +531,12 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listPendingSends', {});
   }
 
-  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listThreads(input: InputOf<'Messaging.listThreads'>): Promise<OutputOf<'Messaging.listThreads'>> {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -569,17 +569,17 @@ export class PlacementsClient {
     this.transport = transport;
   }
 
-  /** Save a placement. */
+  /** Save a placement. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   savePlacement(input: InputOf<'Placements.savePlacement'>): Promise<OutputOf<'Placements.savePlacement'>> {
     return this.transport.invoke('Placements.savePlacement', input);
   }
 
-  /** Placements for staff. */
+  /** Placements for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   listPlacements(input: InputOf<'Placements.listPlacements'>): Promise<OutputOf<'Placements.listPlacements'>> {
     return this.transport.invoke('Placements.listPlacements', input);
   }
 
-  /** End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a placement already Completed or Ended, is refused. */
+  /** End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a placement already Completed or Ended, is refused. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c). */
   endPlacement(input: InputOf<'Placements.endPlacement'>): Promise<OutputOf<'Placements.endPlacement'>> {
     return this.transport.invoke('Placements.endPlacement', input);
   }
@@ -632,17 +632,17 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.requestBackgroundChecks', input);
   }
 
-  /** Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. */
+  /** Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listBackgroundChecks(input: InputOf<'ProviderSlots.listBackgroundChecks'>): Promise<OutputOf<'ProviderSlots.listBackgroundChecks'>> {
     return this.transport.invoke('ProviderSlots.listBackgroundChecks', input);
   }
 
-  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   reviewBackgroundCheck(input: InputOf<'ProviderSlots.reviewBackgroundCheck'>): Promise<OutputOf<'ProviderSlots.reviewBackgroundCheck'>> {
     return this.transport.invoke('ProviderSlots.reviewBackgroundCheck', input);
   }
 
-  /** Claims waiting for approval. */
+  /** Claims waiting for approval. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listExpenseClaims(input: InputOf<'ProviderSlots.listExpenseClaims'>): Promise<OutputOf<'ProviderSlots.listExpenseClaims'>> {
     return this.transport.invoke('ProviderSlots.listExpenseClaims', input);
   }
@@ -701,12 +701,12 @@ export class RecognitionClient {
     return this.transport.invoke('Recognition.getRecognition', input);
   }
 
-  /** Milestones volunteers reached in one calendar year, newest first, for the Certificates step. */
+  /** Milestones volunteers reached in one calendar year, newest first, for the Certificates step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too. */
   listReachedMilestones(input: InputOf<'Recognition.listReachedMilestones'>): Promise<OutputOf<'Recognition.listReachedMilestones'>> {
     return this.transport.invoke('Recognition.listReachedMilestones', input);
   }
 
-  /** Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). */
+  /** Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listRecentAwards(input: InputOf<'Recognition.listRecentAwards'>): Promise<OutputOf<'Recognition.listRecentAwards'>> {
     return this.transport.invoke('Recognition.listRecentAwards', input);
   }
@@ -774,12 +774,12 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.savePlan', input);
   }
 
-  /** Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. */
+  /** Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, PW_Role__c). */
   listPlans(): Promise<OutputOf<'Screening.listPlans'>> {
     return this.transport.invoke('Screening.listPlans', {});
   }
 
-  /** The Screening Board for one plan, volunteers grouped by step. */
+  /** The Screening Board for one plan, volunteers grouped by step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   getBoard(input: InputOf<'Screening.getBoard'>): Promise<OutputOf<'Screening.getBoard'>> {
     return this.transport.invoke('Screening.getBoard', input);
   }
@@ -789,7 +789,7 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.enrollVolunteers', input);
   }
 
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   decideSteps(input: InputOf<'Screening.decideSteps'>): Promise<OutputOf<'Screening.decideSteps'>> {
     return this.transport.invoke('Screening.decideSteps', input);
   }
@@ -799,7 +799,7 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.requestReferences', input);
   }
 
-  /** Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves it to In Progress. */
+  /** Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves it to In Progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   scheduleInterview(input: InputOf<'Screening.scheduleInterview'>): Promise<OutputOf<'Screening.scheduleInterview'>> {
     return this.transport.invoke('Screening.scheduleInterview', input);
   }
@@ -922,22 +922,22 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.publishPattern', input);
   }
 
-  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   createShift(input: InputOf<'ShiftGeneration.createShift'>): Promise<OutputOf<'ShiftGeneration.createShift'>> {
     return this.transport.invoke('ShiftGeneration.createShift', input);
   }
 
-  /** Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days and may not end before it starts (PW_Error_Validation). */
+  /** Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days and may not end before it starts (PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listCalendar(input: InputOf<'ShiftGeneration.listCalendar'>): Promise<OutputOf<'ShiftGeneration.listCalendar'>> {
     return this.transport.invoke('ShiftGeneration.listCalendar', input);
   }
 
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   updateShifts(input: InputOf<'ShiftGeneration.updateShifts'>): Promise<OutputOf<'ShiftGeneration.updateShifts'>> {
     return this.transport.invoke('ShiftGeneration.updateShifts', input);
   }
 
-  /** Copy shifts to new dates. */
+  /** Copy shifts to new dates. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   copyShifts(input: InputOf<'ShiftGeneration.copyShifts'>): Promise<OutputOf<'ShiftGeneration.copyShifts'>> {
     return this.transport.invoke('ShiftGeneration.copyShifts', input);
   }
@@ -966,7 +966,7 @@ export class SwapsClient {
     this.transport = transport;
   }
 
-  /** Claimed swaps waiting for a coordinator. */
+  /** Claimed swaps waiting for a coordinator. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Shift__c). */
   listSwapsForApproval(): Promise<OutputOf<'Swaps.listSwapsForApproval'>> {
     return this.transport.invoke('Swaps.listSwapsForApproval', {});
   }
@@ -1005,7 +1005,7 @@ export class TrainingClient {
     return this.transport.invoke('Training.listCourses', {});
   }
 
-  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listCourseRoster(input: InputOf<'Training.listCourseRoster'>): Promise<OutputOf<'Training.listCourseRoster'>> {
     return this.transport.invoke('Training.listCourseRoster', input);
   }
@@ -1020,7 +1020,7 @@ export class TrainingClient {
     return this.transport.invoke('Training.recordCourseResults', input);
   }
 
-  /** Uploaded credentials waiting for staff. */
+  /** Uploaded credentials waiting for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listCredentialsToVerify(): Promise<OutputOf<'Training.listCredentialsToVerify'>> {
     return this.transport.invoke('Training.listCredentialsToVerify', {});
   }
@@ -1044,7 +1044,7 @@ export class WaitlistClient {
     this.transport = transport;
   }
 
-  /** List the line for a shift in order. */
+  /** List the line for a shift in order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listWaitlist(input: InputOf<'Waitlist.listWaitlist'>): Promise<OutputOf<'Waitlist.listWaitlist'>> {
     return this.transport.invoke('Waitlist.listWaitlist', input);
   }
@@ -1054,7 +1054,7 @@ export class WaitlistClient {
     return this.transport.invoke('Waitlist.promoteManually', input);
   }
 
-  /** Staff put the line for one shift in a new order. */
+  /** Staff put the line for one shift in a new order. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   reorderWaitlist(input: InputOf<'Waitlist.reorderWaitlist'>): Promise<OutputOf<'Waitlist.reorderWaitlist'>> {
     return this.transport.invoke('Waitlist.reorderWaitlist', input);
   }
@@ -1083,12 +1083,12 @@ export class WaiverClient {
     return this.transport.invoke('Waiver.listTemplates', {});
   }
 
-  /** List signed waivers for volunteers (Volunteer 360 Waivers tab). */
+  /** List signed waivers for volunteers (Volunteer 360 Waivers tab). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listSignedWaivers(input: InputOf<'Waiver.listSignedWaivers'>): Promise<OutputOf<'Waiver.listSignedWaivers'>> {
     return this.transport.invoke('Waiver.listSignedWaivers', input);
   }
 
-  /** Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next shift. */
+  /** Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next shift. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). */
   listWaiverRoster(input: InputOf<'Waiver.listWaiverRoster'>): Promise<OutputOf<'Waiver.listWaiverRoster'>> {
     return this.transport.invoke('Waiver.listWaiverRoster', input);
   }

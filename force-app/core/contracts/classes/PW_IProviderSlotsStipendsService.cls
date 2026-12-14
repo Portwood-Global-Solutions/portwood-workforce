@@ -33,9 +33,10 @@ public interface PW_IProviderSlotsStipendsService {
     PW_ExpenseClaimViewDto submitMyExpenseClaim(PW_Identity identity, PW_ExpenseClaimInputDto claim);
 
     /**
-     * Claims waiting for approval.
+     * Claims waiting for approval. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      * @param statuses Statuses. Each one of: Submitted, Approved, Rejected, Paid. At most 200
      *     items.
      * @return one entry per item: a claim and its status.

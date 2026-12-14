@@ -18,7 +18,8 @@ public inherited sharing class PW_RecognitionViewsServiceStub implements PW_IRec
 
     /**
      * Not built yet: milestones volunteers reached in one calendar year, newest first, for the
-     * Certificates step.
+     * Certificates step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact). The rows budget counts its rows too.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -28,7 +29,8 @@ public inherited sharing class PW_RecognitionViewsServiceStub implements PW_IRec
 
     /**
      * Not built yet: milestones and badges given in the last few days (days is 1 to 90; anything
-     * else is PW_Error_Validation).
+     * else is PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      * @param days Days.
      * @return never returns; throws PW_Error_Not_Implemented
      */

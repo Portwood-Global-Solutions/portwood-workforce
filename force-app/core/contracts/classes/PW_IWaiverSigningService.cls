@@ -10,9 +10,10 @@
  */
 public interface PW_IWaiverSigningService {
     /**
-     * List signed waivers for volunteers (Volunteer 360 Waivers tab).
+     * List signed waivers for volunteers (Volunteer 360 Waivers tab). A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: one signed waiver, for the volunteer or for staff.
      */
@@ -21,9 +22,10 @@ public interface PW_IWaiverSigningService {
     /**
      * Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments,
      * with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted
-     * by next shift.
+     * by next shift. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
      * @param query Query.
      * @return one entry per item: one person and one waiver their roles need, signed or not.

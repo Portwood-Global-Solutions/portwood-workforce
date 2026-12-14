@@ -273,7 +273,7 @@ operations:
   listThreads:
     part: Inbox
     summary: >-
-      Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in.
+      Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -282,14 +282,14 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Message, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 5000 }
   replyToVolunteer:
     part: Inbox
     summary: >-
       A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
       A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
       conversation template, so the logged Message holds only the reply text, it is never held, and at the
-      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own.
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -298,7 +298,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Msg_Daily_Limit]
     reads: [Contact, Message]
     writes: [Message]
-    budget: { soql: 4, dml: 2, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   listMyMessages:
     part: Inbox
     summary: The signed-in volunteer's conversation with the org.

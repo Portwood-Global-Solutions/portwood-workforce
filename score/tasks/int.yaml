@@ -153,7 +153,7 @@ cards:
           for known and unknown emails; budget 13 SOQL, 8 DML (A45), 2000 ms CPU'
         - 'submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
           duplicates; budget 13 SOQL, 8 DML (A45), 2000 ms CPU'
-        - 'listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU'
+        - 'listReviewQueue: List applications waiting for a decision; budget 4 SOQL, 0 DML, 1000 ms CPU'
         - 'getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
           5 SOQL, 0 DML, 800 ms CPU'
         - 'decideApplications: Approve, waitlist, or decline applications; approval queues the welcome email
@@ -1144,7 +1144,7 @@ cards:
         - 'INT-014: tests written apart from the code (PW_IntakeSameWorkTest.cls); regression scripts tests/regression/api/int/INT-014.spec.ts pass every scenario, with no fixme'
         - 'INT-015: tests written apart from the code (PW_IntakeLimitsTest.cls); regression scripts tests/regression/api/int/INT-015.spec.ts pass every scenario, with no fixme'
         - 'INT-016: tests written apart from the code (PW_IntakeFormStampTest.cls, ApplyScreen.test.tsx); regression scripts tests/regression/api/int/INT-016.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): ApplicationSummary.contactName (Intake.listReviewQueue, getApplicationDetail, submitPaperApplication); INT-014 makes new applicants readable to coordinators, and the check keeps a name hidden where they still are not come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): ApplicationSummary.contactName (Intake.listReviewQueue, getApplicationDetail, submitPaperApplication); INT-014 makes new applicants readable to coordinators, and the check keeps a name hidden where they still are not come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

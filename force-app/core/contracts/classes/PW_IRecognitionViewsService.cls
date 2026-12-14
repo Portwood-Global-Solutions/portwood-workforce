@@ -21,8 +21,10 @@ public interface PW_IRecognitionViewsService {
 
     /**
      * Milestones volunteers reached in one calendar year, newest first, for the Certificates step.
+     * A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The
+     * rows budget counts its rows too.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 800 ms CPU, 4000 rows. Errors: PW_Error_Validation.
      * @param query Query.
      * @return one entry per item: one milestone one volunteer reached, with its certificate when
      *     there is one.
@@ -31,9 +33,10 @@ public interface PW_IRecognitionViewsService {
 
     /**
      * Milestones and badges given in the last few days (days is 1 to 90; anything else is
-     * PW_Error_Validation).
+     * PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent
+     * type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param days Days.
      * @return one entry per item: a recent milestone or badge, for staff to celebrate.
      */

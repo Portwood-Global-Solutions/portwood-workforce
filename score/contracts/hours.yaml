@@ -337,7 +337,7 @@ operations:
     summary: >-
       Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and
       Approved On set), and the people's totals are brought up to date through recalculateTotals. A date
-      in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15).
+      in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29, D15). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -346,7 +346,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High]
     reads: [Contact, Program, Placement, TimeEntry, Assignment, Settings]
     writes: [TimeEntry, Contact]
-    budget: { soql: 8, dml: 2, cpuMs: 2000 }
+    budget: { soql: 10, dml: 2, cpuMs: 2000 }
   submitTimeEntry:
     part: Entry
     summary: The signed-in person submits off-site hours for approval.
@@ -421,7 +421,7 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 3000, rows: 40000 }
   listHoursForApproval:
     part: Approval
-    summary: Hours waiting for staff approval, with lines that look wrong flagged.
+    summary: 'Hours waiting for staff approval, with lines that look wrong flagged. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -430,7 +430,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Assignment, TimeEntry, Shift, Contact, Program]
     writes: []
-    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 5000 }
+    budget: { soql: 6, dml: 0, cpuMs: 1500, rows: 5000 }
   decideHours:
     part: Approval
     summary: >-

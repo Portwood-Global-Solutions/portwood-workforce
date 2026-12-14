@@ -33,9 +33,10 @@ global with sharing class PW_ConsoleImpactResource {
 
     /**
      * The JSON body of Impact.saveMetric: save an outcome the org counts. Retire one by saving it
-     * with active false.
+     * with active false. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (PW_Program__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
      */
     public class SaveMetricCall implements PW_ContractSupport.Call {
         public PW_ImpactMetricDraftDto draft;
@@ -51,9 +52,10 @@ global with sharing class PW_ConsoleImpactResource {
 
     /**
      * The JSON body of Impact.listMetrics: the org's outcomes with totals this year and how many
-     * entries each has.
+     * entries each has. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (PW_Program__c).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU.
      */
     public class ListMetricsCall implements PW_ContractSupport.Call {
         /**
@@ -87,9 +89,10 @@ global with sharing class PW_ConsoleImpactResource {
      * The JSON body of Impact.getImpactReport: the funder impact report for a period, programs, or
      * a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from
      * Hours.sumHours with the report's range and programs, so the report counts hours the way the
-     * rest of Portwood does, at the same SOQL count whatever the number of people.
+     * rest of Portwood does, at the same SOQL count whatever the number of people. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, Contact).
      *
-     * Callers: staff. Budget: 7 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 9 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
      */
     public class GetImpactReportCall implements PW_ContractSupport.Call {
         public PW_ImpactReportQueryDto query;

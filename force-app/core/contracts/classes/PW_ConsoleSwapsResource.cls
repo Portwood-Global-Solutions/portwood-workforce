@@ -30,9 +30,10 @@ global with sharing class PW_ConsoleSwapsResource {
     }
 
     /**
-     * The JSON body of Swaps.listSwapsForApproval: claimed swaps waiting for a coordinator.
+     * The JSON body of Swaps.listSwapsForApproval: claimed swaps waiting for a coordinator. A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Shift__c).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU.
      */
     public class ListSwapsForApprovalCall implements PW_ContractSupport.Call {
         /**

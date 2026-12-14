@@ -14,9 +14,10 @@ public interface PW_IGroupsGroupsService {
      * added as a Leader member; with none, the group is saved with no members and a blank leader
      * name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one
      * that does not exist (A21). A leader who is already a member gets Member Type Leader, and the
-     * member who led before becomes a Member, in the same save.
+     * member who led before becomes a Member, in the same save. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
      * @param draft Draft.
      * @return a group at a glance.
@@ -28,9 +29,10 @@ public interface PW_IGroupsGroupsService {
      * inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert
      * from PW_ContactTrigger and the Contact update that moves them into it), counted here as in
      * addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers
-     * PW_Error_Not_Found, the same as one that does not exist (A21).
+     * PW_Error_Not_Found, the same as one that does not exist (A21). A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 8 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 9 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian, PW_Error_Not_Found.
      * @param groupId Group id.
      * @param members Members. At most 100 items.

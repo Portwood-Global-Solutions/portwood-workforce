@@ -9,6 +9,7 @@
 public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpactOutcomesService {
     /**
      * Not built yet: save an outcome the org counts. Retire one by saving it with active false.
+     * A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +18,8 @@ public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpac
     }
 
     /**
-     * Not built yet: the org's outcomes with totals this year and how many entries each has.
+     * Not built yet: the org's outcomes with totals this year and how many entries each has. A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_ImpactMetricViewDto> listMetrics() {

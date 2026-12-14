@@ -71,9 +71,10 @@ global with sharing class PW_ConsoleTrainingResource {
      * The JSON body of Training.listCourseRoster: everyone enrolled in one course, with status,
      * score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course
      * page where staff enroll people, record in-person results, and give more quiz tries. A course
-     * that does not exist (or was removed) answers PW_Error_Not_Found.
+     * that does not exist (or was removed) answers PW_Error_Not_Found. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListCourseRosterCall implements PW_ContractSupport.Call {
         public Id courseId;
@@ -128,8 +129,9 @@ global with sharing class PW_ConsoleTrainingResource {
 
     /**
      * The JSON body of Training.listCredentialsToVerify: uploaded credentials waiting for staff.
+     * A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 800 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU.
      */
     public class ListCredentialsToVerifyCall implements PW_ContractSupport.Call {
         /**

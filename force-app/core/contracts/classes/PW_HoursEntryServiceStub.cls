@@ -14,7 +14,8 @@ public inherited sharing class PW_HoursEntryServiceStub implements PW_IHoursEntr
      * dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries
      * already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High;
      * every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29,
-     * D15).
+     * D15). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact,
+     * PW_Program__c).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

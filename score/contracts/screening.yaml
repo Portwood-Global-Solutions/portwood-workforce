@@ -173,7 +173,7 @@ operations:
     budget: { soql: 3, dml: 3, cpuMs: 800 }
   listPlans:
     part: Pipeline
-    summary: Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last.
+    summary: 'Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (PW_Program__c, PW_Role__c).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -182,10 +182,10 @@ operations:
     errors: []
     reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, Program, Role]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 800 }
+    budget: { soql: 5, dml: 0, cpuMs: 800 }
   getBoard:
     part: Pipeline
-    summary: The Screening Board for one plan, volunteers grouped by step.
+    summary: 'The Screening Board for one plan, volunteers grouped by step. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -195,7 +195,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 5000 }
   enrollVolunteers:
     part: Pipeline
     summary: >-
@@ -236,7 +236,7 @@ operations:
       Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step
       answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe
       check, A23). A
-      person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments.
+      person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -245,7 +245,7 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Validation, PW_Error_Scr_Check_Step_Locked]
     reads: [VolunteerScreening, ScreeningStep, ScreeningPlan, Contact]
     writes: [VolunteerScreening, Message]
-    budget: { soql: 6, dml: 2, cpuMs: 1500 }
+    budget: { soql: 7, dml: 2, cpuMs: 1500 }
   requestReferences:
     part: References
     summary: >-
@@ -265,7 +265,7 @@ operations:
     summary: >-
       Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves
       Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves
-      it to In Progress.
+      it to In Progress. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -274,7 +274,7 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Validation]
     reads: [VolunteerScreening, Contact]
     writes: [VolunteerScreening, Message]
-    budget: { soql: 3, dml: 2, cpuMs: 800 }
+    budget: { soql: 4, dml: 2, cpuMs: 800 }
   getReferenceForm:
     part: References
     summary: >-

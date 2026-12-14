@@ -72,9 +72,10 @@ public with sharing class PW_AssignmentController {
     }
 
     /**
-     * List everyone on a shift, first-timers flagged (roster card, Shift page).
+     * List everyone on a shift, first-timers flagged (roster card, Shift page). A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      * @param shiftId Shift id.
      * @return one entry per item: one line on a roster or a schedule.
      */
@@ -100,9 +101,10 @@ public with sharing class PW_AssignmentController {
     }
 
     /**
-     * List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs).
+     * List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs). A55:
+     * the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      * @param contactId Contact id.
      * @param range Range.

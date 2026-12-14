@@ -17,7 +17,8 @@ public inherited sharing class PW_KioskDevicesServiceStub implements PW_IKioskDe
     }
 
     /**
-     * Not built yet: registered kiosks.
+     * Not built yet: registered kiosks. A55: the budget counts the RT-45 readability check, 1 SOQL
+     * per parent type (PW_Event__c).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_KioskDeviceViewDto> listDevices() {
@@ -28,7 +29,8 @@ public inherited sharing class PW_KioskDevicesServiceStub implements PW_IKioskDe
      * Not built yet: turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared.
      * retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in
      * user mode (coordinators have View All; Chapter Coordinators and event staff find only their
-     * own), then saves through PW_KioskDevicesSystem.
+     * own), then saves through PW_KioskDevicesSystem. A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (PW_Event__c).
      * @param deviceId Device id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
