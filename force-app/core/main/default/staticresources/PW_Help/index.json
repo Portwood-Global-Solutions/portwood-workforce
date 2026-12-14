@@ -1007,6 +1007,74 @@
         }
       ]
     },
+    "plan-a-company-team-day": {
+      "title": "Plan a company team day",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_plan_a_company_team_day",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Team days",
+          "instruction": "Click Events, then Team days, and find the company's request.",
+          "image": "images/plan-a-company-team-day/step-01.png",
+          "alt": "Step 1: The Team days page lists each request with its people, dates, and a Make shift button.",
+          "link": "/app/c__PW_Console#/groups/team-days",
+          "linkLabel": "Team days"
+        },
+        {
+          "number": 2,
+          "title": "Pick the program",
+          "instruction": "Click Make shift on the request, then pick the program the team will help in.",
+          "image": "images/plan-a-company-team-day/step-02.png",
+          "alt": "Step 2: The Make shift steps ask which program the team day is for.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 3,
+          "title": "Pick the role and the time",
+          "instruction": "Pick what the team will do, then the day and the start and end times.",
+          "image": "images/plan-a-company-team-day/step-03.png",
+          "alt": "Step 3: The steps ask when the team will come, starting with the first open day.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 4,
+          "title": "Save spots and name the event",
+          "instruction": "Say how many spots to save for the team, then name the event.",
+          "image": "images/plan-a-company-team-day/step-04.png",
+          "alt": "Step 4: The steps ask how many spots to save for the team.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 5,
+          "title": "Check and publish",
+          "instruction": "Read your answers and click Publish to put the team day on the schedule.",
+          "image": "images/plan-a-company-team-day/step-05.png",
+          "alt": "Step 5: The last step reads back the team day with the Publish button.",
+          "link": "/app/c__PW_Console#/groups/team-days/make-shift",
+          "linkLabel": "Make shift"
+        },
+        {
+          "number": 6,
+          "title": "Share their hours",
+          "instruction": "After the day, click Partner report and pick the dates to see each company's hours and match.",
+          "image": "images/plan-a-company-team-day/step-06.png",
+          "alt": "Step 6: The Partner report lists each company with its people, hours, and match amount.",
+          "link": "/app/c__PW_Console#/groups/partner-report",
+          "linkLabel": "Partner report"
+        }
+      ]
+    },
     "plan-a-recurring-schedule": {
       "title": "Plan a recurring schedule",
       "audience": "coordinator",
@@ -1531,6 +1599,36 @@
       {
         "slug": "create-an-event",
         "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/groups/partner-report": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 6
+      }
+    ],
+    "/app/c__PW_Console#/groups/team-days": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/groups/team-days/make-shift": [
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 2
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 3
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 4
+      },
+      {
+        "slug": "plan-a-company-team-day",
+        "step": 5
       }
     ],
     "/app/c__PW_Console#/impact/metrics": [

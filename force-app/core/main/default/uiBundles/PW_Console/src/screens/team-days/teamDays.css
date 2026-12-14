@@ -6,6 +6,11 @@
   gap: var(--pw-space-4);
 }
 
+/* Kit fields keep space under them for forms; in a toolbar the controls line up instead. */
+.pw-team-days__toolbar .pw-field {
+  margin-bottom: 0;
+}
+
 .pw-team-days__dates {
   display: flex;
   flex-direction: column;
