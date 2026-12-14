@@ -177,8 +177,9 @@ types:
       joinWaitlist:
         {
           type: Boolean,
-          description: When the ticket or event is full,
-          true joins the waitlist (if the event has one) and false answers PW_Error_Evt_Sold_Out
+          description:
+            'When the ticket or event is full, true joins the waitlist (if the event has one) and false answers
+            PW_Error_Evt_Sold_Out'
         }
   RegistrationResult:
     description: The booking, or the waitlist place, and whether payment is still needed.

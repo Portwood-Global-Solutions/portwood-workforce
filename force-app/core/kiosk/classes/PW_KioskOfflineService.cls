@@ -13,6 +13,9 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
     private static final String NOT_YOUR_SHIFT = 'PW_Error_Hrs_Not_Your_Shift';
     private static final String NOT_HERE = 'PW_Error_Ksk_Not_Here';
     private static final Integer REFS_LIMIT = 255;
+    // The contract's clientRef maxLength: a longer ref would not fit beside others in Offline
+    // Actions Applied and would be dropped at once, so its replay would apply twice.
+    private static final Integer CLIENT_REF_MAX = 64;
     private static final Set<String> ACTIONS = new Set<String>{ 'CheckIn', 'CheckOut', 'NoShow', 'Undo' };
     private static final Map<String, String> STATUS_AFTER = new Map<String, String>{
         'CheckIn' => 'Checked In',
@@ -338,6 +341,7 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
                 ACTIONS.contains(action.action) &&
                 action.at != null &&
                 String.isNotBlank(action.clientRef) &&
+                action.clientRef.length() <= CLIENT_REF_MAX &&
                 !action.clientRef.contains(',');
             return valid ? null : PW_Exception.LABEL_VALIDATION;
         }

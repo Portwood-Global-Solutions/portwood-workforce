@@ -18,7 +18,7 @@ public inherited sharing class PW_PortalIdentityLoginServiceStub implements PW_I
      * frontdoor address in Location, never in a body page script can read. Every answer carries
      * Cache-Control no-store. Sign-In Mode Small answers PW_Error_Feature_Off.
      * @param username Username. At most 80 characters.
-     * @param credential The password. At most 128 characters.
+     * @param credential The password, read from the POST body only. At most 128 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public String loginLargeOrg(String username, String credential) {

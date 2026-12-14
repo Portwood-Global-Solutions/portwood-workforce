@@ -83,7 +83,7 @@ types:
       kind: ImportKind
       status: ImportBatchStatus
       rowCount: Integer
-      rowsDone: { type: Integer, description: Rows no longer Pending (Imported, Skipped, or Problem) }
+      rowsDone: { type: Integer, description: 'Rows no longer Pending (Imported, Skipped, or Problem)' }
       created: Integer
       updated: Integer
       skipped: Integer

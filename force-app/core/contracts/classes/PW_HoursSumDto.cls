@@ -20,7 +20,7 @@ public inherited sharing class PW_HoursSumDto {
     public Decimal valueOfTime;
 
     /**
-     * People with any counted hours.
+     * People with any counted hours, each counted once.
      */
     @AuraEnabled
     public Integer volunteers;
