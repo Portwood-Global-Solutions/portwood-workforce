@@ -104,14 +104,14 @@
                         <tbody>
                             <template for:each={shownMembers} for:item="member">
                                 <tr key={member.key}>
-                                    <th scope="row">
+                                    <th scope="row" class="slds-cell-wrap">
                                         {member.name}
                                         <p lwc:if={member.refusal} class="slds-text-color_error pw-refusal">
                                             {member.refusal}
                                         </p>
                                     </th>
-                                    <td>{member.roleLabel}</td>
-                                    <td>
+                                    <td class="slds-cell-wrap">{member.roleLabel}</td>
+                                    <td class="slds-cell-wrap">
                                         <lightning-icon
                                             icon-name={member.waiverIcon}
                                             size="x-small"
