@@ -42,7 +42,8 @@ public with sharing class PW_RecordGiftAction {
         List<Result> outcomes = new List<Result>();
         try {
             for (PW_RecordResultDto row : PW_ProviderSlotsServices.slots().recordGifts(chunk)) {
-                outcomes.add(outcome(row.recordId, row.success == true, row.errorKey));
+                Boolean stored = row.success == true;
+                outcomes.add(outcome(row.recordId, stored, row.errorKey));
             }
         } catch (PW_Exception error) {
             for (Integer i = 0; i < chunk.size(); i++) {
