@@ -1006,11 +1006,12 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A41, from the INT-010 red team notes (RT-38). (1) The Fastest Human Form check trusts startedAt, a time the page sends, so a bot sets it to two minutes ago. getPublicForm now answers formStamp: the form's Id and the server's time, with a keyed check (Crypto.generateMac HmacSHA256) under a key only Portwood code can read (made on first use and kept in a setting no permission set grants). submitApplication times Fastest Human Form from formStamp and ignores startedAt; a missing, altered, or older-than-a-day stamp counts as automated (the usual thank-you, nothing saved). The Apply page (INT-005) keeps the stamp from getPublicForm and sends it back. (2) The honeypot and too-fast path answers at once, before any query, so its timing tells a bot it was caught. Make it read the form and the candidates as a real submission does before it answers. startedAt stays in the contract for pages already open and is no longer used; a later contract change removes it. Follows INT-001 (getPublicForm), INT-005 (the Apply page), and INT-015."
+    goal: "A41, from the INT-010 red team notes (RT-38). (1) The Fastest Human Form check trusts startedAt, a time the page sends, so a bot sets it to two minutes ago. getPublicForm now answers formStamp: the form's Id and the server's time, with a keyed check (Crypto.generateMac HmacSHA256) under a key only Portwood code can read (made on first use and kept in a setting no permission set grants). A48: that setting is PW_Intake_Setting__c.PW_Form_Stamp_Key__c (a protected hierarchy custom setting, Text(64), generated from score/model/intake.yaml; never edit its XML). Read and make it the way PW_IdentitySystem.pepper() handles PW_Identity_Setting__c.PW_Pepper__c: the org default, and on first use 32 random bytes from Crypto.generateAesKey(256) saved in system mode, in PW_IntakeFormStamp. tools/generators/model/secret-settings.test.ts keeps every permission set off it. submitApplication times Fastest Human Form from formStamp and ignores startedAt; a missing, altered, or older-than-a-day stamp counts as automated (the usual thank-you, nothing saved). The Apply page (INT-005) keeps the stamp from getPublicForm and sends it back. (2) The honeypot and too-fast path answers at once, before any query, so its timing tells a bot it was caught. Make it read the form and the candidates as a real submission does before it answers. startedAt stays in the contract for pages already open and is no longer used; a later contract change removes it. Follows INT-001 (getPublicForm), INT-005 (the Apply page), and INT-015."
     score_slices:
       - score/contracts/intake.yaml#getPublicForm
       - score/contracts/intake.yaml#submitApplication
       - score/screens/portal.yaml
+      - score/model/intake.yaml#PW_Intake_Setting__c
     implements: []
     consumes: []
     follows:
@@ -1029,6 +1030,7 @@ cards:
       - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
       - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
       - force-app/core/intake/classes/PW_IntakeFormStamp.cls
+      - force-app/core/main/default/objects/PW_Intake_Setting__c/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/
     test_files:
       - force-app/core/intake/classes/PW_IntakeFormStampTest.cls
@@ -1062,6 +1064,7 @@ cards:
       unit:
         - 'a stamp made by getPublicForm and sent back after Fastest Human Form seconds passes; one sent sooner, one altered, one for another form, and one over a day old count as automated'
         - 'the honeypot path makes the same queries as a real submission before it answers'
+        - 'the form stamp key is made once on first use and kept: two stamps made in one test check under the same key, and a Portwood Admin and the site guest cannot read PW_Intake_Setting__c'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
       bulk:
         - '200 stamped submissions in one test are checked within the heap and CPU budget of submitApplication'
@@ -1120,6 +1123,7 @@ cards:
       - INT-014
       - INT-015
       - INT-016
+      - PLT-019
     acceptance:
       feature: score/acceptance/int.feature
       scenarios: []
@@ -1138,6 +1142,7 @@ cards:
         - 'INT-014: tests written apart from the code (PW_IntakeSameWorkTest.cls); regression scripts tests/regression/api/int/INT-014.spec.ts pass every scenario, with no fixme'
         - 'INT-015: tests written apart from the code (PW_IntakeLimitsTest.cls); regression scripts tests/regression/api/int/INT-015.spec.ts pass every scenario, with no fixme'
         - 'INT-016: tests written apart from the code (PW_IntakeFormStampTest.cls, ApplyScreen.test.tsx); regression scripts tests/regression/api/int/INT-016.spec.ts pass every scenario, with no fixme'
+        - "RT-45 (A46): ApplicationSummary.contactName (Intake.listReviewQueue, getApplicationDetail, submitPaperApplication); INT-014 makes new applicants readable to coordinators, and the check keeps a name hidden where they still are not come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

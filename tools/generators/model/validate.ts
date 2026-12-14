@@ -583,6 +583,28 @@ function checkNetworkMember(model: Model, set: PermissionSetDef, problems: Probl
 }
 
 /** Runs every check and returns the problems found, sorted. */
+/**
+ * A restriction rule names a custom object the score defines, a custom permission it defines, and a
+ * filter of one field of that object compared with the running user (A46).
+ */
+function checkRestrictionRules(model: Model, problems: Problems): void {
+    const permissions = new Set(model.customPermissions.map((permission) => permission.name));
+    for (const rule of model.restrictionRules) {
+        const where = `permission-sets.yaml restrictionRules.${rule.name}`;
+        const object = model.byName.get(rule.object);
+        if (object === undefined || object.kind === 'standard') {
+            problems.add(where, `${rule.object} is not a custom object in the score`);
+        }
+        if (!permissions.has(rule.customPermission)) {
+            problems.add(where, `${rule.customPermission} is not in customPermissions`);
+        }
+        const field = /^(\w+)\s*=\s*\$User\.Id$/.exec(rule.recordFilter)?.[1];
+        if (field === undefined || !object?.fields.some((item) => item.apiName === field)) {
+            problems.add(where, 'recordFilter must be one field of the object = $User.Id');
+        }
+    }
+}
+
 export function validate(model: Model): string[] {
     const problems = new Problems();
     const sets = new Map(model.permissionSets.map((set) => [set.alias, set]));
@@ -596,6 +618,7 @@ export function validate(model: Model): string[] {
         }
         checkNetworkMember(model, set, problems);
     }
+    checkRestrictionRules(model, problems);
     for (const object of model.objects) {
         checkObjectNames(object, problems);
         checkObjectRules(model, object, problems);

@@ -14,8 +14,9 @@ private class PW_ImportContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ImportSheetsService', new PW_ImportSheetsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ImportV4sService', new PW_ImportV4sServiceStub());
+        for (String part : new List<String>{ 'Sheets', 'V4s' }) {
+            PW_ServiceRegistry.setOverride('PW_Import' + part + 'Service', Type.forName('PW_Import' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

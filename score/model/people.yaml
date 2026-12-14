@@ -293,8 +293,14 @@ objects:
         unique: true
         externalId: true
         apexOnly: true
-        help: SHA-256 fingerprint of the private calendar feed link. The link itself is never stored.
+        help: SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored.
         sample: { kind: digest, blank: 0.5 }
+      PW_Calendar_Feed_Made_On__c:
+        type: Date
+        label: Calendar Feed Made On
+        apexOnly: true
+        help: The day the volunteer made their current private calendar link. Blank when the link is off.
+        sample: { kind: date, days: [-200, 0], blank: 0.5 }
       PW_Photo_File_Id__c:
         type: Text(18)
         label: Photo File ID

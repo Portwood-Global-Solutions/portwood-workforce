@@ -1,0 +1,7 @@
+# A46: shift leads get the custom permission that turns on the restriction rule
+# PW_Placement_Supervised_Only (score/model/permission-sets.yaml), so their Read on Placement shows
+# only the Placements they supervise. Nobody else gets it: a coordinator holding it would lose sight of
+# every other Placement.
+grants:
+  shiftLead:
+    customPermissions: [PW_Supervised_Placements_Only]

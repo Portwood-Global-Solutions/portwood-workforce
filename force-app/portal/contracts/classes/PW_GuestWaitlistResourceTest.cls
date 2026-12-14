@@ -15,7 +15,9 @@ private class PW_GuestWaitlistResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_WaitlistCoreService', new PW_WaitlistCoreServiceStub());
+        for (String part : new List<String>{ 'Core' }) {
+            PW_ServiceRegistry.setOverride('PW_Waitlist' + part + 'Service', Type.forName('PW_Waitlist' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

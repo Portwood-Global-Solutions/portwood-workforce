@@ -26,6 +26,8 @@ const OWNED_FOLDERS: readonly string[] = [
     `${PORTAL_METADATA_ROOT}/permissionsetgroups`,
     `${METADATA_ROOT}/globalValueSets`,
     `${METADATA_ROOT}/customMetadata`,
+    `${METADATA_ROOT}/customPermissions`,
+    `${METADATA_ROOT}/restrictionRules`,
     `${METADATA_ROOT}/classes`,
     'score/model/generated',
     MODEL_FRAGMENT_DIR

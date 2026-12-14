@@ -114,7 +114,7 @@ Feature: Groups
     Then a new Contact "Leo Rivera" exists with Guardian Maria and Is Minor checked
     And Leo has a Group Member record in "Rivera Family" with Member Type "Minor"
     And the answer lists Leo with role "Minor", minor true, and waiverCurrent false
-    And the call stays within 9 SOQL queries and 5 DML statements
+    And the call stays within 12 SOQL queries and 7 DML statements
 
   @card:GRP-001 @api @op:Groups.addMyGroupMembers @guest @negative
   Scenario: Add my group members is refused for a child under 13 added as a member
@@ -142,7 +142,7 @@ Feature: Groups
     When Tom adds 20 new adult members with role "Member" in one call
     Then the group has 21 Group Member records, counting Tom
     And 20 new Contacts exist
-    And the call stays within 9 SOQL queries, 5 DML statements, and 1000 ms of CPU
+    And the call stays within 12 SOQL queries, 7 DML statements, and 1000 ms of CPU
 
   @card:GRP-001 @api @op:Groups.removeMyGroupMember @guest
   Scenario: A group leader takes someone out of their group (their Contact stays)
@@ -516,7 +516,7 @@ Feature: Groups
     Given a coordinator in the Console
     And a Program "Food Bank" that is Active
     And a Team Day Request from "Acme Logistics" for 12 people with Status "New"
-    When the coordinator opens Groups, clicks Team days, clicks the Acme request, picks 9:00 to 12:00 on 30 days from today in "Food Bank", and clicks Make shift
+    When the coordinator opens Events, clicks Team days, clicks the Acme request, picks 9:00 to 12:00 on 30 days from today in "Food Bank", and clicks Make shift
     Then the request shows Status "Scheduled"
     And an Event for Acme exists with Reserved Spots 12
     And a Shift for that event with People Needed 12 exists
@@ -545,7 +545,8 @@ Feature: Groups
     Given a coordinator in the Console on the Team days list
     And the Acme request was deleted after the list loaded
     When the coordinator clicks Make shift for it
-    Then the step shows the message for "PW_Error_Not_Found" in plain words
+    Then the step says it could not find that request and to go back to the list and pick another (teamDays.wizard.gone)
+    And when a request is deleted while its Make shift step is open, clicking Make shift shows the message for "PW_Error_Not_Found" in plain words
     And no Event is created
 
   @card:GRP-005 @ui @a11y
@@ -884,3 +885,163 @@ Feature: Groups
   Scenario: The members card speaks Spanish to a Spanish speaker
     Given a coordinator whose language is Spanish opens the Group page of "Saturday Crew"
     Then the members card shows its words in Spanish, Take out included
+
+  # ---------------------------------------------------------------------------------------------
+  # GRP-017 Portal leaders cannot take an email, make a minor a guardian, or tell which Ids exist (A46)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:GRP-017 @api @op:Groups.addMyGroupMembers @guest @negative @security
+  Scenario: A group leader cannot add a new person with an email another volunteer uses
+    Given a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    And a volunteer "Ana Ruiz" with email "ana.ruiz@example.org" who is in no group Maria leads
+    And Maria is signed in to the portal
+    When Maria adds a new person "Ana Ruiz", born 30 years ago, with email " Ana.Ruiz@Example.org " and role "Member"
+    Then the call is refused with "PW_Error_Idn_Email_Taken" and status 400
+    And only Ana's own Contact has the email "ana.ruiz@example.org"
+    And a sign-in link asked for "ana.ruiz@example.org" signs in to Ana's own Contact
+
+  @card:GRP-017 @api @op:Groups.addMyGroupMembers @guest @negative @security
+  Scenario: Asking about emails through Add member stops after 5 a day
+    Given a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    And 6 volunteers whose emails Maria has guessed
+    And Maria is signed in to the portal
+    When Maria adds a new person with each of the 6 emails, one call each
+    Then the first 5 calls are refused with "PW_Error_Idn_Email_Taken"
+    And the 6th is refused with "PW_Error_Rate_Limited" and status 429
+    And for the rest of the day a call that adds a new person with an unused email is refused with "PW_Error_Rate_Limited" too
+
+  @card:GRP-017 @api @op:Groups.addMyGroupMembers @guest @negative @security
+  Scenario: A group leader who is a minor is not made the guardian of a child they add
+    Given Portwood Settings has Age Needing a Guardian 18
+    And a Volunteer Group "Young Family" led by "Tess Young", born 15 years ago
+    And Tess is signed in to the portal
+    When Tess adds "Kit Young", born 6 years ago, with role "Minor"
+    Then the call is refused with "PW_Error_Grp_Minor_Needs_Guardian" and status 400
+    And no Contact "Kit Young" is created
+    And no Contact has Tess as Guardian
+
+  @card:GRP-017 @api @op:Groups.addMyGroupMembers @guest
+  Scenario: A parent with no birthdate on file is still made the guardian of a child they add
+    Given Portwood Settings has Age Needing a Guardian 18
+    And a Volunteer Group "Rivera Family" led by "Maria Rivera", who has no Birthdate and no Guardian
+    And Maria is signed in to the portal
+    When Maria adds "Leo Rivera", born 15 years ago, with role "Minor"
+    Then a new Contact "Leo Rivera" exists with Guardian Maria
+    And Leo has a Group Member record in "Rivera Family" with Member Type "Minor"
+
+  @card:GRP-017 @api @op:Groups.addMyGroupMembers @op:Groups.removeMyGroupMember @guest @negative @security
+  Scenario: Another family's Ids look the same as missing ones and keep the leader signed in
+    Given a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    And a Volunteer Group "Chen Family" led by "Wei Chen" with member "Lin Chen"
+    And a Group Member record of "Rivera Family" that was deleted
+    And Maria is signed in to the portal
+    When Maria adds Lin by her Contact Id, removes Lin's Group Member record, and removes the deleted Group Member record
+    Then each call is refused with "PW_Error_Not_Found", status 404, and the same message
+    And Maria's session still works
+    And nothing in "Chen Family" changes
+
+  @card:GRP-017 @api @op:Groups.saveGroup @op:Groups.addMembers @negative @security
+  Scenario: Staff get Not Found for a group or person they cannot see
+    Given a Chapter Coordinator of the "North" chapter
+    And a Volunteer Group "South Crew" and a volunteer "Sam South" that sharing hides from them
+    When they save a group "North Crew" with Sam as the leader, add Sam to a North group, and add a North volunteer to "South Crew"
+    Then each call is refused with "PW_Error_Not_Found"
+    And no Volunteer Group or Group Member is created
+
+  # ---------------------------------------------------------------------------------------------
+  # GRP-018 Portal age and role rules, limits, and the leader's member type (A46)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:GRP-018 @api @op:Groups.addMyGroupMembers @guest @negative
+  Scenario: A group leader must give a birthdate for each new person
+    Given a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    And Maria is signed in to the portal
+    When Maria adds a new person "Sofia Rivera" with role "Member" and no birthdate
+    Then the call is refused with "PW_Error_Grp_Birthdate_Needed" and status 400
+    And no Contact "Sofia Rivera" is created
+
+  @card:GRP-018 @api @op:Groups.addMyGroupMembers @guest @negative @security
+  Scenario: A group leader cannot add someone as a Leader
+    Given a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    And Maria is signed in to the portal
+    When Maria adds a new person "Ben Cole", born 30 years ago, with role "Leader"
+    Then the call is refused with "PW_Error_Validation" and status 400
+    And no Contact "Ben Cole" is created
+
+  @card:GRP-018 @api @op:Groups.addMyGroupMembers @guest @negative @security
+  Scenario: A group leader who makes new people more than 10 times a day is told to wait
+    Given a Volunteer Group "Harbor Credit Union Crew" led by "Pat Morgan", who manages a household with "Kim Morgan"
+    And Pat has made new people in 10 calls today
+    And Pat is signed in to the portal
+    When Pat adds a new person "Ben Cole", born 30 years ago, with role "Member"
+    Then the call is refused with "PW_Error_Rate_Limited" and status 429
+    And a call that adds Kim by her Contact Id still works
+
+  @card:GRP-018 @api @op:Groups.getMyGroup @guest @bulk
+  Scenario: A group of 250 answers its first 200 members and counts them all
+    Given a Volunteer Group "Harbor Credit Union Crew" led by "Pat Morgan" with 249 other members made by the factory
+    And Pat is signed in to the portal
+    When Pat opens his group
+    Then the answer lists 200 members, Pat first, then by name
+    And details.memberCount is 250
+    And the call stays within 4 SOQL queries
+
+  @card:GRP-018 @api @op:Groups.saveGroup
+  Scenario: Picking a member as the group's leader makes them the Leader member
+    Given a coordinator
+    And a Volunteer Group "Rivera Family" led by "Maria Rivera" with member "Carlos Rivera" of Member Type "Member"
+    When the coordinator saves "Rivera Family" with Carlos as the leader
+    Then Carlos's Group Member record has Member Type "Leader"
+    And Maria's Group Member record has Member Type "Member"
+    And the group still has 2 Group Member records
+    And the call stays within 3 SOQL queries and 2 DML statements
+
+  # ---------------------------------------------------------------------------------------------
+  # GRP-019 Someone else's requirement is Not Found, and a finished one shows as Met (A46)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:GRP-019 @api @op:Groups.listServiceRequirements
+  Scenario: A requirement whose approved hours reach its target answers Met
+    Given a coordinator
+    And "Sam Patel" has a "Court Ordered" requirement of 20 hours, saved with Status "Active", with 22 Approved hours tied to it
+    When the coordinator lists Sam's service requirements
+    Then the requirement answers status "Met", letterReady true, and no pace
+    And its saved Status is still "Active" until the letter is made
+
+  @card:GRP-019 @api @op:Groups.listServiceRequirements
+  Scenario: A requirement past its due date short of its target answers Overdue
+    Given a coordinator
+    And "Jordan Lee" has a "School" requirement of 40 hours due yesterday with 12 Approved hours
+    And a "Scholarship" requirement of 10 hours saved with Status "Closed" with 2 Approved hours
+    When the coordinator lists Jordan's service requirements
+    Then the first answers status "Overdue" with no pace, and the second "Closed"
+
+  @card:GRP-019 @api @op:Groups.requestVerificationLetter @guest @negative @security
+  Scenario: Someone else's requirement looks the same as a missing one and keeps the volunteer signed in
+    Given "Sam Patel" has a "Court Ordered" requirement of 20 hours with 20 Approved hours
+    And a requirement of Jordan's that was deleted
+    And a document provider is installed
+    And "Jordan Lee" is signed in to the portal
+    When Jordan asks for the verification letter for Sam's requirement and for the deleted one
+    Then both calls are refused with "PW_Error_Not_Found", status 404, and the same message
+    And Jordan's session still works
+    And no ContentVersion is created
+
+  # ---------------------------------------------------------------------------------------------
+  # GRP-020 The group record page and a company page with the group members card (A46)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:GRP-020 @api @ui
+  Scenario: A group record shows the Members card once its page is active
+    Given an admin has made "Portwood Volunteer Group" (PW_Volunteer_Group_Record_Page) the org default for Volunteer Group
+    And a coordinator
+    And a Volunteer Group "Rivera Family" led by "Maria Rivera"
+    When the coordinator opens "Rivera Family"
+    Then the page shows the Portwood Group Members card listing Maria
+
+  @card:GRP-020 @api @ui
+  Scenario: A company record shows partner hours on the Members card
+    Given an admin has given Account the "Portwood Company" page (PW_Partner_Account_Record_Page)
+    And a company Account "Acme Logistics" with the Volunteer Group "Acme Logistics Team"
+    When a coordinator opens "Acme Logistics"
+    Then the page shows the Portwood Group Members card with this year's partner hours and match

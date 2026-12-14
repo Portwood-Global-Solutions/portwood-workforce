@@ -84,6 +84,7 @@
       "earnedOn": "2027-03-06"
     },
     "CalendarFeedLink": {
+      "feedOn": true,
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
@@ -1922,6 +1923,17 @@
       "reminderLeadHours": 3
     },
     "Messaging.getMyCalendarFeed": {
+      "feedOn": true,
+      "feedUrl": "/sample",
+      "createdOn": "2027-03-06"
+    },
+    "Messaging.newMyCalendarFeed": {
+      "feedOn": true,
+      "feedUrl": "/sample",
+      "createdOn": "2027-03-06"
+    },
+    "Messaging.turnOffMyCalendarFeed": {
+      "feedOn": true,
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },

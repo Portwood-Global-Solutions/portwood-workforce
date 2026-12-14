@@ -243,7 +243,8 @@ export function ApplyScreen() {
         slug,
         values,
         form.questions,
-        startedAt
+        startedAt,
+        form.formStamp
       );
       const result = await client.intake.submitApplication({ submission });
       setSent({ status: 'sent', messageKey: result.messageKey });

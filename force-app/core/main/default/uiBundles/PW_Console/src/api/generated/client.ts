@@ -142,7 +142,7 @@ export class EventRegistrationClient {
   }
 }
 
-/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. */
+/** Groups: Groups and households: families, company teams, and school groups that sign up together; household managers who book and sign for minors; corporate partners who request team days; partner hours and matching amounts; and service requirements (court, school, scholarship) tracked to a target with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet address (default 30). Letters are made by the document provider named in the setting documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the share of time used from the day it was made to its due date: On Track when hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status is Active, and On Track when there is no due date. A46: every answer works a requirement's status out: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue when its due date has passed short of the target; otherwise Active. The letter still saves Met. */
 export class GroupsClient {
   private readonly transport: PwTransport;
 
@@ -150,12 +150,12 @@ export class GroupsClient {
     this.transport = transport;
   }
 
-  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. */
+  /** Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a Leader member; with none, the group is saved with no members and a blank leader name. A46: a leader or group the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). A leader who is already a member gets Member Type Leader, and the member who led before becomes a Member, in the same save. */
   saveGroup(input: InputOf<'Groups.saveGroup'>): Promise<OutputOf<'Groups.saveGroup'>> {
     return this.transport.invoke('Groups.saveGroup', input);
   }
 
-  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). A46: a group or Contact the user cannot see answers PW_Error_Not_Found, the same as one that does not exist (A21). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
   }

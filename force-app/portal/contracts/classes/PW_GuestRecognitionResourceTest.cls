@@ -15,8 +15,9 @@ private class PW_GuestRecognitionResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_RecognitionAwardsService', new PW_RecognitionAwardsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_RecognitionViewsService', new PW_RecognitionViewsServiceStub());
+        for (String part : new List<String>{ 'Awards', 'Views' }) {
+            PW_ServiceRegistry.setOverride('PW_Recognition' + part + 'Service', Type.forName('PW_Recognition' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

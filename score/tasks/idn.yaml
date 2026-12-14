@@ -1064,6 +1064,52 @@ cards:
       ci_attempts: 3
       changed_lines: 120
 
+  - id: IDN-014
+    title: 'Sign-in picks the Contact that had the email first'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A46, from the GRP-010 red team (RT-39): when two Contacts share an email, PW_IdentitySystem.contactIdsByEmail answers the most recently changed one (ORDER BY LastModifiedDate DESC), so whoever made or last edited the second Contact decides whose records a magic link opens. GRP-017 stops the group path making such a Contact, but Contacts can still share an email through staff, imports, or old data. Make the choice fixed and safe: the Contact made first (CreatedDate ASC, then Id ASC), the same order intake uses to link an application to an email (RT-33, INT-012). Editing either Contact then changes nothing. requestSignIn keeps the same answer and the same database work for every email. Only PW_MagicLinkService calls it; leave that file alone.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/portal-identity.yaml#exchangeLink
+    implements: []
+    consumes: []
+    follows:
+      - PLT-001
+    files:
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_IdentitySystemTest.cls
+      - tests/regression/api/idn/IDN-014.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - docs/security/m0-red-team.md
+      - score/acceptance/idn.feature
+    depends_on:
+      - PLT-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Two Contacts with one email: the link signs in to the one made first'
+    test_plan:
+      unit:
+        - 'two Contacts with one email in different case: contactIdsByEmail answers the one made first, before and after the newer one is edited'
+        - 'several emails, one shared by three Contacts: one query, each email maps to its first Contact'
+      bulk:
+        - '200 emails, 20 of them shared: one query within MAX_ROWS'
+      negative:
+        - 'an email no Contact has is absent from the answer'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 60
+
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1088,6 +1134,7 @@ cards:
       - IDN-011
       - IDN-012
       - IDN-013
+      - IDN-014
     files: []
     test_files: []
     read_only:
@@ -1106,6 +1153,7 @@ cards:
       - IDN-011
       - IDN-012
       - IDN-013
+      - IDN-014
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -1123,6 +1171,7 @@ cards:
         - 'IDN-011: regression scripts tests/regression/api/idn/IDN-011.spec.ts pass every scenario, with no fixme'
         - 'IDN-012: tests written apart from the code (PW_PortalIdentityWelcomeLinksTest.cls); regression scripts tests/regression/api/idn/IDN-012.spec.ts pass every scenario, with no fixme'
         - 'IDN-013: tests written apart from the code (PW_SourceNetworkTest.cls); regression scripts tests/regression/api/idn/IDN-013.spec.ts pass every scenario, with no fixme'
+        - 'IDN-014: tests written apart from the code (PW_IdentitySystemTest.cls); regression scripts tests/regression/api/idn/IDN-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1131,4 +1180,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200
