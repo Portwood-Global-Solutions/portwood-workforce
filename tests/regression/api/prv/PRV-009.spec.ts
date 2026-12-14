@@ -28,7 +28,8 @@ test.describe('PRV-009 Review a background check result', () => {
         await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Demo' });
     });
 
-    test('A reviewer clears a result @card:PRV-009', { tag: '@api' }, async ({ orgApi }) => {
+    test.fixme('A reviewer clears a result @card:PRV-009', { tag: '@api' }, async ({ orgApi }) => {
+        // Not runnable yet: seed has no consented checks; SET-017 consent step (A58). Authorized On is system-managed, so the generated plan leaves it blank.
         // Tags: @card:PRV-009 @api @ui @op:ProviderSlots.reviewBackgroundCheck
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
