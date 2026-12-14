@@ -177,7 +177,7 @@ private class PW_HoursRosterStaffSpecTest {
                 .put('FirstName', 'Sam')
                 .put('LastName', 'Lee')
                 .put('Email', null)
-                .put('MobilePhone', '555-0142')
+                .put('Phone', '555-0142')
                 .insertOne();
             PW_WalkInRequestDto byEmail = walkIn(foodSort.Id, 'Rosa', 'Diaz');
             byEmail.email = 'rosa.diaz@example.org';
@@ -278,7 +278,7 @@ private class PW_HoursRosterStaffSpecTest {
         Assert.areEqual(
             2,
             [SELECT COUNT() FROM PW_Message__c WHERE PW_Template_Name__c = 'PW_Thank_You' AND PW_Status__c = 'Queued'],
-            'A queued PW_Thank_You Message for Ana and for Ben, none for Dee'
+            'A queued PW_Thank_You Message for Ana and for Ben, none for Dee. ' + PW_HoursSpecData.messagesAndErrors()
         );
     }
 

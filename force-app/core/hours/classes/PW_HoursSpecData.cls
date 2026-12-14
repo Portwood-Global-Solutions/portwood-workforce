@@ -228,4 +228,15 @@ public class PW_HoursSpecData {
             WHERE Id = :assignmentId
         ];
     }
+
+    /**
+     * What Messages and error log lines exist, to explain a thank-you that did not appear.
+     * @return the Messages' template and status, and the error log messages
+     */
+    public static String messagesAndErrors() {
+        return 'Messages: ' +
+            [SELECT PW_Template_Name__c, PW_Status__c FROM PW_Message__c WHERE Id != NULL LIMIT 5] +
+            ' Errors: ' +
+            [SELECT PW_Source__c, PW_Message__c FROM PW_Error_Log__c WHERE Id != NULL LIMIT 5];
+    }
 }

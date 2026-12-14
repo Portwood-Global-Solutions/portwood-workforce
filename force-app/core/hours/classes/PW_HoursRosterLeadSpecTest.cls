@@ -194,7 +194,7 @@ private class PW_HoursRosterLeadSpecTest {
         Assert.areEqual(
             2,
             [SELECT COUNT() FROM PW_Message__c WHERE PW_Template_Name__c = 'PW_Thank_You' AND PW_Status__c = 'Queued'],
-            'A queued PW_Thank_You Message for Ana and for Ben'
+            'A queued PW_Thank_You Message for Ana and for Ben. ' + PW_HoursSpecData.messagesAndErrors()
         );
     }
 
