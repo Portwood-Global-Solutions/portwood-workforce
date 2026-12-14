@@ -289,15 +289,20 @@ export function mapWizardError<A extends Answers>(
   return null;
 }
 
-/** The catalog message for a service error's label key (PW_Error_*), if the catalog has one. */
+/**
+ * The catalog message for a service error's label key, if the catalog has one.
+ * The key may be the custom label name (PW_Error_*) or the catalog key itself.
+ * The Console's apiErrorKey uses this too, so a screen and a wizard always show
+ * the same words for the same failure.
+ */
 export function labeledErrorKey(error: unknown): MessageKey | null {
   const labelKey =
     typeof error === 'object' && error !== null && 'labelKey' in error
       ? (error as { labelKey: unknown }).labelKey
       : undefined;
-  return typeof labelKey === 'string'
-    ? (keyByCustomLabel[labelKey] ?? null)
-    : null;
+  if (typeof labelKey !== 'string') return null;
+  if (labelKey in keyByCustomLabel) return keyByCustomLabel[labelKey] ?? null;
+  return labelKey in en ? (labelKey as MessageKey) : null;
 }
 
 /** The catalog key a wizard's own draft message would have: wizard.<wizardKey in camel case>.draftFailed. */

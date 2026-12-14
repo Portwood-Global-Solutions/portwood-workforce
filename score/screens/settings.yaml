@@ -1,0 +1,27 @@
+# Screen: the Settings wizard (card SET-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/settings/
+key: settings
+card: SET-005
+labels: score/labels/settings.yaml
+article: change-portwood-settings
+routes:
+  - path: /settings
+    title: settingsScreen.title
+    kind: wizard
+    wizard: settings
+    menu: { section: setup, label: settingsScreen.menu, icon: list }
+    calls: [Setup.getSettings, Setup.setFeatures, Setup.saveSettings, Setup.buildEmbedSnippet, Setup.saveWizardDraft]
+    steps:
+      - { id: features, fields: one checkbox per feature key, default: what getSettings answers }
+      - { id: hours, field: hoursApprovalMode, default: what getSettings answers }
+      - { id: groups, field: smallGroupThreshold, default: what getSettings answers }
+      - { id: reminders, fields: [firstReminderHours, secondReminderHours], default: what getSettings answers }
+      - { id: website, shows: Frame or Script code from buildEmbedSnippet, with Copy; optional }
+      - { id: review, publish: [setFeatures (only parts that changed), saveSettings] }
+    stop: Saves a Wizard Draft named "Finish changing Portwood settings"; no settings deployment starts.
+    errors:
+      PW_Error_Set_Not_Admin: review
+      PW_Error_Set_Unknown_Setting: review
+      PW_Error_Set_Bad_Value: review
+      PW_Error_Set_Site_Missing: website
+    whats_next: [/]
