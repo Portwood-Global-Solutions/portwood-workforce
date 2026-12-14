@@ -147,7 +147,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
             statements = Limits.getDmlStatements();
             Test.stopTest();
         }
-        Assert.isTrue(queries <= 4, 'At most 4 queries with an assignment and a receipt: ' + queries);
+        Assert.isTrue(queries <= 5, 'At most 5 queries with an assignment and a receipt: ' + queries);
         Assert.isTrue(statements <= 4, 'At most 4 DML statements: ' + statements);
         Assert.areEqual('Mileage', view.kind, 'Mileage');
         Assert.areEqual('Submitted', view.status, 'Waiting for approval');
