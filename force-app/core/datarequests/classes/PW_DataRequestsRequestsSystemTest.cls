@@ -300,9 +300,14 @@ private class PW_DataRequestsRequestsSystemTest {
         PW_TestDataFactoryEngagement.message()
             .withContact(ana.Id)
             .put('PW_Subject__c', 'See you Saturday')
-            .put('PW_Link_Digest__c', 'e'.repeat(64))
             .put('PW_Error_Detail__c', 'Mailbox full')
-            .insertMany(4);
+            .insertMany(3);
+        // A link digest is unique, so only one of her messages carries one.
+        PW_TestDataFactoryEngagement.message()
+            .withContact(ana.Id)
+            .put('PW_Subject__c', 'Your sign-in link')
+            .put('PW_Link_Digest__c', 'e'.repeat(64))
+            .insertOne();
         PW_TestDataFactoryPlatform.portalSession()
             .withContact(ana.Id)
             .put('PW_Session_Digest__c', 'a'.repeat(64))
