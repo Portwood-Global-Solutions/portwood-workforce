@@ -240,6 +240,7 @@ cards:
       - People.findStaffUsers
     consumes: []
     follows:
+      - PLT-017
       - PPL-001
     files:
       - force-app/core/people/classes/PW_PeopleDirectoryService.cls
@@ -255,6 +256,7 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/ppl.feature
     depends_on:
+      - PLT-017
       - PPL-001
     acceptance:
       feature: score/acceptance/ppl.feature

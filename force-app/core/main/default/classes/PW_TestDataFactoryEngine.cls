@@ -17,6 +17,7 @@ public without sharing class PW_TestDataFactoryEngine {
     private final Set<String> ownParents = new Set<String>();
     private final Map<String, Object> overrides = new Map<String, Object>();
     private Guard guard;
+    private Boolean unguardedOnce = false;
 
     /**
      * @description A typed builder that exposes its engine, so the engine can make parent records.
@@ -93,6 +94,16 @@ public without sharing class PW_TestDataFactoryEngine {
      */
     public PW_TestDataFactoryEngine byGuard(Guard guard) {
         this.guard = guard;
+        return this;
+    }
+
+    /**
+     * @description Saves the next insert without turning the guard on, as a person saving by hand
+     * would (A41). Only that insert: the one after it is guarded again.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine unguarded() {
+        unguardedOnce = true;
         return this;
     }
 
@@ -255,7 +266,9 @@ public without sharing class PW_TestDataFactoryEngine {
     }
 
     private List<SObject> saveGuarded(List<SObject> records) {
-        if (guard == null) {
+        Boolean byHand = unguardedOnce;
+        unguardedOnce = false;
+        if (guard == null || byHand) {
             return save(records);
         }
         guard.turnOn();

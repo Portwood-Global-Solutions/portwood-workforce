@@ -92,7 +92,8 @@
         }
       ],
       "honeypot": "Sample honeypot",
-      "startedAt": "2027-03-06T15:00:00.000Z"
+      "startedAt": "2027-03-06T15:00:00.000Z",
+      "formStamp": "Sample form stamp"
     },
     "ApplicationSummary": {
       "applicationId": "a0PPW0002464562514",
@@ -915,7 +916,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "InterviewRequest": {
       "volunteerScreeningId": "a0PPW0001429531050",
@@ -2796,7 +2798,8 @@
             "options": ["Sample options"],
             "mapsToField": "Email"
           }
-        ]
+        ],
+        "formStamp": "Sample form stamp"
       }
     ],
     "Intake.saveFormDraft": {
@@ -2817,7 +2820,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.publishForm": {
       "formId": "a0PPW0001223513087",
@@ -2837,7 +2841,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.listReviewQueue": [
       {
