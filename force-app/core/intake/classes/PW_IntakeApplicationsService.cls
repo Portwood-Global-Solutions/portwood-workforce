@@ -1,0 +1,163 @@
+/**
+ * The Applications part of the Intake service: applications in, the review queue, and decisions.
+ *
+ * The public Apply page sends submitApplication with no session. Spam (the honeypot filled, or a
+ * form sent faster than Fastest Human Form) gets the usual thank-you and saves nothing. Then the
+ * fields are checked, Applications per Email per Day and Public Forms per Hour (One Address) are
+ * counted through PW_RateLimiter (digests only), and the form, the matching Contacts, and the save
+ * go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
+ * Staff calls run in user mode: paper applications, the queue, the detail, and decisions (see
+ * PW_IntakeApplicationsDecisions). How a Contact is matched is in PW_IntakeApplicationsMatches.
+ */
+public with sharing class PW_IntakeApplicationsService implements PW_IIntakeApplicationsService {
+    /** The portal message after an application is sent. */
+    public static final String MESSAGE_RECEIVED = 'apply.received';
+    private static final String FORM_CLOSED = 'PW_Error_Int_Form_Closed';
+    private static final String NOT_FOUND = 'PW_Error_Not_Found';
+    private static final String SETTINGS_RECORD = 'Default';
+    private static final Integer DEFAULT_MIN_SECONDS = 5;
+    private static final Integer DEFAULT_PER_EMAIL_PER_DAY = 3;
+    private static final Integer DEFAULT_FORMS_PER_HOUR = 30;
+    private static final Integer DAY_SECONDS = 86400;
+    private static final Integer HOUR_SECONDS = 3600;
+    private static final Set<String> STATUSES = new Set<String>{
+        'Submitted',
+        'In Review',
+        'Approved',
+        'Waitlisted',
+        'Declined'
+    };
+    private static final Set<String> WAITING = new Set<String>{ 'Submitted', 'In Review' };
+
+    @TestVisible
+    private static PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);
+
+    private final PW_IntakeApplicationsSelector selector;
+
+    /**
+     * Builds the service. Touches no data.
+     */
+    public PW_IntakeApplicationsService() {
+        this.selector = new PW_IntakeApplicationsSelector();
+    }
+
+    /**
+     * Takes a public application. The answer is the same for known and unknown emails and for spam.
+     * @param submission the filled-in form
+     * @return accepted, with the message to show
+     */
+    public PW_SubmitResultDto submitApplication(PW_ApplicationSubmissionDto submission) {
+        if (
+            PW_IntakeApplicationsSubmission.looksAutomated(
+                submission,
+                setting(settings?.PW_Form_Min_Seconds__c, DEFAULT_MIN_SECONDS)
+            )
+        ) {
+            return received();
+        }
+        PW_IntakeApplicationsSubmission application = new PW_IntakeApplicationsSubmission(submission);
+        countTry(application.input.email);
+        PW_Intake_Form__c form = PW_IntakeApplicationsSystem.formBySlug(application.input.formSlug);
+        if (form?.PW_Active__c != true) {
+            throw PW_Exception.validation(FORM_CLOSED, 'No active form at that address');
+        }
+        application.checkAnswers(form);
+        application.link(PW_IntakeApplicationsSystem.candidatesFor(application.person()), AccessLevel.SYSTEM_MODE);
+        PW_IntakeApplicationsSystem.savePublic(application);
+        return received();
+    }
+
+    /**
+     * Saves a paper application typed in by staff, with the same matching rules.
+     * @param submission the filled-in form
+     * @return the saved application with its possible duplicates
+     */
+    public PW_ApplicationDetailDto submitPaperApplication(PW_ApplicationSubmissionDto submission) {
+        if (
+            !Schema.SObjectType.PW_Application__c.isCreateable() ||
+            !Schema.SObjectType.PW_Application_Answer__c.isCreateable()
+        ) {
+            throw PW_Exception.notAuthorized('The user cannot add applications');
+        }
+        PW_IntakeApplicationsSubmission application = new PW_IntakeApplicationsSubmission(submission);
+        PW_Intake_Form__c form = selector.formBySlug(application.input.formSlug);
+        if (form == null) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'No form at that address');
+        }
+        application.checkAnswers(form);
+        application.link(selector.candidatesFor(new List<Contact>{ application.person() }), AccessLevel.USER_MODE);
+        return getApplicationDetail(application.save(new PW_IntakeApplicationsSubmission.UserWriter(), 'Console'));
+    }
+
+    /**
+     * Applications waiting for a decision, oldest first.
+     * @param filter the statuses (none means Submitted and In Review), and an optional form,
+     *     program, or chapter
+     * @return one row per application
+     */
+    public List<PW_ApplicationSummaryDto> listReviewQueue(PW_ReviewQueueFilterDto filter) {
+        Set<String> statuses = filter?.statuses == null || filter.statuses.isEmpty()
+            ? WAITING
+            : new Set<String>(filter.statuses);
+        if (!STATUSES.containsAll(statuses)) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown application status');
+        }
+        if (!Schema.SObjectType.PW_Application__c.isAccessible()) {
+            throw PW_Exception.notAuthorized('The user cannot read applications');
+        }
+        return new PW_IntakeApplicationsViews(selector).summaries(selector.queue(statuses, filter));
+    }
+
+    /**
+     * One application with its answers and possible duplicate Contacts.
+     * @param applicationId the application
+     * @return the detail
+     */
+    public PW_ApplicationDetailDto getApplicationDetail(Id applicationId) {
+        PW_Application__c application = applicationId?.getSObjectType() == PW_Application__c.SObjectType
+            ? selector.withAnswers(applicationId)
+            : null;
+        if (application == null) {
+            throw new PW_Exception('No application ' + applicationId).withLabelKey(NOT_FOUND);
+        }
+        return new PW_IntakeApplicationsViews(selector).detail(application);
+    }
+
+    /**
+     * Approves, waitlists, or declines applications.
+     * @param decision the applications, the outcome, and the note (needed to decline)
+     * @return one result per application, in the order given
+     */
+    public List<PW_RecordResultDto> decideApplications(PW_ReviewDecisionDto decision) {
+        return new PW_IntakeApplicationsDecisions(selector).decide(decision);
+    }
+
+    private static void countTry(String email) {
+        List<PW_RateLimiter.Rule> rules = new List<PW_RateLimiter.Rule>{
+            new PW_RateLimiter.Rule(
+                'intake:address:' + PW_SourceNetwork.subject(null),
+                setting(settings?.PW_Forms_Per_Hour__c, DEFAULT_FORMS_PER_HOUR),
+                HOUR_SECONDS
+            ),
+            new PW_RateLimiter.Rule(
+                'intake:email:' + email.trim().toLowerCase(),
+                setting(settings?.PW_Applications_Per_Day__c, DEFAULT_PER_EMAIL_PER_DAY),
+                DAY_SECONDS
+            )
+        };
+        if (PW_RateLimiter.tryAcquire(rules).values().contains(false)) {
+            throw PW_Exception.rateLimited('Too many applications');
+        }
+    }
+
+    private static Integer setting(Decimal configured, Integer fallback) {
+        return configured == null || configured < 1 ? fallback : configured.intValue();
+    }
+
+    private static PW_SubmitResultDto received() {
+        PW_SubmitResultDto result = new PW_SubmitResultDto();
+        result.accepted = true;
+        result.messageKey = MESSAGE_RECEIVED;
+        return result;
+    }
+}
