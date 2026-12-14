@@ -44,7 +44,7 @@ objects:
         type: Text(18)
         label: Sharing Group ID
         systemManaged: true
-        help: The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator.
+        help: The public group Portwood keeps for this chapter. Records in the chapter are shared with it. Its members are the Chapter Coordinator and the chapter's staff.
         sample: { kind: blank }
       PW_Email__c:
         type: Email
@@ -91,13 +91,43 @@ objects:
         help: The person following the chapter.
         sample: { kind: parent }
 
+  PW_Chapter_Staff__c:
+    label: Chapter Staff
+    plural: Chapter Staff
+    description: A staff member who works in a chapter. Portwood adds them to the chapter's public group, so they can change the chapter's programs, shifts, and sign-ups as far as their own access allows.
+    name: { type: AutoNumber, label: Chapter Staff Number, format: 'CS-{000000}' }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: R
+    sample: { count: 3, fixtures: 2, unique: [PW_Chapter__c, PW_User__c] }
+    factory: { with: [PW_User__c] }
+    fields:
+      PW_Chapter__c:
+        type: MasterDetail(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Staff
+        relationshipLabel: Staff
+        # Read: coordinators add staff to any chapter they can see; only admins edit the chapter itself.
+        sharing: Read
+        help: The chapter this person works in.
+        sample: { kind: parent, strategy: spread }
+      PW_User__c:
+        type: Lookup(User)
+        label: Staff Member
+        # Salesforce cannot require a lookup to User; the Chapter Staff trigger (CHP-007) refuses a blank one.
+        relationshipName: PW_Chapter_Staff
+        help: The staff member. They can change this chapter's programs, shifts, and sign-ups.
+        sample: { kind: currentUser }
+        factory: 'UserInfo.getUserId()'
+
   PW_Program__c:
     label: Program
     plural: Programs
     description: A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter's programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All.
     name: { type: Text, label: Program Name }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

@@ -15,6 +15,14 @@ public class PW_TestDataFactoryPrograms {
     }
 
     /**
+     * @description Starts a Chapter Staff builder.
+     * @return A new builder.
+     */
+    public static ChapterStaffBuilder chapterStaff() {
+        return new ChapterStaffBuilder();
+    }
+
+    /**
      * @description Starts a Chapter builder.
      * @return A new builder.
      */
@@ -151,6 +159,99 @@ public class PW_TestDataFactoryPrograms {
          */
         public List<PW_Chapter_Follow__c> insertRows(List<Map<SObjectField, Object>> rows) {
             return (List<PW_Chapter_Follow__c>) factory.saveRows(rows);
+        }
+
+        /**
+         * @description Returns the engine behind this builder.
+         * @return The engine.
+         */
+        public PW_TestDataFactoryEngine engine() {
+            return factory;
+        }
+    }
+
+    /**
+     * @description Builds Chapter Staff records (PW_Chapter_Staff__c). A staff member who works in
+     * a chapter. Portwood adds them to the chapter's public group, so they can change the chapter's
+     * programs, shifts, and sign-ups as far as their own access allows.
+     */
+    public class ChapterStaffBuilder implements PW_TestDataFactoryEngine.Builder {
+        private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Chapter_Staff__c.SObjectType)
+            .byParent('PW_Chapter__c', 'PW_TestDataFactoryPrograms.ChapterBuilder')
+            .byDefault('PW_User__c', UserInfo.getUserId());
+
+        /**
+         * @description Sets PW_Chapter__c (Chapter).
+         * @param value The value to set.
+         * @return This builder.
+         */
+        public ChapterStaffBuilder withChapter(Id value) {
+            factory.setField('PW_Chapter__c', value);
+            return this;
+        }
+
+        /**
+         * @description Sets PW_User__c (Staff Member).
+         * @param value The value to set.
+         * @return This builder.
+         */
+        public ChapterStaffBuilder withUser(Id value) {
+            factory.setField('PW_User__c', value);
+            return this;
+        }
+
+        /**
+         * @description Sets any field by API name.
+         * @param field The field API name.
+         * @param value The value to set.
+         * @return This builder.
+         */
+        public ChapterStaffBuilder put(String field, Object value) {
+            factory.setField(field, value);
+            return this;
+        }
+
+        /**
+         * @description Builds one record without saving it.
+         * @return The record.
+         */
+        public PW_Chapter_Staff__c buildOne() {
+            return buildMany(1)[0];
+        }
+
+        /**
+         * @description Builds records without saving them.
+         * @param count How many records to build.
+         * @return The records.
+         */
+        public List<PW_Chapter_Staff__c> buildMany(Integer count) {
+            return (List<PW_Chapter_Staff__c>) factory.build(count);
+        }
+
+        /**
+         * @description Saves one record, making any missing parents first.
+         * @return The saved record.
+         */
+        public PW_Chapter_Staff__c insertOne() {
+            return insertMany(1)[0];
+        }
+
+        /**
+         * @description Saves records, making any missing parents first.
+         * @param count How many records to save.
+         * @return The saved records.
+         */
+        public List<PW_Chapter_Staff__c> insertMany(Integer count) {
+            return (List<PW_Chapter_Staff__c>) factory.insertRecords(count);
+        }
+
+        /**
+         * @description Saves one record per row, each row setting its own fields over the defaults.
+         * @param rows Field values for each record.
+         * @return The saved records.
+         */
+        public List<PW_Chapter_Staff__c> insertRows(List<Map<SObjectField, Object>> rows) {
+            return (List<PW_Chapter_Staff__c>) factory.saveRows(rows);
         }
 
         /**

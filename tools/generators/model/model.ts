@@ -81,6 +81,11 @@ export interface FieldDef {
     readonly referenceTo?: string;
     readonly relationshipName?: string;
     readonly relationshipLabel?: string;
+    /**
+     * Master-detail only: `Read` lets anyone who can read the master and edit this object save a
+     * child (writeRequiresMasterRead); `ReadWrite`, the default, needs edit access to the master.
+     */
+    readonly masterSharing?: 'Read' | 'ReadWrite';
     readonly formula?: string;
     readonly blankAs?: 'zero' | 'blank';
     readonly rollup?: RollupSpec;
@@ -417,6 +422,21 @@ function sensitivity(value: unknown, where: string): Sensitivity | undefined {
     };
 }
 
+/** A master-detail field's sharing: `Read` or `ReadWrite`, and only on master-detail fields. */
+function fieldSharing(value: unknown, type: FieldType, where: string): 'Read' | 'ReadWrite' | undefined {
+    const text = optStr(value, where);
+    if (text === undefined) {
+        return undefined;
+    }
+    if (type !== 'MasterDetail') {
+        throw new ScoreError(`${where}: only master-detail fields take sharing`);
+    }
+    if (text !== 'Read' && text !== 'ReadWrite') {
+        throw new ScoreError(`${where}: "${text}" is not Read or ReadWrite`);
+    }
+    return text;
+}
+
 function readField(objectApiName: string, apiName: string, value: unknown, standard: boolean, where: string): FieldDef {
     const raw = record(value, where);
     const parsed = parseType(str(raw['type'], `${where}.type`), `${where}.type`);
@@ -480,6 +500,11 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
     };
     const sens = sensitivity(raw['sensitive'], `${where}.sensitive`);
     const sample = sampleRule(raw['sample'], `${where}.sample`);
+    const masterSharing = fieldSharing(raw['sharing'], parsed.type, `${where}.sharing`);
+    if (parsed.type === 'Lookup' && referenceTo === 'User' && optBool(raw['required'], `${where}.required`)) {
+        // Salesforce needs restrict or cascade delete on a required lookup and allows neither to User.
+        throw new ScoreError(`${where}.required: a lookup to User cannot be required; check it in Apex instead`);
+    }
     return {
         apiName,
         objectApiName,
@@ -500,6 +525,7 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
         apexOnly: optBool(raw['apexOnly'], `${where}.apexOnly`),
         factoryCreate: optBool(raw['factoryCreate'], `${where}.factoryCreate`),
         ...optional,
+        ...(masterSharing === undefined ? {} : { masterSharing }),
         ...(sens === undefined ? {} : { sensitive: sens }),
         ...(sample === undefined ? {} : { sample })
     };
