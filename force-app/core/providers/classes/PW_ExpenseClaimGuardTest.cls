@@ -98,7 +98,9 @@ private class PW_ExpenseClaimGuardTest {
         System.runAs(coordinator()) {
             Test.startTest();
             try {
+                // As a person would save it by hand: the factory leaves the guard off for this insert (A40).
                 PW_TestDataFactoryProviderSlots.expenseClaim()
+                    .unguarded()
                     .insertRows(
                         new List<Map<SObjectField, Object>>{
                             new Map<SObjectField, Object>{ PW_Expense_Claim__c.PW_Status__c => 'Approved' }

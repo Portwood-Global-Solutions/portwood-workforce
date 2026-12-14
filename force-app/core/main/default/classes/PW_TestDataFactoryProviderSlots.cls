@@ -116,6 +116,17 @@ public class PW_TestDataFactoryProviderSlots {
         }
 
         /**
+         * @description Saves the next insert without turning PW_ProviderSlotsGuard on, as a person
+         * saving by hand would, so a test can check the guard refuses it (A41). The insert after it
+         * is guarded again.
+         * @return This builder.
+         */
+        public BackgroundCheckBuilder unguarded() {
+            factory.unguarded();
+            return this;
+        }
+
+        /**
          * @description Builds one record without saving it.
          * @return The record.
          */
@@ -199,6 +210,17 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public ExpenseClaimBuilder put(String field, Object value) {
             factory.setField(field, value);
+            return this;
+        }
+
+        /**
+         * @description Saves the next insert without turning PW_ProviderSlotsGuard on, as a person
+         * saving by hand would, so a test can check the guard refuses it (A41). The insert after it
+         * is guarded again.
+         * @return This builder.
+         */
+        public ExpenseClaimBuilder unguarded() {
+            factory.unguarded();
             return this;
         }
 

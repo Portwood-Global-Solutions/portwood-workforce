@@ -380,6 +380,8 @@ export interface ApplicationSubmission {
   honeypot?: string | null;
   /** started at */
   startedAt: IsoDateTime;
+  /** A41: the formStamp getPublicForm answered, sent back unchanged; Fastest Human Form is timed from it (INT-016) (at most 255 characters) */
+  formStamp?: string | null;
 }
 
 /** One application in the queue. */
@@ -1784,6 +1786,8 @@ export interface IntakeFormView {
   active: boolean;
   /** questions (at most 200 items) */
   questions: FormQuestionView[];
+  /** A41: when the server served this form, with a keyed check, for submitApplication (INT-016) */
+  formStamp?: string | null;
 }
 
 /** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */

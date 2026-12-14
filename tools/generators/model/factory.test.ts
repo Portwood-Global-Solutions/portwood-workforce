@@ -98,6 +98,25 @@ describe('objects with a Portwood guard (A40)', () => {
         assert.match(providers, /PW_ProviderSlotsGuard\.turnOff\(\);/);
     });
 
+    it('lets a test save one insert of a guarded object unguarded, as a person by hand (A41)', () => {
+        const files = apexFiles(model, guarded);
+        const engine = files.get(ENGINE) ?? '';
+        assert.match(engine, /public PW_TestDataFactoryEngine unguarded\(\) \{\s+unguardedOnce = true;/);
+        assert.match(
+            engine,
+            /Boolean byHand = unguardedOnce;\s+unguardedOnce = false;\s+if \(guard == null \|\| byHand\) \{\s+return save\(records\);/
+        );
+        const providers = files.get(PROVIDERS) ?? '';
+        for (const name of ['BackgroundCheckBuilder', 'ExpenseClaimBuilder']) {
+            assert.match(
+                builder(providers, name),
+                new RegExp(`public ${name} unguarded\\(\\) \\{\\s+factory\\.unguarded\\(\\);\\s+return this;`)
+            );
+        }
+        assert.doesNotMatch(builder(providers, 'ProviderOutboxBuilder'), /unguarded/);
+        assert.doesNotMatch(engine, /unguardedOnce = true;[\s\S]*unguardedOnce = true;/, 'only unguarded() opts out');
+    });
+
     it('names no guard class when none is in the repository', () => {
         for (const [file, body] of apexFiles(model)) {
             assert.doesNotMatch(body, /PW_ProviderSlotsGuard|byGuard\(new/, file);

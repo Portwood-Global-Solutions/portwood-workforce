@@ -36,6 +36,15 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-27 | Medium | Control bypass | Safety officers can set a check's Status without a provider result or the notice wait, and stamp consent; consent from any earlier check or package counts forever | `score/model/provider-slots.yaml` (`safetyOfficer: CREV` on `PW_Background_Check__c`); `PW_ProviderSlotsChecksService.cls` L287 (PRV-002 branch) | Review | Open: the score makes consent, package, provider, and dates system-managed; owner PRV-015 (`PW_BackgroundCheckGuard`) |
 | RT-28 | Medium | Insider fraud | Coordinators can edit a payout's amount, person, or status after the yearly-limit check, or create one by hand, and the CSV pays the edited values | `score/model/provider-slots.yaml` (`coordinator: CRED` on `PW_Payout__c`); `PW_ProviderSlotsStipendsService.cls` L157-197 (branch) | Review | Open: the score makes Payout read-only to people; owner PRV-017 checks it |
 | RT-29 | Low | Hardening | `requestCheckout` publishes directly (against A22) and doesn't scope Registration Ids to a person (A14); the payout CSV holds Correlation IDs; `sendTestRequest` has no admin check | `PW_ProviderSlotsPaymentsSystem.cls` L139; `PW_ProviderSlotsPaymentsService.cls` L34-39; `PW_ProviderSlotsSlotsService.cls` L96-110 (branches) | Review | Open: owners PRV-014 (checkout, test request) and PRV-017 (CSV); the EVT-003 caller must check the Registrations are the person's own |
+| RT-30 | **High** | Availability, enumeration | A public application from someone the org's duplicate rules see as a near match (the same name, a shared phone) fails with DUPLICATES_DETECTED: the application is lost, and the guest's 500 says a similar person is in the org | `PW_IntakeApplicationsSubmission.cls`, the new Contact insert, with no DMLOptions (INT-010 branch) | Live (INT-RT-07) | Open: owner INT-012 (allowSave, Possible Duplicate, a Block rule links to the matched person, any other failure answers the usual thank-you) |
+| RT-31 | Medium | Stored content | A File answer is saved whatever it is (an HTML page, an SVG with script, a program) as a file on the application that reviewers open, titled with the uploaded name | `PW_IntakeApplicationsSubmission.cls` (`saveFiles`) and `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-01) | Open: owner INT-013 (PDF, PNG, JPEG, GIF, and HEIC only, by their first bytes; Portwood sets the title) |
+| RT-32 | Medium | Validation bypass | A file sent on a question that is not a File question is saved, and counts as the answer to a required text question | `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-02) | Open: owner INT-013 |
+| RT-33 | Medium | Integrity | The applicant's Contacts are read with Email OR Phone OR Last Name, oldest first, LIMIT 1000, so 1,000 namesakes push the Contact with the applicant's own email out, and a second Contact is made | `PW_IntakeApplicationsSelector.cls` (`MAX_CANDIDATES` and the candidates query; INT-010 branch) | Test (INT-RT-04) | Open: owner INT-012 (the email match is its own query, first) |
+| RT-34 | Low-Medium | Enumeration (timing) | An unknown email inserts a Contact and runs the household step; a known one does neither, so the time to answer tells whether an email is in the org | `PW_IntakeApplicationsSubmission.cls`; `PW_ContactTriggerHandler.cls` (household step) | Test (INT-RT-03) | Open: owner INT-014 (the household step moves to the follow-up; a known applicant's application saves an As sent answer in its place) |
+| RT-35 | Medium | Integrity | A paper application matched Contacts in user mode, so a staff member who could not open the existing person made a second Contact for the same email | `PW_IntakeApplicationsService.cls` (`submitPaperApplication`) (INT-002) | Test (INT-RT-06) | Fixed by INT-008 (live); re-run `rtAPaperApplicationNeverMakesASecondContactForTheSameEmail` there |
+| RT-36 | Medium | Control bypass | Approving a person whose Volunteer Status is Do Not Place approved them and sent the welcome email, against contract A36 | `PW_IntakeApplicationsDecisions.cls` (INT-002) | Test (INT-RT-05) | Fixed by INT-008 (live); re-run `rtADoNotPlacePersonIsNotApproved` there |
+| RT-37 | Low | Abuse | The per-network and per-email limits are counted before the form is read, so a stranger can use up a person's applications for the day with a closed or made-up form; the per-email key ignores plus-addressing; a second application while one waits is saved as new | `PW_IntakeApplicationsService.cls` (`countTry`) (INT-010 branch) | Review | Open: owner INT-015 |
+| RT-38 | Low | Bot check bypass | Fastest Human Form is timed from `startedAt`, which the page sends, so a script sets it to two minutes ago; the honeypot path answers before any query, so its speed tells a bot it was caught | `PW_IntakeApplicationsService.cls` (`looksAutomated`) (INT-010 branch) | Review | Open: owner INT-016 (a server-made `formStamp` with a keyed check) |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
 
@@ -433,6 +442,50 @@ actions check `PW_Provider_Intake`; Correlation IDs are 128-bit random and never
 result applies once. `configureSlot` is admin-only; the CSV export guards against spreadsheet formulas;
 selectors bind their variables and run in user mode.
 
+### RT-30 to RT-38 (INT-010 catch-up red team of intake, A41)
+
+**Scope.** The INT-010 catch-up red team ran `Intake.submitApplication`, the public Apply path, and the
+decision rules on `INT-010-intake-catch-up` at `b34268b`. Its tests are in
+`tests/security/apex/main/default/classes/PW_RedTeamIntakeTest.cls`. Each `rt` method asserts the safe
+behavior, so it fails until its finding is fixed, then moves into the owning package with the fix.
+INT-RT-07 shows only in a live org with an active duplicate rule; `tests/regression/api/int/INT-002.spec.ts`
+saves its own test people past duplicate rules, and INT-012's script covers the rule itself.
+
+**RT-30 (High): duplicate rules lose public applications.** The new Contact is inserted with no
+`Database.DMLOptions`, so an org's duplicate rule on Contact stops the insert, the transaction fails,
+and the guest gets a 500 whose body names the duplicate error. That loses the application and tells a
+stranger the org holds someone like the person they typed. *Fix (INT-012):* insert with
+`DuplicateRuleHeader.allowSave`, which passes Alert rules, and check Possible Duplicate when a rule
+matched. A Block rule still refuses, so link the application to the oldest Contact it matched, flagged,
+without changing that Contact; auto-approve leaves it for a coordinator. Any other save failure rolls
+back, logs once with no person data, and answers the usual thank-you.
+
+**RT-31 and RT-32 (Medium): files.** *Fix (INT-013):* a core `PW_FileTypes` check takes PDF, PNG, JPEG,
+GIF, and HEIC by their first bytes, never by name; Portwood sets the title and extension; a file is
+taken only on a File question, and a required text question needs text.
+
+**RT-33 (Medium): the email match can be cut off.** *Fix (INT-012):* read the email match first, in its
+own query (Email equals, oldest first, LIMIT 1); the phone and last-name candidates only flag possible
+duplicates. The paper path uses the same order.
+
+**RT-34 (Low-Medium): timing.** *Fix (INT-014):* the Contact trigger's household step (4 SOQL, 2 DML
+with Make Households on) moves to the Application Submitted follow-up for Contacts the public form
+inserts; a known applicant's application saves one As sent answer (the name and phone they typed) where
+the unknown path inserts the Contact. Both paths then make the same queries and DML.
+
+**RT-37 and RT-38 (Low).** *Fix:* count the per-network limit first and the per-email limit only for a
+submission that would be saved, keyed on the address without its plus part, and flag a second
+application while one waits (INT-015); time the form from a `formStamp` that `getPublicForm` makes with
+a keyed check, and let the honeypot path do the same reads as a real one before it answers (INT-016).
+
+**Functional findings, not security.** Coordinators cannot see most Contacts the public form makes (in
+the preview org, Casey Coordinator saw 1 of 34), so the review queue shows names they cannot open.
+INT-014 finds the cause first (owner, household Account, or a missing share), then gives each new
+Contact the owner Portwood Settings names and queues Chapters sharing for it.
+
+**Held.** `guardTheLargestSubmissionTheContractAllowsFitsTheHeap`, `guardAnApplicationNeverChangesAnExistingContact`,
+and `guardOversizedFieldsAreRefused` pass and must keep passing.
+
 ## Attacks that held
 
 Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` that passes today and must keep passing.
@@ -480,4 +533,4 @@ Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` th
 
 ## Not covered yet
 
-These attacks from the plan need code that does not exist yet. Re-run them when it lands: swapping record Ids between volunteers, field allow-lists on volunteer data (date of birth, background check results), kiosk and shift lead tokens, reports and dashboards, Insights exports, the provider result endpoint, and the `returnPath` of `requestSignIn` (must stay a portal path; test for open redirects such as `//host`, `/\host`, and encoded forms), and an email change through the portal (`saveMyProfile` must prove the new address before it becomes the sign-in address, or a stolen session becomes a permanent takeover).
+These attacks from the plan need code that does not exist yet. Re-run them when it lands: swapping record Ids between volunteers, field allow-lists on volunteer data (date of birth, background check results), kiosk and shift lead tokens, reports and dashboards, Insights exports, the provider result endpoint, and the `returnPath` of `requestSignIn` (must stay a portal path; test for open redirects such as `//host`, `/\host`, and encoded forms), and an email change through the portal (`saveMyProfile` must prove the new address before it becomes the sign-in address, or a stolen session becomes a permanent takeover). Not proven either way: whether `PW_SourceNetwork.subject`, which reads `RestContext.request.remoteAddress`, sees each visitor's own address or the Experience site's proxy for every portal call. If it is the proxy, every per-network limit (sign-in, intake, claims) is one allowance for all visitors. IDN-013 probes it in a scratch org and fixes `PW_SourceNetwork` if needed.
