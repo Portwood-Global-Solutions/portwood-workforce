@@ -14,7 +14,14 @@ public inherited sharing class PW_IntakeAutoApproveServiceStub implements PW_IIn
      * decideApplications approves (Volunteer Status Active, the program's screening plan, and the
      * welcome email with a sign-in link), with no reviewer. A Do Not Place person's application
      * stays Submitted for a coordinator and sends nothing; one already decided is left alone;
-     * applications on other forms are skipped. The Apply page's answer does not change.
+     * applications on other forms are skipped. The Apply page's answer does not change. A39: the
+     * event comes from the outbox (publishOutboxEvents), so it now arrives. An application on a
+     * form without Auto-Approve answers PW_Error_Int_Not_Auto_Approve. When Sender Address
+     * (PW_Sender_Email__c) is blank it approves nothing: each application stays Submitted and
+     * answers PW_Error_Int_No_Sender, logged once a day, because mail from the Automated Process
+     * user's own address may not arrive. PW_ApplicationSubmittedHandler sets a savepoint per chunk;
+     * when the follow-up throws, it rolls back, so those applications stay Submitted for a
+     * coordinator with nothing sent, logs once in PW_ErrorLog, and goes on with the next chunk.
      * @param applicationIds Application ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

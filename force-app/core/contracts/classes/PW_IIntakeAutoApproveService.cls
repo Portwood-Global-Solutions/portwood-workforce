@@ -17,10 +17,18 @@ public interface PW_IIntakeAutoApproveService {
      * (Volunteer Status Active, the program's screening plan, and the welcome email with a sign-in
      * link), with no reviewer. A Do Not Place person's application stays Submitted for a
      * coordinator and sends nothing; one already decided is left alone; applications on other forms
-     * are skipped. The Apply page's answer does not change.
+     * are skipped. The Apply page's answer does not change. A39: the event comes from the outbox
+     * (publishOutboxEvents), so it now arrives. An application on a form without Auto-Approve
+     * answers PW_Error_Int_Not_Auto_Approve. When Sender Address (PW_Sender_Email__c) is blank it
+     * approves nothing: each application stays Submitted and answers PW_Error_Int_No_Sender, logged
+     * once a day, because mail from the Automated Process user's own address may not arrive.
+     * PW_ApplicationSubmittedHandler sets a savepoint per chunk; when the follow-up throws, it
+     * rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs
+     * once in PW_ErrorLog, and goes on with the next chunk.
      *
      * Callers: system. Budget: 7 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Int_Do_Not_Place, PW_Error_Int_Already_Decided.
+     * PW_Error_Int_Do_Not_Place, PW_Error_Int_Already_Decided, PW_Error_Int_Not_Auto_Approve,
+     * PW_Error_Int_No_Sender.
      * @param applicationIds Application ids. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

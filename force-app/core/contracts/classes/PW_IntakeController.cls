@@ -45,7 +45,10 @@ public with sharing class PW_IntakeController {
      * waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status
      * is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was
      * and sends nothing, while the rest go on. mergeIntoContactId works with exactly one
-     * application; with more, the call is refused with PW_Error_Validation.
+     * application; with more, the call is refused with PW_Error_Validation. A39: the follow-up
+     * enrolls through Screening.enrollApprovedVolunteers (system mode, so the same code works when
+     * auto-approve runs as the Automated Process user), and the sign-in link goes in the secret
+     * merge value loginLink, so it is never stored in the Message or held for quiet hours (RT-18).
      *
      * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason,

@@ -1795,3 +1795,23 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens "PB-7" and approves it using only the keyboard
     Then every control is reachable with visible focus, the list of 200 payouts stays usable, and axe finds no WCAG 2.1 AA violations
+
+  @card:PRV-019 @api @op:ProviderSlots.publishOutboxEvents @system @security
+  Scenario: A Portwood event saved to the outbox is published by the Automated Process user
+    Given Change Data Capture is on for Outgoing Provider Request (PW_Provider_Outbox__c)
+    And no Portwood permission set, and not the site guest, has Create on "Application Submitted" (PW_Application_Submitted__e)
+    When PW_OutboxEvents saves an Outgoing Provider Request with Kind "Application Submitted" for Application "APP-1"
+    Then within a minute one "Application Submitted" event for "APP-1" is published, and its CreatedById is the Automated Process user
+    And the row has Sent On set, and no Provider Request event (PW_Provider_Request__e) is published for it
+    When the row changes again
+    Then no second event is published
+
+  @card:PRV-020 @api @op:ProviderSlots.recordCheckConsent @system @security
+  Scenario: A signed background check form is recorded on its own check only
+    Given "Cy Lane" has Background Checks "BC-5" (package "Driving Record") and "BC-6" (package "Basic"), both with Status "Consent Needed"
+    And "Ben Ortiz" has a Background Check "BC-7" with Status "Consent Needed"
+    And "Cy Lane" signed the Background Check Form, saved as Waiver Signature "WS-1"
+    When the system calls ProviderSlots.recordCheckConsent for "BC-5" and for "BC-7", each with "Cy Lane" and "WS-1"
+    Then "BC-5" has Authorization Form "WS-1" and Authorized On now, and its Status is still "Consent Needed"
+    And the row for "BC-7" has errorKey "PW_Error_Not_Found", and "BC-7" is unchanged
+    And "BC-6" has no Authorization Form

@@ -21,7 +21,9 @@ public interface PW_IProviderSlotsRequestsService {
      * on PW_Provider_Outbox__ChangeEvent (created and updated rows), which runs as the Automated
      * Process user; a scratch-org probe showed that user may publish the event with no permission
      * set, while a flow's scheduled path runs as the person who saved the row and cannot. Runs in
-     * PW_ProviderSlotsRequestsSystem. Answers how many were sent.
+     * PW_ProviderSlotsRequestsSystem. Answers how many were sent. A39: it takes only rows with Kind
+     * Provider Request; the handler gives the same Ids to publishOutboxEvents, which publishes the
+     * rows of other kinds.
      *
      * Callers: system. Budget: 5 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
      * @param requestIds Request ids. At most 200 items.
@@ -36,7 +38,9 @@ public interface PW_IProviderSlotsRequestsService {
      * A34: it keeps trying every hour until the request is sent, so requests saved before an admin
      * turns on Change Data Capture for the outbox go out once it is on; the fifth attempt is logged
      * once in PW_ErrorLog for an admin, and Set up Portwood's ProviderRequests step reads Send
-     * Attempts to tell that Change Data Capture is off. Answers how many it touched.
+     * Attempts to tell that Change Data Capture is off. Answers how many it touched. A39: rows of
+     * every Kind, so an Application Submitted row waiting for Change Data Capture goes out the same
+     * way.
      *
      * Callers: system. Budget: 1 SOQL, 2 DML, 1000 ms CPU.
      * @param olderThanMinutes Older than minutes. From 15 to 1440.

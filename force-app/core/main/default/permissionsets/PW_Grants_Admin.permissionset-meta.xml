@@ -419,6 +419,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Kind__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Provider_Outbox__c.PW_Payload_Json__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -706,22 +710,12 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Application_Submitted__e</object>
-    </objectPermissions>
-    <objectPermissions>
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Application__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Assignment_Changed__e</object>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>
@@ -1270,11 +1264,6 @@
         <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Waiver_Acceptance__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Waiver_Accepted__e</object>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>
