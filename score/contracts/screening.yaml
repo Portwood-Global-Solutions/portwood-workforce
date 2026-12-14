@@ -23,6 +23,7 @@ access: [Admin, Coordinator, SafetyOfficer, ChapterCoordinator]
 parts:
   Pipeline: Screening plans, the board, steps, interviews, and clearance.
   References: Reference requests and the reference form.
+  Approval: Enroll the people Intake approved, as the system (A39).
 
 objects:
   Contact: Contact
@@ -210,6 +211,25 @@ operations:
     reads: [ScreeningPlan, ScreeningStep, VolunteerScreening]
     writes: [VolunteerScreening]
     budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  enrollApprovedVolunteers:
+    part: Approval
+    summary: >-
+      A39: enrollVolunteers for Intake's approvals, a coordinator's (decideApplications) or the system's
+      (autoApproveApplications, which runs as the Automated Process user from an event trigger). The same rules and
+      answers, one RecordResult per person, but it reads and saves in system mode and checks no permission of the
+      running user, because Intake already decided. The Console keeps enrollVolunteers in user mode. New Screening
+      Progress gets its All Staff and Chapter Member shares as any other.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      planId: Id
+      contactIds: { type: List<Id>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Scr_Already_Enrolled, PW_Error_Not_Found, PW_Error_Validation]
+    reads: [ScreeningPlan, ScreeningStep, VolunteerScreening]
+    writes: [VolunteerScreening]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+
   decideSteps:
     part: Pipeline
     summary: >-

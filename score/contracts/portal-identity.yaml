@@ -306,7 +306,7 @@ operations:
     summary: >-
       Make one Login Challenge per person, so a welcome email can carry a link that signs them in once.
       The link works for welcomeLinkDays (default 7). People with no email, or not Active, get no link and
-      are left out of the answer.
+      are left out of the answer. A39: it is system-only, so it reads Contacts in system mode: Intake's auto-approve calls it as the Automated Process user, who cannot read Contacts in user mode.
     callers: [system]
     exposure: [internal]
     inputs:

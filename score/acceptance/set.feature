@@ -795,3 +795,19 @@ Feature: Setup
     Then every group's Leader is a Leader member of it
     And every Corporate Partner account has 3 to 5 adult employees, including its Partner Contact
     And Contacts and groups show Hours This Year without waiting for the night
+
+  @card:SET-017 @api
+  Scenario: The seed saves guarded records with their sampled statuses
+    Given a scratch org with Portwood and force-app/scratch-only deployed, including the triggers PW_BackgroundCheckGuard and PW_ExpenseClaimGuard
+    When the maintainer runs npm run seed with --reset
+    Then the load finishes, and the Background Checks and Expense Claims keep their sampled statuses
+    And a staff user with the "Portwood Safety Officer" permission set group still cannot change a check's Status straight on the record
+
+  @card:SET-017 @api @security
+  Scenario: Only the seed saves guarded records past the guard, and never from the package
+    Given the scratch-only class PW_SeedGuardedRecords is in the org
+    When a staff user without Modify All Data posts Background Checks to it
+    Then the answer is 403 and nothing is saved
+    When an admin posts Contacts to it
+    Then the answer is 400 and nothing is saved
+    And no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords
