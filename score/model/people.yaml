@@ -389,9 +389,11 @@ objects:
       eventStaff: RV
       portal: CRE
     sample: { count: 12, fixtures: 3 }
+    # A41: names and Group Type are taken by the record's place in the list (unique), so each name keeps its type: the scenarios' Acme Logistics Team is a Company Team and Northside High Key Club a School.
     nameSample:
       {
         kind: list,
+        unique: true,
         values:
           [
             Rivera Family,
@@ -419,7 +421,12 @@ objects:
         values: [Family, Company Team, School, Faith Group, Community Group, Other]
         default: Family
         help: What kind of group this is. Company teams can count toward matching grants.
-        sample: { kind: pick, weights: [35, 25, 15, 10, 10, 5] }
+        sample:
+          {
+            kind: list,
+            unique: true,
+            values: [Family, School, Company Team, Faith Group, Community Group, School, Company Team, Family]
+          }
       PW_Planned_Size__c:
         type: Number(5,0)
         label: Planned Size

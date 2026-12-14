@@ -18,7 +18,9 @@ public inherited sharing class PW_ProviderSlotsRequestsServiceStub implements PW
      * PW_ProviderOutboxChangeTrigger on PW_Provider_Outbox__ChangeEvent (created and updated rows),
      * which runs as the Automated Process user; a scratch-org probe showed that user may publish
      * the event with no permission set, while a flow's scheduled path runs as the person who saved
-     * the row and cannot. Runs in PW_ProviderSlotsRequestsSystem. Answers how many were sent.
+     * the row and cannot. Runs in PW_ProviderSlotsRequestsSystem. Answers how many were sent. A39:
+     * it takes only rows with Kind Provider Request; the handler gives the same Ids to
+     * publishOutboxEvents, which publishes the rows of other kinds.
      * @param requestIds Request ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -34,7 +36,8 @@ public inherited sharing class PW_ProviderSlotsRequestsServiceStub implements PW
      * before an admin turns on Change Data Capture for the outbox go out once it is on; the fifth
      * attempt is logged once in PW_ErrorLog for an admin, and Set up Portwood's ProviderRequests
      * step reads Send Attempts to tell that Change Data Capture is off. Answers how many it
-     * touched.
+     * touched. A39: rows of every Kind, so an Application Submitted row waiting for Change Data
+     * Capture goes out the same way.
      * @param olderThanMinutes Older than minutes. From 15 to 1440.
      * @return never returns; throws PW_Error_Not_Implemented
      */

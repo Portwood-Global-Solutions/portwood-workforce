@@ -15,7 +15,11 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
      * PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets
      * Requested On. Consent counts only when this check's own Authorization Form was signed for
      * this check's package within the last 30 days; consent from another check or package, or
-     * older, sends the consent form again. The answer's published is false.
+     * older, sends the consent form again. The answer's published is false. A38: the consent
+     * email's link is the portal's Waivers page ({{site}}/#/waivers), where the Background Check
+     * Form for this check waits (Waiver.listWaiversToSign); signing it records Authorization Form
+     * and Authorized On through recordCheckConsent, and the check is ordered when staff or
+     * Screening request it again.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

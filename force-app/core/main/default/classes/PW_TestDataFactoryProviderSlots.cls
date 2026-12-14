@@ -74,10 +74,13 @@ public class PW_TestDataFactoryProviderSlots {
      * @description Builds Background Check records (PW_Background_Check__c). One background check
      * and its result. Only safety officers and admins see the result details. A32 (RT-27): Status
      * and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015);
-     * the package, provider, consent, and dates are system-managed.
+     * the package, provider, consent, and dates are system-managed. A38: Authorization Form and
+     * Authorized On are set only by recordCheckConsent, when the person signs the Background Check
+     * Form for this check on the portal.
      */
     public class BackgroundCheckBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Background_Check__c.SObjectType)
+            .byGuard(new ProviderSlotsGuardSwitch())
             .byParent('PW_Contact__c', 'PW_TestDataFactoryPeople.ContactBuilder')
             .byDefault('PW_Status__c', 'Consent Needed');
 
@@ -109,6 +112,17 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public BackgroundCheckBuilder put(String field, Object value) {
             factory.setField(field, value);
+            return this;
+        }
+
+        /**
+         * @description Saves the next insert without turning PW_ProviderSlotsGuard on, as a person
+         * saving by hand would, so a test can check the guard refuses it (A41). The insert after it
+         * is guarded again.
+         * @return This builder.
+         */
+        public BackgroundCheckBuilder unguarded() {
+            factory.unguarded();
             return this;
         }
 
@@ -172,6 +186,7 @@ public class PW_TestDataFactoryProviderSlots {
      */
     public class ExpenseClaimBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Expense_Claim__c.SObjectType)
+            .byGuard(new ProviderSlotsGuardSwitch())
             .byParent('PW_Contact__c', 'PW_TestDataFactoryPeople.ContactBuilder')
             .byDefault('PW_Category__c', 'Mileage')
             .byDefault('PW_Spent_On__c', Date.today().addDays(-3))
@@ -195,6 +210,17 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public ExpenseClaimBuilder put(String field, Object value) {
             factory.setField(field, value);
+            return this;
+        }
+
+        /**
+         * @description Saves the next insert without turning PW_ProviderSlotsGuard on, as a person
+         * saving by hand would, so a test can check the guard refuses it (A41). The insert after it
+         * is guarded again.
+         * @return This builder.
+         */
+        public ExpenseClaimBuilder unguarded() {
+            factory.unguarded();
             return this;
         }
 
@@ -569,7 +595,10 @@ public class PW_TestDataFactoryProviderSlots {
      * request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33):
      * its change-event trigger runs as the Automated Process user and calls
      * publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person
-     * needs Create on the event.
+     * needs Create on the event. A39: it also carries the Portwood events no person may publish
+     * (Kind): an application saves a row with Kind Application Submitted, and publishOutboxEvents
+     * publishes PW_Application_Submitted__e from the same trigger, so one Change Data Capture
+     * entity serves both.
      */
     public class ProviderOutboxBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Provider_Outbox__c.SObjectType);
@@ -707,6 +736,26 @@ public class PW_TestDataFactoryProviderSlots {
          */
         public PW_TestDataFactoryEngine engine() {
             return factory;
+        }
+    }
+
+    /**
+     * @description Turns PW_ProviderSlotsGuard on around the factory's inserts (A40), so a test can
+     * start a record past its first status. Test-only: this class is @IsTest.
+     */
+    private class ProviderSlotsGuardSwitch implements PW_TestDataFactoryEngine.Guard {
+        /**
+         * @description Turns PW_ProviderSlotsGuard on.
+         */
+        public void turnOn() {
+            PW_ProviderSlotsGuard.turnOn();
+        }
+
+        /**
+         * @description Turns PW_ProviderSlotsGuard off.
+         */
+        public void turnOff() {
+            PW_ProviderSlotsGuard.turnOff();
         }
     }
 }

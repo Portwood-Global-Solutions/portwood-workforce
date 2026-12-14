@@ -9,6 +9,20 @@ intake.error.doNotPlace:
   es_review: true
   description: A reviewer tried to approve someone whose Volunteer Status is Do Not Place.
 
+intake.error.notAutoApprove:
+  customLabel: PW_Error_Int_Not_Auto_Approve
+  en: This form is not set to say yes on its own. Staff will decide.
+  es: Este formulario no dice que sí por sí solo. Lo decide el personal.
+  es_review: true
+  description: Auto-approve skipped an application whose form is not set to Auto-Approve.
+
+intake.error.noSender:
+  customLabel: PW_Error_Int_No_Sender
+  en: Pick a Sender Address in Portwood Settings. Then forms can say yes on their own.
+  es: Elige una dirección de envío en Portwood Settings. Así los formularios pueden decir que sí solos.
+  es_review: true
+  description: Auto-approve waits because Sender Address in Portwood Settings is blank.
+
 intake.error.formClosed:
   customLabel: PW_Error_Int_Form_Closed
   en: This form is not taking applications right now.

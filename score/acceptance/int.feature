@@ -321,7 +321,7 @@ Feature: Application forms, applications, and review
     And the Application for "ava.reed@example.org" is linked to the existing Contact "Ava Reed" and no second "Ava Reed" Contact exists
     And a new Contact with Email "new.person@example.org" and Volunteer Status "Applicant" is saved with its own Application
     And each Application (PW_Application__c) has Status "Submitted", Source "Portal", Intake Form "Volunteer With Us", and 1 Application Answer for "Why do you want to help?"
-    And an "Application Submitted" event (PW_Application_Submitted__e) is published for each Application
+    And an Outgoing Provider Request with Kind "Application Submitted" is saved for each Application, and the visitor publishes no event (A39)
 
   @card:INT-002 @api @op:Intake.submitApplication @public
   Scenario: A public application matches by name and phone when the email is new
@@ -526,7 +526,7 @@ Feature: Application forms, applications, and review
     Then the call succeeds and returns an ApplicationDetail whose summary contactName is "Ava Reed"
     And the duplicates list names "Ava Reid" with a matchReason and a score
     And the Application has Source "Console" and Status "Submitted"
-    And an "Application Submitted" event (PW_Application_Submitted__e) is published
+    And an Outgoing Provider Request with Kind "Application Submitted" is saved for the Application, and "Casey Coordinator" publishes no event (A39)
 
   @card:INT-002 @api @op:Intake.submitPaperApplication @negative
   Scenario: A paper application is refused without required answers
@@ -1403,3 +1403,126 @@ Feature: Application forms, applications, and review
     When their Application Submitted events arrive in one batch
     Then all 200 are Approved
     And the call stays within 7 SOQL queries, 3 DML statements, and 3000 ms of CPU
+
+  @card:INT-011 @api @op:Intake.autoApproveApplications @system @security
+  Scenario: An application from the Apply page is auto-approved through the outbox
+    Given Change Data Capture is on for Outgoing Provider Request (PW_Provider_Outbox__c)
+    And Sender Address in Portwood Settings is a verified organization-wide address
+    And a published form "Event day helpers" with Auto-Approve checked, for a program with a screening plan
+    And the site guest has no Create on "Application Submitted" (PW_Application_Submitted__e)
+    When a new person "Ana Ruiz" sends it from the Apply page
+    Then an Outgoing Provider Request with Kind "Application Submitted" is saved for her application, and the guest publishes nothing
+    And within a minute the Automated Process user publishes "Application Submitted" for it
+    And her application is Approved with no reviewer, she is Active, and she is on the program's screening plan
+    And she gets the welcome email from the Sender Address, with a sign-in link that works once
+
+  @card:INT-011 @api @op:Intake.autoApproveApplications @system @negative
+  Scenario: Auto-approve waits for a Sender Address
+    Given Sender Address in Portwood Settings is blank
+    And a published form "Event day helpers" with Auto-Approve checked
+    And a published form "General interest" without Auto-Approve
+    When the system calls Intake.autoApproveApplications for one submitted application on each form
+    Then the "Event day helpers" application's RecordResult has errorKey "PW_Error_Int_No_Sender", and it stays Submitted
+    And the "General interest" application's RecordResult has errorKey "PW_Error_Int_Not_Auto_Approve", and it stays Submitted
+    And no email is queued, and PW_ErrorLog has one entry about Sender Address
+
+  @card:INT-011 @api @op:Intake.autoApproveApplications @system @negative
+  Scenario: An approval that fails part way is undone and left for a coordinator
+    Given 3 submitted applications on an Auto-Approve form, and Sender Address is set
+    And enrolling people in the program's screening plan throws
+    When their Application Submitted events arrive
+    Then all 3 stay Submitted with no reviewer, and their people keep their Volunteer Status
+    And no welcome email or sign-in link is made
+    And PW_ErrorLog has one entry for the batch
+
+  @card:INT-011 @api @op:Intake.decideApplications @security
+  Scenario: The welcome link is never stored or held
+    Given quiet hours are on right now
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a submitted application from "Ana Ruiz"
+    When "Casey Coordinator" approves it
+    Then the welcome email (PW_Application_Approved) is sent at once, not held for quiet hours
+    And its logged Message shows "(hidden for security)" in place of the sign-in link
+
+  @card:INT-012 @api @guest @security
+  Scenario: A near match under the org's duplicate rules still saves the application
+    Given the org has an active Alert duplicate rule on Contact matching name and phone
+    And a Contact "Ava Reed" with phone "555-0100" and email "ava.reed@example.org"
+    When the site guest applies on the Apply page as "Ava Reed", email "ava.r@example.org", phone "555-0100"
+    Then the usual thank-you comes back
+    And a new Contact is saved, and the application has Possible Duplicate checked and Matched an Existing Person unchecked
+
+  @card:INT-012 @api @guest @security
+  Scenario: A Block duplicate rule links the application to the matched person and leaves it for a coordinator
+    Given the org's duplicate rule on Contact blocks a name and phone match
+    And a Contact "Ava Reed" with phone "555-0100" and email "ava.reed@example.org"
+    And the form "Volunteer With Us" has Auto-Approve checked
+    When the site guest applies as "Ava Reed", email "ava.r@example.org", phone "555-0100"
+    Then the usual thank-you comes back, with no error and no 500
+    And the application is linked to the existing "Ava Reed" with Possible Duplicate checked, and her Contact is unchanged
+    And the application stays Submitted, and no welcome email is sent
+
+  @card:INT-012 @api @guest
+  Scenario: The email match is found whatever the namesakes
+    Given 1,000 Contacts named Reed and an older Contact "Ava Reed" with email "ava.reed@example.org"
+    When the site guest applies as "Ava Reed" with email "ava.reed@example.org"
+    Then the application is linked to that Contact, no second Contact is made, and Matched an Existing Person is checked
+
+  @card:INT-013 @api @guest @security
+  Scenario: The public form refuses a file that is not a document or a picture
+    Given the form "Volunteer With Us" has a File question "Your resume"
+    When the site guest sends "resume.pdf" whose first bytes are an HTML page
+    Then the answer is "PW_Error_Validation", and no file and no application are saved
+    And a real PDF named "resume.exe" is taken and saved with the title "Your resume" and the application number
+
+  @card:INT-013 @api @guest @security
+  Scenario: A file is taken only for a File question
+    Given the form "Volunteer With Us" has a required Long Text question "Why do you want to help?"
+    When the site guest answers that question with a file and no text
+    Then the answer is "PW_Error_Validation", and nothing is saved
+
+  @card:INT-014 @api @guest @security
+  Scenario: Known and unknown emails cost the public form the same work
+    Given Make Households is on
+    And a Contact "Ava Reed" with email "ava.reed@example.org"
+    When the site guest applies once as Ava and once as "New Person" with email "new.person@example.org"
+    Then both submissions make the same number of queries, DML statements, and DML rows
+    And Ava's application has an As sent answer with the name and phone typed, and her Contact is unchanged
+    And New Person gets a household Account from the follow-up, not in the guest's transaction
+
+  @card:INT-014 @api
+  Scenario: A coordinator can open a person who applied on the Apply page
+    Given "Casey Coordinator" holds Portwood Coordinator
+    When the site guest applies as "New Person" and the follow-up has run
+    Then Casey can open New Person's Contact from the review queue, and the queue shows the name
+
+  @card:INT-015 @api @guest @security
+  Scenario: Sending someone's email to a closed form does not use up their applications
+    Given Applications per Email per Day is 3
+    When a stranger sends "ava.reed@example.org" to a closed form 5 times
+    Then Ava can still send 3 applications to "Volunteer With Us" today
+
+  @card:INT-015 @api @guest @security
+  Scenario: Plus-addressing does not get around the per-email limit
+    Given Applications per Email per Day is 3
+    When the site guest applies as "ava+1@example.org", "AVA+2@Example.org", and "ava@example.org"
+    Then a fourth application as "ava+4@example.org" is refused with "PW_Error_Rate_Limited"
+
+  @card:INT-015 @api @guest
+  Scenario: A second application while one is waiting is flagged for a coordinator
+    Given "Ava Reed" has a Submitted application on "Volunteer With Us"
+    When the site guest applies again as Ava on the same form
+    Then the usual thank-you comes back, and the new application is linked to Ava with Possible Duplicate checked
+
+  @card:INT-016 @api @guest @security
+  Scenario: A form sent with a made-up start time is treated as automated
+    Given Fastest Human Form is 8 seconds
+    When a script reads the form with getPublicForm and sends it 1 second later with startedAt set to two minutes ago
+    Then the usual thank-you comes back and nothing is saved
+    And the same submission with an altered formStamp, or none, saves nothing either
+
+  @card:INT-016 @api @guest
+  Scenario: The Apply page sends back the stamp it was given
+    Given a visitor opens the Apply page for "Volunteer With Us"
+    When they answer every question and press Send after 30 seconds
+    Then the application is saved, timed from the stamp getPublicForm gave the page

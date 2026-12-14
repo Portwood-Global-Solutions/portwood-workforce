@@ -40,4 +40,12 @@ public inherited sharing class PW_ScreeningServices {
     public static PW_IScreeningReferencesService references() {
         return (PW_IScreeningReferencesService) PW_ServiceRegistry.resolve('PW_ScreeningReferencesService', PW_ScreeningReferencesServiceStub.class);
     }
+
+    /**
+     * The Approval part: enroll the people Intake approved, as the system (A39).
+     * @return PW_ScreeningApprovalService once it is built, else its generated stub
+     */
+    public static PW_IScreeningApprovalService approval() {
+        return (PW_IScreeningApprovalService) PW_ServiceRegistry.resolve('PW_ScreeningApprovalService', PW_ScreeningApprovalServiceStub.class);
+    }
 }

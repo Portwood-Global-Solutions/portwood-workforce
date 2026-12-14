@@ -14,7 +14,10 @@ public without sharing class PW_TestDataFactoryEngine {
     private final Map<String, String> patterns = new Map<String, String>();
     private final Set<String> sequences = new Set<String>();
     private final Map<String, String> parents = new Map<String, String>();
+    private final Set<String> ownParents = new Set<String>();
     private final Map<String, Object> overrides = new Map<String, Object>();
+    private Guard guard;
+    private Boolean unguardedOnce = false;
 
     /**
      * @description A typed builder that exposes its engine, so the engine can make parent records.
@@ -25,6 +28,22 @@ public without sharing class PW_TestDataFactoryEngine {
          * @return The engine.
          */
         PW_TestDataFactoryEngine engine();
+    }
+
+    /**
+     * @description A Portwood guard the engine turns on around its inserts (A40): an object with a
+     * guards: entry in score/contracts, whose trigger refuses a record saved past its first status
+     * outside Portwood code.
+     */
+    public interface Guard {
+        /**
+         * @description Turns the guard on.
+         */
+        void turnOn();
+        /**
+         * @description Turns the guard off.
+         */
+        void turnOff();
     }
 
     /**
@@ -69,6 +88,26 @@ public without sharing class PW_TestDataFactoryEngine {
     }
 
     /**
+     * @description Turns a Portwood guard on around every insert of this engine (A40).
+     * @param guard The guard switch.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine byGuard(Guard guard) {
+        this.guard = guard;
+        return this;
+    }
+
+    /**
+     * @description Saves the next insert without turning the guard on, as a person saving by hand
+     * would (A41). Only that insert: the one after it is guarded again.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine unguarded() {
+        unguardedOnce = true;
+        return this;
+    }
+
+    /**
      * @description Makes a parent record for a lookup when a test does not set one.
      * @param field The lookup field API name.
      * @param builderType The builder class that makes the parent, such as PW_TestDataFactoryPrograms.RoleBuilder.
@@ -76,6 +115,19 @@ public without sharing class PW_TestDataFactoryEngine {
      */
     public PW_TestDataFactoryEngine byParent(String field, String builderType) {
         parents.put(field, builderType);
+        return this;
+    }
+
+    /**
+     * @description Like byParent, but each record gets its own parent: for a join object whose pair
+     * must be unique while its other field is the same on every record.
+     * @param field The lookup field API name.
+     * @param builderType The builder class that makes the parents, such as PW_TestDataFactoryPrograms.ChapterBuilder.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine byOwnParent(String field, String builderType) {
+        parents.put(field, builderType);
+        ownParents.add(field);
         return this;
     }
 
@@ -105,17 +157,19 @@ public without sharing class PW_TestDataFactoryEngine {
 
     /**
      * @description Saves records in system mode, first making one shared parent for each parent
-     * lookup a test did not set.
+     * lookup a test did not set (one per record for an own parent).
      * @param count How many records.
      * @return The saved records.
      */
     public List<SObject> insertRecords(Integer count) {
-        Map<String, Object> parentIds = createMissingParents(new Set<String>(overrides.keySet()));
+        Set<String> given = new Set<String>(overrides.keySet());
+        Map<String, Object> parentIds = createMissingParents(given);
         List<SObject> records = build(count);
         for (SObject record : records) {
             putAll(record, parentIds);
         }
-        return save(records);
+        putOwnParents(records, given);
+        return saveGuarded(records);
     }
 
     /**
@@ -139,7 +193,8 @@ public without sharing class PW_TestDataFactoryEngine {
                 records[index].put(field, rows[index].get(field));
             }
         }
-        return save(records);
+        putOwnParents(records, given);
+        return saveGuarded(records);
     }
 
     /**
@@ -183,7 +238,7 @@ public without sharing class PW_TestDataFactoryEngine {
     private Map<String, Object> createMissingParents(Set<String> given) {
         Map<String, Object> parentIds = new Map<String, Object>();
         for (String field : parents.keySet()) {
-            if (!given.contains(field)) {
+            if (!given.contains(field) && !ownParents.contains(field)) {
                 Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();
                 parentIds.put(field, parent.engine().insertRecords(1)[0].Id);
             }
@@ -191,9 +246,36 @@ public without sharing class PW_TestDataFactoryEngine {
         return parentIds;
     }
 
+    private void putOwnParents(List<SObject> records, Set<String> given) {
+        for (String field : ownParents) {
+            if (given.contains(field) || records.isEmpty()) {
+                continue;
+            }
+            Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();
+            List<SObject> made = parent.engine().insertRecords(records.size());
+            for (Integer index = 0; index < records.size(); index++) {
+                records[index].put(field, made[index].Id);
+            }
+        }
+    }
+
     private static void putAll(SObject record, Map<String, Object> values) {
         for (String field : values.keySet()) {
             record.put(field, values.get(field));
+        }
+    }
+
+    private List<SObject> saveGuarded(List<SObject> records) {
+        Boolean byHand = unguardedOnce;
+        unguardedOnce = false;
+        if (guard == null || byHand) {
+            return save(records);
+        }
+        guard.turnOn();
+        try {
+            return save(records);
+        } finally {
+            guard.turnOff();
         }
     }
 

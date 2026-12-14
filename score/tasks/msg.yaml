@@ -931,6 +931,80 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MSG-014
+    title: 'One way out for Portwood email, and a scratch-org mailbox for regression scripts'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A40, from PLT-012 (done): no seam lets a regression script catch the sign-in email. PW_MagicLinkEmailJob calls Messaging.sendEmail itself (on purpose: the code and link never go through the Message log, RT-18), and a Messaging double set with PW_ServiceRegistry.setOverride lives for one transaction only, so tests/regression/lib/portalSession.ts issues the challenge through core code and requestSignIn is never exercised. Scripts that send waves also run into a scratch org's 15 emails a day. (1) Build PW_EmailOutlet in force-app/core/messaging/classes: send(List<Messaging.SingleEmailMessage>) is the only place Portwood code calls Messaging.sendEmail, and answers one result per message (sent, or the error text) so each sender logs failures as it does now. Switch the three senders to it: PW_MagicLinkEmailJob, PW_HeldSendJob, and PW_MessagingInboxService. (2) The outlet hands the messages to a mailbox instead of sending only when all three hold: the org is a scratch org (Organization IsSandbox true and TrialExpirationDate set, read once a transaction), Type.forName('PW_ScratchMailbox') finds a class that implements PW_EmailOutlet.Mailbox, and that class says it is on. A production org or a sandbox always sends, whatever classes it holds. (3) Build PW_ScratchMailbox under force-app/scratch-only, which is never packaged: without sharing (header comment: the magic-link job runs as the site guest), it saves each message as a PW_Scratch_Mail__c record (To, Subject, plain-text Body) in system mode, and it is on only while the scratch-only hierarchy setting PW_Scratch_Mailbox__c has On checked, which is off by default so a maintainer testing by hand still gets real email. No permission set grants either object. (4) Add tests/regression/lib/mailbox.ts: mailboxOn(api) and mailboxOff(api) set the switch as the admin (the runner turns it on before the scripts and off after, in a finally), and takeMail(api, address) waits up to 60 seconds for the newest mail to that address, reads it as the admin, deletes the row, and answers its body only in memory. Change portalSession(contact) to call the real public requestSignIn as the site guest, read the link value from takeMail, and trade it through exchangeLink, so the scripts exercise the whole sign-in path; update tests/regression/README.md. Nothing prints, logs, or attaches a mail body, code, or link. Probe on a scratch org that the mailbox saves as the real site guest; if it cannot, say so to the conductor before working around it. A follow-up of MSG-001, MSG-007, IDN-009, IDN-011, and PLT-012."
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/portal-identity.yaml#exchangeLink
+      - score/contracts/messaging.yaml#sendTemplated
+    implements: []
+    consumes: []
+    follows:
+      - MSG-001
+      - MSG-002
+      - MSG-007
+      - IDN-009
+      - IDN-011
+      - PLT-012
+    files:
+      - force-app/core/messaging/classes/PW_EmailOutlet.cls
+      - force-app/core/messaging/classes/PW_HeldSendJob.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxService.cls
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+      - force-app/scratch-only/main/default/classes/PW_ScratchMailbox.cls
+      - force-app/scratch-only/main/default/objects/PW_Scratch_Mail__c/
+      - force-app/scratch-only/main/default/objects/PW_Scratch_Mailbox__c/
+      - tests/regression/lib/mailbox.ts
+      - tests/regression/lib/portalSession.ts
+      - tests/regression/README.md
+    test_files:
+      - force-app/core/messaging/classes/PW_EmailOutletTest.cls
+      - force-app/scratch-only/main/default/classes/PW_ScratchMailboxTest.cls
+      - tests/regression/lib/mailbox.test.ts
+      - tests/regression/api/msg/MSG-014.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_ServiceRegistry.cls
+      - sfdx-project.json
+      - tests/journeys/lib/org-auth.ts
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-002
+      - MSG-007
+      - IDN-009
+      - IDN-011
+      - PLT-012
+      - PRV-013
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - 'A regression script signs in through the real sign-in email'
+        - 'Only a scratch org with the mailbox on keeps Portwood email from going out'
+    test_plan:
+      unit:
+        - 'PW_EmailOutlet sends through Messaging.sendEmail and answers one result per message; the three senders log a failed message as they did before'
+        - 'PW_EmailOutlet hands the messages to the mailbox only in a scratch org with PW_ScratchMailbox on (a @TestVisible org check answers each case)'
+        - 'mailbox.test.ts: takeMail deletes the row it read and never returns a body to a log or report (node --test, run by npm run test:regression-tools)'
+      bulk:
+        - "a wave of 200 sends through PW_HeldSendJob lands in the mailbox in one save and uses none of the org's daily email"
+      negative:
+        - 'in a sandbox or production org (the org check answering false), mail goes through Messaging.sendEmail even with PW_ScratchMailbox present and on'
+        - 'no file under force-app/core or force-app/portal calls Messaging.sendEmail except PW_EmailOutlet, and none holds PW_ScratchMailbox, PW_Scratch_Mail__c, or PW_Scratch_Mailbox__c'
+        - 'with the mailbox off, a scratch org sends real email as before'
+      guest:
+        - 'the sign-in answer to the site guest is unchanged: the same for a known and an unknown address, in content and timing'
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 380
+
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -954,6 +1028,7 @@ cards:
       - MSG-011
       - MSG-012
       - MSG-013
+      - MSG-014
     files: []
     test_files: []
     read_only:
@@ -971,6 +1046,7 @@ cards:
       - MSG-011
       - MSG-012
       - MSG-013
+      - MSG-014
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -987,6 +1063,7 @@ cards:
         - 'MSG-011: tests written apart from the code (PW_ReminderOneClickTest.cls); regression scripts tests/regression/api/msg/MSG-011.spec.ts pass every scenario, with no fixme'
         - 'MSG-012: tests written apart from the code (PW_MessagingCalendarInviteTest.cls); regression scripts tests/regression/api/msg/MSG-012.spec.ts pass every scenario, with no fixme'
         - 'MSG-013: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsHiddenLinksTest.cls); regression scripts tests/regression/api/msg/MSG-013.spec.ts pass every scenario, with no fixme; a red team pass that no path but PortalIdentity sends urgent mail'
+        - 'MSG-014: tests written apart from the code (PW_EmailOutletTest.cls, PW_ScratchMailboxTest.cls); regression scripts tests/regression/api/msg/MSG-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -995,4 +1072,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 4800

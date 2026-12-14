@@ -25,7 +25,8 @@
         }
       ],
       "honeypot": "Sample honeypot",
-      "startedAt": "2027-03-06T15:00:00.000Z"
+      "startedAt": "2027-03-06T15:00:00.000Z",
+      "formStamp": "Sample form stamp"
     },
     "AssignmentResult": {
       "contactId": "003PW0000753944110",
@@ -385,7 +386,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "KioskCheckInResult": {
       "assignmentId": "a0PPW0002882205924",
@@ -400,7 +402,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -925,7 +929,8 @@
       "inkImage": "Sample ink image",
       "consentGiven": true,
       "scrolledToEnd": true,
-      "textDigestShown": "Sample text digest shown"
+      "textDigestShown": "Sample text digest shown",
+      "backgroundCheckId": "a0PPW0003252209286"
     },
     "SignWaiverResult": {
       "acceptanceId": "a0PPW0003212411419",
@@ -1057,7 +1062,9 @@
       "textDigest": "Sample text digest",
       "forContactId": "003PW0000464133433",
       "forContactName": "Sample for contact name",
-      "guardianSigning": true
+      "guardianSigning": true,
+      "backgroundCheckId": "a0PPW0000060367626",
+      "checkPackage": "Sample check package"
     },
     "WalkInRequest": {
       "shiftId": "a0PPW0002814938575",
@@ -1620,7 +1627,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.submitApplication": {
       "accepted": true,
@@ -1656,7 +1664,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -1674,7 +1684,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -1692,7 +1704,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -2247,7 +2261,9 @@
         "textDigest": "Sample text digest",
         "forContactId": "003PW0000464133433",
         "forContactName": "Sample for contact name",
-        "guardianSigning": true
+        "guardianSigning": true,
+        "backgroundCheckId": "a0PPW0000060367626",
+        "checkPackage": "Sample check package"
       }
     ],
     "Waiver.signWaiver": {

@@ -1175,3 +1175,21 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And PW_MessagingSendsService.sendUrgent with the same send succeeds, and the email is handed to Salesforce now
     And sendUrgent with a PW_Thank_You send fails that row with "PW_Error_Validation"
     And npm run scan fails with PW_UrgentMailOnlyFromIdentity for a call to sendUrgent outside force-app/core/identity
+
+  @card:MSG-014 @api @guest @security
+  Scenario: A regression script signs in through the real sign-in email
+    Given a scratch org with force-app/scratch-only deployed and the scratch mailbox on
+    And a volunteer "Ava Reed" with an email address
+    When a script calls PortalIdentity.requestSignIn for Ava's address as the site guest
+    Then the sign-in email is saved in the scratch mailbox, and the org's daily email count does not change
+    When the script takes that mail and trades its link through PortalIdentity.exchangeLink
+    Then portwood/v1 calls made with the session act for "Ava Reed" only
+    And the mail is deleted, and no code, link, or mail body appears in the report or the console
+
+  @card:MSG-014 @api @security
+  Scenario: Only a scratch org with the mailbox on keeps Portwood email from going out
+    Given the scratch mailbox is off
+    When Portwood sends a sign-in email
+    Then it goes out through Salesforce email, and nothing is saved in the scratch mailbox
+    And no file under force-app/core or force-app/portal calls Messaging.sendEmail except PW_EmailOutlet
+    And no packaged folder holds PW_ScratchMailbox, PW_Scratch_Mail__c, or PW_Scratch_Mailbox__c
