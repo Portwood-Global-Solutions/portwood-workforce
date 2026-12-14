@@ -733,3 +733,11 @@ Feature: Screening
     Then nothing is cut off and nothing scrolls sideways
     And every control is reachable with Tab and shows a visible focus ring
     And axe finds no WCAG 2.1 AA violations
+
+  @card:SCR-008 @api @op:Screening.enrollApprovedVolunteers @system
+  Scenario: Intake can enroll an approved person even as the Automated Process user
+    Given a Program "Food Bank" with an active Screening Plan "Food Bank basics" of 3 steps
+    And "Ana Ruiz" has an Approved Application for "Food Bank"
+    When the system calls Screening.enrollApprovedVolunteers for "Food Bank basics" and "Ana Ruiz", running as a user with no Portwood permission set
+    Then Ana has 3 Screening Progress rows with Status "Not Started", each linked to her Application
+    And a staff user with the "Portwood Coordinator" permission set group sees them on her record

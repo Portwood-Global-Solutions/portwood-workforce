@@ -94,7 +94,9 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
     /**
      * Not built yet: make one Login Challenge per person, so a welcome email can carry a link that
      * signs them in once. The link works for welcomeLinkDays (default 7). People with no email, or
-     * not Active, get no link and are left out of the answer.
+     * not Active, get no link and are left out of the answer. A39: it is system-only, so it reads
+     * Contacts in system mode: Intake's auto-approve calls it as the Automated Process user, who
+     * cannot read Contacts in user mode.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

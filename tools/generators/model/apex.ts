@@ -157,6 +157,20 @@ function requiredDefault(field: FieldDef): string | undefined {
     }
 }
 
+/**
+ * A39: a join object whose unique pair (sample.unique) is a parent and a field every factory record shares,
+ * such as Chapter Staff's Chapter and its Staff Member (the running user), gets its own parent per record;
+ * with one shared parent a second record would repeat the pair, and a rule that refuses duplicates fails it.
+ * When every field of the pair is a parent, the records keep sharing their parents as before.
+ */
+export function ownParentFields(object: ObjectDef, parents: ReadonlySet<string>): ReadonlySet<string> {
+    const unique = object.sampleUnique;
+    if (unique.length < 2 || unique.every((name) => parents.has(name))) {
+        return new Set<string>();
+    }
+    return new Set(unique.filter((name) => parents.has(name)).slice(0, 1));
+}
+
 function engineChain(model: Model, object: ObjectDef): string[] {
     const calls: string[] = [];
     if (object.nameField?.type === 'Text') {
@@ -165,14 +179,16 @@ function engineChain(model: Model, object: ObjectDef): string[] {
         calls.push(engineCall('Name', apexString(pattern)));
     }
     const parents = new Set(autoParentFields(object).map((field) => field.apiName));
+    const ownParents = ownParentFields(object, parents);
     for (const field of allFields(object)) {
         if (parents.has(field.apiName)) {
             const target = model.byName.get(field.referenceTo ?? '');
             if (target === undefined) {
                 throw new ScoreError(`${object.apiName}.${field.apiName}: no builder for ${field.referenceTo ?? ''}`);
             }
+            const method = ownParents.has(field.apiName) ? 'byOwnParent' : 'byParent';
             calls.push(
-                `.byParent(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
+                `.${method}(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
             );
             continue;
         }
@@ -346,6 +362,7 @@ function engineFile(): string {
         `${i1}private final Map<String, String> patterns = new Map<String, String>();`,
         `${i1}private final Set<String> sequences = new Set<String>();`,
         `${i1}private final Map<String, String> parents = new Map<String, String>();`,
+        `${i1}private final Set<String> ownParents = new Set<String>();`,
         `${i1}private final Map<String, Object> overrides = new Map<String, Object>();`,
         '',
         ...doc(i1, 'A typed builder that exposes its engine, so the engine can make parent records.'),
@@ -403,6 +420,21 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
+            'Like byParent, but each record gets its own parent: for a join object whose pair must be unique while its other field is the same on every record.',
+            [
+                'field The lookup field API name.',
+                'builderType The builder class that makes the parents, such as PW_TestDataFactoryPrograms.ChapterBuilder.'
+            ],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} byOwnParent(String field, String builderType) {`,
+        `${i2}parents.put(field, builderType);`,
+        `${i2}ownParents.add(field);`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
             'Sets a field on every record this engine builds, over any default.',
             ['field The field API name.', 'value The value.'],
             'This engine.'
@@ -428,16 +460,18 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
-            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set.',
+            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set (one per record for an own parent).',
             ['count How many records.'],
             'The saved records.'
         ),
         `${i1}public List<SObject> insertRecords(Integer count) {`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(new Set<String>(overrides.keySet()));`,
+        `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
+        `${i2}Map<String, Object> parentIds = createMissingParents(given);`,
         `${i2}List<SObject> records = build(count);`,
         `${i2}for (SObject record : records) {`,
         `${i2}    putAll(record, parentIds);`,
         `${i2}}`,
+        `${i2}putOwnParents(records, given);`,
         `${i2}return save(records);`,
         `${i1}}`,
         '',
@@ -462,6 +496,7 @@ function engineFile(): string {
         `${i2}        records[index].put(field, rows[index].get(field));`,
         `${i2}    }`,
         `${i2}}`,
+        `${i2}putOwnParents(records, given);`,
         `${i2}return save(records);`,
         `${i1}}`,
         '',
@@ -503,12 +538,25 @@ function engineFile(): string {
         `${i1}private Map<String, Object> createMissingParents(Set<String> given) {`,
         `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
         `${i2}for (String field : parents.keySet()) {`,
-        `${i2}    if (!given.contains(field)) {`,
+        `${i2}    if (!given.contains(field) && !ownParents.contains(field)) {`,
         `${i2}        Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
         `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
         `${i2}    }`,
         `${i2}}`,
         `${i2}return parentIds;`,
+        `${i1}}`,
+        '',
+        `${i1}private void putOwnParents(List<SObject> records, Set<String> given) {`,
+        `${i2}for (String field : ownParents) {`,
+        `${i2}    if (given.contains(field) || records.isEmpty()) {`,
+        `${i2}        continue;`,
+        `${i2}    }`,
+        `${i2}    Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
+        `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}        records[index].put(field, made[index].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
         `${i1}}`,
         '',
         `${i1}private static void putAll(SObject record, Map<String, Object> values) {`,

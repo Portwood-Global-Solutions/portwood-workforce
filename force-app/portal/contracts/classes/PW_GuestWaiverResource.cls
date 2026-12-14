@@ -34,9 +34,13 @@ global without sharing class PW_GuestWaiverResource {
 
     /**
      * The JSON body of Waiver.listWaiversToSign: the waivers the signed-in volunteer (or the minors
-     * they sign for) must sign now.
+     * they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors
+     * they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no
+     * Authorization Form: the Active version of the waiver whose Series Code is the Background
+     * Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set.
+     * With no such Active waiver, no check is listed.
      *
-     * Callers: guestToken, kioskToken. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors:
+     * Callers: guestToken, kioskToken. Budget: 7 SOQL, 0 DML, 800 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Ksk_Not_Here.
      */
     public class ListWaiversToSignCall implements PW_ContractSupport.Call {
@@ -55,9 +59,14 @@ global without sharing class PW_GuestWaiverResource {
     /**
      * The JSON body of Waiver.signWaiver: store an acceptance with its audit fields and signed PDF;
      * a kiosk may sign for a volunteer at the counter who is booked today at its location or
-     * checked in there as a walk-in.
+     * checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active
+     * Background Check Form, and the check must be the signer's or their minor's and at Consent
+     * Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After
+     * the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same
+     * transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs
+     * a Background Check Form.
      *
-     * Callers: guestToken, kioskToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
+     * Callers: guestToken, kioskToken. Budget: 8 SOQL, 5 DML, 3000 ms CPU, 4000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing,
      * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required, PW_Error_Not_Found,
      * PW_Error_Ksk_Not_Here.
