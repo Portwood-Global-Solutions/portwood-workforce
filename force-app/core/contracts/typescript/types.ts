@@ -178,6 +178,9 @@ export type NotifyChoice = 'Email' | 'None';
 /** one click action (from score/contracts/messaging.yaml). */
 export type OneClickAction = 'Confirm' | 'Cancel' | 'Unsubscribe';
 
+/** over limit choice (from score/contracts/provider-slots.yaml). */
+export type OverLimitChoice = 'Hold' | 'Send';
+
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
 
@@ -217,6 +220,9 @@ export type RequirementState = 'Met' | 'Expiring' | 'Expired' | 'Missing' | 'Pen
 /** review outcome (from score/contracts/intake.yaml). */
 export type ReviewOutcome = 'Approved' | 'Waitlisted' | 'Declined';
 
+/** role kind (from score/contracts/shift-generation.yaml). */
+export type RoleKind = 'Shift' | 'Ongoing';
+
 /** role visibility (from score/contracts/shift-generation.yaml). */
 export type RoleVisibility = 'Same as Program' | 'Public' | 'Volunteers Only' | 'Invite Only';
 
@@ -254,7 +260,7 @@ export type ServiceRequirementStatus = 'Active' | 'Met' | 'Overdue' | 'Closed';
 export type SettingsSaveState = 'Saving' | 'Saved' | 'Failed';
 
 /** setup step key (from score/contracts/setup.yaml). */
-export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents';
+export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents' | 'ProviderRequests';
 
 /** shift status (from score/contracts/shift-generation.yaml). */
 export type ShiftStatus = 'Open' | 'Full' | 'Cancelled' | 'Completed';
@@ -937,8 +943,8 @@ export interface CredentialView {
   contactName: string;
   /** credential type */
   credentialType: CredentialType;
-  /** name */
-  name: string;
+  /** Blank when the credential has no name (A31) */
+  name?: string | null;
   /** status */
   status: CredentialStatus;
   /** issued on */
@@ -1193,11 +1199,11 @@ export interface EventView {
 export interface ExpenseClaimInput {
   /** kind */
   kind: ClaimKind;
-  /** claim date */
+  /** From January 1 of last year to today (A32, RT-22) */
   claimDate: IsoDate;
-  /** amount */
+  /** For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles (A32, RT-22) (from 0.01 to 1000) */
   amount?: number | null;
-  /** miles */
+  /** For Mileage (from 0.1 to 500) */
   miles?: number | null;
   /** description (at most 255 characters) */
   description: string;
@@ -1221,6 +1227,14 @@ export interface ExpenseClaimView {
   amount: number;
   /** status */
   status: ClaimStatus;
+}
+
+/** One part of Portwood and whether it is on, for the Console menu (A31). */
+export interface FeatureSwitchView {
+  /** chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, or autoFill (at most 40 characters) */
+  featureKey: string;
+  /** enabled */
+  enabled: boolean;
 }
 
 /** One part of Portwood switched on or off. */
@@ -2913,6 +2927,8 @@ export interface RoleSummary {
   name: string;
   /** visibility */
   visibility: RoleVisibility;
+  /** Shift or Ongoing (A31), so Placements can list only Ongoing roles */
+  kind: RoleKind;
 }
 
 /** One tap on the roster. */
@@ -3505,6 +3521,14 @@ export interface StaffNoteView {
   createdAt: IsoDateTime;
 }
 
+/** One active staff user, for the boxes where staff pick a supervisor or a chapter lead (A31). */
+export interface StaffPick {
+  /** user id */
+  userId: RecordId;
+  /** name */
+  name: string;
+}
+
 /** A coordinator's answer to a volunteer. */
 export interface StaffReply {
   /** contact id */
@@ -3933,6 +3957,8 @@ export interface WaiverTemplateView {
   acceptedCount: number;
   /** role ids (at most 200 items) */
   roleIds: RecordId[];
+  /** The programs picked for this version (A31), so New version can start from them (at most 200 items) */
+  programIds: RecordId[];
 }
 
 /** A waiver someone must sign now, with the exact text and its digest. */
@@ -4105,6 +4131,7 @@ export interface ContractTypes {
   EventView: EventView;
   ExpenseClaimInput: ExpenseClaimInput;
   ExpenseClaimView: ExpenseClaimView;
+  FeatureSwitchView: FeatureSwitchView;
   FeatureToggle: FeatureToggle;
   FileInput: FileInput;
   FileLink: FileLink;
@@ -4259,6 +4286,7 @@ export interface ContractTypes {
   SlotStatus: SlotStatus;
   StaffNoteInput: StaffNoteInput;
   StaffNoteView: StaffNoteView;
+  StaffPick: StaffPick;
   StaffReply: StaffReply;
   StaffUserView: StaffUserView;
   StepDecision: StepDecision;

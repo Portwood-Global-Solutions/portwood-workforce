@@ -450,6 +450,15 @@ objects:
         systemManaged: true
         help: The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice.
         sample: { kind: blank }
+      PW_Payout__c:
+        type: Lookup(PW_Payout__c)
+        label: Stipend Paid In
+        relationshipName: PW_Paid_Assignments
+        relationshipLabel: Paid Assignments
+        systemManaged: true
+        help: The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again.
+        description: A32 (RT-20). Set by buildPayoutBatch and cleared by Portwood only when that payout fails.
+        sample: { kind: blank }
 
   PW_Time_Entry__c:
     label: Time Entry

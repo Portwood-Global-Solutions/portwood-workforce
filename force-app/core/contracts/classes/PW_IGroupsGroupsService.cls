@@ -10,7 +10,9 @@
  */
 public interface PW_IGroupsGroupsService {
     /**
-     * Save a group or household.
+     * Save a group or household. A22, A35: the leader is optional. With a leader, the leader is
+     * added as a Leader member; with none, the group is saved with no members and a blank leader
+     * name.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.

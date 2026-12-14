@@ -2736,6 +2736,18 @@
           }
         },
         {
+          "apiName": "PW_Hours_This_Year__c",
+          "type": "Number",
+          "precision": 10,
+          "scale": 2,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Active__c",
           "type": "Checkbox",
           "required": false,
@@ -3047,6 +3059,17 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Payout__c",
+          "type": "Lookup",
+          "required": false,
+          "referenceTo": "PW_Payout__c",
           "systemManaged": true,
           "writable": false,
           "rule": {
@@ -3854,9 +3877,10 @@
           "type": "Text",
           "length": 40,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "const",
-            "value": "Manual"
+            "kind": "blank"
           }
         },
         {
@@ -3864,10 +3888,10 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "code",
-            "length": 12,
-            "blank": 0.3
+            "kind": "blank"
           }
         },
         {
@@ -3875,29 +3899,20 @@
           "type": "Text",
           "length": 80,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "list",
-            "values": [
-              "Basic",
-              "Basic plus Driving",
-              "Youth Program"
-            ]
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Consent_Given_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "datetime",
-            "days": [
-              -400,
-              -1
-            ],
-            "hours": [
-              8,
-              21
-            ]
+            "kind": "blank"
           }
         },
         {
@@ -3905,6 +3920,8 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "PW_Waiver_Acceptance__c",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -3913,42 +3930,30 @@
           "apiName": "PW_Requested_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "datetime",
-            "days": [
-              -400,
-              -1
-            ],
-            "hours": [
-              8,
-              18
-            ]
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Completed_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "offset",
-            "from": "PW_Requested_On__c",
-            "days": [
-              1,
-              10
-            ],
-            "blank": 0.2
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Expires_On__c",
           "type": "Date",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "date",
-            "days": [
-              30,
-              700
-            ]
+            "kind": "blank"
           }
         },
         {
@@ -5442,11 +5447,10 @@
           "precision": 10,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "number",
-            "min": 5,
-            "max": 120,
-            "scale": 2
+            "kind": "blank"
           }
         },
         {
@@ -5477,6 +5481,8 @@
           "type": "Text",
           "length": 18,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -5515,9 +5521,10 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "User",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "currentUser",
-            "blank": 0.4
+            "kind": "blank"
           }
         },
         {
@@ -5534,6 +5541,8 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "PW_Payout__c",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7288,11 +7297,25 @@
           }
         },
         {
+          "apiName": "PW_Paid_Amount__c",
+          "type": "Currency",
+          "precision": 10,
+          "scale": 2,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Refunded_Amount__c",
           "type": "Currency",
           "precision": 10,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7455,15 +7478,41 @@
           "type": "Lookup",
           "required": false,
           "referenceTo": "User",
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "currentUser",
-            "blank": 0.3
+            "kind": "blank"
           }
         },
         {
           "apiName": "PW_Approved_On__c",
           "type": "DateTime",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Approval_Note__c",
+          "type": "Text",
+          "length": 255,
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Covered_Period__c",
+          "type": "Text",
+          "length": 21,
+          "required": false,
+          "unique": true,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7473,9 +7522,10 @@
           "type": "Text",
           "length": 40,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "const",
-            "value": "Manual"
+            "kind": "blank"
           }
         },
         {
@@ -7483,6 +7533,8 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7493,8 +7545,9 @@
           "length": 40,
           "required": false,
           "unique": true,
+          "writable": false,
           "rule": {
-            "kind": "sampleKey"
+            "kind": "blank"
           }
         }
       ]
@@ -7551,12 +7604,10 @@
           "precision": 8,
           "scale": 2,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
-            "kind": "number",
-            "min": 2,
-            "max": 30,
-            "scale": 1,
-            "blank": 0.4
+            "kind": "blank"
           }
         },
         {
@@ -7584,6 +7635,8 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7614,6 +7667,8 @@
           "apiName": "PW_Paid_On__c",
           "type": "Date",
           "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -7624,8 +7679,9 @@
           "length": 40,
           "required": false,
           "unique": true,
+          "writable": false,
           "rule": {
-            "kind": "sampleKey"
+            "kind": "blank"
           }
         }
       ]

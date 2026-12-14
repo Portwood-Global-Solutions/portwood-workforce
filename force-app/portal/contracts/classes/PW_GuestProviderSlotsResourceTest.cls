@@ -18,7 +18,7 @@ private class PW_GuestProviderSlotsResourceTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsCheckoutService', new PW_ProviderSlotsCheckoutServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
     }
 

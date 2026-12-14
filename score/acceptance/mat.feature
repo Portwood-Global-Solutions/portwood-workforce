@@ -990,3 +990,22 @@ Feature: Matching people to shifts, and skills and availability
     Then Ava's Contact has Max Travel Distance (km) 25
     And getMySkillsAndAvailability answers maxDistanceKm 25
     And saving maxDistanceKm 0 is refused with "PW_Error_Validation"
+
+  @card:MAT-008 @api @op:Matching.scoreForShifts @system @bulk
+  Scenario: Score 50 shifts for 400 volunteers with a fixed number of queries
+    Given 50 open Shifts in the next week across 5 Roles with Skills
+    And 400 Active volunteers with Skills, weekly Availability, and past Assignments
+    When the system calls Matching.scoreForShifts with the 50 shiftIds and the 400 contactIds
+    Then the answer has one ShiftScores per shift, in the order given, each with 400 candidates best first
+    And the call uses at most 5 SOQL queries, 0 DML statements, and 10000 ms of CPU
+    And a call with 1 shift uses the same number of queries
+
+  @card:MAT-008 @api @op:Matching.scoreForShifts @op:Matching.scoreForShift @system
+  Scenario: Scores for many shifts match scoring each shift alone
+    Given a Shift "Monday Sort" needing the Important Skill "Forklift"
+    And "Ava Reed" has "Forklift", a weekly window covering the shift, lives 4 km away, and last served 20 days ago
+    And "Ben Ortiz" has no history, no matching Skill, and lives 50 km away
+    When the system scores both for "Monday Sort" with scoreForShifts and with scoreForShift
+    Then both answers are the same
+    And "Ava Reed" has skillScore 40, availabilityScore 20, distanceScore 15, and recencyScore 10
+    And "Ben Ortiz" has skillScore 0, distanceScore 0, and reliabilityScore 8

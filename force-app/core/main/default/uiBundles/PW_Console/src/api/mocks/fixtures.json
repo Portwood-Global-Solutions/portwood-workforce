@@ -544,6 +544,10 @@
       "amount": 12.5,
       "status": "Submitted"
     },
+    "FeatureSwitchView": {
+      "featureKey": "sample.key",
+      "enabled": true
+    },
     "FeatureToggle": {
       "featureKey": "sample.key",
       "enabled": true
@@ -1177,7 +1181,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -1341,7 +1346,8 @@
     "RoleSummary": {
       "roleId": "a0PPW0002861553522",
       "name": "Sample name",
-      "visibility": "Same as Program"
+      "visibility": "Same as Program",
+      "kind": "Shift"
     },
     "RosterAction": {
       "assignmentId": "a0PPW0000221000106",
@@ -1676,6 +1682,10 @@
       "authorName": "Sample author name",
       "createdAt": "2027-03-06T15:00:00.000Z"
     },
+    "StaffPick": {
+      "userId": "005PW0001126162580",
+      "name": "Sample name"
+    },
     "StaffReply": {
       "contactId": "003PW0000731892156",
       "inReplyToId": "a0PPW0000946421564",
@@ -1868,7 +1878,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "WalkInRequest": {
       "shiftId": "a0PPW0002814938575",
@@ -2653,6 +2664,12 @@
         ]
       }
     ],
+    "Insights.getFeatureSwitches": [
+      {
+        "featureKey": "sample.key",
+        "enabled": true
+      }
+    ],
     "Insights.getHomeTodos": [
       {
         "kind": "ApplicationsToReview",
@@ -2983,6 +3000,12 @@
       "sentAt": "2027-03-06T15:00:00.000Z",
       "relatedRecordId": "a0PPW0002541596332"
     },
+    "People.findStaffUsers": [
+      {
+        "userId": "005PW0001126162580",
+        "name": "Sample name"
+      }
+    ],
     "People.listPeople": {
       "people": [
         {
@@ -3124,6 +3147,17 @@
       }
     ],
     "ProviderSlots.buildPayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "overYearLimit": 3,
+      "status": "Draft"
+    },
+    "ProviderSlots.approvePayoutBatch": {
       "batchId": "a0PPW0001321536739",
       "range": {
         "startDate": "2027-03-06",
@@ -3482,7 +3516,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -3498,7 +3533,8 @@
         {
           "roleId": "a0PPW0002861553522",
           "name": "Sample name",
-          "visibility": "Same as Program"
+          "visibility": "Same as Program",
+          "kind": "Shift"
         }
       ]
     },
@@ -3515,7 +3551,8 @@
           {
             "roleId": "a0PPW0002861553522",
             "name": "Sample name",
-            "visibility": "Same as Program"
+            "visibility": "Same as Program",
+            "kind": "Shift"
           }
         ]
       }
@@ -3790,7 +3827,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "Waiver.activateTemplate": {
       "templateId": "a0PPW0000097059587",
@@ -3802,7 +3840,8 @@
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
       "acceptedCount": 3,
-      "roleIds": ["a0PPW0003027683110"]
+      "roleIds": ["a0PPW0003027683110"],
+      "programIds": ["a0PPW0003201214314"]
     },
     "Waiver.listTemplates": [
       {
@@ -3815,7 +3854,8 @@
         "guardianForMinors": true,
         "activeSince": "2027-03-06",
         "acceptedCount": 3,
-        "roleIds": ["a0PPW0003027683110"]
+        "roleIds": ["a0PPW0003027683110"],
+        "programIds": ["a0PPW0003201214314"]
       }
     ],
     "Waiver.listSignedWaivers": [

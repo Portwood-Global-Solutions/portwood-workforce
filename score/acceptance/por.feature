@@ -180,3 +180,17 @@ Feature: Get around the volunteer portal
     When the "portal is on" page renders at 320 px wide
     Then its buttons and headings are the Console kit's components, themed with the portal tokens
     And axe finds no WCAG 2.1 AA violations
+
+  @card:POR-004 @ui
+  Scenario: Every portal page has help that opens its article
+    Given the volunteer portal with its routes
+    When anyone opens a portal page that names an article and clicks Help
+    Then that article opens from the portal's help index, at the step the page names
+    And the help index lists only articles for volunteers
+
+  @card:POR-004 @ui @a11y
+  Scenario: Portal pages pass the layout check at desktop and phone widths
+    Given the volunteer portal with its routes
+    When npm run check:layout runs for the portal
+    Then no portal route scrolls sideways at 1400px or 390px wide
+    And axe finds no WCAG 2.1 AA violations on any route

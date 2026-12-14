@@ -49,6 +49,7 @@ import type {
   PortalSessionRecord,
   ProgramRecord,
   ProviderAdapterMetadata,
+  ProviderOutboxRecord,
   QualificationRecord,
   QuizQuestionRecord,
   RateLimitBucketRecord,
@@ -673,6 +674,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -701,6 +703,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -729,6 +732,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -757,6 +761,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -785,6 +790,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -813,6 +819,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -841,6 +848,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -869,6 +877,7 @@ export const assignmentFixtures: readonly AssignmentRecord[] = [
     PW_Reminders_Sent__c: 0,
     PW_Survey_Sent_On__c: null,
     PW_Offline_Refs__c: null,
+    PW_Payout__c: null,
     PW_Seed_Ref__c: null,
   },
 ];
@@ -2329,6 +2338,7 @@ export const paymentFixtures: readonly PaymentRecord[] = [
     PW_Registration__c: "a9TPW00000000032AA",
     PW_Purpose__c: "Registration",
     PW_Amount__c: 10,
+    PW_Paid_Amount__c: null,
     PW_Refunded_Amount__c: null,
     PW_Status__c: "Paid",
     PW_Provider__c: "Manual",
@@ -2346,6 +2356,7 @@ export const paymentFixtures: readonly PaymentRecord[] = [
     PW_Registration__c: "a9TPW00000000022AA",
     PW_Purpose__c: "Donation",
     PW_Amount__c: 10,
+    PW_Paid_Amount__c: null,
     PW_Refunded_Amount__c: null,
     PW_Status__c: "Paid",
     PW_Provider__c: "Manual",
@@ -2370,6 +2381,8 @@ export const payoutBatchFixtures: readonly PayoutBatchRecord[] = [
     PW_Payout_Count__c: 2,
     PW_Approved_By__c: "005PW0000000001AAA",
     PW_Approved_On__c: null,
+    PW_Approval_Note__c: null,
+    PW_Covered_Period__c: null,
     PW_Provider__c: "Manual",
     PW_Provider_Ref__c: null,
     PW_Seed_Ref__c: null,
@@ -2569,6 +2582,24 @@ export const providerAdapterFixtures: readonly ProviderAdapterMetadata[] = [
     PW_Give_Url__c: null,
     PW_Active__c: true,
     PW_Description__c: "Staff pay approved payouts outside Portwood and mark them Paid.",
+  },
+];
+
+/** Outgoing Provider Request fixtures. */
+export const providerOutboxFixtures: readonly ProviderOutboxRecord[] = [
+  {
+    Id: "a3MPW00000000012AA",
+    Name: "PRQ-0000001",
+    OwnerId: "005PW0000000001AAA",
+    PW_Slot__c: "Background Check",
+    PW_Adapter_Name__c: "Demo",
+    PW_Action__c: "Test",
+    PW_Record_Id__c: null,
+    PW_Correlation_Id__c: "JUR565ZC32MQ33BCAQJS4W2XL8LJ86N7",
+    PW_Payload_Json__c: null,
+    PW_Attempts__c: 0,
+    PW_Sent_On__c: null,
+    PW_Seed_Ref__c: null,
   },
 ];
 
@@ -3782,8 +3813,9 @@ export const volunteerGroupFixtures: readonly VolunteerGroupRecord[] = [
     PW_Planned_Size__c: 8,
     PW_Account__c: null,
     PW_Member_Count__c: 2,
-    PW_Active__c: true,
-    PW_Description__c: "Ask for the shift lead at the front desk.",
+    PW_Hours_This_Year__c: 252.8,
+    PW_Active__c: false,
+    PW_Description__c: null,
     PW_Seed_Ref__c: null,
   },
   {
@@ -3795,21 +3827,23 @@ export const volunteerGroupFixtures: readonly VolunteerGroupRecord[] = [
     PW_Planned_Size__c: 18,
     PW_Account__c: "001PW0000000003YAA",
     PW_Member_Count__c: 1,
-    PW_Active__c: false,
+    PW_Hours_This_Year__c: 291,
+    PW_Active__c: true,
     PW_Description__c: null,
     PW_Seed_Ref__c: null,
   },
   {
     Id: "a4QPW00000000032AA",
-    Name: "Grace Church Youth",
+    Name: "Oak Street Neighbors",
     OwnerId: "005PW0000000001AAA",
-    PW_Leader__c: "003PW0000000004YAA",
-    PW_Group_Type__c: "Company Team",
-    PW_Planned_Size__c: 17,
+    PW_Leader__c: "003PW0000000003YAA",
+    PW_Group_Type__c: "School",
+    PW_Planned_Size__c: 3,
     PW_Account__c: null,
     PW_Member_Count__c: 1,
+    PW_Hours_This_Year__c: 164.2,
     PW_Active__c: true,
-    PW_Description__c: "Ask for the shift lead at the front desk.",
+    PW_Description__c: "Volunteers greet guests and hand out meal kits.",
     PW_Seed_Ref__c: null,
   },
 ];
