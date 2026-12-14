@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>A provider request Portwood saved to send (A32, RT-21). Only publishProviderRequests, run as the Automated Process user, turns it into a signed PW_Provider_Request__e, so no person needs Create on the event.</description>
+    <description>A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

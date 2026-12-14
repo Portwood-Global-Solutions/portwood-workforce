@@ -743,3 +743,28 @@ Feature: Setup
     Then the number of sample records loaded matches the answer, give or take records a rule leaves blank
     And loading again while a sample data job is still running is refused with "PW_Error_Validation"
 
+  @card:SET-013 @api @op:Setup.verifySetupStep @negative
+  Scenario: Provider requests are not ready when a request is still unsent after its first retry
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And an Outgoing Provider Request saved an hour ago with Send Attempts 1 and Sent On blank
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed false
+    And its messageKey names a label that tells the admin to add Outgoing Provider Request in Setup, Change Data Capture
+    And getSetupStatus shows the step not done, with setupUrl "/lightning/setup/CdcObjectEnablement/home"
+
+  @card:SET-013 @api @op:Setup.verifySetupStep
+  Scenario: The provider requests step is done when no request is waiting
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And every Outgoing Provider Request has Sent On set
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed true
+
+  @card:SET-014 @ui @op:Setup.verifySetupStep
+  Scenario: The provider requests step sends the admin to Change Data Capture
+    Given an admin signed in to the Console
+    When the admin opens Set up Portwood and goes to the Provider requests step
+    Then the step explains in plain words why Portwood needs Change Data Capture on Outgoing Provider Request, and how to free a slot
+    And its Open Change Data Capture link goes to "/lightning/setup/CdcObjectEnablement/home"
+    And clicking Check shows what verifySetupStep found, in words

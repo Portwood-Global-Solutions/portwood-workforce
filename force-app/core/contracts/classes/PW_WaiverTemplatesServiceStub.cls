@@ -41,7 +41,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
 
     /**
      * Not built yet: email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver
-     * Request quick action and the Signed tab).
+     * Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4
+     * SOQL), the template read, and the portal address (read once a transaction).
      * @param contactIds Contact ids. At most 200 items.
      * @param templateId Template id.
      * @return never returns; throws PW_Error_Not_Implemented

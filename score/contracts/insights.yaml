@@ -67,6 +67,16 @@ picklists:
   MetricKey: PW_Metric_Snapshot__c.PW_Metric__c
 
 types:
+  FeatureSwitchView:
+    description: One part of Portwood and whether it is on, for the Console menu (A31).
+    fields:
+      featureKey:
+        {
+          type: String,
+          maxLength: 40,
+          description: 'chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, or autoFill'
+        }
+      enabled: Boolean
   InsightsQuery:
     description: The Insights page filters.
     fields:
@@ -162,6 +172,22 @@ errors:
   PW_Error_Ins_Unknown_Question: We don't know that question. Pick one from the list.
 
 operations:
+  getFeatureSwitches:
+    part: Home
+    summary: >-
+      A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts
+      that are off. Any Console user may call it; it answers only the switches, never other settings
+      (Setup.getSettings stays admin-only).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<FeatureSwitchView>
+    errors: []
+    reads: [Settings]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+
   getHomeTodos:
     part: Home
     summary: >-

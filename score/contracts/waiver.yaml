@@ -67,6 +67,11 @@ types:
       activeSince: Date?
       acceptedCount: Integer
       roleIds: List<Id>
+      programIds:
+        {
+          type: List<Id>,
+          description: 'The programs picked for this version (A31), so New version can start from them'
+        }
   WaiverDraft:
     description: What the waiver wizard saves before Publish.
     fields:
@@ -234,7 +239,8 @@ operations:
     budget: { soql: 6, dml: 0, cpuMs: 2000, rows: 10000 }
   sendWaiverRequests:
     part: Templates
-    summary: Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab).
+    summary: >-
+      Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -244,7 +250,7 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Wvr_Not_Active]
     reads: [Contact, WaiverTemplate]
     writes: [Message]
-    budget: { soql: 4, dml: 1, cpuMs: 1500 }
+    budget: { soql: 7, dml: 1, cpuMs: 1500 }
   listWaiversToSign:
     part: Signing
     summary: The waivers the signed-in volunteer (or the minors they sign for) must sign now.
@@ -297,9 +303,11 @@ operations:
     summary: >-
       Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel and
       provider. A row with an unknown Contact or a waiver that is not Active fails alone.
+      Admins and coordinators, who may already create acceptances, get class access to the action so a Flow they run can call it (A31); publishing WaiverAccepted is the second DML statement.
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordSignatureAction
+    flowUsers: [Admin, Coordinator]
     inputs:
       acceptances: List<ExternalAcceptance>
     output: List<RecordResult>
@@ -307,7 +315,7 @@ operations:
     reads: [Contact, WaiverTemplate]
     writes: [WaiverSignature]
     publishes: [WaiverAccepted]
-    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
   expireAcceptances:
     part: Signing
     summary: >-

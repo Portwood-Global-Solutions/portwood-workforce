@@ -22,6 +22,7 @@ parts:
 
 objects:
   Contact: Contact
+  User: User
   Chapter: PW_Chapter__c
   Account: Account
   RecordType: RecordType
@@ -31,6 +32,11 @@ objects:
   Settings: PW_Settings__mdt
 
 types:
+  StaffPick:
+    description: One active staff user, for the boxes where staff pick a supervisor or a chapter lead (A31).
+    fields:
+      userId: Id
+      name: String
   PeopleQuery:
     description: Who to look for, and which page of the answer.
     fields:
@@ -56,6 +62,23 @@ types:
 errors: {}
 
 operations:
+  findStaffUsers:
+    part: Directory
+    summary: >-
+      A31: active Standard users (internal staff, never portal, guest, or integration users) whose name
+      starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and
+      New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which
+      every internal user can already see.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      searchText: { type: String, maxLength: 80, description: At least 2 characters }
+    output: List<StaffPick>
+    errors: [PW_Error_Validation]
+    reads: [User]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+
   listPeople:
     part: Directory
     summary: >-
