@@ -36,7 +36,7 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-27 | Medium | Control bypass | Safety officers can set a check's Status without a provider result or the notice wait, and stamp consent; consent from any earlier check or package counts forever | `score/model/provider-slots.yaml` (`safetyOfficer: CREV` on `PW_Background_Check__c`); `PW_ProviderSlotsChecksService.cls` L287 (PRV-002 branch) | Review | Open: the score makes consent, package, provider, and dates system-managed; owner PRV-015 (`PW_BackgroundCheckGuard`) |
 | RT-28 | Medium | Insider fraud | Coordinators can edit a payout's amount, person, or status after the yearly-limit check, or create one by hand, and the CSV pays the edited values | `score/model/provider-slots.yaml` (`coordinator: CRED` on `PW_Payout__c`); `PW_ProviderSlotsStipendsService.cls` L157-197 (branch) | Review | Open: the score makes Payout read-only to people; owner PRV-017 checks it |
 | RT-29 | Low | Hardening | `requestCheckout` publishes directly (against A22) and doesn't scope Registration Ids to a person (A14); the payout CSV holds Correlation IDs; `sendTestRequest` has no admin check | `PW_ProviderSlotsPaymentsSystem.cls` L139; `PW_ProviderSlotsPaymentsService.cls` L34-39; `PW_ProviderSlotsSlotsService.cls` L96-110 (branches) | Review | Open: owners PRV-014 (checkout, test request) and PRV-017 (CSV); the EVT-003 caller must check the Registrations are the person's own |
-| RT-30 | **High** | Availability, enumeration | A public application from someone the org's duplicate rules see as a near match (the same name, a shared phone) fails with DUPLICATES_DETECTED: the application is lost, and the guest's 500 says a similar person is in the org | `PW_IntakeApplicationsSubmission.cls`, the new Contact insert, with no DMLOptions (INT-010 branch) | Live (INT-RT-07) | Open: owner INT-012 (allowSave, Possible Duplicate, a Block rule links to the matched person, any other failure answers the usual thank-you) |
+| RT-30 | **High** | Availability, enumeration | A public application from someone the org's duplicate rules see as a near match (the same name, a shared phone) fails with DUPLICATES_DETECTED: the application is lost, and the guest's 500 says a similar person is in the org | `PW_IntakeApplicationsSubmission.cls`, the new Contact insert, with no DMLOptions (INT-010 branch) | Live (INT-RT-07) | Open: owner INT-012 (allowSave, Possible Duplicate, a Block rule links to the matched person, any other failure answers the usual thank-you). A59 draft, if the maintainer picks option 2: owner INT-013; a failure before the email match answers PW_Error_Int_Not_Saved, and every failure from the match on answers the thank-you |
 | RT-31 | Medium | Stored content | A File answer is saved whatever it is (an HTML page, an SVG with script, a program) as a file on the application that reviewers open, titled with the uploaded name | `PW_IntakeApplicationsSubmission.cls` (`saveFiles`) and `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-01) | Open: owner INT-013 (PDF, PNG, JPEG, GIF, and HEIC only, by their first bytes; Portwood sets the title) |
 | RT-32 | Medium | Validation bypass | A file sent on a question that is not a File question is saved, and counts as the answer to a required text question | `PW_IntakeApplicationsAnswers.cls` (INT-010 branch) | Test (INT-RT-02) | Open: owner INT-013 |
 | RT-33 | Medium | Integrity | The applicant's Contacts are read with Email OR Phone OR Last Name, oldest first, LIMIT 1000, so 1,000 namesakes push the Contact with the applicant's own email out, and a second Contact is made | `PW_IntakeApplicationsSelector.cls` (`MAX_CANDIDATES` and the candidates query; INT-010 branch) | Test (INT-RT-04) | Open: owner INT-012 (the email match is its own query, first) |
@@ -467,6 +467,21 @@ stranger the org holds someone like the person they typed. *Fix (INT-012):* inse
 matched. A Block rule still refuses, so link the application to the oldest Contact it matched, flagged,
 without changing that Contact; auto-approve leaves it for a coordinator. Any other save failure rolls
 back, logs once with no person data, and answers the usual thank-you.
+
+*A59 draft (option 2, if the maintainer picks it; owner INT-013):* the thank-you is kept only where it
+hides something. The steps before the email match (the shape check, the network count, the form read,
+the answer and file checks, and the email count) cannot depend on whether the person exists, so an
+unexpected failure there answers PW_Error_Int_Not_Saved, which asks the person to try again. Today it
+answers a bare 500. From the email match on, every failure answers the thank-you, a PW_Exception
+included: the candidates, the new Contact, the application (its Applicant lookup locks the Contact's
+row), the As sent answer, the files, the answers, and the outbox row. The files touch only the new
+application, but a known person whose application fails never reaches them, so a file failure must
+answer as the earlier steps do. Portwood never updates, households, or shares a known person's Contact
+in this transaction, so an approval lock or a validation rule on it changes nothing. What stays: when
+another transaction holds a known Contact's row, or the org refuses every new Contact, one request
+stops early. Both answer the thank-you, but the stopped one does less work and may take longer (a row
+lock waits up to about 10 seconds). Option 1 has the same gap. INT-017 and INT-018 show staff every
+loss either way.
 
 **RT-31 and RT-32 (Medium): files.** *Fix (INT-013):* a core `PW_FileTypes` check takes PDF, PNG, JPEG,
 GIF, and HEIC by their first bytes, never by name; Portwood sets the title and extension; a file is

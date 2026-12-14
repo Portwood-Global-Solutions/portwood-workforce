@@ -1514,6 +1514,14 @@
         <value>This form is not set to say yes on its own. Staff will decide.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Int_Not_Saved</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A public application failed before the email match (A59).</shortDescription>
+        <value>Your application didn't go through. Please try again, or contact us.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Int_Possible_Duplicate</fullName>
         <categories>errors-intake</categories>
         <language>en_US</language>

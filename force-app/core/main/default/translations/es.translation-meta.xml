@@ -758,6 +758,10 @@
         <name>PW_Error_Int_Not_Auto_Approve</name>
     </customLabels>
     <customLabels>
+        <label>Tu solicitud no se envió. Inténtalo de nuevo o comunícate con nosotros.</label>
+        <name>PW_Error_Int_Not_Saved</name>
+    </customLabels>
+    <customLabels>
         <label>Puede que esta persona ya esté en Portwood. El personal lo revisará antes de decir que sí.</label>
         <name>PW_Error_Int_Possible_Duplicate</name>
     </customLabels>

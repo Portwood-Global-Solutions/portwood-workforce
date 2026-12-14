@@ -36,4 +36,34 @@ test.describe('INT-013 Intake: the public form takes only document and picture f
             // And no Portwood Error Log entry with Source "PW_IntakeApplicationsService.submitApplication" was written
         }
     );
+    test.fixme(
+        'An application that fails before the email match says it did not go through @card:INT-013',
+        { tag: '@api' },
+        async () => {
+            // Given the form "Volunteer With Us" is active
+            // And saving the network's rate-limit record fails with UNABLE_TO_LOCK_ROW
+            // When the site guest applies as "new.person@example.org"
+            // Then the answer is HTTP 400 with "PW_Error_Int_Not_Saved" and the words "Your application didn't go through. Please try again, or contact us."
+            // And nothing is saved, and one Portwood Error Log entry with Source "PW_IntakeApplicationsService.submitApplication" and Severity "ERROR" names the step and no person data
+            // When a Contact "Ava Reed" with email "ava.reed@example.org" exists and the site guest applies as her with the same failure
+            // Then the answer is the same, and the request makes the same queries, DML statements, and DML rows
+        }
+    );
+    test.fixme(
+        'Known and unknown emails get the same answer whatever fails @card:INT-013',
+        { tag: '@api' },
+        async () => {
+            // Given the form "Volunteer With Us" has a File question "Your resume"
+            // And a Contact "Ava Reed" with email "ava.reed@example.org"
+            // And two applications that differ only in their email, "ava.reed@example.org" and "new.person@example.org", with the same name, phone, answers, and file, each sent from its own network
+            // Then when both save, both answers are the usual thank-you, and both requests make the same queries, DML statements, and DML rows
+            // And when a limit is reached, an answer is missing, or a file is not a document or a picture, both answers are the same refusal, with the same work up to it
+            // And when a step before the email match fails, both answers are PW_Error_Int_Not_Saved, with the same work up to it
+            // And when Ava's Contact is locked by an approval process, or fails a validation rule the org added, both answers are the usual thank-you, Ava's application is saved, and her Contact is unchanged
+            // And when another transaction holds Ava's Contact so her application cannot be saved, both answers are the usual thank-you
+            // And when the org's rules refuse every new Contact, so the new person's application cannot be saved, both answers are the usual thank-you
+            // And when the file, the answers, or the outbox row cannot be saved, both answers are the usual thank-you
+            // And no request that ran the email match answers PW_Error_Int_Not_Saved
+        }
+    );
 });

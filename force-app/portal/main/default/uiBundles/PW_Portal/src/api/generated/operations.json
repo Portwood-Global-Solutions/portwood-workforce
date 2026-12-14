@@ -497,7 +497,8 @@
       "PW_Error_Rate_Limited",
       "PW_Error_Int_Form_Closed",
       "PW_Error_Int_Required_Answer",
-      "PW_Error_Validation"
+      "PW_Error_Validation",
+      "PW_Error_Int_Not_Saved"
     ]
   },
   "Kiosk.unlockKiosk": {

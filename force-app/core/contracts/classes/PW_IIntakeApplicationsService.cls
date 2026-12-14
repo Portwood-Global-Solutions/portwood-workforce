@@ -32,11 +32,20 @@ public interface PW_IIntakeApplicationsService {
      * startedAt (INT-016). A45: the DML budget is 8, as measured in pwv-preview: the new Contact's
      * insert counts 3 (the insert and the household step's 2), the application, its answers, its
      * files, and the outbox row 1 each, and INT-012's savepoint 1 (Database.setSavepoint counts as
-     * a DML statement).
+     * a DML statement). A59 (option 2): the steps before the email match (the shape check, the
+     * network count, the form read, the answer and file checks, and the email count) never depend
+     * on whether the email or the person is already in the org, so an unexpected failure there
+     * answers PW_Error_Int_Not_Saved (HTTP 400, as every other Portwood error) and saves nothing.
+     * From the email match on (the candidates, the link, the new Contact, the application, the As
+     * sent answer, the files, the answers, and the outbox row), every failure, a PW_Exception
+     * included, rolls back and answers the usual thank-you, because those steps read or lock a
+     * Contact, or run for only one kind of applicant. The files come after the application, so a
+     * file failure stays a thank-you too. Every failure logs the ERROR entry INT-017 counts, with
+     * its step.
      *
      * Callers: public. Budget: 13 SOQL, 8 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Int_Not_Saved.
      * @param submission Submission.
      * @return the same answer for every caller, so a public form never reveals whether an email
      *     address is known.

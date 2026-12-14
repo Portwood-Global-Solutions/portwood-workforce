@@ -37,6 +37,13 @@ intake.error.formClosed:
   es_review: true
   description: Someone opened an application form that is closed.
 
+intake.error.notSaved:
+  customLabel: PW_Error_Int_Not_Saved
+  en: "Your application didn't go through. Please try again, or contact us."
+  es: Tu solicitud no se envió. Inténtalo de nuevo o comunícate con nosotros.
+  es_review: true
+  description: A public application failed before the email match (A59).
+
 intake.error.requiredAnswer:
   customLabel: PW_Error_Int_Required_Answer
   en: Answer every question marked Required.
