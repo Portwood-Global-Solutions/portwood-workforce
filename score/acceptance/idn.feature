@@ -767,3 +767,13 @@ Feature: Portal identity
     When the admin calls People.listPeople with search text "Ana R"
     Then the answer lists "Ana Ruiz" and not "Ana Lopez" or "Ben Cole"
 
+  # ---------------------------------------------------------------------------------------------
+  # IDN-011 One set of words for the sign-in email (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-011 @api @op:PortalIdentity.requestSignIn @public
+  Scenario: The sign-in email has one set of words
+    Given "Ana Ruiz" has a portal sign-in email address
+    When anyone asks to sign in as Ana
+    Then PW_MagicLinkEmailJob sends one email whose subject is PW_Email_Magic_Link_Subject and whose body is PW_Email_Magic_Link_Body with her code and link
+    And the org has no custom label PW_Email_Login_Link_Subject or PW_Email_Login_Link_Body, and no template PW_Login_Link

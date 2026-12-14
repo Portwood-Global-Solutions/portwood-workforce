@@ -36,3 +36,17 @@ import.error.trialFirst:
   es: Prueba primero con 10 filas y luego importa el resto.
   es_review: true
   description: A full import was started before the 10-row trial run.
+
+import.error.tooManyRows:
+  customLabel: PW_Error_Mig_Too_Many_Rows
+  en: That file has too many rows. Split it into files of 5,000 rows or fewer.
+  es: Ese archivo tiene demasiadas filas. Divídelo en archivos de 5,000 filas o menos.
+  es_review: true
+  description: The import file is readable but has more than 5,000 rows.
+
+import.error.alreadyRun:
+  customLabel: PW_Error_Mig_Already_Run
+  en: This import already ran, so it can't be changed.
+  es: Esta importación ya se hizo, así que no se puede cambiar.
+  es_review: true
+  description: The import wizard tried to open a batch that has already run.

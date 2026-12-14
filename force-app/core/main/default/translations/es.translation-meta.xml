@@ -170,7 +170,7 @@
         <name>PW_Email_Event_Hold_Expired_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}</label>
+        <label>Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}</label>
         <name>PW_Email_Event_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -406,7 +406,7 @@
         <name>PW_Email_Shift_Confirmation_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {link}</label>
+        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {inviteLink}</label>
         <name>PW_Email_Shift_Invite_Body</name>
     </customLabels>
     <customLabels>
@@ -422,7 +422,7 @@
         <name>PW_Email_Shift_Invite_Taken_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}</label>
+        <label>Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}</label>
         <name>PW_Email_Shift_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -774,6 +774,10 @@
         <name>PW_Error_Mat_Invite_Taken</name>
     </customLabels>
     <customLabels>
+        <label>Esta importación ya se hizo, así que no se puede cambiar.</label>
+        <name>PW_Error_Mig_Already_Run</name>
+    </customLabels>
+    <customLabels>
         <label>No pudimos leer ese archivo. Guárdalo como CSV e inténtalo de nuevo.</label>
         <name>PW_Error_Mig_Bad_File</name>
     </customLabels>
@@ -784,6 +788,10 @@
     <customLabels>
         <label>Volunteers for Salesforce no está instalado en esta organización.</label>
         <name>PW_Error_Mig_No_V4s</name>
+    </customLabels>
+    <customLabels>
+        <label>Ese archivo tiene demasiadas filas. Divídelo en archivos de 5,000 filas o menos.</label>
+        <name>PW_Error_Mig_Too_Many_Rows</name>
     </customLabels>
     <customLabels>
         <label>Prueba primero con 10 filas y luego importa el resto.</label>
@@ -1044,5 +1052,13 @@
     <customLabels>
         <label>Este boleto es para otro evento.</label>
         <name>PW_Evt_Scan_Wrong_Event</name>
+    </customLabels>
+    <customLabels>
+        <label>Hogar {0}</label>
+        <name>PW_Household_Name</name>
+    </customLabels>
+    <customLabels>
+        <label>Más horas de las que dura el turno.</label>
+        <name>PW_Hrs_Flag_Longer_Than_Shift</name>
     </customLabels>
 </Translations>

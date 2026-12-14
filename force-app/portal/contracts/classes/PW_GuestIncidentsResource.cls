@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the Incidents service: POST
  * /services/apexrest/portwood/v1/incidents/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
- * operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -34,9 +35,9 @@ global without sharing class PW_GuestIncidentsResource {
 
     /**
      * The JSON body of Incidents.reportLedIncident: a shift lead files an incident for a shift they
-     * lead.
+     * lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts.
      *
-     * Callers: leadToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 12 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found.
      */
     public class ReportLedIncidentCall implements PW_ContractSupport.Call {

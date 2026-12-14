@@ -39,13 +39,14 @@ public inherited sharing class PW_ProgramViewDto {
     public Integer upcomingShifts;
 
     /**
-     * Open spots.
+     * Open Spots summed over upcoming shifts only (not yet started, not Cancelled); Open-Ended
+     * shifts add none.
      */
     @AuraEnabled
     public Integer openSpots;
 
     /**
-     * Hours to date.
+     * Approved Hours summed over past shifts whose Status is Completed.
      */
     @AuraEnabled
     public Decimal hoursToDate;
