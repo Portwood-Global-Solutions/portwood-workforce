@@ -1363,7 +1363,14 @@
     "v4sMigration.pause.field": "Yes, no one is changing V4S records now",
     "v4sMigration.review.counts": "Move {jobs} jobs, {shifts} shifts, and {hours} hours records.",
     "v4sMigration.review.after": "Start stages them. You check and import them next.",
-    "v4sMigration.done": "Staged {count} rows. Check them, then import."
+    "v4sMigration.done": "Staged {count} rows. Check them, then import.",
+    "v4sMigration.intro": "Bring your jobs, shifts, hours, and volunteers from Volunteers for Salesforce.",
+    "v4sMigration.how.title": "How the move works",
+    "v4sMigration.how.count": "Check the counts of what will move.",
+    "v4sMigration.how.pause": "Ask people to stop changing V4S records for now.",
+    "v4sMigration.how.start": "Press the blue button. You check the rows before they import.",
+    "v4sMigration.none.next": "You can bring in people from a spreadsheet instead.",
+    "v4sMigration.none.action": "Import a spreadsheet"
   },
   "es": {
     "calendar.menu": "Calendario",
@@ -2728,7 +2735,14 @@
     "v4sMigration.pause.field": "Sí, nadie está cambiando registros de V4S ahora",
     "v4sMigration.review.counts": "Pasar {jobs} trabajos, {shifts} turnos y {hours} registros de horas.",
     "v4sMigration.review.after": "Empezar los prepara. Después los revisas e importas.",
-    "v4sMigration.done": "Se prepararon {count} filas. Revísalas y luego impórtalas."
+    "v4sMigration.done": "Se prepararon {count} filas. Revísalas y luego impórtalas.",
+    "v4sMigration.intro": "Trae tus trabajos, turnos, horas y voluntarios desde Volunteers for Salesforce.",
+    "v4sMigration.how.title": "Cómo funciona el traslado",
+    "v4sMigration.how.count": "Revisa cuántos registros se pasarán.",
+    "v4sMigration.how.pause": "Pide a todos que no cambien registros de V4S por ahora.",
+    "v4sMigration.how.start": "Presiona el botón azul. Revisas las filas antes de importarlas.",
+    "v4sMigration.none.next": "Puedes traer personas desde una hoja de cálculo.",
+    "v4sMigration.none.action": "Importar una hoja"
   },
   "keyByCustomLabel": {
     "PW_Email_Shift_Confirmation_Subject": "email.shiftConfirmation.subject",

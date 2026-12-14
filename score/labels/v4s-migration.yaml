@@ -108,3 +108,45 @@ v4sMigration.done:
   es: 'Se prepararon {count} filas. Revísalas y luego impórtalas.'
   es_review: true
   description: 'Done view after the move is staged.'
+
+v4sMigration.intro:
+  en: 'Bring your jobs, shifts, hours, and volunteers from Volunteers for Salesforce.'
+  es: 'Trae tus trabajos, turnos, horas y voluntarios desde Volunteers for Salesforce.'
+  es_review: true
+  description: 'One-line intro under the V4S move page title.'
+
+v4sMigration.how.title:
+  en: 'How the move works'
+  es: 'Cómo funciona el traslado'
+  es_review: true
+  description: 'Heading of the short steps under the V4S move intro.'
+
+v4sMigration.how.count:
+  en: 'Check the counts of what will move.'
+  es: 'Revisa cuántos registros se pasarán.'
+  es_review: true
+  description: 'Step 1 of How the move works.'
+
+v4sMigration.how.pause:
+  en: 'Ask people to stop changing V4S records for now.'
+  es: 'Pide a todos que no cambien registros de V4S por ahora.'
+  es_review: true
+  description: 'Step 2 of How the move works.'
+
+v4sMigration.how.start:
+  en: 'Press the blue button. You check the rows before they import.'
+  es: 'Presiona el botón azul. Revisas las filas antes de importarlas.'
+  es_review: true
+  description: 'Step 3 of How the move works.'
+
+v4sMigration.none.next:
+  en: 'You can bring in people from a spreadsheet instead.'
+  es: 'Puedes traer personas desde una hoja de cálculo.'
+  es_review: true
+  description: 'Line under "There is nothing to move." that says what to do next.'
+
+v4sMigration.none.action:
+  en: 'Import a spreadsheet'
+  es: 'Importar una hoja'
+  es_review: true
+  description: 'Plain button on the nothing-to-move notice; opens the import wizard.'

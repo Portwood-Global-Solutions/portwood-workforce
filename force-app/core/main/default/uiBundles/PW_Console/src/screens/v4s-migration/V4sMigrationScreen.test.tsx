@@ -132,6 +132,9 @@ describe('Move from Volunteers for Salesforce (MIG-004)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(en['import.error.noV4s'])).toBeInTheDocument();
     expect(
+      screen.getByRole('link', { name: en['v4sMigration.none.action'] })
+    ).toHaveAttribute('href', expect.stringContaining('import'));
+    expect(
       screen.queryByRole('button', { name: en['common.action.publish'] })
     ).toBeNull();
     expect(

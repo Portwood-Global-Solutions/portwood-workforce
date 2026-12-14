@@ -567,6 +567,47 @@
         }
       ]
     },
+    "move-from-volunteers-for-salesforce": {
+      "title": "Move from Volunteers for Salesforce",
+      "audience": "admin",
+      "module": "import",
+      "cards": [
+        "MIG-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_move_from_volunteers_for_salesforce",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Check what will move",
+          "instruction": "Click Setup, then Move from Volunteers for Salesforce, and check the counts.",
+          "image": "images/move-from-volunteers-for-salesforce/step-01.png",
+          "alt": "Step 1: The move page shows how many jobs, shifts, hours records, and volunteers it found.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
+        },
+        {
+          "number": 2,
+          "title": "Pause changes in V4S",
+          "instruction": "Ask people to stop changing V4S records, tick the box, and click Next.",
+          "image": "images/move-from-volunteers-for-salesforce/step-02.png",
+          "alt": "Step 2: The step asks you to confirm that nobody is changing V4S records.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
+        },
+        {
+          "number": 3,
+          "title": "Check and start the move",
+          "instruction": "Read what will move and click Publish.",
+          "image": "images/move-from-volunteers-for-salesforce/step-03.png",
+          "alt": "Step 3: The last step says what will move, with the Publish button.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
+        }
+      ]
+    },
     "new-shift-schedule": {
       "title": "Make a shift schedule (practice run)",
       "audience": "coordinator",
@@ -1260,6 +1301,20 @@
       {
         "slug": "build-a-training-course",
         "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/v4s-migration": [
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 1
+      },
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 2
+      },
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 3
       }
     ],
     "/lightning/page/home": [

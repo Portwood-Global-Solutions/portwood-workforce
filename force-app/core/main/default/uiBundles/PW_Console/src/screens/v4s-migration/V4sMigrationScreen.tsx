@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { ConsoleClient, V4sDetection } from '@/api/generated';
 import { useI18n } from '@/i18n';
-import { Icon, Notice, Page, useToast } from '@/ui';
+import { ButtonLink, HowItWorks, Icon, Notice, Page, useToast } from '@/ui';
 import { useWizardAdapters, Wizard, type WizardDraft } from '@/wizard';
 import { createV4sWizard } from './v4sMigration';
 import './v4s-migration.css';
@@ -65,7 +65,14 @@ export function V4sMigrationScreen({ client }: { client: ConsoleClient }) {
   } else if (!loaded.found.installed) {
     body = (
       <Notice tone="info" title={t('v4sMigration.none.title')}>
-        {t('import.error.noV4s')}
+        <p>{t('import.error.noV4s')}</p>
+        <p>{t('v4sMigration.none.next')}</p>
+        <ButtonLink
+          variant="plain"
+          to="/import"
+          icon="upload"
+          label={t('v4sMigration.none.action')}
+        />
       </Notice>
     );
   } else {
@@ -80,7 +87,21 @@ export function V4sMigrationScreen({ client }: { client: ConsoleClient }) {
   }
 
   return (
-    <Page title={t('v4sMigration.menu.title')} width="measure">
+    <Page
+      title={t('v4sMigration.menu.title')}
+      eyebrow={t('console.menu.section.setup')}
+      icon="upload"
+      intro={t('v4sMigration.intro')}
+      width="measure"
+    >
+      <HowItWorks
+        title={t('v4sMigration.how.title')}
+        steps={[
+          t('v4sMigration.how.count'),
+          t('v4sMigration.how.pause'),
+          t('v4sMigration.how.start'),
+        ]}
+      />
       {body}
     </Page>
   );
