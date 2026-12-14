@@ -122,8 +122,9 @@ types:
         {
           type: String,
           maxLength: 64,
-          description: Made by the device for each action. Saved in the Assignment's Offline Actions Applied,
-          so a replay is applied only once.
+          description:
+            "Made by the device for each action. Saved in the Assignment's Offline Actions Applied, so a replay is
+            applied only once."
         }
   OfflineRoster:
     description: >-
@@ -316,7 +317,7 @@ operations:
     summary: >-
       Replay check-ins made without signal, once each, in the order they happened. A lead replays for
       shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the
-      Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28: a kiosk never refuses a check-out, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015).
+      Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015).
     callers: [leadToken, kioskToken]
     exposure: [rest]
     inputs:

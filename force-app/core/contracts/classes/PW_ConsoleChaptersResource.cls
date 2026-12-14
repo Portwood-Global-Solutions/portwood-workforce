@@ -49,9 +49,13 @@ global with sharing class PW_ConsoleChaptersResource {
 
     /**
      * The JSON body of Chapters.listChapters: chapters with their scorecards; a chapter coordinator
-     * sees only the chapters shared with them.
+     * sees only the chapters shared with them. A29: a user with an org-wide staff permission set
+     * group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the
+     * PW_All_Staff rule) sees every chapter; anyone else, such as a user with only
+     * PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One
+     * query reads the running user's own permission set assignments (CHP-013).
      *
-     * Callers: staff. Budget: 5 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 6 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
      * PW_Error_Feature_Off.
      */
     public class ListChaptersCall implements PW_ContractSupport.Call {

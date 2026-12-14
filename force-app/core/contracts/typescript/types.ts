@@ -178,6 +178,9 @@ export type NotifyChoice = 'Email' | 'None';
 /** one click action (from score/contracts/messaging.yaml). */
 export type OneClickAction = 'Confirm' | 'Cancel' | 'Unsubscribe';
 
+/** over limit choice (from score/contracts/provider-slots.yaml). */
+export type OverLimitChoice = 'Hold' | 'Send';
+
 /** payout batch status (from score/contracts/provider-slots.yaml). */
 export type PayoutBatchStatus = 'Draft' | 'Approved' | 'Sent' | 'Completed' | 'Failed';
 
@@ -667,7 +670,7 @@ export interface ChapterView {
   programs: number;
   /** hours this year */
   hoursThisYear: number;
-  /** Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range */
+  /** Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range, from 0 to 1 (0.80 is 80 percent) */
   fillRate: number;
 }
 
@@ -905,7 +908,7 @@ export interface CoverageView {
 export interface CredentialDecision {
   /** credential ids (at most 200 items) */
   credentialIds: RecordId[];
-  /** Valid to approve */
+  /** Valid to approve, Failed to decline */
   status: CredentialStatus;
   /** Sets or corrects Expires On when approving */
   expiresOn?: IsoDate | null;
@@ -1193,11 +1196,11 @@ export interface EventView {
 export interface ExpenseClaimInput {
   /** kind */
   kind: ClaimKind;
-  /** claim date */
+  /** From January 1 of last year to today (A32, RT-22) */
   claimDate: IsoDate;
-  /** amount */
+  /** For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles (A32, RT-22) (from 0.01 to 1000) */
   amount?: number | null;
-  /** miles */
+  /** For Mileage (from 0.1 to 500) */
   miles?: number | null;
   /** description (at most 255 characters) */
   description: string;
@@ -1275,7 +1278,7 @@ export interface FormQuestionView {
   sortOrder: number;
   /** options (at most 200 items) */
   options: string[];
-  /** The Contact field the answer fills in. Only these fields; any other (OwnerId */
+  /** The Contact field the answer fills in. Only these fields; any other (OwnerId, for one) is refused. */
   mapsToField?: ContactField | null;
 }
 
@@ -1373,7 +1376,7 @@ export interface HoursApprovalItem {
   contactName: string;
   /** shift name */
   shiftName?: string | null;
-  /** The program of the shift */
+  /** The program of the shift, or of the logged hours */
   programId?: RecordId | null;
   /** program name */
   programName?: string | null;
@@ -1579,7 +1582,7 @@ export interface ImportProgress {
   status: ImportBatchStatus;
   /** row count */
   rowCount: number;
-  /** Rows no longer Pending (Imported */
+  /** Rows no longer Pending (Imported, Skipped, or Problem) */
   rowsDone: number;
   /** created */
   created: number;
@@ -1639,7 +1642,7 @@ export interface IncidentDraft {
   anyoneHurt: YesNoUnsure;
   /** Saved as What Happened. (at most 32768 characters) */
   description: string;
-  /** The one person hurt or involved */
+  /** The one person hurt or involved, if any (Person Involved). */
   involvedContactId?: RecordId | null;
   /** First aid given and who was called (What Was Done). (at most 32768 characters) */
   whatWasDone?: string | null;
@@ -1699,7 +1702,7 @@ export interface IncidentView {
   whatWasDone?: string | null;
   /** needed medical care */
   neededMedicalCare?: boolean | null;
-  /** Every note */
+  /** Every note, newest first, each with its date and author. */
   followUpNotes?: string | null;
   /** outcome */
   outcome?: IncidentOutcome | null;
@@ -2139,7 +2142,7 @@ export interface MyProfile {
   preferredLanguage: Language;
   /** Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email change (at most 80 characters) */
   messageKey?: string | null;
-  /** Answer only (at most 80 characters) */
+  /** Answer only, ignored when sent; the address an open email change moves to (at most 80 characters) */
   pendingEmail?: string | null;
 }
 
@@ -2177,11 +2180,11 @@ export interface NotificationPreferences {
   preferredChannel: PreferredChannel;
   /** preferred language */
   preferredLanguage: Language;
-  /** The hour (0 to 23) after which non-urgent email waits */
+  /** The hour (0 to 23) after which non-urgent email waits (from 0 to 23) */
   quietHoursStart?: number | null;
-  /** The hour (0 to 23) when waiting email goes out */
+  /** The hour (0 to 23) when waiting email goes out (from 0 to 23) */
   quietHoursEnd?: number | null;
-  /** Hours before a shift for the first reminder */
+  /** Hours before a shift for the first reminder (from 1 to 168) */
   reminderLeadHours?: number | null;
 }
 
@@ -2221,7 +2224,7 @@ export interface OfflineRosterAction {
   action: RosterActionType;
   /** at */
   at: IsoDateTime;
-  /** Made by the device for each action. Saved in the Assignment's Offline Actions Applied (at most 64 characters) */
+  /** Made by the device for each action. Saved in the Assignment's Offline Actions Applied, so a replay is applied only once. (at most 64 characters) */
   clientRef: string;
 }
 
@@ -2261,7 +2264,7 @@ export interface OpenShiftView {
   locationName?: string | null;
   /** event name */
   eventName?: string | null;
-  /** Blank for an Open-Ended (drop-in) shift */
+  /** Blank for an Open-Ended (drop-in) shift, which has no limit */
   spotsLeft?: number | null;
 }
 
@@ -2387,7 +2390,7 @@ export interface PlacementDraft {
   startDate: IsoDate;
   /** end date */
   endDate?: IsoDate | null;
-  /** hours per week */
+  /** hours per week (from 0 to 168) */
   hoursPerWeek?: number | null;
 }
 
@@ -2811,7 +2814,7 @@ export interface RegistrationRequest {
   firstName?: string | null;
   /** last name (at most 80 characters) */
   lastName?: string | null;
-  /** When the ticket or event is full */
+  /** When the ticket or event is full, true joins the waitlist (if the event has one) and false answers PW_Error_Evt_Sold_Out */
   joinWaitlist: boolean;
 }
 
@@ -2961,7 +2964,7 @@ export interface SatisfactionRow {
   averageRating?: number | null;
   /** suppressed */
   suppressed: boolean;
-  /** The newest comments (at most 50 items) */
+  /** The newest comments, at most 50. (at most 50 items) */
   comments: SurveyComment[];
 }
 
@@ -3179,7 +3182,7 @@ export interface SettingsSaveResult {
 export interface SettingsSaveStatus {
   /** state */
   state: SettingsSaveState;
-  /** When Failed */
+  /** When Failed, the label key that says why in plain words */
   messageKey?: string | null;
 }
 
@@ -3207,7 +3210,7 @@ export interface SettingsView {
   organizationName?: string | null;
   /** features (at most 200 items) */
   features: FeatureToggle[];
-  /** Every setting by setting key (at most 200 items) */
+  /** Every setting by setting key, for the Settings screen (at most 200 items) */
   values: SettingValue[];
 }
 
@@ -3463,9 +3466,9 @@ export interface SlotConfigInput {
   slot: ProviderSlot;
   /** adapter kind */
   adapterKind: AdapterKind;
-  /** The Flow API name or Apex class name (at most 80 characters) */
+  /** The Flow API name or Apex class name, saved as Handler Class (at most 80 characters) */
   adapterName?: string | null;
-  /** For the Donation slot (at most 255 characters) */
+  /** For the Donation slot, the org's donation page (at most 255 characters) */
   giveUrl?: string | null;
 }
 
@@ -3643,7 +3646,7 @@ export interface TeamDayRequestInput {
   headcount: number;
   /** Tomorrow or later */
   earliestDate: IsoDate;
-  /** On or after earliestDate */
+  /** On or after earliestDate, at most 365 days out */
   latestDate: IsoDate;
   /** interests (at most 2000 characters) */
   interests?: string | null;

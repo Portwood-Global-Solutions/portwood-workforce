@@ -567,7 +567,7 @@ cards:
     user_facing: false
     goal: "A22, A28: syncOfflineActions (KSK-003) replays an offline check-out but did not set hours the way
       an online check-out does. Make the replayed check-out set Hours from its times and Hours Status with
-      PW_HoursRules.hoursStatus (HRS-015). A kiosk never refuses a check-out (decision D15): when the row would
+      PW_HoursRules.hoursStatus (HRS-015). No check-out is refused, whether a kiosk or (A29) a shift lead replays it (decision D15): when the row would
       take the person past PW_HoursRules.dailyLimit() on that day, counting hoursByPersonDay, apply it with
       Hours capped at fitsInDay and Hours Status Pending for approval. The replay's own Assignment read can
       cover the day's Completed Assignments, so the rules add 1 SOQL (5 in all). A follow-up of KSK-003."
@@ -607,6 +607,8 @@ cards:
           Hours; budget 5 SOQL, 2 DML, 3000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - a shift lead's replayed check-out past the limit is capped and left Pending the same way as a
+          kiosk's (A29)
       bulk:
         - 200 offline check-outs in one call stay within the syncOfflineActions budget
       negative:

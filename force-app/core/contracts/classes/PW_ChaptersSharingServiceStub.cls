@@ -11,7 +11,9 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Not built yet: keep each chapter's public group membership in step with its Chapter
      * Coordinator and its Chapter Staff, and the all-staff group's membership in step with the
      * org-wide staff permission set groups. The all-staff part runs while the chapters feature is
-     * off too.
+     * off too. A29: while the chapters feature is off it does only the all-staff part, leaves the
+     * chapter groups alone, and answers the count; it never answers PW_Error_Feature_Off, because
+     * its callers are the nightly job and the Chapter Staff trigger.
      * @param chapterIds Chapter ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

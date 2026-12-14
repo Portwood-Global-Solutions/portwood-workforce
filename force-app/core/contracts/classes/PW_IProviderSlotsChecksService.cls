@@ -13,7 +13,12 @@ public interface PW_IProviderSlotsChecksService {
     /**
      * Start checks; volunteers without consent get the consent form first (template
      * PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety
-     * officers and admins; Screening calls it as the system for onboarding steps.
+     * officers and admins; Screening calls it as the system for onboarding steps. A32 (RT-21,
+     * RT-27): it saves the check and one Outgoing Provider Request (Action Order) through
+     * PW_ProviderSlotsChecksSystem and publishes nothing; publishProviderRequests sends it and sets
+     * Requested On. Consent counts only when this check's own Authorization Form was signed for
+     * this check's package within the last 30 days; consent from another check or package, or
+     * older, sends the consent form again. The answer's published is false.
      *
      * Callers: staff, system. Budget: 4 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
@@ -53,10 +58,14 @@ public interface PW_IProviderSlotsChecksService {
      * The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice
      * emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse
      * Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice
-     * (PW_Check_Adverse_Action).
+     * (PW_Check_Adverse_Action). A32: Status changes only here and through results
+     * (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is
+     * waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails
+     * again.
      *
      * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized.
+     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      * @param review Review.
      * @return a check for the Safety Officer.
      */
