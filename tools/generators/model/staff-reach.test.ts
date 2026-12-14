@@ -8,8 +8,10 @@
 //
 // A43: the one allowed exception is a Placement's Staff Supervisor. Shift leads may hold Read (never
 // View All) on Placement only while the Supervisor sharing reason, the custom permission
-// PW_Supervised_Placements_Only, and PLC-006's active restriction rule (Staff Supervisor = the user) are
-// all in the repository, so the All Staff and Chapter Member shares still show them no other Placement.
+// PW_Supervised_Placements_Only, and the active restriction rule (Staff Supervisor = the user) are all
+// in the repository, so the All Staff and Chapter Member shares still show them no other Placement.
+// A46: the maintainer chose "Only their own", so shift leads hold that Read now; the model generator
+// writes the rule and the permission from score/model/permission-sets.yaml.
 
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -25,7 +27,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const GROUP_REASONS = new Set(['PW_All_Staff__c', 'PW_Chapter_Member__c']);
 /** Personas a chapter's group or PW_All_Staff can hold. Chapter Coordinators read through their share by design. */
 const STAFF = ['admin', 'coordinator', 'shiftLead', 'eventStaff', 'safetyOfficer'];
-/** A42: each persona here sees no record of the object, in a chapter or not. */
+/**
+ * A42: each persona here sees no record of the object, in a chapter or not. A46: event staff get Team
+ * Day Requests for their own events only once Events name their staff; until then, none.
+ */
 const NO_REACH: ReadonlyArray<readonly [string, string]> = [['PW_Team_Day_Request__c', 'eventStaff']];
 /** A43: the one persona that may read an object without View All, and only the rows it supervises. */
 const SUPERVISED = {
@@ -34,7 +39,7 @@ const SUPERVISED = {
     reason: 'PW_Supervisor__c',
     field: 'PW_Supervisor_User__c',
     permission: 'PW_Supervised_Placements_Only',
-    rule: 'force-app/core/placements/restrictionRules/PW_Placement_Supervised_Only.rule-meta.xml'
+    rule: 'force-app/core/main/default/restrictionRules/PW_Placement_Supervised_Only.rule-meta.xml'
 };
 
 describe('What chapter sharing shows staff (A42, A43)', () => {

@@ -210,8 +210,10 @@ export interface ContactRecord {
   PW_Referred_By__c: SalesforceId | null;
   /** Chapter. The volunteer's home chapter. Chapter coordinators see the volunteers in their chapter. */
   PW_Chapter__c: SalesforceId | null;
-  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed link. The link itself is never stored. */
+  /** Calendar Feed Digest. SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored. */
   PW_Calendar_Feed_Digest__c: string | null;
+  /** Calendar Feed Made On. The day the volunteer made their current private calendar link. Blank when the link is off. */
+  PW_Calendar_Feed_Made_On__c: string | null;
   /** Photo File ID. ContentVersion ID of the photo printed on the volunteer badge. */
   PW_Photo_File_Id__c: string | null;
   /** Show on Leaderboard. Checked when the volunteer agreed to appear on the portal leaderboard. */
@@ -1608,6 +1610,16 @@ export interface IntakeFormRecord {
   PW_Confirmation_Message__c: string | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
+}
+
+/** Portwood Intake Setting (PW_Intake_Setting__c). Holds the form stamp key, a random value Portwood makes on first use to sign each public form's formStamp (INT-016). No permission set reads it; only Portwood Apex does, in system mode. */
+export interface IntakeSettingRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** The org, profile, or user the setting applies to. */
+  SetupOwnerId: SalesforceId;
+  /** Form Stamp Key. Random value made by Portwood on first use. Do not copy or change it; changing it only makes forms that are open right now ask to be sent again. */
+  PW_Form_Stamp_Key__c: string | null;
 }
 
 /** Invite (PW_Invite__c). Names a person or group invited to an Invite Only program, role, shift, or event. */
@@ -3821,6 +3833,7 @@ export const OBJECT_API_NAMES = {
   importRow: "PW_Import_Row__c",
   incident: "PW_Incident__c",
   intakeForm: "PW_Intake_Form__c",
+  intakeSetting: "PW_Intake_Setting__c",
   invite: "PW_Invite__c",
   kioskDevice: "PW_Kiosk_Device__c",
   location: "PW_Location__c",

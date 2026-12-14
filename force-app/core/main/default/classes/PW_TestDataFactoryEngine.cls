@@ -165,7 +165,7 @@ public without sharing class PW_TestDataFactoryEngine {
         Set<String> given = new Set<String>(overrides.keySet());
         List<SObject> records = build(count);
         PW_TestDataFactoryParents.fill(records, PW_TestDataFactoryParents.makeShared(parents, ownParents, given), null);
-        PW_TestDataFactoryParents.makeOwn(parents, ownParents, records, given);
+        PW_TestDataFactoryParents.makeOwn(PW_TestDataFactoryParents.only(parents, ownParents), records, given);
         return saveGuarded(records);
     }
 
@@ -179,7 +179,7 @@ public without sharing class PW_TestDataFactoryEngine {
         Set<String> given = PW_TestDataFactoryParents.given(overrides.keySet(), rows);
         List<SObject> records = build(rows.size());
         PW_TestDataFactoryParents.fill(records, PW_TestDataFactoryParents.makeShared(parents, ownParents, given), rows);
-        PW_TestDataFactoryParents.makeOwn(parents, ownParents, records, given);
+        PW_TestDataFactoryParents.makeOwn(PW_TestDataFactoryParents.only(parents, ownParents), records, given);
         return saveGuarded(records);
     }
 

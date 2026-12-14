@@ -14,9 +14,9 @@ private class PW_IntakeContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_IntakeFormsService', new PW_IntakeFormsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_IntakeApplicationsService', new PW_IntakeApplicationsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_IntakeAutoApproveService', new PW_IntakeAutoApproveServiceStub());
+        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove' }) {
+            PW_ServiceRegistry.setOverride('PW_Intake' + part + 'Service', Type.forName('PW_Intake' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

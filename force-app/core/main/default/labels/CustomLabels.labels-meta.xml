@@ -1634,6 +1634,14 @@
         <value>This part of Portwood is turned off. An admin can turn it on in Portwood Settings.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Grp_Birthdate_Needed</fullName>
+        <categories>errors-groups</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A group leader added a new person with no birthdate (A46).</shortDescription>
+        <value>Add a birthdate for each new person. Portwood needs it to follow the rules for children.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Grp_Minor_Needs_Guardian</fullName>
         <categories>errors-groups</categories>
         <language>en_US</language>

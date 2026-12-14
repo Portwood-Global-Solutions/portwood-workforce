@@ -37,7 +37,10 @@ public inherited sharing class PW_GroupsRequirementsServiceStub implements PW_IG
     /**
      * Not built yet: make the signed verification letter through the document provider (setting
      * documentProvider) once the hours are met, or return the letter already made. The letter comes
-     * back in the answer; the file is stored on the requirement for staff only.
+     * back in the answer; the file is stored on the requirement for staff only. A46: someone else's
+     * requirement answers PW_Error_Not_Found (404), the same as one that does not exist, never
+     * PW_Error_Not_Authorized (401), so the volunteer stays signed in and learns nothing about the
+     * Id.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param requirementId Requirement id.
      * @return never returns; throws PW_Error_Not_Implemented

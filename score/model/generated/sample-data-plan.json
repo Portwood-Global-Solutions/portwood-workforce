@@ -565,6 +565,15 @@
           }
         },
         {
+          "apiName": "PW_Calendar_Feed_Made_On__c",
+          "type": "Date",
+          "required": false,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Photo_File_Id__c",
           "type": "Text",
           "length": 18,

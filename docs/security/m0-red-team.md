@@ -49,6 +49,14 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-36 | Medium | Control bypass | Approving a person whose Volunteer Status is Do Not Place approved them and sent the welcome email, against contract A36 | `PW_IntakeApplicationsDecisions.cls` (INT-002) | Test (INT-RT-05) | Fixed by INT-008 (live); re-run `rtADoNotPlacePersonIsNotApproved` there |
 | RT-37 | Low | Abuse | The per-network and per-email limits are counted before the form is read, so a stranger can use up a person's applications for the day with a closed or made-up form; the per-email key ignores plus-addressing; a second application while one waits is saved as new | `PW_IntakeApplicationsService.cls` (`countTry`) (INT-010 branch) | Review | Open: owner INT-015 |
 | RT-38 | Low | Bot check bypass | Fastest Human Form is timed from `startedAt`, which the page sends, so a script sets it to two minutes ago; the honeypot path answers before any query, so its speed tells a bot it was caught | `PW_IntakeApplicationsService.cls` (`looksAutomated`) (INT-010 branch) | Review | Open: owner INT-016 (a server-made `formStamp` with a keyed check) |
+| RT-39 | High | Account takeover | A portal group leader's Add member made a Contact with any email, an existing volunteer's included; sign-in took the most recently changed Contact for an email, so the volunteer's own link then signed in to the leader-made Contact | `PW_GroupsGroupsService.cls` (`addMyGroupMembers`) (GRP-001); `PW_IdentitySystem.cls` (`contactIdsByEmail`) | Test (GRP-RT-01) | Open: owners GRP-017 (refuse a used email, 5 tries a day) and IDN-014 (the oldest Contact wins) |
+| RT-40 | High | Safeguarding | A group leader who is a minor became the Guardian of each child they added (`guardianForNewMinors` used the leader's Contact with no age check) | `PW_GroupsGroupsPlan.cls` (GRP-001) | Test (GRP-RT-02) | Open: owner GRP-017 (only an adult leader is made a guardian) |
+| RT-41 | Medium | Information leak | An Id outside the leader's group (or a requirement that is not the volunteer's) answered 401 Not_Authorized, which signed the person out and told them the Id exists; staff `saveGroup` and `addMembers` answered Validation for Ids sharing hides | `PW_GroupsGroupsService.cls`, `PW_GroupsGroupsSystem.cls` (`memberOf`), `PW_GroupsRequirementsService.cls` (GRP-001, GRP-003) | Test (GRP-RT-03) | Open: owners GRP-017 and GRP-019 (404 Not_Found, the same as a missing Id, A21) |
+| RT-42 | Medium | Abuse | A portal leader could make 20 Contacts a call with no daily limit, and `getMyGroup` read every member with no cap | `PW_GroupsGroupsService.cls`, `PW_GroupsGroupsSystem.cls` (GRP-001) | Review | Open: owner GRP-018 (10 calls a day that make people; 200 members answered, all counted) |
+| RT-43 | Medium | Safeguarding | A child added with no birthdate skipped the under-13 and guardian rules | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal needs a birthdate for each new person) |
+| RT-44 | Low | Privilege | A portal leader could add someone with role Leader | `PW_GroupsGroupsRules.cls` (GRP-001) | Review | Open: owner GRP-018 (the portal takes Member or Minor only) |
+| RT-45 | Medium | Information leak | A user-mode query answers a lookup's parent fields (such as `PW_Contact__r.Name`) for a parent the caller cannot open: sharing filters the rows of the object queried, not the records its lookups point at | 25 selectors in 19 areas (Details) | Test (PRV-021) | Open: owner PLT-019 (`PW_ReadableRecords`), then each area's catch-up |
+| RT-46 | Medium | Weak secret | The calendar feed key was HMAC(Contact Id, pepper): one fixed key per volunteer that could not be revoked or replaced, on a class the guest user calls | `PW_MessagingPreferencesService.cls` (`getMyCalendarFeed`, `renderCalendarFeed`) (MSG-003) | Review | Open: owner MSG-003 (A47: 32 random bytes, only the SHA-256 stored, new link and turn off, one 404); the planner's clean-up clears old digests |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. At that point nothing blocked merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2). **Re-test 3: RT-13 is fixed, but its fix introduced RT-14, a High: one network can slow or stop sign-in for the whole org, and with enough concurrent requests hit the org's limit on long-running requests, which refuses everyone's requests. RT-14 blocks merging `m0/security-fixes` into main until it is fixed.** **Re-test 4: RT-14 is fixed and verified, and no high is open, so no finding blocks merging `m0/security-fixes` into main.** The risk the builder accepted with the fix is RT-15 (Medium): requests that pass their own limits still go through the org one at a time, so a flood from a few hundred IPv4 addresses does what RT-14 did from one. It needs a fix, or the product owner's written acceptance, before a portal goes live. **Re-test 5 (`20d60ba`): RT-15 is fixed and RT-13 and RT-14 stay fixed, and no high is open. One medium is open: RT-16, which brings RT-15's queue back while the org's email count sits in one of two 16-email bands just under a warning threshold. Under the rule used so far it does not block the merge; it needs a fix (small) or the product owner's written acceptance before a portal goes live.** Also open: RT-17 (Low), RT-06 (portal card), and the choice of 8-digit codes (note R8).
 
@@ -679,6 +687,106 @@ Contact the owner Portwood Settings names and queues Chapters sharing for it.
 
 **Held.** `guardTheLargestSubmissionTheContractAllowsFitsTheHeap`, `guardAnApplicationNeverChangesAnExistingContact`,
 and `guardOversizedFieldsAreRefused` pass and must keep passing.
+
+### RT-39 to RT-46 (GRP-010 catch-up red team of groups, the lookup sweep, and the calendar feed, A46 and A47)
+
+**Scope.** The GRP-010 catch-up red team ran the portal and staff Groups paths on
+`GRP-010-groups-catch-up` at `42fc8e8b`. Its tests are in
+`tests/security/apex/main/default/classes/PW_RedTeamGroupsTest.cls`. Each `rt` method asserts the safe
+behavior, so it fails until its finding is fixed. RT-45 comes from PRV-021's tests and a sweep of every
+user-mode query on the live and branch code. RT-46 comes from the MSG-003 builder's review of the
+calendar feed before the maintainer approved its class on PW_Guest.
+
+**RT-39 (High): taking over a volunteer's sign-in.** *Fix:* `addMyGroupMembers` refuses an email any
+Contact already uses with `PW_Error_Idn_Email_Taken`, as `saveMyProfile` does, and counts those answers
+per leader (5 a day, then `PW_Error_Rate_Limited`) so Add member cannot be used to test which emails
+are on file (GRP-017). Sign-in picks the Contact made first when two share an email (CreatedDate, then
+Id), whoever changed one last (IDN-014). *Residual (Low, accepted):* a leader can still add a person
+with an email no Contact uses yet; if that person later asks for a sign-in link, they sign in to the
+Contact the leader made, in the leader's group. They are the email's owner, and they can leave the group.
+
+**RT-40 (High): a minor made a guardian.** *Fix (GRP-017):* only a leader who is an adult is made the
+Guardian of a child they add: not a minor, and not someone who has a Guardian of their own. A leader
+with no birthdate counts as an adult, because a parent may never have given one. Otherwise the call
+answers `PW_Error_Grp_Minor_Needs_Guardian` and makes no one.
+
+**RT-41 (Medium): 401 for another family's Ids.** *Fix:* every Id outside the leader's group, a deleted
+Group Member, and someone else's service requirement answer `PW_Error_Not_Found` (404) with the same
+message as a missing Id, and the session keeps working (GRP-017, GRP-019); staff `saveGroup` and
+`addMembers` answer Not Found for a group or person sharing hides (GRP-017). grp.feature already said
+404 since A21; only the unstarted GRP-001 and GRP-003 skeletons on `m0/slice-plan` still say
+Not_Authorized, and GRP-010's filled scripts replace them.
+
+**RT-42 to RT-44.** *Decisions (GRP-018):* a portal leader may make new people in 10 calls a day (adding
+existing household members is not counted); `getMyGroup` answers the first 200 members (the leader
+first, then by name) and counts them all; the portal needs a birthdate for each new person
+(`PW_Error_Grp_Birthdate_Needed`), while staff paths keep their rules; a portal leader adds Member or
+Minor only, and Leader answers `PW_Error_Validation`.
+
+**RT-45 (Medium): a lookup's parent fields in user mode.** PRV-021's tests proved it: in a user-mode
+query, a coordinator who cannot open an admin-made Contact still gets `PW_Contact__r.Name`. This is how
+Salesforce works, not a test artifact: sharing filters the records of the object queried and of its child
+subqueries, and a lookup field shows its parent's name to a user who cannot open the parent, as a
+record page does. It is proven for Name; other parent fields are not proven yet, and
+`docs/security/templates/rt-lookup-parent-fields.md` settles them. *Rule (SECURITY.md, User mode):* a
+parent's fields from a lookup are shown only for parents `PW_ReadableRecords` (PLT-019) says the caller
+can read; otherwise blank, and the row still comes back. Master-detail parents, objects whose
+org-wide default is Read, and Users need no check. *Sweep:* the selectors that answer a Private or
+ControlledByParent lookup parent's fields in user mode, and the catch-up that applies the rule:
+
+| Selector | Fields shown | Owner |
+| --- | --- | --- |
+| `PW_AssignmentStaffSelector` (live) | AssignmentView.contactName | ASG-010 |
+| `PW_GroupsRequirementsSelector` (live), `PW_GroupsDirectorySelector`, `PW_GroupsGroupsSelector` (branch) | ServiceRequirementView.contactName, GroupView.leaderName, GroupMemberView.name, PartnerReportRow.companyName | GRP-010 |
+| `PW_ProviderSlotsChecksSelector`, `PW_ProviderSlotsStipendsSelector` (live) | BackgroundCheckView.contactName, ExpenseClaimView.contactName | PRV-010 |
+| `PW_ProviderSlotsBatchesSelector` | already checks (PRV-021) | PRV-010 moves it onto the helper |
+| `PW_MessagingInboxSelector` (live) | ThreadView.contactName, MessageView.contactName | MSG-008 |
+| `PW_RecognitionViewsSelector` (live), `PW_RecognitionAwardsSelector` | ReachedMilestone.contactName, RecentAward.contactName | REC-005 |
+| `PW_TrainingCredentialsSelector`, `PW_TrainingCoursesSelector` (live) | CredentialView.contactName, the course roster's names | TRN-006 |
+| `PW_WaitlistCoreSelector` (live) | WaitlistEntry.contactName | WTL-004 |
+| `PW_DataRequestsRequestsSelector` | DataRequestView.contactName | DRQ-005 |
+| `PW_HoursApprovalSelector`, `PW_HoursEntrySelector` (live) | HoursApprovalItem.contactName, programName, shiftName; TimeEntryView.contactName, programName | HRS-013 |
+| `PW_ImpactReportSelector`, `PW_ImpactOutcomesSelector` (live) | ImpactRow.programName, ImpactMetricView.programName | IMP-006 |
+| `PW_IncidentsSafetySelector`, `PW_IncidentsSurveysSelector` | IncidentView.eventName, shiftName, reportedByName; SurveyComment.volunteerName | INC-007 |
+| `PW_ScreeningPipelineSelector` | ScreeningCard.contactName, ScreeningPlanView.programName, roleName | SCR-007 |
+| `PW_WaiverSigningSelector` | SignedWaiverView.forContactName, signedByName; WaiverRosterRow.contactName | WVR-007 |
+| `PW_EventRegistrationDoorSelector` (live) | ScanResult.partyName | EVT-008 |
+| `PW_SwapsSwapsSelector` (live) | SwapOffer.offeredByName, claimedByName, shiftName | SWP-005 |
+| `PW_KioskDevicesSelector` (live) | KioskDeviceView.eventName | KSK-007 |
+| Placements, Shift Generation, Intake contracts | PlacementView.contactName, roleName; ShiftView.leadName; ApplicationSummary.contactName | PLC-005, SHF-008, INT-007 |
+
+Out of scope: User lookups (reviewer, created by, owner, author, approver, coordinator names), which a
+user may see for any active user; master-detail parents; parents whose org-wide default is Read; reads
+used only for logic and never answered; and portal System classes, which filter to the identity's own
+records. Where a blank name would break a screen (the door, rosters), the persona needs a share for those
+people, as PLC-006 gives supervisors, not a hidden name.
+
+**RT-46 (Medium): the calendar feed key (A47).** The maintainer approved `PW_GuestCalendarFeedResource`
+on PW_Guest on three conditions: the key is unguessable, per volunteer, and revocable, with red-team
+tests. *Fix (MSG-003):* `newMyCalendarFeed` makes the key from 32 random bytes
+(`Crypto.generateAesKey(256)`, base64url, 43 characters), stores only its SHA-256 and the day it was
+made, and shows it once; `getMyCalendarFeed` only reads; `turnOffMyCalendarFeed` clears both fields. The
+feed checks the key's shape before any Contact query and answers one 404 for a bad shape, an unknown
+key, an old or turned-off key, and an Inactive or Do Not Place volunteer; every 404 counts toward 20 an
+hour from one network. The ICS holds only the volunteer's own upcoming Requested or Confirmed shifts,
+each with a UID, its times, the shift's name, and the location's name. `PW_RedTeamCalendarFeedTest`
+(tests/security/apex) proves each of these. *Migration:* once the new code is live, the conductor clears
+Calendar Feed Digest on every Contact whose Calendar Feed Made On is blank (made under the old scheme),
+first in pwv-preview (`scripts/migrations/a47-clear-old-calendar-feeds.apex`, MSG-003).
+
+**Functional findings, not security (GRP-010).** Picking an existing member as a group's leader left
+their member type Member (GRP-018). A finished requirement showed its saved status, not Met: the status
+is now worked out (Closed, Met, Overdue, Active; GRP-019). The team days menu is under Events, as the
+screen definition says; grp.feature and GRP-005's article now say Events too, and GRP-010's GRP-005 UI
+script must open Events. A Make shift step for a request deleted while the list was open shows the
+PW_Error_Not_Found message; a request missing when the step loads shows the screen's own gone text.
+`PW_Volunteer_Group_Record_Page` was never made, so no record page places the group members card, and
+companies had none either (GRP-020). Persona users landed on Change Your Password through frontdoor, and
+a full regression run passes exchangeLink's 30 sign-ins per 15 minutes (PLT-018: a reset of the
+rate-limit buckets in scratch orgs only, never a bypass in code).
+
+**Held.** `guardGetMyGroupNeverServesAnotherFamily` and the other `guard` methods in
+`PW_RedTeamGroupsTest` pass and must keep passing.
 
 ## Attacks that held
 

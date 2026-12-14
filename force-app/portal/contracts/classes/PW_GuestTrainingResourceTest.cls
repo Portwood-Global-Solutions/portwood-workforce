@@ -15,8 +15,9 @@ private class PW_GuestTrainingResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_TrainingCoursesService', new PW_TrainingCoursesServiceStub());
-        PW_ServiceRegistry.setOverride('PW_TrainingCredentialsService', new PW_TrainingCredentialsServiceStub());
+        for (String part : new List<String>{ 'Courses', 'Credentials' }) {
+            PW_ServiceRegistry.setOverride('PW_Training' + part + 'Service', Type.forName('PW_Training' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

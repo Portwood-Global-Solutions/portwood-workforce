@@ -687,6 +687,7 @@ cards:
       - TRN-005
       - TRN-007
       - TRN-008
+      - PLT-019
     acceptance:
       feature: score/acceptance/trn.feature
       scenarios: []
@@ -699,6 +700,7 @@ cards:
         - 'TRN-005: tests written apart from the code (MyTrainingScreen.test.tsx); regression scripts tests/regression/ui/trn/TRN-005.spec.ts and tests/regression/api/trn/TRN-005.spec.ts pass every scenario, with no fixme; the article take-a-training-course with a screenshot of every step; a red team pass over its guest and public paths'
         - 'TRN-007: tests written apart from the code (PW_TrainingCoursesServiceTest.cls, PW_TrainingCoursesSelectorTest.cls); regression scripts tests/regression/api/trn/TRN-007.spec.ts pass every scenario, with no fixme'
         - 'TRN-008: tests written apart from the code (CourseRoster.test.tsx); regression scripts tests/regression/ui/trn/TRN-008.spec.ts and tests/regression/api/trn/TRN-008.spec.ts pass every scenario, with no fixme; the article manage-who-takes-a-course with a screenshot of every step'
+        - "RT-45 (A46): CredentialView.contactName (Training.listCredentialsToVerify; PW_TrainingCredentialsSelector) and the course roster's names (Training.listCourseRoster; PW_TrainingCoursesSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
