@@ -703,7 +703,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A41, from the SET-015 builder: a fresh build of m1/integration stops at live service classes that lack an operation their regenerated contract interface declares (npm run contracts:gaps lists them). Four gaps have no card in flight: People.findStaffUsers (PPL-005), Hours.getHoursTotals with a range and Hours.sumHours (HRS-014; A26 and A27 changed the score after HRS-002 was built), and Import.getImportBatch and openStagedBatch (MIG-006). Add each missing method to the live class: getHoursTotals(contactIds, range) answers the one-input method's totals with the range fields blank, as the contract allows without a range, so the Volunteer 360 header keeps working; the others throw PW_ContractSupport.notImplemented('<Service>.<operation>') as the generated stubs do. The owning cards replace them. The other gaps close when SET-011, SET-012, TRN-007, and ASG-014 merge, when PRV-017 adds approvePayoutBatch, and (A51) when MSG-003 adds newMyCalendarFeed and turnOffMyCalendarFeed (A47). Done when npm run contracts:gaps on m1/integration, with those branches merged, prints nothing missing and a fresh scratch org deploy of force-app/core compiles. A51: the next fresh pwv-preview is built from integration after this card, which also brings PW_Form_Question__c.PW_Maps_To_Field__c to pwv-preview as the restricted picklist. Planner note: a change to a live operation's inputs now comes with its stand-in card, or as a new operation. A51: a new operation on a part whose live class is already merged still opens a gap until its card merges, so that card is named here."
+    goal: "A41, from the SET-015 builder: a fresh build of m1/integration stops at live service classes that lack an operation their regenerated contract interface declares (npm run contracts:gaps lists them). Four gaps have no card in flight: People.findStaffUsers (PPL-005), Hours.getHoursTotals with a range and Hours.sumHours (HRS-014; A26 and A27 changed the score after HRS-002 was built), and Import.getImportBatch and openStagedBatch (MIG-006). Add each missing method to the live class: getHoursTotals(contactIds, range) answers the one-input method's totals with the range fields blank, as the contract allows without a range, so the Volunteer 360 header keeps working; the others throw PW_ContractSupport.notImplemented('<Service>.<operation>') as the generated stubs do. The owning cards replace them. The other gaps close when SET-011, SET-012, TRN-007, and ASG-014 merge, when PRV-017 adds approvePayoutBatch, and (A51) when MSG-003 adds newMyCalendarFeed and turnOffMyCalendarFeed (A47). Done when npm run contracts:gaps on m1/integration, with those branches merged, prints nothing missing and a fresh scratch org deploy of force-app/core plus force-app/portal compiles (A54: core's tests name the PW_Guest*Resource classes in portal, so core alone does not compile). A51: the next fresh pwv-preview is built from integration after this card, which also brings PW_Form_Question__c.PW_Maps_To_Field__c to pwv-preview as the restricted picklist. Planner note: a change to a live operation's inputs now comes with its stand-in card, or as a new operation. A51: a new operation on a part whose live class is already merged still opens a gap until its card merges, so that card is named here. A54: the import stand-ins sit in PW_ImportSheetsStandIns, an abstract class PW_ImportSheetsService extends, and contracts:gaps follows extends; MIG-006 builds both operations and deletes the class. contracts:gaps reads no test class, so a test double that implements a contract interface and lacks a new operation also stops a fresh build: PW_SetupWizardServiceTest.FakeSharing without queueSharing, and PW_RecordPayoutActionTest.GroupCounter without approvePayoutBatch. SET-011 and PRV-017 add those. Planner note: the card that adds an operation adds it to every test double of that interface (score/contracts/README.md, step 6)."
     score_slices:
       - score/contracts/people.yaml#findStaffUsers
       - score/contracts/hours.yaml#getHoursTotals
@@ -720,12 +720,14 @@ cards:
       - force-app/core/people/classes/PW_PeopleDirectoryService.cls
       - force-app/core/hours/classes/PW_HoursEntryService.cls
       - force-app/core/import/classes/PW_ImportSheetsService.cls
+      - force-app/core/import/classes/PW_ImportSheetsStandIns.cls
+      - tools/generators/contracts/gaps.ts
     test_files:
       - force-app/core/main/default/classes/PW_ContractStandInsTest.cls
       - tests/regression/api/plt/PLT-017.spec.ts
+      - tools/generators/contracts/gaps.test.ts
     read_only:
       - force-app/core/contracts/classes/
-      - tools/generators/contracts/gaps.ts
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/plt.feature
     depends_on:
@@ -740,6 +742,7 @@ cards:
       unit:
         - 'getHoursTotals with a range answers the same totals as without one, the range fields blank'
         - 'sumHours, findStaffUsers, getImportBatch, and openStagedBatch throw PW_Error_Not_Implemented'
+        - 'npm run contracts:gaps counts a method a live class inherits from a Portwood class it extends (A54)'
       bulk: []
       negative:
         - 'npm run contracts:gaps exits 1 on a class that lacks an interface method (tools/generators/contracts/gaps.test.ts)'
@@ -756,7 +759,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A46, from the GRP-010 catch-up. (1) tests/regression/lib/personas.ts opens a persona's page through frontdoor, and Salesforce shows Change Your Password to a user who never had a password, so no UI script can run as Casey Coordinator or the other personas. Find what Salesforce needs, measured in a scratch org, and fix it in the persona setup. The likely fix is a random password made inside the org (System.setPassword in anonymous Apex, from Crypto.generateAesKey) and never read back, so no one knows a password. No password, session, or frontdoor URL in the repo, logs, reports, or files. (2) exchangeLink allows 30 link trades per 15 minutes from one network, and a full regression run signs in more often than that from one runner. Never bypass the limit in code: no setting, test flag, or allow list in Apex. In a scratch org only, the runner clears the rate-limit buckets (PW_Rate_Limit_Bucket__c) as the admin at the start of a run, and rateLimits.ts gives a helper that clears them and tries a sign-in once more when it answers PW_Error_Rate_Limited; MSG-014 owns tests/regression/lib/portalSession.ts, so ask that builder (or the conductor) to call the helper there. Before any delete the helper checks the org is a scratch org (Organization: IsSandbox false and TrialExpirationDate set, and the alias is not the Dev Hub) and refuses anything else. A script that tests a limit clears the buckets itself first."
+    goal: "A46, from the GRP-010 catch-up. (1) tests/regression/lib/personas.ts opens a persona's page through frontdoor, and Salesforce shows Change Your Password to a user who never had a password, so no UI script can run as Casey Coordinator or the other personas. Find what Salesforce needs, measured in a scratch org, and fix it in the persona setup. The likely fix is a random password made inside the org (System.setPassword in anonymous Apex, from Crypto.generateAesKey) and never read back, so no one knows a password. No password, session, or frontdoor URL in the repo, logs, reports, or files. (2) exchangeLink allows 30 link trades per 15 minutes from one network, and a full regression run signs in more often than that from one runner. Never bypass the limit in code: no setting, test flag, or allow list in Apex. In a scratch org only, the runner clears the rate-limit buckets (PW_Rate_Limit_Bucket__c) as the admin at the start of a run, and rateLimits.ts gives a helper that clears them and tries a sign-in once more when it answers PW_Error_Rate_Limited; MSG-014 owns tests/regression/lib/portalSession.ts, so ask that builder (or the conductor) to call the helper there. Before any delete the helper checks the org is a scratch org (Organization: IsSandbox false and TrialExpirationDate set, and the alias is not the Dev Hub) and refuses anything else. A script that tests a limit clears the buckets itself first. (3) A54, from MSG-011: a fresh scratch org's own user holds no Portwood access until regression.ts assigns PW_Admin, which it does after the Apex tests, and ci:local runs the Apex tests with no assignment at all, so a test that reads in user mode as that user fails there. Move assignAdmin (with its wait for the groups to finish recalculating) into scripts/lib/admin-access.ts, call it from scripts/ci/apex-tests.ts before any test runs, and from regression.ts as now. scripts/ci-local.sh then needs no change."
     score_slices:
       - score/contracts/portal-identity.yaml#exchangeLink
     implements: []
@@ -767,9 +770,12 @@ cards:
       - tests/regression/lib/personas.ts
       - scripts/ci/regression.ts
       - tests/regression/lib/rateLimits.ts
+      - scripts/ci/apex-tests.ts
+      - scripts/lib/admin-access.ts
     test_files:
       - tests/regression/lib/personas.test.ts
       - tests/regression/lib/rateLimits.test.ts
+      - scripts/ci/admin-access.test.ts
       - tests/regression/api/plt/PLT-018.spec.ts
       - tests/regression/ui/plt/PLT-018.spec.ts
     read_only:
@@ -785,14 +791,17 @@ cards:
         - 'A persona opens a Console page with no password prompt'
         - 'A full regression run signs in more than 30 times in 15 minutes'
         - 'The limit reset refuses an org that is not a scratch org'
+        - 'Apex tests in a fresh scratch org run with Portwood admin access'
     test_plan:
       unit:
         - 'with a fake sf runner, the reset runs only after the scratch check answers yes, never for a sandbox, a production org, or the Dev Hub'
         - 'the retry helper tries once more after PW_Error_Rate_Limited and fails with the first answer the second time'
         - 'no password, session, or frontdoor URL reaches stdout, stderr, or the report'
+        - "with a fake sf runner, apex-tests.ts assigns PW_Admin (once the group has finished recalculating) and PW_Demographics to the org's user before it starts a test run; an assignment that already exists is fine (A54)"
       bulk: []
       negative:
         - 'the reset refuses a sandbox, a production org, and the Dev Hub alias before any query or delete'
+        - 'a failed assignment stops apex-tests.ts before any test runs, naming the permission set group'
       guest: []
       blue_button: []
       regression:
@@ -800,7 +809,7 @@ cards:
         api: tests/regression/api/plt/PLT-018.spec.ts
     budget:
       ci_attempts: 3
-      changed_lines: 220
+      changed_lines: 300
 
   - id: PLT-019
     title: "A shared check before showing a lookup's parent fields"

@@ -47,9 +47,10 @@ global with sharing class PW_ConsoleKioskResource {
     }
 
     /**
-     * The JSON body of Kiosk.listDevices: registered kiosks.
+     * The JSON body of Kiosk.listDevices: registered kiosks. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (PW_Event__c).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      */
     public class ListDevicesCall implements PW_ContractSupport.Call {
         /**
@@ -65,9 +66,10 @@ global with sharing class PW_ConsoleKioskResource {
      * The JSON body of Kiosk.retireDevice: turn a kiosk off and revoke its sessions. A23: Kiosk
      * Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe
      * check), reads the device in user mode (coordinators have View All; Chapter Coordinators and
-     * event staff find only their own), then saves through PW_KioskDevicesSystem.
+     * event staff find only their own), then saves through PW_KioskDevicesSystem. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (PW_Event__c).
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class RetireDeviceCall implements PW_ContractSupport.Call {
         public Id deviceId;

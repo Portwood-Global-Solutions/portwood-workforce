@@ -68,7 +68,7 @@ errors:
 
 operations:
   savePlacement:
-    summary: Save a placement.
+    summary: 'Save a placement. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -77,9 +77,9 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Plc_Overlap]
     reads: [Placement, Contact, Role, User]
     writes: [Placement]
-    budget: { soql: 3, dml: 1, cpuMs: 500 }
+    budget: { soql: 5, dml: 1, cpuMs: 500 }
   listPlacements:
-    summary: Placements for staff.
+    summary: 'Placements for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -89,12 +89,12 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Placement, Contact, Role, TimeEntry]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+    budget: { soql: 5, dml: 0, cpuMs: 1000 }
   endPlacement:
     summary: >-
       End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks
       it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On
-      records it. An end date before the start date, or a placement already Completed or Ended, is refused.
+      records it. An end date before the start date, or a placement already Completed or Ended, is refused. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Role__c).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -105,7 +105,7 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Validation, PW_Error_Plc_Ended]
     reads: [Placement, Contact]
     writes: [Placement, Message]
-    budget: { soql: 3, dml: 2, cpuMs: 1000 }
+    budget: { soql: 5, dml: 2, cpuMs: 1000 }
   listMyCommitments:
     summary: The signed-in volunteer's placements (My Commitments).
     callers: [guestToken]

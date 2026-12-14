@@ -268,7 +268,7 @@ operations:
     part: Door
     summary: >-
       Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the
-      Registration Attended and stamps each Attendee's check-in time.
+      Registration Attended and stamps each Attendee's check-in time. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -278,7 +278,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Registration, Attendee, Event]
     writes: [Registration, Attendee]
-    budget: { soql: 3, dml: 2, cpuMs: 500 }
+    budget: { soql: 4, dml: 2, cpuMs: 500 }
   registerWalkUp:
     part: Door
     summary: >-

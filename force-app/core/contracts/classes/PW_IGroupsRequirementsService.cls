@@ -11,18 +11,20 @@
  */
 public interface PW_IGroupsRequirementsService {
     /**
-     * Track court, school, or scholarship hours against a target.
+     * Track court, school, or scholarship hours against a target. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
      * @return progress toward a service requirement.
      */
     PW_ServiceRequirementViewDto saveServiceRequirement(PW_ServiceRequirementDraftDto draft);
 
     /**
-     * Service requirements for volunteers, with progress.
+     * Service requirements for volunteers, with progress. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: progress toward a service requirement.
      */

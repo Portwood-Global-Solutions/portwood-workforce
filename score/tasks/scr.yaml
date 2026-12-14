@@ -90,12 +90,12 @@ cards:
           getClearance never queries PW_Background_Check__c'
         - 'scheduleInterview saves Interview At, Interview Length (Minutes), and Interview Place on the
           Screening Progress'
-        - 'getBoard: The Screening Board for one plan, volunteers grouped by step; budget 3 SOQL, 0 DML, 1500
+        - 'getBoard: The Screening Board for one plan, volunteers grouped by step; budget 4 SOQL, 0 DML, 1500
           ms CPU'
         - 'enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
           DML, 1500 ms CPU'
-        - 'decideSteps: Pass, fail, or waive volunteers on a step; budget 6 SOQL, 2 DML, 1500 ms CPU'
-        - 'scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 3 SOQL, 2
+        - 'decideSteps: Pass, fail, or waive volunteers on a step; budget 7 SOQL, 2 DML, 1500 ms CPU'
+        - 'scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 4 SOQL, 2
           DML, 800 ms CPU'
         - 'getClearance: Whether each volunteer has passed every required step for each role (Eligibility
           calls this); budget 5 SOQL, 0 DML, 1500 ms CPU'
@@ -657,7 +657,7 @@ cards:
         - 'SCR-005: tests written apart from the code (MyScreeningScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-005.spec.ts and tests/regression/api/scr/SCR-005.spec.ts pass every scenario, with no fixme; the article finish-your-screening-steps with a screenshot of every step; a red team pass over its guest and public paths'
         - 'SCR-006: tests written apart from the code (ReferenceFormScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-006.spec.ts and tests/regression/api/scr/SCR-006.spec.ts pass every scenario, with no fixme; the article give-a-reference with a screenshot of every step; a red team pass over its guest and public paths'
         - 'SCR-008: tests written apart from the code (PW_ScreeningApprovalServiceTest.cls); regression scripts tests/regression/api/scr/SCR-008.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): ScreeningCard.contactName (Screening.getBoard, decideSteps, scheduleInterview) and ScreeningPlanView.programName and roleName (Screening.listPlans; PW_ScreeningPipelineSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): ScreeningCard.contactName (Screening.getBoard, decideSteps, scheduleInterview) and ScreeningPlanView.programName and roleName (Screening.listPlans; PW_ScreeningPipelineSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

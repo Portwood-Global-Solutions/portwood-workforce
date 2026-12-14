@@ -1363,6 +1363,33 @@
     "inputs": ["kind"],
     "errors": ["PW_Error_Set_Site_Missing"]
   },
+  "Setup.listScheduledJobs": {
+    "service": "Setup",
+    "operation": "listScheduledJobs",
+    "path": "/portwood/v1/console/setup/listScheduledJobs",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Set_Not_Admin"]
+  },
+  "Setup.scheduleJob": {
+    "service": "Setup",
+    "operation": "scheduleJob",
+    "path": "/portwood/v1/console/setup/scheduleJob",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["className"],
+    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Not_Found"]
+  },
+  "Setup.stopAllJobs": {
+    "service": "Setup",
+    "operation": "stopAllJobs",
+    "path": "/portwood/v1/console/setup/stopAllJobs",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Set_Not_Admin"]
+  },
   "ShiftGeneration.saveProgramDraft": {
     "service": "ShiftGeneration",
     "operation": "saveProgramDraft",

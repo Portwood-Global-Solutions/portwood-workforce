@@ -307,7 +307,7 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 500 }
   listReviewQueue:
     part: Applications
-    summary: List applications waiting for a decision.
+    summary: 'List applications waiting for a decision. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -317,10 +317,10 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Application, Contact, IntakeForm]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000, rows: 2000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1000, rows: 4000 }
   getApplicationDetail:
     part: Applications
-    summary: Read one application with its answers and possible duplicate Contacts.
+    summary: 'Read one application with its answers and possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -330,7 +330,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [Application, ApplicationAnswer, FormQuestion, Contact, ContentVersion]
     writes: []
-    budget: { soql: 5, dml: 0, cpuMs: 800 }
+    budget: { soql: 6, dml: 0, cpuMs: 800 }
   decideApplications:
     part: Applications
     summary: >-

@@ -13,7 +13,8 @@ public inherited sharing class PW_GroupsDirectoryServiceStub implements PW_IGrou
      * one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after
      * it. Only groups the user can see are listed (user mode). A35: hoursThisYear is the group's
      * Hours This Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group
-     * Member rows, so 2000 groups fit the 2001-row budget.
+     * Member rows, so 2000 groups fit the 2001-row budget. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.
      * @param sortBy Sort by. One of: Name, Newest, Largest.
      * @param afterGroupId The last groupId of an earlier answer; the list continues after it.
      *     Optional.
@@ -28,7 +29,8 @@ public inherited sharing class PW_GroupsDirectoryServiceStub implements PW_IGrou
      * staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found.
      * A35: details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the
      * list and the group agree. A36: the group members card (GRP-009) reads it to list everyone in
-     * the group, before and after a save.
+     * the group, before and after a save. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      * @param groupId Group id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

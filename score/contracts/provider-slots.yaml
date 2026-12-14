@@ -357,7 +357,7 @@ operations:
     budget: { soql: 2, dml: 2, cpuMs: 1500 }
   listBackgroundChecks:
     part: Checks
-    summary: Checks for the Safety Officer, the ones needing review first. Safety officers and admins only.
+    summary: 'Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -367,7 +367,7 @@ operations:
     errors: []
     reads: [BackgroundCheck, Contact]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 500 }
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   reviewBackgroundCheck:
     part: Checks
     summary: >-
@@ -376,7 +376,7 @@ operations:
       Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32:
       Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a
       second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never
-      restarts the wait or emails again.
+      restarts the wait or emails again. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -392,7 +392,7 @@ operations:
       ]
     reads: [BackgroundCheck, Settings]
     writes: [BackgroundCheck, Message]
-    budget: { soql: 2, dml: 2, cpuMs: 800 }
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
   requestCheckout:
     part: Payments
     summary: >-
@@ -540,7 +540,7 @@ operations:
     budget: { soql: 4, dml: 4, cpuMs: 1500, heapKb: 6000 }
   listExpenseClaims:
     part: Stipends
-    summary: Claims waiting for approval.
+    summary: 'Claims waiting for approval. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -550,7 +550,7 @@ operations:
     errors: []
     reads: [ExpenseClaim, Contact]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 300 }
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
   decideExpenseClaims:
     part: Stipends
     summary: >-

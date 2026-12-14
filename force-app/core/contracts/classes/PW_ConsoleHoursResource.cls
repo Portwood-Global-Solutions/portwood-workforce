@@ -105,9 +105,10 @@ global with sharing class PW_ConsoleHoursResource {
      * hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time
      * Entries already on that day (PW_HoursRules), are still refused with
      * PW_Error_Hrs_Hours_Too_High; every check-out (kiosk, shift lead, or staff; online or offline)
-     * caps them instead (A29, D15).
+     * caps them instead (A29, D15). A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact, PW_Program__c).
      *
-     * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.
      */
     public class LogHoursCall implements PW_ContractSupport.Call {
@@ -147,9 +148,10 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.listHoursForApproval: hours waiting for staff approval, with lines
-     * that look wrong flagged.
+     * that look wrong flagged. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact, PW_Program__c).
      *
-     * Callers: staff. Budget: 4 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 6 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */
     public class ListHoursForApprovalCall implements PW_ContractSupport.Call {
         public PW_HoursQueueFilterDto filter;

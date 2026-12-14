@@ -1431,6 +1431,12 @@
       "partySize": 3,
       "messageKey": "sample.key"
     },
+    "ScheduledJobView": {
+      "className": "Sample class name",
+      "cronExpression": "Sample cron expression",
+      "scheduled": true,
+      "nextRunAt": "2027-03-06T15:00:00.000Z"
+    },
     "ScreeningBoardColumn": {
       "stepId": "a0PPW0001907747300",
       "stepName": "Sample step name",
@@ -3598,6 +3604,28 @@
     ],
     "Setup.loadSampleData": 3,
     "Setup.buildEmbedSnippet": "Sample build embed snippet",
+    "Setup.listScheduledJobs": [
+      {
+        "className": "Sample class name",
+        "cronExpression": "Sample cron expression",
+        "scheduled": true,
+        "nextRunAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "Setup.scheduleJob": {
+      "className": "Sample class name",
+      "cronExpression": "Sample cron expression",
+      "scheduled": true,
+      "nextRunAt": "2027-03-06T15:00:00.000Z"
+    },
+    "Setup.stopAllJobs": [
+      {
+        "className": "Sample class name",
+        "cronExpression": "Sample cron expression",
+        "scheduled": true,
+        "nextRunAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
     "ShiftGeneration.saveProgramDraft": {
       "programId": "a0PPW0000355763777",
       "name": "Sample name",

@@ -157,7 +157,7 @@ cards:
           2 DML, 1500 ms CPU'
         - 'reviewBackgroundCheck: Pre-Adverse Notice sets Notice Sent On and nextStepDue is that date plus Days
           to Wait After Notice from Portwood Settings'
-        - 'listBackgroundChecks: Checks for the Safety Officer, the ones needing review first; budget 1 SOQL,
+        - 'listBackgroundChecks: Checks for the Safety Officer, the ones needing review first; budget 2 SOQL,
           0 DML, 500 ms CPU'
         - 'reviewBackgroundCheck: The Safety Officer clears a check or starts the adverse-action steps with
           their waiting period; budget 2 SOQL, 2 DML, 800 ms CPU'
@@ -330,7 +330,7 @@ cards:
       unit:
         - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
           budget 4 SOQL, 4 DML, 1500 ms CPU (A32)'
-        - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'listExpenseClaims: Claims waiting for approval; budget 2 SOQL, 0 DML, 300 ms CPU'
         - 'decideExpenseClaims: Approve or reject claims; budget 3 SOQL, 2 DML, 1000 ms CPU (A32)'
         - 'decideExpenseClaims: approving past the Yearly Stipend Limit with no note fails that row with
           PW_Error_Prv_Needs_Note; with a note it is saved as Decision Note'
@@ -1282,6 +1282,7 @@ cards:
         - 'recordPayoutResults: one Failed and one Paid payout leave the batch Completed, and the failed payouts claims and Assignments are picked up by the next periods batch; budget 3 SOQL, 5 DML'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'PW_RecordPayoutActionTest.GroupCounter implements every PW_IProviderSlotsStipendsService method, approvePayoutBatch included, so a fresh build compiles; npm run contracts:gaps does not read test classes (A54)'
       bulk:
         - 'buildPayoutBatch over 200 claims and 200 Assignments, and approvePayoutBatch over 200 payouts, stay within their budgets'
       negative:
@@ -1413,6 +1414,7 @@ cards:
         - lists batches from ProviderSlots.listPayoutBatches and opens one with getPayoutBatch; Approve shows only when canManage is true
         - an Over Yearly Limit payout is held by default and Send the held ones too needs a note
         - every string comes from the message catalog; no hard-coded text
+        - "the Console designRules test passes: a file that names a help article holds no helpStep past that article's steps, so the approve article's slug sits in its own file (approveHelp.ts), apart from the payout wizard's steps in stipends.ts (A54)"
       bulk:
         - a Draft batch of 250 payouts shows its first 200, loads the rest with nextPayoutId, and lists every held payout
       negative:
@@ -1638,7 +1640,7 @@ cards:
         - 'PRV-019: tests written apart from the code (PW_OutboxEventsTest.cls, PW_ProviderSlotsOutboxServiceTest.cls); regression scripts tests/regression/api/prv/PRV-019.spec.ts pass every scenario, with no fixme'
         - 'PRV-020: tests written apart from the code (PW_ProviderSlotsConsentServiceTest.cls); regression scripts tests/regression/api/prv/PRV-020.spec.ts pass every scenario, with no fixme'
         - 'PRV-021: tests written apart from the code (PW_ProviderSlotsBatchesServiceTest.cls); regression scripts tests/regression/api/prv/PRV-021.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): BackgroundCheckView.contactName (ProviderSlots.listBackgroundChecks, reviewBackgroundCheck; PW_ProviderSlotsChecksSelector) and ExpenseClaimView.contactName (listExpenseClaims; PW_ProviderSlotsStipendsSelector); move PRV-021's selectReadablePeople onto the shared helper come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): BackgroundCheckView.contactName (ProviderSlots.listBackgroundChecks, reviewBackgroundCheck; PW_ProviderSlotsChecksSelector) and ExpenseClaimView.contactName (listExpenseClaims; PW_ProviderSlotsStipendsSelector), and each payout's person name that exportPayoutCsv writes into the CSV (PW_Contact__r.Name; PW_ProviderSlotsStipendsService), the exposure PRV-021 fixed on the batch screen; exportPayoutCsv's budget of 2 SOQL has room, as it reads the batch and its payouts in one query (A55); move PRV-021's selectReadablePeople onto the shared helper come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - "Scan (A46): Graph Engine stops with an internal error on PW_RecordGiftAction.cls:18 (record), at the Boolean comparison on line 38 that it cannot type inside a method call. Restructure that line (work the comparison out into a local Boolean first, then pass the local) and confirm npm run scan finishes the path. Never add an engine directive to skip it: the engine's own message suggests one, and that is a suppression"
         - 'A50: move PW_ProviderRequestJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []

@@ -15,7 +15,7 @@ private class PW_GuestSetupResourceTest {
     }
 
     private static void useStub() {
-        for (String part : new List<String>{ 'Wizard', 'Settings', 'Drafts' }) {
+        for (String part : new List<String>{ 'Wizard', 'Settings', 'Drafts', 'Jobs' }) {
             PW_ServiceRegistry.setOverride('PW_Setup' + part + 'Service', Type.forName('PW_Setup' + part + 'ServiceStub').newInstance());
         }
     }

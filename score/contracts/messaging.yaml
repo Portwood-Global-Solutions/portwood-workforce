@@ -199,11 +199,23 @@ types:
       place: { type: String, optional: true, maxLength: 255 }
   CalendarFeedLink:
     description: >-
-      The volunteer's private calendar link. A47: feedUrl is filled only in the answer of
-      newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+      The volunteer's private calendar link. A47: the link is filled only in the answer of
+      newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer carries
+      feedPath, a path, not an address: the site serves Apex REST only under its API path (SFDC_ENV.apiPath,
+      such as /sf/api), which Apex cannot read, and <site>/services/apexrest/... answers the site's HTML
+      page. The portal page builds the link as location.origin + siteApiPath() + feedPath. feedUrl is never
+      filled; the planner removes it once MSG-003 and ASG-005 have merged, so live code that names it still
+      compiles until then.
     fields:
       feedOn: Boolean
-      feedUrl: { type: String, optional: true, maxLength: 255, description: Only in newMyCalendarFeed's answer. }
+      feedPath:
+        {
+          type: String,
+          optional: true,
+          maxLength: 120,
+          description: "Only in newMyCalendarFeed's answer: /services/apexrest/portwood/v1/calendar/<key>.ics"
+        }
+      feedUrl: { type: String, optional: true, maxLength: 255, description: 'A57: never filled; use feedPath' }
       createdOn: { type: Date, optional: true, description: The day the current link was made (Calendar Feed Made On). }
 
 errors:
@@ -273,7 +285,7 @@ operations:
   listThreads:
     part: Inbox
     summary: >-
-      Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in.
+      Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -282,14 +294,14 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Message, Contact]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 5000 }
   replyToVolunteer:
     part: Inbox
     summary: >-
       A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
       A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
       conversation template, so the logged Message holds only the reply text, it is never held, and at the
-      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own.
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -298,7 +310,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Msg_Daily_Limit]
     reads: [Contact, Message]
     writes: [Message]
-    budget: { soql: 4, dml: 2, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   listMyMessages:
     part: Inbox
     summary: The signed-in volunteer's conversation with the org.
@@ -350,7 +362,7 @@ operations:
     part: Preferences
     summary: >-
       Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47: it
-      only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the key is
+      only reads: feedOn, createdOn from Calendar Feed Made On, and feedPath null, because the key is
       never stored and so cannot be shown again.
     callers: [guestToken]
     exposure: [rest]
@@ -366,17 +378,18 @@ operations:
       Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key is
       32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43
       characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar
-      Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link stops at once
-      (renderCalendarFeed answers 404 for it). A53: feedUrl starts with PW_PortalAddress.baseUrl (2 SOQL,
-      read once a transaction), so the budget is 1 SOQL plus those 2, as Screening counts it.
+      Feed Made On), and answers feedOn true, createdOn, and feedPath. The old link stops at once
+      (renderCalendarFeed answers 404 for it). A57: feedPath is /services/apexrest/portwood/v1/calendar/<key>.ics,
+      and the portal page puts the site's address and API path in front of it, so this operation reads no
+      PW_PortalAddress.baseUrl and its budget is 1 SOQL again (A53's 2 more are gone).
     callers: [guestToken]
     exposure: [rest]
     inputs: {}
     output: CalendarFeedLink
     errors: [PW_Error_Not_Authorized]
-    reads: [Contact, Settings]
+    reads: [Contact]
     writes: [Contact]
-    budget: { soql: 3, dml: 1, cpuMs: 300 }
+    budget: { soql: 1, dml: 1, cpuMs: 300 }
   turnOffMyCalendarFeed:
     part: Preferences
     summary: >-

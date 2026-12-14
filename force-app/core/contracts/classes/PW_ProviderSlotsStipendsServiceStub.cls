@@ -28,7 +28,8 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     }
 
     /**
-     * Not built yet: claims waiting for approval.
+     * Not built yet: claims waiting for approval. A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (Contact).
      * @param statuses Statuses. Each one of: Submitted, Approved, Rejected, Paid. At most 200
      *     items.
      * @return never returns; throws PW_Error_Not_Implemented

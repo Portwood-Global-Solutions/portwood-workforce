@@ -117,9 +117,11 @@ global with sharing class PW_ConsoleIntakeResource {
     }
 
     /**
-     * The JSON body of Intake.listReviewQueue: list applications waiting for a decision.
+     * The JSON body of Intake.listReviewQueue: list applications waiting for a decision. A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget
+     * counts its rows too.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU, 4000 rows. Errors: PW_Error_Validation.
      */
     public class ListReviewQueueCall implements PW_ContractSupport.Call {
         public PW_ReviewQueueFilterDto filter;
@@ -135,9 +137,10 @@ global with sharing class PW_ConsoleIntakeResource {
 
     /**
      * The JSON body of Intake.getApplicationDetail: read one application with its answers and
-     * possible duplicate Contacts.
+     * possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 6 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetApplicationDetailCall implements PW_ContractSupport.Call {
         public Id applicationId;

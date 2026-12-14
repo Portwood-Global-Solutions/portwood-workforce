@@ -10,9 +10,10 @@
  */
 public interface PW_IHoursApprovalService {
     /**
-     * Hours waiting for staff approval, with lines that look wrong flagged.
+     * Hours waiting for staff approval, with lines that look wrong flagged. A55: the budget counts
+     * the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Program__c).
      *
-     * Callers: staff. Budget: 4 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 6 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      * @param filter Filter.
      * @return one entry per item: one line in the Approve hours wizard.
      */

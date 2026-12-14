@@ -635,3 +635,26 @@ Feature: Ongoing placements
     When an admin sets Staff Supervisor to "Lee Lead" on all 200 in one save
     Then each has one Supervisor share, to Lee, and Leo finds none of them
     And the save used one query and two DML statements for the shares
+
+  # PLC-007: rebuild Placement supervisor shares (PW_PlacementSharingRecalcJob, A54)
+  @card:PLC-007 @api @security
+  Scenario: Rebuilding shares gives an older Placement its Supervisor share
+    Given Placement "P3" has "Leo Lead" as Staff Supervisor and no Supervisor share, as a Placement saved before PW_PlacementTrigger existed
+    And Placement "P4" has a Supervisor share to "Lee Lead", who no longer supervises it
+    When an admin runs PW_PlacementSharingRecalcJob, as Recalculate in Placement's Apex Sharing Recalculations does
+    Then P3 has one Supervisor share, to Leo, and Leo can open P3
+    And P4's share to Lee is gone, and its All Staff and Chapter Member shares are unchanged
+
+  @card:PLC-007 @api @negative @security
+  Scenario: Rebuilding shares gives none to the owner, a blank supervisor, or an inactive user
+    Given Placements whose Staff Supervisor is their owner, is blank, or is an inactive user
+    When an admin runs PW_PlacementSharingRecalcJob
+    Then none of them has a Supervisor share
+    And a share that fails to save is logged to PW_ErrorLog, and the run goes on
+
+  @card:PLC-007 @api
+  Scenario: Rebuilding shares for 400 Placements runs in batches of 200
+    Given 400 Placements with a Staff Supervisor and no Supervisor share
+    When an admin runs PW_PlacementSharingRecalcJob
+    Then each Placement has one Supervisor share, to its supervisor
+    And each batch of 200 used two queries and at most two DML statements for the shares

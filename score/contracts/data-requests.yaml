@@ -146,7 +146,7 @@ operations:
     budget: { soql: 12, dml: 2, cpuMs: 5000, heapKb: 6000 }
   listDataRequests:
     part: Requests
-    summary: Data requests for an admin.
+    summary: 'Data requests for an admin. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -156,7 +156,7 @@ operations:
     errors: []
     reads: [DataRequest, Contact]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 300 }
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
   decideDataRequests:
     part: Requests
     summary: >-
