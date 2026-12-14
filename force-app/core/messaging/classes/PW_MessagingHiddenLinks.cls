@@ -1,9 +1,8 @@
 /**
  * Merge values that let someone act as the person: sign-in links and codes, invite, approve, and
- * verify links, the data request link, the manage link, one-click action keys, and the confirm and
- * cancel links in reminders. They are
- * rendered only into the email that goes out; a stored Message shows the `PW_Email_Hidden_Value`
- * label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
+ * verify links, the data request link, the manage link, one-click action keys, the confirm and
+ * cancel links in reminders, and the reference form link. They are rendered only into the email
+ * that goes out; a stored Message shows the `PW_Email_Hidden_Value` label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
  * in the contracts generator); the template check keeps the two lists the same.
  *
  * A conversation template (the staff reply) is kept apart the same way: its record stores only
@@ -24,7 +23,9 @@ public inherited sharing class PW_MessagingHiddenLinks {
         'manageLink',
         'actionKey',
         'confirmLink',
-        'cancelLink'
+        'cancelLink',
+        'formLink',
+        'inviteLink'
     };
 
     /**

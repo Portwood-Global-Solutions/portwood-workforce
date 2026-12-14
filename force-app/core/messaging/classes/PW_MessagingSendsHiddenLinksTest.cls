@@ -178,6 +178,8 @@ private class PW_MessagingSendsHiddenLinksTest {
             Assert.isTrue(PW_MessagingHiddenLinks.hides('actionKey'), 'One-click keys are hidden');
             Assert.isTrue(PW_MessagingHiddenLinks.hides('cancelLink'), 'Reminder cancel links are hidden');
             Assert.isTrue(PW_MessagingHiddenLinks.hides('confirmLink'), 'Reminder confirm links are hidden');
+            Assert.isTrue(PW_MessagingHiddenLinks.hides('formLink'), 'Reference form links are hidden');
+            Assert.isTrue(PW_MessagingHiddenLinks.hides('inviteLink'), 'Shift invite links are hidden');
             Assert.isFalse(PW_MessagingHiddenLinks.hides('findShiftsLink'), 'A plain portal link is not');
         }
     }
