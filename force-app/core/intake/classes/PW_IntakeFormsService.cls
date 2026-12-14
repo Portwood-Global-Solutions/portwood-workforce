@@ -17,28 +17,6 @@ public with sharing class PW_IntakeFormsService implements PW_IIntakeFormsServic
     private static final Integer MAX_SLUG = 60;
     private static final Integer MAX_TEXT = 255;
     private static final Set<String> CHOICE_TYPES = new Set<String>{ 'Picklist', 'Multi-Select' };
-    /** The Contact fields a question may fill (the contract's ContactField list). */
-    private static final Set<String> CONTACT_FIELDS = new Set<String>{
-        'Email',
-        'Phone',
-        'MobilePhone',
-        'Birthdate',
-        'MailingStreet',
-        'MailingCity',
-        'MailingState',
-        'MailingPostalCode',
-        'MailingCountry',
-        'PW_Emergency_Contact_Name__c',
-        'PW_Emergency_Contact_Phone__c',
-        'PW_Emergency_Contact_Relation__c',
-        'PW_Preferred_Language__c',
-        'PW_Email_Opt_In__c',
-        'PW_Age_Range__c',
-        'PW_Gender__c',
-        'PW_Race_Ethnicity__c',
-        'PW_Veteran_Status__c',
-        'PW_Disability_Status__c'
-    };
 
     /**
      * An active form by its web address, for the public Apply page. A closed form and an unknown
@@ -156,7 +134,7 @@ public with sharing class PW_IntakeFormsService implements PW_IIntakeFormsServic
             PW_Exception.LABEL_VALIDATION,
             'A question needs a label, a known type, and choices for a list'
         );
-        Boolean fillable = question.mapsToField == null || CONTACT_FIELDS.contains(question.mapsToField);
+        Boolean fillable = question.mapsToField == null || PW_IntakeContactFields.allows(question.mapsToField);
         refuseUnless(fillable, BAD_FIELD_MAP, 'A question cannot fill ' + question.mapsToField);
     }
 
