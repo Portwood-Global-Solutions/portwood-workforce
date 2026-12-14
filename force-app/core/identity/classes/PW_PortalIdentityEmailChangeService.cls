@@ -349,7 +349,7 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
                 }
             }
             if (!sends.isEmpty()) {
-                for (PW_RecordResultDto result : PW_MessagingServices.sends().sendTemplated(sends)) {
+                for (PW_RecordResultDto result : PW_MessagingSendsService.sendUrgent(sends)) {
                     if (result.success != true) {
                         problems.add(
                             new PW_ErrorLog.Entry(
