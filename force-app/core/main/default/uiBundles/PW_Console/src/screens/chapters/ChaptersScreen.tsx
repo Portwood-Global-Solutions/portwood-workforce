@@ -132,7 +132,8 @@ export function ChaptersScreen({
       cell: c => (
         <Button
           icon="share"
-          label={t('chapters.list.moveInto', { name: c.name })}
+          label={t('chapters.list.moveButton')}
+          aria-label={t('chapters.list.moveInto', { name: c.name })}
           onClick={() => setMoving(c)}
         />
       ),
@@ -142,6 +143,8 @@ export function ChaptersScreen({
   return (
     <Page
       title={t('chapters.menu')}
+      eyebrow={t('console.menu.section.people')}
+      icon="place"
       intro={t('chapters.list.intro')}
       actions={
         <ButtonLink
@@ -152,7 +155,7 @@ export function ChaptersScreen({
         />
       }
     >
-      <div className="pw-chapters-sort">
+      <div className="pw-chapters-toolbar">
         <SelectField
           name="sort"
           label={t('chapters.list.sort')}
@@ -169,12 +172,19 @@ export function ChaptersScreen({
         />
       </div>
       <Table
-        caption={t('chapters.list.caption')}
+        caption={t('chapters.list.caption', { count: rows.length })}
         columns={columns}
         rows={shown}
         rowKey={c => c.chapterId}
         state={state}
         emptyMessage={t('chapters.list.empty')}
+        emptyAction={
+          <ButtonLink
+            to={NEW_CHAPTER_ROUTE}
+            icon="add"
+            label={t('chapters.list.emptyAction')}
+          />
+        }
         errorMessage={error}
         onRetry={reload}
       />
@@ -189,9 +199,7 @@ export function ChaptersScreen({
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           />
-          <span role="status">
-            {t('chapters.list.page', { page: page + 1, pages })}
-          </span>
+          <span>{t('chapters.list.page', { page: page + 1, pages })}</span>
           <Button
             icon="next"
             iconPosition="end"

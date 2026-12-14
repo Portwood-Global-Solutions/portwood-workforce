@@ -154,7 +154,7 @@ export function createChapterWizard({
         questionKey: 'chapters.region.question',
         hintKey: 'chapters.region.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 3,
         fields: [
           {
             kind: 'text',
@@ -170,7 +170,7 @@ export function createChapterWizard({
         questionKey: 'chapters.lead.question',
         hintKey: 'chapters.lead.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 4,
         fields: [
           {
             kind: 'select',
@@ -189,7 +189,7 @@ export function createChapterWizard({
         questionKey: 'chapters.programs.question',
         hintKey: 'chapters.programs.hint',
         ...help,
-        helpStep: 3,
+        helpStep: 5,
         fields: programs.map(p => ({
           kind: 'checkbox' as const,
           name: programField(p),
@@ -206,7 +206,7 @@ export function createChapterWizard({
     ],
     review: {
       ...help,
-      helpStep: 3,
+      helpStep: 6,
       sentences: (a, i18n): ReviewSentence[] => {
         const region = a.region?.trim();
         const lead = leadName(a.coordinatorUserId);

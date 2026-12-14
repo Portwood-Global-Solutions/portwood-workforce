@@ -852,6 +852,85 @@ const index = {
         }
       ]
     },
+    "set-up-chapters": {
+      "title": "Set up chapters",
+      "audience": "admin",
+      "module": "chapters",
+      "cards": [
+        "CHP-002"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_set_up_chapters",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Chapters",
+          "instruction": "Click People, then Chapters, then New chapter.",
+          "image": "images/set-up-chapters/step-01.png",
+          "alt": "Step 1: The Chapters page lists each chapter with its lead, people, and hours this year.",
+          "link": "/app/c__PW_Console#/chapters",
+          "linkLabel": "Chapters"
+        },
+        {
+          "number": 2,
+          "title": "Name the chapter",
+          "instruction": "Type the name people know, like River City Chapter, and click Next.",
+          "image": "images/set-up-chapters/step-02.png",
+          "alt": "Step 2: The new chapter steps ask what the chapter is called.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 3,
+          "title": "Say where it is",
+          "instruction": "Type the city or part of town it covers, or skip it, and click Next.",
+          "image": "images/set-up-chapters/step-03.png",
+          "alt": "Step 3: The new chapter steps ask where the chapter is.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 4,
+          "title": "Pick the chapter lead",
+          "instruction": "Pick the person who leads the chapter and click Next.",
+          "image": "images/set-up-chapters/step-04.png",
+          "alt": "Step 4: The new chapter steps ask who leads the chapter.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 5,
+          "title": "Pick its programs",
+          "instruction": "Check each program that is part of the chapter and click Next.",
+          "image": "images/set-up-chapters/step-05.png",
+          "alt": "Step 5: The new chapter steps list the programs you can add to the chapter.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 6,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/set-up-chapters/step-06.png",
+          "alt": "Step 6: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 7,
+          "title": "Move programs and people in",
+          "instruction": "On Chapters, click Move into on the chapter's row, pick programs and people, and click Move them.",
+          "image": "images/set-up-chapters/step-07.png",
+          "alt": "Step 7: The Move into box lists programs and finds people to move into the chapter.",
+          "link": "/app/c__PW_Console#/chapters",
+          "linkLabel": "Chapters"
+        }
+      ]
+    },
     "start-a-new-program": {
       "title": "Start a new program",
       "audience": "coordinator",
@@ -1002,6 +1081,38 @@ const index = {
       {
         "slug": "manage-shifts-on-the-calendar",
         "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/chapters": [
+      {
+        "slug": "set-up-chapters",
+        "step": 1
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/chapters/new": [
+      {
+        "slug": "set-up-chapters",
+        "step": 2
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 3
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 4
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 5
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 6
       }
     ],
     "/app/c__PW_Console#/demo/new-shift-schedule": [

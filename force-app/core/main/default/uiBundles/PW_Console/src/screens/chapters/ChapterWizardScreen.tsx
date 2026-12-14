@@ -110,7 +110,13 @@ export function ChapterWizardScreen({ client }: { client: ConsoleClient }) {
   }
 
   return (
-    <Page title={t('chapters.wizard.title')} width="measure">
+    <Page
+      title={t('chapters.wizard.title')}
+      eyebrow={t('console.menu.section.people')}
+      icon="place"
+      intro={t('chapters.wizard.intro')}
+      width="measure"
+    >
       {body}
     </Page>
   );

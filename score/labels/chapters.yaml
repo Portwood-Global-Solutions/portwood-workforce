@@ -20,8 +20,8 @@ chapters.list.new:
   description: 'Blue button that starts the New chapter wizard.'
 
 chapters.list.caption:
-  en: 'Chapters and how they are doing this year'
-  es: 'Los capítulos y cómo les va este año'
+  en: 'Chapters this year ({count})'
+  es: 'Capítulos este año ({count})'
   es_review: true
   description: 'Caption of the chapters table.'
 
@@ -83,6 +83,12 @@ chapters.list.moveInto:
   en: 'Move into {name}'
   es: 'Mover a {name}'
   es_review: true
+  description: 'Screen reader name of the Move into button on a chapter row; starts with its visible words.'
+
+chapters.list.moveButton:
+  en: 'Move into'
+  es: 'Mover a'
+  es_review: true
   description: 'Button on a chapter row that opens the Move box for that chapter.'
 
 chapters.list.noLead:
@@ -92,10 +98,16 @@ chapters.list.noLead:
   description: 'Shown when a chapter has no chapter lead.'
 
 chapters.list.empty:
-  en: 'There are no chapters yet. Add your first chapter.'
-  es: 'Todavía no hay capítulos. Agrega tu primer capítulo.'
+  en: 'No chapters yet. Add a chapter for each branch or site, then give it a lead.'
+  es: 'Todavía no hay capítulos. Agrega un capítulo por cada sucursal o sitio y luego dale un líder.'
   es_review: true
-  description: 'Shown when there are no chapters.'
+  description: 'Shown when there are no chapters: what this is and what to do next.'
+
+chapters.list.emptyAction:
+  en: 'Add a chapter'
+  es: 'Agregar un capítulo'
+  es_review: true
+  description: 'Button in the empty chapters table that starts the New chapter wizard.'
 
 chapters.list.sort:
   en: 'Sort by'
@@ -150,6 +162,12 @@ chapters.wizard.title:
   es: 'Nuevo capítulo'
   es_review: true
   description: 'Heading of the New chapter wizard.'
+
+chapters.wizard.intro:
+  en: 'Add a branch or site, pick its lead, and choose the programs it runs.'
+  es: 'Agrega una sucursal o un sitio, elige su líder y los programas que ofrece.'
+  es_review: true
+  description: 'Line under the New chapter heading.'
 
 chapters.wizard.draftTitle:
   en: 'Finish {name}'
