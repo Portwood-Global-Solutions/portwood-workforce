@@ -1,3 +1,5 @@
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { createElement } from 'lwc';
 import * as recordApi from 'lightning/uiRecordApi';
 import addMembers from '@salesforce/apex/PW_GroupsController.addMembers';
@@ -383,6 +385,82 @@ describe('c-pw-group-members', () => {
             const buttons = element.shadowRoot.querySelectorAll('td.pw-take-out lightning-button');
             expect(buttons).toHaveLength(10);
             expect(buttons[0].title).toBe('Take Person 11 out of the group');
+        });
+    });
+
+    describe('starts each pick fresh after a save (GRP-016)', () => {
+        function spyPicker(element) {
+            const picker = element.shadowRoot.querySelector('lightning-record-picker');
+            picker.clearSelection = jest.fn();
+            picker.focus = jest.fn();
+            return picker;
+        }
+
+        it('after a save that worked, the picker is cleared, Part is Member, and the pick list is empty', async () => {
+            answerSave([member(1, { contactId: BEN, name: 'Ben Ortiz', role: 'Leader' })]);
+            const element = mount();
+            await settle();
+            const picker = spyPicker(element);
+            await pick(element, BEN, 'Ben Ortiz', 'Leader');
+            button(element, 'Save 1').click();
+            await settle();
+            expect(picker.clearSelection).toHaveBeenCalledTimes(1);
+            expect(picker.focus).toHaveBeenCalled();
+            expect(element.shadowRoot.querySelector('lightning-combobox').value).toBe('Member');
+            expect(element.shadowRoot.querySelectorAll('li')).toHaveLength(0);
+            // The picker holds no one, so Add to list waits for the next person.
+            expect(button(element, 'c.PW_Group_Members_Add_To_List').disabled).toBe(true);
+            expect(rowNames(element)).toEqual(['Ben Ortiz']);
+        });
+
+        it('a save of 50 picks clears all of them and lists the group again once', async () => {
+            const fifty = Array.from({ length: 50 }, (_, index) => member(index));
+            answerSave(fifty);
+            const element = mount();
+            await settle();
+            const picker = spyPicker(element);
+            for (const row of fifty) {
+                await pick(element, row.contactId, row.name);
+            }
+            getGroup.mockClear();
+            button(element, 'Save 50').click();
+            await settle();
+            expect(addMembers.mock.calls[0][0].members).toHaveLength(50);
+            expect(getGroup).toHaveBeenCalledTimes(1);
+            expect(picker.clearSelection).toHaveBeenCalledTimes(1);
+            expect(element.shadowRoot.querySelectorAll('li')).toHaveLength(0);
+            expect(element.shadowRoot.querySelector('caption').textContent.trim()).toBe('In the group (50)');
+        });
+
+        it('after a save that failed, the picks stay and the error shows in plain words beside them', async () => {
+            addMembers.mockRejectedValue({ body: { message: 'A minor needs a parent or guardian in the group.' } });
+            const element = mount();
+            await settle();
+            const picker = spyPicker(element);
+            await pick(element, BEN, 'Ben Ortiz', 'Minor');
+            button(element, 'Save 1').click();
+            await settle();
+            expect(picker.clearSelection).not.toHaveBeenCalled();
+            expect(element.shadowRoot.querySelector('lightning-combobox').value).toBe('Minor');
+            expect(element.shadowRoot.querySelectorAll('li')).toHaveLength(1);
+            expect(button(element, 'c.PW_Group_Members_Add_To_List').disabled).toBe(false);
+            expect(element.shadowRoot.querySelector('[role="alert"]').textContent.trim()).toBe(
+                'A minor needs a parent or guardian in the group.'
+            );
+        });
+
+        it('shows the intro label, which names both Add to list and Take out in each language', async () => {
+            const element = mount();
+            await settle();
+            expect(element.shadowRoot.querySelector('p').textContent).toBe('c.PW_Group_Members_Intro');
+            // The label generator fails any English label above grade 6, so only the words are checked here.
+            const catalog = readFileSync(
+                join(__dirname, '../../../../../../../score/labels/group-members-card.yaml'),
+                'utf8'
+            );
+            const intro = catalog.split('groupMembersCard.intro:')[1].split('\n\n')[0];
+            expect(intro).toMatch(/en: '.*Add to list.*Take out.*'/);
+            expect(intro).toMatch(/es: '.*Agregar a la lista.*Sacar.*'/);
         });
     });
 

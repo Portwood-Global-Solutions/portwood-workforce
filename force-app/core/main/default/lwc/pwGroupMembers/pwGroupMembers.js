@@ -417,6 +417,7 @@ export default class PwGroupMembers extends LightningElement {
             this.picks = [];
             this.pageNumber = 1;
             this.notice = saved;
+            this.startFreshPick();
         } catch (error) {
             this.errorMessage = messageOf(error);
             this.busy = false;
@@ -425,6 +426,17 @@ export default class PwGroupMembers extends LightningElement {
         // Read the group again so the list shows everyone, old and new, as the server has them.
         await this.loadMembers();
         this.busy = false;
+    }
+
+    /** Empties the Person picker, sets Part back to Member, and puts the keyboard on the picker. */
+    startFreshPick() {
+        this.pickedId = null;
+        this.pickedRole = 'Member';
+        const picker = this.template.querySelector('lightning-record-picker[data-person]');
+        if (picker) {
+            picker.clearSelection();
+            picker.focus();
+        }
     }
 
     async handlePartnerReport() {

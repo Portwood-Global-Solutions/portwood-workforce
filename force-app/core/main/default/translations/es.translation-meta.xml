@@ -1122,7 +1122,7 @@
         <name>PW_Group_Members_Empty</name>
     </customLabels>
     <customLabels>
-        <label>Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar.</label>
+        <label>Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar. Usa Sacar para quitar a alguien.</label>
         <name>PW_Group_Members_Intro</name>
     </customLabels>
     <customLabels>
