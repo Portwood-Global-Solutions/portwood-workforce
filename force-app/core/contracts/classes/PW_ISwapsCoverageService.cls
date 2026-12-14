@@ -49,12 +49,15 @@ public interface PW_ISwapsCoverageService {
 
     /**
      * Send the next wave for open coverage requests whose wait has passed. Answers the number of
-     * waves sent. A31: the pool is one read of up to 400 Active volunteers and one of their
-     * bookings, scored for every shift in the batch with one Matching.scoreForShifts call and sent
-     * with one Messaging.sendTemplated call. A31: claimLink and bookLink are the portal address
-     * (PW_PortalAddress.baseUrl, read once a transaction) followed by
-     * /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>,
-     * which the Sign Up for Shifts page opens on that shift (ASG-015).
+     * waves sent. A37: Messaging.sendTemplated takes at most 200 sends a call, so each batch holds
+     * at most the smaller of 50 and 200 divided by People per Coverage Round shifts, and a shift
+     * whose wave would take the batch past 200 sends waits for the next run. A coordinator asked
+     * for this cover, so the portal check of runAutoFill does not apply. A31: the pool is one read
+     * of up to 400 Active volunteers and one of their bookings, scored for every shift in the batch
+     * with one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31:
+     * claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a
+     * transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's
+     * time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
      *
      * Callers: system. Budget: 14 SOQL, 2 DML, 10000 ms CPU.
      * @param asOf As of.
@@ -64,9 +67,15 @@ public interface PW_ISwapsCoverageService {
 
     /**
      * Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
-     * (PW_Open_Shift_Offer). Answers the number of emails queued. A31: the pool is one read of up
-     * to 400 Active volunteers and one of their bookings, scored for every shift in the batch with
-     * one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31:
+     * (PW_Open_Shift_Offer). Answers the number of shifts offered (A37; it said emails queued).
+     * A37: only shifts the portal shows a signed-in volunteer are offered: the program's and the
+     * role's Show on Portal checked, and Who Can See It not Invite Only (a role set to Same as
+     * Program takes the program's). A hidden shift is hidden on purpose, and its link would not
+     * open it. A37: Messaging.sendTemplated takes at most 200 sends a call, so each batch holds at
+     * most the smaller of 50 and 200 divided by People per Coverage Round shifts, and a shift whose
+     * wave would take the batch past 200 sends waits for the next run. A31: the pool is one read of
+     * up to 400 Active volunteers and one of their bookings, scored for every shift in the batch
+     * with one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31:
      * claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a
      * transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's
      * time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).

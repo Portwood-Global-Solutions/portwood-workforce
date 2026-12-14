@@ -1458,6 +1458,14 @@
         <value>That question points at a field Portwood can't fill. Pick another field.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Int_Do_Not_Place</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A reviewer tried to approve someone whose Volunteer Status is Do Not Place.</shortDescription>
+        <value>This person is marked Do Not Place. Clear that on their record before you approve them.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Int_Form_Closed</fullName>
         <categories>errors-intake</categories>
         <language>en_US</language>

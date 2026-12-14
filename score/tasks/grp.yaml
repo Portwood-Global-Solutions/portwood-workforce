@@ -63,8 +63,8 @@ cards:
     test_plan:
       unit:
         - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
-        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
-          ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 8 SOQL, 4 DML, 1500
+          ms CPU, the household step for new people included (A36)'
         - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
           DML, 500 ms CPU'
         - 'addMyGroupMembers: A group leader or household manager adds members; budget 9 SOQL, 5 DML, 1000 ms
@@ -758,15 +758,17 @@ cards:
     user_facing: true
     screens:
       - group-members-card
-    goal: 'A Group or Account record component to add members and open the partner report. A31: each card with a record-page component owns its record page (ASG-006 owns PW_Shift_Record_Page); this card owns PW_Volunteer_Group_Record_Page, with the component placed and the page left for the admin to activate.'
+    goal: 'A Group or Account record component to add members and open the partner report. A31: each card with a record-page component owns its record page (ASG-006 owns PW_Shift_Record_Page); this card owns PW_Volunteer_Group_Record_Page, with the component placed and the page left for the admin to activate. A36: Aura fills custom Apex parameters only through property setters, so the generator now writes { get; set; } on every DTO an LWC or Flow screen sends (PW_MemberInputDto among them; PLT-014 deploys and checks them). This card owns PW_GroupMembersCardTest, which reads the card payload into PW_MemberInputDto through the controller. The card lists everyone in the group from Groups.getGroup when it opens and again after each save, not only the people just added. Taking members out is GRP-015.'
     score_slices:
       - score/contracts/groups.yaml#addMembers
       - score/contracts/groups.yaml#getPartnerReport
+      - score/contracts/groups.yaml#getGroup
       - score/labels/group-members-card.yaml
     implements: []
     consumes:
       - Groups.addMembers
       - Groups.getPartnerReport
+      - Groups.getGroup
     files:
       - force-app/core/main/default/lwc/pwGroupMembers/
       - score/labels/group-members-card.yaml
@@ -774,6 +776,7 @@ cards:
       - docs/how-to/images/add-members-from-a-group-record/
       - force-app/core/main/default/flexipages/PW_Volunteer_Group_Record_Page.flexipage-meta.xml
     test_files:
+      - force-app/core/main/default/classes/PW_GroupMembersCardTest.cls
       - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
       - tests/regression/ui/grp/GRP-009.spec.ts
       - tests/regression/api/grp/GRP-009.spec.ts
@@ -792,12 +795,15 @@ cards:
         - A coordinator adds two members
         - The partner report opens for the company
         - A member already in the group is not added twice
+        - The members card lists everyone in the group, before and after a save
     test_plan:
       unit:
         - pwGroupMembers renders from mocked Apex (addMembers, getPartnerReport) with data from the shared
           fixtures
         - every string comes from a custom label; the component has design properties for App Builder
         - the Open in Console link points at the right Console route
+        - 'PW_GroupMembersCardTest: the card payload reaches Groups.addMembers through the controller with every PW_MemberInputDto value'
+        - 'after a save the card reads Groups.getGroup again and lists every member, old and new'
       bulk:
         - a list of 200 rows from addMembers renders and pages
       negative:
@@ -886,6 +892,243 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: GRP-012
+    title: 'Groups service: a group hours roll-up the group list reads'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A35: listGroups (GRP-011) added up hoursThisYear from a member subquery, and its 2001-row budget does not count those member rows; 2000 groups of 25 would pass 50,000. So a group keeps its own total. Build PW_GroupsRollupService, implementing PW_IGroupsRollupService from score/contracts/groups.yaml: recalculateGroupHours sets each group's Hours This Year (PW_Volunteer_Group__c.PW_Hours_This_Year__c) to the sum of its current members' Hours This Year with one aggregate query in PW_GroupsRollupSelector, saves only the groups whose total changed, and refuses more than 200 Ids with PW_Error_Too_Many. Build the nightly 02:00 job PW_GroupHoursRollupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which runs after PW_HoursRollupJob (HRS-002, 01:00) over active groups in batches of 200, in system mode with a header comment saying why (a system-managed field). Then change GRP-011's PW_GroupsDirectoryService and PW_GroupsDirectorySelector so listGroups and getGroup read the field and query no member hours; listGroups keeps 2 SOQL and 2001 rows. getMyGroup and saveGroup (GRP-001) may keep adding up the members they already load for one group."
+    score_slices:
+      - score/contracts/groups.yaml#recalculateGroupHours
+      - score/contracts/groups.yaml#listGroups
+      - score/contracts/groups.yaml#getGroup
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.recalculateGroupHours
+    consumes: []
+    follows:
+      - GRP-011
+    files:
+      - force-app/core/groups/classes/PW_GroupsRollupService.cls
+      - force-app/core/groups/classes/PW_GroupsRollupSelector.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJob.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryService.cls
+      - force-app/core/groups/classes/PW_GroupsDirectorySelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRollupServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupHoursRollupJobTest.cls
+      - force-app/core/groups/classes/PW_GroupsDirectoryServiceTest.cls
+      - tests/regression/api/grp/GRP-012.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-011
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - "Each night, add up each group's hours from its members"
+        - "The group list reads each group's hours without reading its members"
+        - 'Add up hours for 200 groups in one call'
+        - 'The group roll-up refuses more than 200 groups'
+    test_plan:
+      unit:
+        - "recalculateGroupHours: sums members' Hours This Year (blank counts as 0), a group with no members gets 0, and only changed groups are saved; budget 2 SOQL, 1 DML, 2000 ms CPU, 10000 rows"
+        - 'PW_GroupHoursRollupJob is found by PW_JobCatalog, schedules at 02:00, and runs batches of 200 active groups'
+        - 'listGroups and getGroup answer hoursThisYear from the field and run no member subquery'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'recalculateGroupHours with 200 groups of 5 members in one call stays within its budget'
+        - 'listGroups over 200 groups of 25 members reads no Group Member rows'
+      negative:
+        - 'recalculateGroupHours refuses 201 Ids with PW_Error_Too_Many and changes nothing'
+        - 'a member who left the group no longer counts at the next run'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 260
+  - id: GRP-013
+    title: 'Groups service: save a group without a leader'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A22 made GroupDraft.leaderContactId optional, but GRP-001's saveGroup still refuses a draft with no leader, and its test asserts that. Change PW_GroupsGroupsRules so a missing leader is allowed (a leader that is not a Contact Id is still refused), and PW_GroupsGroupsPlan so a group with no leader is saved with no Group Member records, a blank leader name, and memberCount 0. Naming a leader on a later save adds them as a Leader member, as today. Change the assertion in PW_GroupsGroupsServiceTest to the new rule. A follow-up of GRP-001."
+    score_slices:
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#GroupDraft
+    implements: []
+    consumes: []
+    follows:
+      - GRP-001
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsRules.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsPlan.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - tests/regression/api/grp/GRP-013.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'Save a group without a leader'
+    test_plan:
+      unit:
+        - 'saveGroup with no leaderContactId saves the group with no Group Member, leaderName blank, memberCount 0; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'a later saveGroup that names a leader adds them as a Leader member'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 groups saved with no leader, one call each in one test, each stay within the saveGroup budget'
+      negative:
+        - 'a leaderContactId that is not a Contact Id is still refused with PW_Error_Validation'
+        - 'a blank name is still refused with PW_Error_Validation'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 80
+  - id: GRP-014
+    title: 'Groups service: take members out of a group'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A36: the group members card (GRP-009) can add people but not take a saved member out. Build PW_GroupsRosterService, implementing PW_IGroupsRosterService from score/contracts/groups.yaml: removeMembers deletes the Group Member records in user mode (the Contacts stay), clears the group's Leader when its Leader member is taken out, refuses with PW_Error_Grp_Minor_Needs_Guardian, for that member only, taking out the last adult of a group that still has a Minor, and answers PW_Error_Not_Found for a member that is gone or hidden; one RecordResult per member, and the call never fails as a whole for one of them. Queries go in PW_GroupsRosterSelector with bind variables and WITH USER_MODE."
+    score_slices:
+      - score/contracts/groups.yaml#removeMembers
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.removeMembers
+    consumes: []
+    files:
+      - force-app/core/groups/classes/PW_GroupsRosterService.cls
+      - force-app/core/groups/classes/PW_GroupsRosterSelector.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRosterServiceTest.cls
+      - tests/regression/api/grp/GRP-014.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'Staff take members out of a group from its record'
+        - 'Taking out the last adult of a group with a minor is refused for that member'
+        - 'Take 200 members out of groups in one call'
+    test_plan:
+      unit:
+        - 'removeMembers: deletes the members, keeps their Contacts, clears the Leader when the Leader is taken out; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'removeMembers with 200 member Ids in one call stays within its budget'
+      negative:
+        - 'removeMembers refuses 201 Ids with PW_Error_Too_Many'
+        - 'the last adult of a group with a Minor is refused with PW_Error_Grp_Minor_Needs_Guardian while the others are taken out'
+        - 'a member the user cannot see answers PW_Error_Not_Found'
+        - 'runs in user mode: a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets takes no one out'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+  - id: GRP-015
+    title: 'Take members out from a group record'
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - group-members-card
+    goal: "A36: add Take out to each member row of the group members card (GRP-009's pwGroupMembers): it asks to confirm, calls Groups.removeMembers, shows each refusal in plain words beside its row, and lists the group again from Groups.getGroup. A follow-up of GRP-009: it changes that card's component, labels, and Jest test after GRP-009 merges."
+    score_slices:
+      - score/contracts/groups.yaml#removeMembers
+      - score/contracts/groups.yaml#getGroup
+      - score/labels/group-members-card.yaml
+    implements: []
+    consumes:
+      - Groups.removeMembers
+      - Groups.getGroup
+    follows:
+      - GRP-009
+    files:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/labels/group-members-card.yaml
+      - docs/how-to/take-members-out-of-a-group.md
+      - docs/how-to/images/take-members-out-of-a-group/
+    test_files:
+      - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
+      - tests/regression/ui/grp/GRP-015.spec.ts
+      - tests/regression/api/grp/GRP-015.spec.ts
+      - tests/journeys/docs/take-members-out-of-a-group.docs.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-009
+      - GRP-014
+      - PLT-004
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - 'A coordinator takes a member out from the group record'
+    test_plan:
+      unit:
+        - 'pwGroupMembers renders Take out on each row from mocked Apex (getGroup, removeMembers) with data from the shared fixtures'
+        - 'every string comes from a custom label'
+      bulk:
+        - 'a group of 200 members renders and pages, each row with Take out'
+      negative:
+        - 'shows the PW_Error_Grp_Minor_Needs_Guardian message beside the member it kept'
+        - 'Jest accessibility check (sa11y) finds no violations; keyboard-only use works, and the confirm step traps focus'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-015.spec.ts
+        api: tests/regression/api/grp/GRP-015.spec.ts
+    article:
+      slug: take-members-out-of-a-group
+      title: Take members out of a group
+      audience: coordinator
+      module: groups
+      prerequisites:
+        - add-members-from-a-group-record
+      next: index
+      steps:
+        - do: 'Open a Group record.'
+          screen: 'The Members card'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+        - do: 'Click Take out beside a member, then Yes, take them out.'
+          screen: 'The confirm box'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+        - do: 'Check the list. Their person record stays in Portwood.'
+          screen: 'The Members card without them'
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 180
   - id: GRP-010
     title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -908,6 +1151,10 @@ cards:
       - GRP-008
       - GRP-009
       - GRP-011
+      - GRP-012
+      - GRP-013
+      - GRP-014
+      - GRP-015
     files: []
     test_files: []
     read_only:
@@ -925,6 +1172,10 @@ cards:
       - GRP-009
       - GRP-011
       - PLT-009
+      - GRP-012
+      - GRP-013
+      - GRP-014
+      - GRP-015
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios: []
@@ -941,6 +1192,10 @@ cards:
         - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
         - 'GRP-011: tests written apart from the code (PW_GroupsDirectoryServiceTest.cls, PW_GroupsDirectorySelectorTest.cls); regression scripts tests/regression/api/grp/GRP-011.spec.ts pass every scenario, with no fixme'
         - 'GRP-003: once PLT-009 is done, replace the System.Callable letter provider with PW_DocumentProviders.resolve(), as REC-005 does (A29)'
+        - 'GRP-012: tests written apart from the code (PW_GroupsRollupServiceTest.cls, PW_GroupHoursRollupJobTest.cls, PW_GroupsDirectoryServiceTest.cls); regression scripts tests/regression/api/grp/GRP-012.spec.ts pass every scenario, with no fixme'
+        - 'GRP-013: tests written apart from the code (PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-013.spec.ts pass every scenario, with no fixme'
+        - 'GRP-014: tests written apart from the code (PW_GroupsRosterServiceTest.cls); regression scripts tests/regression/api/grp/GRP-014.spec.ts pass every scenario, with no fixme'
+        - 'GRP-015: regression scripts tests/regression/ui/grp/GRP-015.spec.ts and tests/regression/api/grp/GRP-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/take-members-out-of-a-group.md with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -949,4 +1204,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4000
+      changed_lines: 5600
