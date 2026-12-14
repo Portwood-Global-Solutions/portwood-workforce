@@ -138,6 +138,17 @@ seeded one could never work. The Apex test fixtures still make them.
    object (a minor and their guardian) go in waves. The request carries
    `Sforce-Duplicate-Rule-Header: allowSave=true`, so a duplicate rule set to Alert lets the record
    save, as it would in the app; a rule set to Block still blocks.
+
+   Background Checks and Expense Claims are the exception (SET-017). Their guard triggers
+   (`PW_BackgroundCheckGuard`, `PW_ExpenseClaimGuard`) refuse any status but the first from outside
+   Portwood code, and no trigger setting turns them off. So their requests go, in the same body, to
+   `POST /services/apexrest/portwood/seed/guarded?keyField=PW_Seed_Ref__c`: the scratch-only Apex class
+   `PW_SeedGuardedRecords` in `force-app/scratch-only` (a package directory with no package, so it is
+   never packaged). It turns `PW_ProviderSlotsGuard` on around the save, upserts in system mode, and
+   answers in the sObject Collections shape. It answers 403 to a user without Modify All Data and 400
+   for any other object. When the data has such records and the class is not in the org, the seed
+   stops before it loads anything and says to deploy `force-app/scratch-only`. (The packaged Apex
+   loader, SET-016, turns the guard on itself.)
 7. **Record what was made.** After every request the new record Ids go into a manifest.
 8. **Late links.** A corporate partner's Partner Contact works there, so the Account and the Contact
    point at each other. The partner goes in first without it, and one sObject Collections update per

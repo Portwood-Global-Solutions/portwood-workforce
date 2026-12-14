@@ -1,5 +1,7 @@
 // Tests for the sample data generator's plan rules: node --test tools/sample-data/*.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { findQueries, findQuery, sampleDigestField } from './find.ts';
 import { SAMPLE_DIGEST_MARK, generate } from './generate.ts';
@@ -8,7 +10,7 @@ import { DEFAULT_PLAN, loadOrder, readPlan, sampleKeyField } from './plan.ts';
 import type { Plan, PlanField, PlanObject, PlanRule } from './plan.ts';
 import { SIZES, countsFor } from './sizes.ts';
 import type { Size } from './sizes.ts';
-import { planRollups } from './load.ts';
+import { GUARDED_OBJECTS, SEED_CLASS, missingSeedClass, planRollups, saveRoute } from './load.ts';
 import { lateLinksOf } from './partners.ts';
 import { treeRecord } from './tree.ts';
 
@@ -559,4 +561,43 @@ test('SET-015: the roll-ups run Contacts then groups, 200 Ids a run, and one mis
     assert.equal(noGroups[1]?.chunks, undefined, 'a roll-up whose class is missing is skipped');
     assert.ok(noGroups[0]?.chunks !== undefined, 'and the other still runs');
     assert.ok(planRollups(new Set(), data, { ids }).every((step) => step.chunks === undefined));
+});
+
+test('SET-017: Background Check and Expense Claim chunks go to PW_SeedGuardedRecords, every other to sObject Collections', () => {
+    assert.deepEqual(saveRoute('PW_Background_Check__c', 'PW_Seed_Ref__c'), {
+        path: '/services/apexrest/portwood/seed/guarded?keyField=PW_Seed_Ref__c',
+        method: 'POST'
+    });
+    assert.equal(saveRoute('PW_Expense_Claim__c', undefined).path, '/services/apexrest/portwood/seed/guarded');
+    assert.deepEqual(saveRoute('Contact', 'PW_Seed_Ref__c'), {
+        path: '/services/data/v67.0/composite/sobjects/Contact/PW_Seed_Ref__c',
+        method: 'PATCH'
+    });
+    assert.equal(saveRoute('PW_Chapter__c', undefined).path, '/services/data/v67.0/composite/sobjects');
+    // Every object with a guard in score/contracts is routed, and the plan seeds both.
+    const contracts = readFileSync('score/contracts/provider-slots.yaml', 'utf8');
+    assert.match(contracts, /PW_BackgroundCheckGuard:\s*\n\s*object: BackgroundCheck/);
+    assert.match(contracts, /PW_ExpenseClaimGuard:\s*\n\s*object: ExpenseClaim/);
+    for (const type of GUARDED_OBJECTS) {
+        assert.ok((dataset('demo').byType.get(type) ?? []).length > 0, `the demo seeds ${type}`);
+    }
+    const message = missingSeedClass(['PW_Background_Check__c']);
+    assert.match(message, /Nothing was loaded/);
+    assert.match(message, /force-app\/scratch-only/);
+});
+
+test('SET-017: no file under force-app/core or force-app/portal names PW_SeedGuardedRecords', () => {
+    const walk = (folder: string): string[] =>
+        readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+            entry.isDirectory()
+                ? entry.name === 'node_modules' || entry.name === 'dist'
+                    ? []
+                    : walk(join(folder, entry.name))
+                : [join(folder, entry.name)]
+        );
+    for (const root of ['force-app/core', 'force-app/portal']) {
+        for (const file of walk(root)) {
+            assert.ok(!readFileSync(file, 'latin1').includes(SEED_CLASS), `${file} names ${SEED_CLASS}`);
+        }
+    }
 });

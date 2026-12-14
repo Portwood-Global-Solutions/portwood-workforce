@@ -3,8 +3,10 @@
 // (PW_Seed_Ref__c) are upserted on it, so a request retried after a dropped connection updates the
 // records it already made instead of making them twice; the few objects without one are inserted.
 // Each request is all-or-nothing, and the record Ids it returns go into the manifest right away.
-// Requests run in parallel as soon as every record they point at has an Id. Then the late links go in
-// (a corporate partner's Partner Contact, which points at a person who points back at the partner),
+// Requests run in parallel as soon as every record they point at has an Id. Background Checks and
+// Expense Claims go to the scratch-only PW_SeedGuardedRecords instead (SET-017), so their guard
+// triggers take the sampled statuses; the seed stops before loading when that class is not in the
+// org. Then the late links go in (a corporate partner's Partner Contact, which points at a person who points back at the partner),
 // and the Contact and group hours roll-ups run, so the org shows hours without waiting for the night.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,6 +29,32 @@ interface Chunk {
     readonly type: string;
     readonly records: GenRecord[];
     readonly needs: string[];
+}
+
+/**
+ * Objects whose guard trigger (score/contracts/provider-slots.yaml) refuses sampled statuses from
+ * outside Portwood code. Their chunks go to the scratch-only PW_SeedGuardedRecords (SET-017), which
+ * turns the guard on around the save; every other chunk goes to sObject Collections.
+ */
+export const GUARDED_OBJECTS: ReadonlySet<string> = new Set(['PW_Background_Check__c', 'PW_Expense_Claim__c']);
+export const SEED_CLASS = 'PW_SeedGuardedRecords';
+const SEED_PATH = '/services/apexrest/portwood/seed/guarded';
+
+/**
+ * Where one chunk goes: the REST path and method.
+ * @param type the chunk's object
+ * @param keyField the object's sample key, if it has one
+ */
+export function saveRoute(type: string, keyField: string | undefined): { path: string; method: 'POST' | 'PATCH' } {
+    if (GUARDED_OBJECTS.has(type)) {
+        return {
+            path: keyField === undefined ? SEED_PATH : `${SEED_PATH}?keyField=${encodeURIComponent(keyField)}`,
+            method: 'POST'
+        };
+    }
+    return keyField === undefined
+        ? { path: `/services/data/${API_VERSION}/composite/sobjects`, method: 'POST' }
+        : { path: `/services/data/${API_VERSION}/composite/sobjects/${type}/${keyField}`, method: 'PATCH' };
 }
 
 const RETRYABLE = /UNABLE_TO_LOCK_ROW|REQUEST_RUNNING_TOO_LONG|ECONNRESET|ETIMEDOUT|socket hang up|503|502/i;
@@ -125,17 +153,14 @@ async function saveCollection(
     keyField: string | undefined,
     file: string
 ): Promise<{ ids?: Map<string, string>; message: string }> {
-    const path =
-        keyField === undefined
-            ? `/services/data/${API_VERSION}/composite/sobjects`
-            : `/services/data/${API_VERSION}/composite/sobjects/${chunk.type}/${keyField}`;
+    const { path, method } = saveRoute(chunk.type, keyField);
     const result = await runSf([
         'api',
         'request',
         'rest',
         path,
         '--method',
-        keyField === undefined ? 'POST' : 'PATCH',
+        method,
         '--body',
         `@${file}`,
         '--header',
@@ -175,6 +200,7 @@ async function saveCollection(
  * ones, then throws. The manifest holds every record that made it in.
  */
 export async function loadDataset(options: LoadOptions): Promise<void> {
+    await requireSeedClass(options);
     await loadChunks(options);
     await saveLateLinks(options);
     await runRollups(options);
@@ -228,6 +254,29 @@ function loadChunks(options: LoadOptions): Promise<void> {
         };
         tick();
     });
+}
+
+/**
+ * Stops before anything loads when the data has guarded records and the org lacks the scratch-only
+ * class that saves them past the guard.
+ */
+async function requireSeedClass(options: LoadOptions): Promise<void> {
+    const guarded = [...GUARDED_OBJECTS].filter((type) => (options.dataset.byType.get(type) ?? []).length > 0);
+    if (guarded.length === 0) {
+        return;
+    }
+    const rows = await query(options.org.alias, `SELECT Id FROM ApexClass WHERE Name = '${SEED_CLASS}'`);
+    if (rows.length === 0) {
+        throw new Error(missingSeedClass(guarded));
+    }
+}
+
+/** What the loader says when the org lacks PW_SeedGuardedRecords. */
+export function missingSeedClass(guarded: readonly string[]): string {
+    return (
+        `Nothing was loaded: ${guarded.join(' and ')} records need ${SEED_CLASS}, which is not in the org. ` +
+        'Deploy force-app/scratch-only (sf project deploy start --source-dir force-app/scratch-only), then run the seed again.'
+    );
 }
 
 /**
