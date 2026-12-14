@@ -28,7 +28,7 @@ public inherited sharing class PW_CalendarInviteDto {
     public Datetime startsAt;
 
     /**
-     * Duration minutes.
+     * Duration minutes. From 1 to 1440.
      */
     @AuraEnabled
     public Integer durationMinutes;

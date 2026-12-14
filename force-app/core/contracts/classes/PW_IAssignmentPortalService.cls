@@ -71,7 +71,7 @@ public interface PW_IAssignmentPortalService {
      * PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param fromDate The first day (from is an Apex reserved word).
-     * @param toDate The last day.
+     * @param toDate The last day, at most 31 days after fromDate.
      * @return one entry per item: one shift on the calendar or a list.
      */
     List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate);

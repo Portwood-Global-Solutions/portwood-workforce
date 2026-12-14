@@ -14,7 +14,7 @@ public inherited sharing class PW_SettingsSaveStatusDto {
     public String state;
 
     /**
-     * When Failed. Optional.
+     * When Failed, the label key that says why in plain words. Optional.
      */
     @AuraEnabled
     public String messageKey;

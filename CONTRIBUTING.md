@@ -16,6 +16,10 @@ sf project deploy start --target-org pwv-dev
 
 The full walk-through, with a picture of every step, is [Set up a Portwood Workforce development org](docs/how-to/set-up-a-development-org.md).
 
+To deploy part of the project, name it by path with `-d`, for example
+`sf project deploy start -d force-app/core/hours --target-org pwv-dev`. Do not name metadata with `-m`:
+it fails with `ExpectedSourceFilesError` on the `PW_Portal` UI bundle.
+
 ## Read these first
 
 - [`CLAUDE.md`](CLAUDE.md) is the rulebook for everyone who changes the code, people and coding agents alike. If anything here disagrees with it, `CLAUDE.md` wins.

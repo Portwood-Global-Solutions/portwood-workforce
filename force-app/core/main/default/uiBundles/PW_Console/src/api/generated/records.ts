@@ -2828,7 +2828,7 @@ export interface SettingsMetadata {
   PW_Leaderboard_Enabled__c: boolean;
   /** Cancel Cutoff (Hours Before). Volunteers can cancel their own booking until this many hours before the shift. After that, they ask a coordinator. */
   PW_Cancel_Cutoff_Hours__c: number | null;
-  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. */
+  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. A check-out keeps what fits and leaves it for approval. */
   PW_Daily_Hours_Limit__c: number | null;
   /** Self Check-In Tries per Hour. How many self check-in tries one person or one device gets in an hour. */
   PW_Check_Ins_Per_Hour__c: number | null;

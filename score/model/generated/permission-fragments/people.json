@@ -7,6 +7,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -394,6 +399,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": true
@@ -751,6 +761,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Email",
           "readable": true,
           "editable": true
@@ -1098,6 +1113,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Email",
           "readable": true,
           "editable": true
@@ -1381,6 +1401,11 @@
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [
+        {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
         {
           "field": "Contact.Birthdate",
           "readable": true,
@@ -1739,6 +1764,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.Birthdate",
           "readable": true,
           "editable": false
@@ -1979,6 +2009,11 @@
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [
+        {
+          "field": "Contact.AccountId",
+          "readable": true,
+          "editable": false
+        },
         {
           "field": "Contact.Birthdate",
           "readable": true,

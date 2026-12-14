@@ -264,7 +264,7 @@ objects:
         unique: true
         staffOnly: true
         help: The code in the shift's QR poster. People scan it on site to check in.
-        sample: { kind: code, length: 8 }
+        sample: { kind: code, length: 12 }
         factory: "'CHK{u}'"
       PW_Notes__c:
         type: LongText(4000)

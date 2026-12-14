@@ -286,7 +286,7 @@ operations:
       A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
       A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
       conversation template, so the logged Message holds only the reply text, it is never held, and at the
-      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any).
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -363,8 +363,7 @@ operations:
       the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go
       through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
       system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
-      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this
-      budget of 3 DML.
+      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -373,7 +372,7 @@ operations:
     errors: [PW_Error_Msg_Link_Used, PW_Error_Rate_Limited]
     reads: [Message, Assignment, Registration, RateLimitBucket]
     writes: [Message, Assignment, Registration, Contact, RateLimitBucket]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1000 }
   renderCalendarFeed:
     part: Preferences
     summary: The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
@@ -400,7 +399,7 @@ operations:
       get the label email.hiddenValue in their place (RT-18). Secret values live only in memory, so a send
       that carries one is never held to send later from its Message: it goes now, or its row fails (with
       PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its language
-      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey, times in UTC) attached, and like one with a secret value it is never held: it goes now, or its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click shift invite) are secret too.
+      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey, times in UTC) attached, and like one with a secret value it is never held: it goes now, or its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click shift invite) are secret too. A29: sendTemplated refuses an urgent template: that send's row fails with PW_Error_Validation before anything is saved for it. Urgent mail has one path, the static PW_MessagingSendsService.sendUrgent(List<TemplatedSend>), which sends by the urgent rules above and answers List<RecordResult> the same way; a template that is not urgent fails its row there with PW_Error_Validation. It is not an operation of this contract, so no PW_MessagingServices part hands it out, and the custom Code Analyzer rule PW_UrgentMailOnlyFromIdentity fails a scan that finds a call outside force-app/core/identity (and Messaging's sends service and its tests). MSG-013 builds it; RT-18.
     callers: [system]
     exposure: [internal]
     inputs:

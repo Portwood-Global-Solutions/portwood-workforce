@@ -85,9 +85,11 @@ global with sharing class PW_ConsoleImpactResource {
 
     /**
      * The JSON body of Impact.getImpactReport: the funder impact report for a period, programs, or
-     * a grant.
+     * a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from
+     * Hours.sumHours with the report's range and programs, so the report counts hours the way the
+     * rest of Portwood does, at the same SOQL count whatever the number of people.
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 6000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
      */
     public class GetImpactReportCall implements PW_ContractSupport.Call {
         public PW_ImpactReportQueryDto query;

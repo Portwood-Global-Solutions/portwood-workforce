@@ -95,8 +95,12 @@ types:
       status: ProgramStatus
       roleCount: Integer
       upcomingShifts: Integer
-      openSpots: Integer
-      hoursToDate: Decimal
+      openSpots:
+        {
+          type: Integer,
+          description: 'Open Spots summed over upcoming shifts only (not yet started, not Cancelled); Open-Ended shifts add none'
+        }
+      hoursToDate: { type: Decimal, description: Approved Hours summed over past shifts whose Status is Completed }
       roles: { type: List<RoleSummary>, description: "The program's roles, by name" }
   ShiftPatternDraft:
     description: The New shift schedule wizard's answers. The rule is RRULE-style, for example FREQ=WEEKLY;BYDAY=SA.
@@ -201,7 +205,7 @@ types:
       locationName: String?
       eventName: String?
       spotsLeft:
-        { type: Integer, optional: true, description: Blank for an Open-Ended (drop-in) shift, which has no limit }
+        { type: Integer, optional: true, description: 'Blank for an Open-Ended (drop-in) shift, which has no limit' }
   ShiftChange:
     description: One bulk change to many shifts. Empty fields stay as they are.
     fields:
@@ -278,7 +282,8 @@ operations:
     budget: { soql: 3, dml: 1, cpuMs: 500 }
   listPrograms:
     part: Programs
-    summary: Programs with their staffing at a glance (Programs list, wizards' first step).
+    summary: >-
+      Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see ProgramView).
     callers: [staff]
     exposure: [aura]
     cacheable: true
