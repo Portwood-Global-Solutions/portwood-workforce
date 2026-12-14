@@ -1,0 +1,17 @@
+.pw-signed-filters .pw-card__body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--pw-space-4);
+}
+
+.pw-signed-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-4);
+}
+
+.pw-signed-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}

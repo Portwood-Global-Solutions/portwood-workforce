@@ -1,0 +1,422 @@
+# Strings of the Set up Portwood wizard (card SET-004, screen setup-wizard).
+# Step titles and check messages the Setup service names are in setup-wizard.yaml (SET-001).
+# Format: score/labels/README.md.
+
+setupScreen.menu:
+  en: 'Set up Portwood'
+  es: 'Configurar Portwood'
+  es_review: true
+  description: 'Menu entry and Home button that opens the setup wizard.'
+
+setupScreen.intro:
+  en: 'Answer a few short questions. Then Portwood is ready for your team.'
+  es: 'Responde unas preguntas cortas. Luego Portwood estará listo para tu equipo.'
+  es_review: true
+  description: 'Line under the Set up Portwood heading.'
+
+setupScreen.title:
+  en: 'Set up Portwood'
+  es: 'Configurar Portwood'
+  es_review: true
+  description: 'Heading of the setup wizard.'
+
+setupScreen.draftTitle:
+  en: 'Finish setting up Portwood'
+  es: 'Termina de configurar Portwood'
+  es_review: true
+  description: 'Name of a stopped setup wizard on Home.'
+
+setupScreen.stopped:
+  en: 'Your answers are saved. Open them from Home to finish setup.'
+  es: 'Tus respuestas están guardadas. Ábrelas desde Inicio para terminar.'
+  es_review: true
+  description: 'Toast after Stop.'
+
+setupScreen.org.name:
+  en: 'Organization'
+  es: 'Organización'
+  es_review: true
+  description: 'Progress list name of the organization step.'
+
+setupScreen.org.question:
+  en: 'What is your organization called?'
+  es: '¿Cómo se llama tu organización?'
+  es_review: true
+  description: 'Question of the organization step.'
+
+setupScreen.org.hint:
+  en: 'Volunteers see this name on the portal and in emails.'
+  es: 'Los voluntarios ven este nombre en el portal y en los correos.'
+  es_review: true
+  description: 'Hint of the organization step.'
+
+setupScreen.org.field:
+  en: 'Organization name'
+  es: 'Nombre de la organización'
+  es_review: true
+  description: 'Label of the organization name box.'
+
+setupScreen.org.timeZone:
+  en: 'Time zone'
+  es: 'Zona horaria'
+  es_review: true
+  description: 'Label of the time zone list.'
+
+setupScreen.org.timeZoneHint:
+  en: 'Shift times show in this time zone.'
+  es: 'Los horarios de los turnos se ven en esta zona horaria.'
+  es_review: true
+  description: 'Hint under the time zone list.'
+
+setupScreen.signIn.name:
+  en: 'Sign-in'
+  es: 'Entrada'
+  es_review: true
+  description: 'Progress list name of the sign-in step.'
+
+setupScreen.signIn.question:
+  en: 'How do volunteers sign in?'
+  es: '¿Cómo entran los voluntarios?'
+  es_review: true
+  description: 'Question of the sign-in step.'
+
+setupScreen.signIn.hint:
+  en: 'You can change this later in Settings.'
+  es: 'Puedes cambiarlo después en Ajustes.'
+  es_review: true
+  description: 'Hint of the sign-in step.'
+
+setupScreen.signIn.small:
+  en: 'Magic link'
+  es: 'Enlace mágico'
+  es_review: true
+  description: 'Choice: sign in with an emailed link (Small).'
+
+setupScreen.signIn.smallHint:
+  en: 'We email a link and a code. No password.'
+  es: 'Enviamos un enlace y un código por correo. Sin contraseña.'
+  es_review: true
+  description: 'Hint of the magic link choice.'
+
+setupScreen.signIn.large:
+  en: 'Salesforce logins'
+  es: 'Usuarios de Salesforce'
+  es_review: true
+  description: 'Choice: each volunteer gets a portal login (Large).'
+
+setupScreen.signIn.largeHint:
+  en: 'Each volunteer gets a portal login with a password.'
+  es: 'Cada voluntario recibe un usuario del portal con contraseña.'
+  es_review: true
+  description: 'Hint of the logins choice.'
+
+setupScreen.signIn.both:
+  en: 'Both'
+  es: 'Los dos'
+  es_review: true
+  description: 'Choice: links and logins both work (Both).'
+
+setupScreen.signIn.bothHint:
+  en: 'Volunteers can use a link or a login.'
+  es: 'Los voluntarios pueden usar un enlace o un usuario.'
+  es_review: true
+  description: 'Hint of the both choice.'
+
+setupScreen.team.name:
+  en: 'Your team'
+  es: 'Tu equipo'
+  es_review: true
+  description: 'Progress list name of the team step.'
+
+setupScreen.team.question:
+  en: 'Who on your staff uses Portwood?'
+  es: '¿Quién de tu personal usa Portwood?'
+  es_review: true
+  description: 'Question of the team step.'
+
+setupScreen.team.hint:
+  en: 'Pick a job for each person. You can skip this and do it later.'
+  es: 'Elige un trabajo para cada persona. Puedes saltar esto y hacerlo después.'
+  es_review: true
+  description: 'Hint of the team step.'
+
+setupScreen.team.caption:
+  en: 'Your staff, by name ({count})'
+  es: 'Tu personal, por nombre ({count})'
+  es_review: true
+  description: 'Caption of the staff table.'
+
+setupScreen.team.person:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: "Column header for the person's name."
+
+setupScreen.team.email:
+  en: 'Email'
+  es: 'Correo'
+  es_review: true
+  description: 'Column header for the email.'
+
+setupScreen.team.job:
+  en: 'Job'
+  es: 'Trabajo'
+  es_review: true
+  description: 'Column header for the Portwood job.'
+
+setupScreen.team.jobFor:
+  en: 'Job for {name}'
+  es: 'Trabajo de {name}'
+  es_review: true
+  description: "Label of one person's job list, read aloud."
+
+setupScreen.team.none:
+  en: 'No Portwood job'
+  es: 'Sin trabajo en Portwood'
+  es_review: true
+  description: 'Choice: the person gets no Portwood group.'
+
+setupScreen.team.empty:
+  en: 'We found no staff users. Add them in Salesforce Setup, or click Next and do it later.'
+  es: 'No encontramos usuarios del personal. Agrégalos en la Configuración de Salesforce o haz clic en Siguiente y hazlo después.'
+  es_review: true
+  description: 'The staff table has no rows: why, and what to do.'
+
+setupScreen.team.openUsers:
+  en: 'Open Users in Setup'
+  es: 'Abrir Usuarios en Configuración'
+  es_review: true
+  description: 'Link in the empty staff table that opens the Users page of Salesforce Setup in a new tab.'
+
+setupScreen.team.pager:
+  en: 'Pages of staff'
+  es: 'Páginas del personal'
+  es_review: true
+  description: 'Screen reader name of the pager under the staff table.'
+
+setupScreen.team.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Where the staff table is.'
+
+setupScreen.team.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button that shows the previous page of staff.'
+
+setupScreen.team.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button that shows the next page of staff.'
+
+setupScreen.group.admin:
+  en: 'Portwood admin'
+  es: 'Administrador de Portwood'
+  es_review: true
+  description: 'Job: the PW_Admin group.'
+
+setupScreen.group.coordinator:
+  en: 'Coordinator'
+  es: 'Coordinador'
+  es_review: true
+  description: 'Job: the PW_Coordinator group.'
+
+setupScreen.group.shiftLead:
+  en: 'Shift lead'
+  es: 'Líder de turno'
+  es_review: true
+  description: 'Job: the PW_Shift_Lead group.'
+
+setupScreen.group.eventStaff:
+  en: 'Event staff'
+  es: 'Personal de eventos'
+  es_review: true
+  description: 'Job: the PW_Event_Staff group.'
+
+setupScreen.group.chapterCoordinator:
+  en: 'Chapter coordinator'
+  es: 'Coordinador de sede'
+  es_review: true
+  description: 'Job: the PW_Chapter_Coordinator group.'
+
+setupScreen.group.safetyOfficer:
+  en: 'Safety officer'
+  es: 'Encargado de seguridad'
+  es_review: true
+  description: 'Job: the PW_Safety_Officer group.'
+
+setupScreen.portal.name:
+  en: 'Portal'
+  es: 'Portal'
+  es_review: true
+  description: 'Progress list name of the portal step.'
+
+setupScreen.portal.question:
+  en: 'Is your volunteer portal on?'
+  es: '¿Está activo tu portal de voluntarios?'
+  es_review: true
+  description: 'Question of the portal step.'
+
+setupScreen.portal.hint:
+  en: 'Turn on Digital Experiences in Salesforce Setup, then check it here.'
+  es: 'Activa Digital Experiences en la Configuración de Salesforce y revísalo aquí.'
+  es_review: true
+  description: 'Hint of the portal step.'
+
+setupScreen.portal.open:
+  en: 'Open the Setup page'
+  es: 'Abrir la página de Configuración'
+  es_review: true
+  description: 'Link that opens the Salesforce Setup page in a new tab.'
+
+setupScreen.portal.check:
+  en: 'Check it worked'
+  es: 'Revisar que funcionó'
+  es_review: true
+  description: 'Button that checks the portal step.'
+
+setupScreen.portal.checking:
+  en: 'Checking…'
+  es: 'Revisando…'
+  es_review: true
+  description: 'The check button while it runs.'
+
+setupScreen.portal.on:
+  en: 'The portal is on.'
+  es: 'El portal está activo.'
+  es_review: true
+  description: 'Shown when the portal step is done.'
+
+setupScreen.sample.name:
+  en: 'Sample data'
+  es: 'Datos de ejemplo'
+  es_review: true
+  description: 'Progress list name of the sample data step.'
+
+setupScreen.sample.question:
+  en: 'Do you want sample data to try things out?'
+  es: '¿Quieres datos de ejemplo para probar?'
+  es_review: true
+  description: 'Question of the sample data step.'
+
+setupScreen.sample.hint:
+  en: 'Sample records are marked, so you can tell them apart.'
+  es: 'Los registros de ejemplo están marcados para que los distingas.'
+  es_review: true
+  description: 'Hint of the sample data step.'
+
+setupScreen.sample.none:
+  en: 'No sample data'
+  es: 'Sin datos de ejemplo'
+  es_review: true
+  description: 'Choice: load nothing.'
+
+setupScreen.sample.small:
+  en: 'Small, about 500 records'
+  es: 'Pocos, unos 500 registros'
+  es_review: true
+  description: 'Choice: the Small sample size.'
+
+setupScreen.sample.medium:
+  en: 'Medium, about 2,000 records'
+  es: 'Medianos, unos 2,000 registros'
+  es_review: true
+  description: 'Choice: the Medium sample size.'
+
+setupScreen.sample.large:
+  en: 'Large, about 10,000 records'
+  es: 'Muchos, unos 10,000 registros'
+  es_review: true
+  description: 'Choice: the Large sample size.'
+
+setupScreen.review.org:
+  en: 'Your organization is {name}, in the {timeZone} time zone.'
+  es: 'Tu organización es {name}, en la zona horaria {timeZone}.'
+  es_review: true
+  description: 'Review sentence with the name and time zone.'
+
+setupScreen.review.signIn:
+  en: 'Volunteers sign in with: {mode}.'
+  es: 'Los voluntarios entran con: {mode}.'
+  es_review: true
+  description: 'Review sentence with the sign-in mode.'
+
+setupScreen.review.noTeam:
+  en: 'No one gets a Portwood job yet.'
+  es: 'Nadie recibe un trabajo en Portwood todavía.'
+  es_review: true
+  description: 'Review sentence when no one was picked.'
+
+setupScreen.review.sample:
+  en: 'Sample data: {size}.'
+  es: 'Datos de ejemplo: {size}.'
+  es_review: true
+  description: 'Review sentence with the sample data choice.'
+
+setupScreen.done:
+  en: 'Setup is saved. Your settings update in about a minute.'
+  es: 'La configuración está guardada. Tus ajustes se actualizan en un minuto.'
+  es_review: true
+  description: 'Done message after Finish.'
+
+setupScreen.next.program:
+  en: 'Start your first program'
+  es: 'Empieza tu primer programa'
+  es_review: true
+  description: "What's next: the New program wizard."
+
+setupScreen.next.settings:
+  en: 'Change Portwood settings'
+  es: 'Cambiar los ajustes de Portwood'
+  es_review: true
+  description: "What's next: the Settings screen."
+
+setupScreen.next.home:
+  en: 'Go to Home'
+  es: 'Ir a Inicio'
+  es_review: true
+  description: "What's next: the Console home page."
+
+setupScreen.review.team:
+  plural:
+    one: { en: '1 person gets a Portwood job: {people}.', es: '1 persona recibe un trabajo en Portwood: {people}.' }
+    other:
+      {
+        en: '{count} people get a Portwood job: {people}.',
+        es: '{count} personas reciben un trabajo en Portwood: {people}.'
+      }
+  es_review: true
+  description: 'Review sentence with the people picked and their jobs.'
+
+setupScreen.done.teamFailed:
+  plural:
+    one:
+      {
+        en: 'Setup is saved, but 1 person could not get a job. Try them again on Your team.',
+        es: 'La configuración está guardada, pero 1 persona no pudo recibir un trabajo. Inténtalo de nuevo en Tu equipo.'
+      }
+    other:
+      {
+        en: 'Setup is saved, but {count} people could not get a job. Try them again on Your team.',
+        es: 'La configuración está guardada, pero {count} personas no pudieron recibir un trabajo. Inténtalo de nuevo en Tu equipo.'
+      }
+  es_review: true
+  description: 'Done message when some job assignments failed.'
+
+setupScreen.done.sample:
+  plural:
+    one:
+      {
+        en: 'Setup is saved. About 1 sample record is on the way.',
+        es: 'La configuración está guardada. Viene más o menos 1 registro de ejemplo.'
+      }
+    other:
+      {
+        en: 'Setup is saved. About {count} sample records are on the way.',
+        es: 'La configuración está guardada. Vienen unos {count} registros de ejemplo.'
+      }
+  es_review: true
+  description: 'Done message when sample data is loading.'

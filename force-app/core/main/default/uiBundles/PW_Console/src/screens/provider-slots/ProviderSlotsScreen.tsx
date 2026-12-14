@@ -34,18 +34,20 @@ interface Message {
 }
 
 /**
- * Providers (#/provider-slots): each slot, its adapter, Ready or Off, and when
- * it was last tested, with Set up and Send a test.
+ * Providers (#/provider-slots): each slot, its adapter, Ready or Off, with Set
+ * up and Send a test. The service does not store tests, so Last test shows
+ * only a test sent on this visit.
  */
 export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
   const i18n = useI18n();
-  const { t, formatDateTime } = i18n;
+  const { t, formatTime } = i18n;
   const [rows, setRows] = useState<SlotStatus[]>([]);
   const [state, setState] = useState<TableState>('loading');
   const [attempt, setAttempt] = useState(0);
   const [page, setPage] = useState(0);
   const [testing, setTesting] = useState<string | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  const [sentAt, setSentAt] = useState<Record<string, Date>>({});
   usePageHelp(SLOTS_HELP);
 
   useEffect(() => {
@@ -83,6 +85,12 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
           item.slot === row.slot ? { ...item, ...answered } : item
         )
       );
+      setSentAt(now => ({
+        ...now,
+        [row.slot]: answered.lastTestAt
+          ? new Date(answered.lastTestAt)
+          : new Date(),
+      }));
       setMessage({
         tone: 'success',
         text: t('slotsScreen.list.tested', { slot: slotWords(row) }),
@@ -102,10 +110,12 @@ export function ProviderSlotsScreen({ client }: { client: ConsoleClient }) {
       : t('slotsScreen.list.adapterName', { kind, name: row.adapterName });
   };
 
-  const lastTest = (row: SlotStatus) =>
-    row.lastTestAt
-      ? t('slotsScreen.list.testedAt', { when: formatDateTime(row.lastTestAt) })
-      : t('slotsScreen.list.notTested');
+  const lastTest = (row: SlotStatus) => {
+    const sent = sentAt[row.slot];
+    if (!sent) return null;
+    const clock = `${String(sent.getHours()).padStart(2, '0')}:${String(sent.getMinutes()).padStart(2, '0')}`;
+    return t('slotsScreen.list.testedAt', { time: formatTime(clock) });
+  };
 
   const columns: TableColumn<SlotStatus>[] = [
     {

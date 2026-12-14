@@ -457,11 +457,8 @@ cards:
         - set-up-portwood
       next: index
       steps:
-        - do: Open Settings from the Console menu.
-          screen: The Settings screen with its sections
-          link: '{{org}}/app/c__PW_Console#/settings'
-        - do: Turn on the features you use.
-          screen: The Features step with Events turned on
+        - do: Open Settings from the Console menu and turn on the features you use.
+          screen: The Features step, where Settings opens, with Events turned on
           link: '{{org}}/app/c__PW_Console#/settings'
         - do: Pick who approves hours.
           screen: The Hours step with Coordinator chosen

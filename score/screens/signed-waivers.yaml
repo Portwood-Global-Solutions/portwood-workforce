@@ -1,0 +1,19 @@
+# Screen: Signed waivers (card WVR-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/signed-waivers/
+key: signed-waivers
+card: WVR-004
+labels: score/labels/signed-waivers.yaml
+article: see-who-signed-a-waiver
+routes:
+  - path: /waivers/signed
+    title: signedWaivers.title
+    kind: list
+    menu: { section: people, label: signedWaivers.menu, icon: check }
+    calls: [Waiver.listTemplates, Waiver.listWaiverRoster, Waiver.listSignedWaivers, Waiver.sendWaiverRequests]
+    shows: >-
+      Who must sign which waiver, sorted by next shift, 25 a page, with status in words and an icon.
+      Filters by waiver, by not signed, and by shift day. See copies opens a person's signed waivers,
+      newest first, with each signed copy. Send request emails a sign link to the picked people.
+    errors:
+      PW_Error_Too_Many: page
+      PW_Error_Wvr_Not_Active: page

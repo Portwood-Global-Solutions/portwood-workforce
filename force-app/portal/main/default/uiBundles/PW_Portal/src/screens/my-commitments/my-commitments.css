@@ -1,0 +1,11 @@
+.pw-my-commitments__pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-3);
+  align-items: center;
+}
+
+.pw-my-commitments__form {
+  display: grid;
+  gap: var(--pw-space-4);
+}

@@ -36,7 +36,11 @@ interface FieldCommon {
   label?: string;
   hintKey?: MessageKey;
   hint?: string;
-  required?: boolean;
+  /**
+   * True when the step cannot go on without an answer. A function decides from the answers so far,
+   * for a field that is needed only some of the time; the label and the check both follow it.
+   */
+  required?: boolean | ((answers: Answers) => boolean);
   /** Hide the label when the step question already says it (still read aloud). */
   labelHidden?: boolean;
 }

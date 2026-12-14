@@ -1,0 +1,578 @@
+# Strings of the Placements screen and the New placement wizard (card PLC-002, screen placements).
+# Format: score/labels/README.md.
+
+placements.menu:
+  en: 'Placements'
+  es: 'Colocaciones'
+  es_review: true
+  description: 'Menu entry and heading of the Placements list.'
+
+placements.intro:
+  en: 'Ongoing roles, like mentors and weekly drivers. See who is in each one and when it ends.'
+  es: 'Roles continuos, como mentores y choferes semanales. Mira quién está en cada uno y cuándo termina.'
+  es_review: true
+  description: 'Line under the Placements heading.'
+
+placements.list.new:
+  en: 'New placement'
+  es: 'Nueva colocación'
+  es_review: true
+  description: 'Blue button that starts the New placement wizard.'
+
+placements.list.show:
+  en: 'Show'
+  es: 'Mostrar'
+  es_review: true
+  description: 'Label of the filter that picks which placements show.'
+
+placements.list.showCurrent:
+  en: 'Current placements'
+  es: 'Colocaciones actuales'
+  es_review: true
+  description: 'Filter choice: Proposed, Active, and Paused placements.'
+
+placements.list.showDone:
+  en: 'Ended placements'
+  es: 'Colocaciones terminadas'
+  es_review: true
+  description: 'Filter choice: Completed and Ended placements.'
+
+placements.list.showAll:
+  en: 'All placements'
+  es: 'Todas las colocaciones'
+  es_review: true
+  description: 'Filter choice: every placement.'
+
+placements.list.caption:
+  en: 'Placements ({count})'
+  es: 'Colocaciones ({count})'
+  es_review: true
+  description: 'Caption of the placements table, with how many there are.'
+
+placements.list.person:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Column header: the person in the placement.'
+
+placements.list.role:
+  en: 'Role'
+  es: 'Rol'
+  es_review: true
+  description: 'Column header: the ongoing role.'
+
+placements.list.supervisor:
+  en: 'Supervisor'
+  es: 'Supervisor'
+  es_review: true
+  description: 'Column header: the staff supervisor.'
+
+placements.list.schedule:
+  en: 'Schedule'
+  es: 'Horario'
+  es_review: true
+  description: 'Column header: when the person helps, in plain words.'
+
+placements.list.term:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Column header: when the placement starts and ends.'
+
+placements.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: "Column header: the placement's status."
+
+placements.list.hours:
+  en: 'Hours this term'
+  es: 'Horas en este periodo'
+  es_review: true
+  description: 'Column header: hours logged during the placement.'
+
+placements.list.end:
+  en: 'End'
+  es: 'Terminar'
+  es_review: true
+  description: 'Column header: the button that ends a placement.'
+
+placements.list.noSupervisor:
+  en: 'No one yet'
+  es: 'Nadie todavía'
+  es_review: true
+  description: 'Shown when a placement has no supervisor.'
+
+placements.list.from:
+  en: 'From {start}'
+  es: 'Desde {start}'
+  es_review: true
+  description: 'Dates of a placement with no end date.'
+
+placements.list.fromTo:
+  en: '{start} to {end}'
+  es: '{start} a {end}'
+  es_review: true
+  description: 'Dates of a placement with an end date.'
+
+placements.list.endsSoon:
+  en: 'Ends soon'
+  es: 'Termina pronto'
+  es_review: true
+  description: 'Flag on an active placement that ends in the next 30 days.'
+
+placements.list.endButton:
+  en: 'End'
+  es: 'Terminar'
+  es_review: true
+  description: 'Button on a placement row that opens the End box.'
+
+placements.list.endFor:
+  en: 'End the placement for {name}'
+  es: 'Terminar la colocación de {name}'
+  es_review: true
+  description: 'Screen reader name of the End button on a row; starts with its visible word.'
+
+placements.list.empty:
+  en: 'No placements here yet. A placement puts a person in an ongoing role, like a mentor.'
+  es: 'Todavía no hay colocaciones aquí. Una colocación pone a una persona en un rol continuo, como mentor.'
+  es_review: true
+  description: 'Shown when the table has no rows: what this is.'
+
+placements.list.emptyAction:
+  en: 'Add a placement'
+  es: 'Agregar una colocación'
+  es_review: true
+  description: 'Button in the empty placements table that starts the New placement wizard.'
+
+placements.list.pager:
+  en: 'Pages of placements'
+  es: 'Páginas de colocaciones'
+  es_review: true
+  description: 'Screen reader name of the pager under the placements table.'
+
+placements.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of placements is showing.'
+
+placements.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Pager button: the page before.'
+
+placements.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Pager button: the page after.'
+
+placements.status.proposed:
+  en: 'Proposed'
+  es: 'Propuesta'
+  es_review: true
+  description: 'Placement status Proposed.'
+
+placements.status.active:
+  en: 'Active'
+  es: 'Activa'
+  es_review: true
+  description: 'Placement status Active.'
+
+placements.status.paused:
+  en: 'Paused'
+  es: 'En pausa'
+  es_review: true
+  description: 'Placement status Paused.'
+
+placements.status.completed:
+  en: 'Completed'
+  es: 'Completada'
+  es_review: true
+  description: 'Placement status Completed.'
+
+placements.status.ended:
+  en: 'Ended'
+  es: 'Terminada'
+  es_review: true
+  description: 'Placement status Ended.'
+
+placements.reason.termComplete:
+  en: 'The term is done'
+  es: 'El periodo terminó'
+  es_review: true
+  description: 'End reason Term Complete.'
+
+placements.reason.movedAway:
+  en: 'They moved away'
+  es: 'Se mudó'
+  es_review: true
+  description: 'End reason Moved Away.'
+
+placements.reason.scheduleChanged:
+  en: 'Their schedule changed'
+  es: 'Su horario cambió'
+  es_review: true
+  description: 'End reason Schedule Changed.'
+
+placements.reason.personal:
+  en: 'Personal reasons'
+  es: 'Razones personales'
+  es_review: true
+  description: 'End reason Personal Reasons.'
+
+placements.reason.notAFit:
+  en: 'Not a good fit'
+  es: 'No fue una buena opción'
+  es_review: true
+  description: 'End reason Not a Good Fit.'
+
+placements.reason.other:
+  en: 'Other'
+  es: 'Otra'
+  es_review: true
+  description: 'End reason Other.'
+
+placements.end.title:
+  en: 'End the placement for {name}'
+  es: 'Terminar la colocación de {name}'
+  es_review: true
+  description: 'Title of the End box.'
+
+placements.end.description:
+  en: 'They get a thank-you email. You cannot undo this.'
+  es: 'Recibe un correo de agradecimiento. No puedes deshacer esto.'
+  es_review: true
+  description: 'Line under the End box title.'
+
+placements.end.date:
+  en: 'Last day'
+  es: 'Último día'
+  es_review: true
+  description: 'Field in the End box: the last day of the placement.'
+
+placements.end.reason:
+  en: 'Why is it ending?'
+  es: '¿Por qué termina?'
+  es_review: true
+  description: 'Field in the End box: the reason.'
+
+placements.end.pick:
+  en: 'Pick one'
+  es: 'Elige una'
+  es_review: true
+  description: 'Empty choice of the reason field.'
+
+placements.end.needReason:
+  en: 'Pick why it is ending.'
+  es: 'Elige por qué termina.'
+  es_review: true
+  description: 'Error when End is clicked with no reason.'
+
+placements.end.needDate:
+  en: 'Pick the last day.'
+  es: 'Elige el último día.'
+  es_review: true
+  description: 'Error when End is clicked with no date.'
+
+placements.end.go:
+  en: 'End placement'
+  es: 'Terminar colocación'
+  es_review: true
+  description: 'Blue button in the End box.'
+
+placements.end.busy:
+  en: 'Ending'
+  es: 'Terminando'
+  es_review: true
+  description: 'Blue button in the End box while it works.'
+
+placements.end.done:
+  en: "{name}'s placement has ended."
+  es: 'La colocación de {name} terminó.'
+  es_review: true
+  description: 'Message after a placement ends.'
+
+placements.wizard.title:
+  en: 'New placement'
+  es: 'Nueva colocación'
+  es_review: true
+  description: 'Heading of the New placement wizard.'
+
+placements.wizard.intro:
+  en: 'Put a person in a role that lasts, like a mentor. Pick the role, the days, and the dates.'
+  es: 'Pon a una persona en un rol continuo, como mentor o chofer semanal.'
+  es_review: true
+  description: 'Line under the New placement heading.'
+
+placements.wizard.draftTitle:
+  en: 'Finish the placement for {name}'
+  es: 'Termina la colocación de {name}'
+  es_review: true
+  description: 'Name of a stopped New placement wizard on Home.'
+
+placements.wizard.draftUntitled:
+  en: 'Finish a new placement'
+  es: 'Termina una nueva colocación'
+  es_review: true
+  description: 'Name of a stopped New placement wizard on Home, before a person is picked.'
+
+placements.wizard.stopped:
+  en: 'Saved. You can finish it later from Home.'
+  es: 'Guardado. Puedes terminarlo después desde Inicio.'
+  es_review: true
+  description: 'Toast after Stop saves a draft.'
+
+placements.find.name:
+  en: 'Find'
+  es: 'Buscar'
+  es_review: true
+  description: 'Step name: find the person.'
+
+placements.find.question:
+  en: 'Who are you placing?'
+  es: '¿A quién vas a colocar?'
+  es_review: true
+  description: 'Question of the find step.'
+
+placements.find.hint:
+  en: 'Type part of their name or email.'
+  es: 'Escribe parte de su nombre o correo.'
+  es_review: true
+  description: 'Hint of the find step.'
+
+placements.find.field:
+  en: 'Name or email'
+  es: 'Nombre o correo'
+  es_review: true
+  description: 'Field on the find step.'
+
+placements.find.tooShort:
+  en: 'Type at least 2 letters.'
+  es: 'Escribe al menos 2 letras.'
+  es_review: true
+  description: 'Error when the search is too short.'
+
+placements.person.name:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Step name: pick the person.'
+
+placements.person.question:
+  en: 'Which person is it?'
+  es: '¿Qué persona es?'
+  es_review: true
+  description: 'Question of the person step.'
+
+placements.person.hint:
+  en: 'Pick one. Go back to look for someone else.'
+  es: 'Elige una. Regresa para buscar a otra persona.'
+  es_review: true
+  description: 'Hint of the person step.'
+
+placements.person.field:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Field on the person step.'
+
+placements.person.none:
+  en: 'No one matches. Go back and try other words.'
+  es: 'Nadie coincide. Regresa y prueba otras palabras.'
+  es_review: true
+  description: 'Shown when the search found no one.'
+
+placements.role.name:
+  en: 'Role'
+  es: 'Rol'
+  es_review: true
+  description: 'Step name: pick the role.'
+
+placements.role.question:
+  en: 'What role will they have?'
+  es: '¿Qué rol tendrá?'
+  es_review: true
+  description: 'Question of the role step.'
+
+placements.role.hint:
+  en: 'Pick the ongoing role, like Mentor.'
+  es: 'Elige el rol continuo, como Mentor.'
+  es_review: true
+  description: 'Hint of the role step.'
+
+placements.role.field:
+  en: 'Role'
+  es: 'Rol'
+  es_review: true
+  description: 'Field on the role step.'
+
+placements.role.option:
+  en: '{program}: {role}'
+  es: '{program}: {role}'
+  es_review: true
+  description: 'A role in the list, with its program.'
+
+placements.role.none:
+  en: 'There are no roles yet. Start a program and add its roles first.'
+  es: 'Todavía no hay roles. Primero empieza un programa y agrega sus roles.'
+  es_review: true
+  description: 'Shown when there are no roles to pick.'
+
+placements.supervisor.name:
+  en: 'Supervisor'
+  es: 'Supervisor'
+  es_review: true
+  description: 'Step name: pick the supervisor.'
+
+placements.supervisor.question:
+  en: 'Who on your staff supervises them?'
+  es: '¿Quién de tu personal los supervisa?'
+  es_review: true
+  description: 'Question of the supervisor step.'
+
+placements.supervisor.hint:
+  en: 'The supervisor approves their hours. You can skip this.'
+  es: 'El supervisor aprueba sus horas. Puedes saltar esto.'
+  es_review: true
+  description: 'Hint of the supervisor step.'
+
+placements.supervisor.field:
+  en: 'Supervisor'
+  es: 'Supervisor'
+  es_review: true
+  description: 'Field on the supervisor step.'
+
+placements.supervisor.none:
+  en: 'No one yet'
+  es: 'Nadie todavía'
+  es_review: true
+  description: 'Choice: no supervisor.'
+
+placements.schedule.name:
+  en: 'Schedule'
+  es: 'Horario'
+  es_review: true
+  description: 'Step name: the schedule.'
+
+placements.schedule.question:
+  en: 'When do they help?'
+  es: '¿Cuándo ayudan?'
+  es_review: true
+  description: 'Question of the schedule step.'
+
+placements.schedule.hint:
+  en: 'Use plain words, like Tuesdays 4 to 6 pm.'
+  es: 'Usa palabras simples, como martes de 4 a 6 pm.'
+  es_review: true
+  description: 'Hint of the schedule step.'
+
+placements.schedule.field:
+  en: 'Schedule'
+  es: 'Horario'
+  es_review: true
+  description: 'Field on the schedule step.'
+
+placements.schedule.hours:
+  en: 'Hours each week'
+  es: 'Horas por semana'
+  es_review: true
+  description: 'Field on the schedule step: expected hours a week.'
+
+placements.term.name:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Step name: the dates.'
+
+placements.term.question:
+  en: 'When does it start and end?'
+  es: '¿Cuándo empieza y termina?'
+  es_review: true
+  description: 'Question of the dates step.'
+
+placements.term.hint:
+  en: 'Leave the end blank if it has no end date.'
+  es: 'Deja el final en blanco si no tiene fecha de fin.'
+  es_review: true
+  description: 'Hint of the dates step.'
+
+placements.term.start:
+  en: 'First day'
+  es: 'Primer día'
+  es_review: true
+  description: 'Field on the dates step: the first day.'
+
+placements.term.end:
+  en: 'Last day'
+  es: 'Último día'
+  es_review: true
+  description: 'Field on the dates step: the last day.'
+
+placements.term.endBeforeStart:
+  en: 'The last day must be on or after the first day.'
+  es: 'El último día debe ser el primer día o después.'
+  es_review: true
+  description: 'Error when the end is before the start.'
+
+placements.review.person:
+  en: '{name} will be a {role}.'
+  es: '{name} será {role}.'
+  es_review: true
+  description: 'Review: the person and role.'
+
+placements.review.supervisor:
+  en: '{supervisor} supervises them.'
+  es: '{supervisor} los supervisa.'
+  es_review: true
+  description: 'Review: the supervisor.'
+
+placements.review.noSupervisor:
+  en: 'No one supervises them yet.'
+  es: 'Nadie los supervisa todavía.'
+  es_review: true
+  description: 'Review: no supervisor.'
+
+placements.review.schedule:
+  en: 'They help {schedule}.'
+  es: 'Ayudan {schedule}.'
+  es_review: true
+  description: 'Review: the schedule.'
+
+placements.review.hours:
+  en: 'About {hours} hours each week.'
+  es: 'Unas {hours} horas por semana.'
+  es_review: true
+  description: 'Review: expected hours a week.'
+
+placements.review.term:
+  en: 'It runs {start} to {end}.'
+  es: 'Va del {start} al {end}.'
+  es_review: true
+  description: 'Review: the dates.'
+
+placements.review.openTerm:
+  en: 'It starts {start} and has no end date.'
+  es: 'Empieza el {start} y no tiene fecha de fin.'
+  es_review: true
+  description: 'Review: dates with no end.'
+
+placements.done:
+  en: '{name} is placed as a {role}.'
+  es: '{name} quedó como {role}.'
+  es_review: true
+  description: 'Done message after the placement is saved.'
+
+placements.next.list:
+  en: 'See all placements'
+  es: 'Ver todas las colocaciones'
+  es_review: true
+  description: "What's next: the Placements list."
+
+placements.next.another:
+  en: 'Place someone else'
+  es: 'Colocar a otra persona'
+  es_review: true
+  description: "What's next: start the wizard again."

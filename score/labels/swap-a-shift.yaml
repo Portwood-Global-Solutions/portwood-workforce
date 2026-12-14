@@ -26,8 +26,8 @@ swaps.portal.offer.hint:
   es_review: true
   description: One line in the offer box.
 swaps.portal.offer.note:
-  en: Note for the person who takes it (optional)
-  es: Nota para quien lo tome (opcional)
+  en: Note for the person who takes it
+  es: Nota para quien lo tome
   es_review: true
   description: Optional note saved with the offer.
 swaps.portal.offer.noteHint:

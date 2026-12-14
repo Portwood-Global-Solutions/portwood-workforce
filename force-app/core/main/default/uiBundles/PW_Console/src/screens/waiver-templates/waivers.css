@@ -1,0 +1,35 @@
+.pw-waivers-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-4);
+}
+
+.pw-waivers-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pw-waivers-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-4);
+}
+
+.pw-waivers-preview {
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+  padding: var(--pw-space-6);
+  max-block-size: 24rem;
+  overflow-y: auto;
+}
+
+.pw-waivers-preview__title {
+  font-size: var(--pw-type-section-title-size);
+  font-weight: var(--pw-font-weight-semibold);
+  margin-block: 0 var(--pw-space-4);
+}

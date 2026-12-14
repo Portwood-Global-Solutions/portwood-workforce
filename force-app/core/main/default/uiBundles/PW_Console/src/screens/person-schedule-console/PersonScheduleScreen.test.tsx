@@ -162,6 +162,18 @@ describe('PersonScheduleScreen', () => {
     });
   });
 
+  it('says the totals count approved hours added up each night', async () => {
+    // A shift checked out today shows its hours in the list before the
+    // nightly rollup counts them, so the totals say what they hold.
+    setup();
+    const area = await screen.findByRole('region', {
+      name: t('personSchedule.totals.label'),
+    });
+    expect(
+      within(area).getByText(t('personSchedule.totals.note'))
+    ).toBeInTheDocument();
+  });
+
   it('reads the Contact Id from the address', async () => {
     const transport = createMockTransport({
       handlers: { 'Assignment.listPersonSchedule': () => [SOON] },

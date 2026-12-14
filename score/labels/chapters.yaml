@@ -474,3 +474,15 @@ chapters.move.failedItem:
   es: '{name}: {reason}'
   es_review: true
   description: 'One program or person that could not move, and why.'
+
+chapters.off.title:
+  en: 'Chapters are turned off'
+  es: 'Los capítulos están apagados'
+  es_review: true
+  description: 'Title of the notice on Chapters when the chapters feature is off in Settings.'
+
+chapters.off.link:
+  en: 'Open Settings'
+  es: 'Abrir Configuración'
+  es_review: true
+  description: 'Link in the Chapters are turned off notice that opens Settings.'

@@ -1,0 +1,34 @@
+# Portal page: My roles (card PLC-003).
+# Code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-commitments/
+key: my-commitments
+card: PLC-003
+labels: score/labels/my-commitments.yaml
+article: log-hours-for-your-ongoing-role
+routes:
+  - path: /my-commitments
+    title: myCommitments.menu
+    kind: page
+    access: signedIn
+    menu: { label: myCommitments.menu, icon: repeat, order: 45 }
+    calls: [Placements.listMyCommitments]
+    shows: >-
+      My roles (open roles first, then by role, 25 a page) with when, the dates, the status, hours
+      so far, and Log hours on each open role. An ended or completed role shows No new hours.
+    empty: says there are no ongoing roles yet, with Find a shift
+    dialogs:
+      - id: log-hours
+        opens_from: Log hours
+        calls: [Placements.logMyPlacementHours]
+        fields:
+          - { field: entryDate, required: true, default: today, checks: [today or before] }
+          - { field: hours, required: true, checks: [more than 0] }
+          - { field: description, required: true, max: 1000 }
+        result: thanks the person; the hours wait for approval and the list reloads
+        errors:
+          PW_Error_Plc_Ended: log-hours
+          PW_Error_Hrs_Hours_Too_High: log-hours
+          PW_Error_Not_Found: log-hours
+    guest:
+      signed_out: goes to Sign in and calls nothing signed-in
+      expired: PW_Error_Not_Authorized clears the stored session and shows Sign in
+      session: only in the POST body
