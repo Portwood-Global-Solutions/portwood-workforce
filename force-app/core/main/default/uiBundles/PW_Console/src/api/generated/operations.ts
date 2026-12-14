@@ -109,7 +109,7 @@ export type OperationMap = {
     input: { draft: T.GroupDraft; };
     output: T.GroupView;
   };
-  /** Staff add people to a group (the Add to Group quick action). */
+  /** Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36). */
   'Groups.addMembers': {
     input: { groupId: T.RecordId; members: T.MemberInput[]; };
     output: T.GroupMemberView[];
@@ -319,7 +319,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;
@@ -349,7 +349,7 @@ export type OperationMap = {
     input: { applicationId: T.RecordId; };
     output: T.ApplicationDetail;
   };
-  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. */
+  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId works with exactly one application; with more, the call is refused with PW_Error_Validation. */
   'Intake.decideApplications': {
     input: { decision: T.ReviewDecision; };
     output: T.RecordResult[];
