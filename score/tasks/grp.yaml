@@ -632,6 +632,7 @@ cards:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - "shows the PW_Error_Grp_Email_Taken message next to the new person's email when addMyGroupMembers fails with it, from the generated catalog, never the sign-in email message (A53)"
+        - 'if the page puts an error on the email field by its key, as MyProfileScreen does with EMAIL_TAKEN = PW_Error_Idn_Email_Taken, the key it matches for addMyGroupMembers is PW_Error_Grp_Email_Taken (A53)'
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
