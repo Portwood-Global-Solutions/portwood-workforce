@@ -191,7 +191,11 @@ export function SignWaiverForm({
       <CheckboxField
         name="consent"
         required
-        label={t('signWaivers.sign.consent')}
+        label={t(
+          isCheckForm(waiver)
+            ? 'signWaivers.checkForm.consent'
+            : 'signWaivers.sign.consent'
+        )}
         checked={consent}
         onChange={setConsent}
       />

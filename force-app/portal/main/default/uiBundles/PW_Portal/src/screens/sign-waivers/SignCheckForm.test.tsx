@@ -78,11 +78,14 @@ async function openDriving(user: ReturnType<typeof userEvent.setup>) {
   });
 }
 
-async function fillAndSign(user: ReturnType<typeof userEvent.setup>) {
+async function fillAndSign(
+  user: ReturnType<typeof userEvent.setup>,
+  consentKey:
+    | 'signWaivers.checkForm.consent'
+    | 'signWaivers.sign.consent' = 'signWaivers.checkForm.consent'
+) {
   await screen.findByText(en['signWaivers.sign.readDone']);
-  await user.click(
-    screen.getByRole('checkbox', { name: en['signWaivers.sign.consent'] })
-  );
+  await user.click(screen.getByRole('checkbox', { name: en[consentKey] }));
   await user.type(
     screen.getByRole('textbox', { name: /Type your full name/ }),
     'Cy Lane'
@@ -156,6 +159,37 @@ describe('the background check form on the Waivers page', () => {
     ).toBeInTheDocument();
   });
 
+  it('asks to agree to the background check form, and to the waiver on a waiver', async () => {
+    const { user } = setup();
+    await openDriving(user);
+    expect(
+      screen.getByRole('checkbox', {
+        name: en['signWaivers.checkForm.consent'],
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('checkbox', { name: en['signWaivers.sign.consent'] })
+    ).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: en['signWaivers.sign.back'] })
+    );
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Warehouse Waiver for Cy Lane',
+      })
+    );
+    expect(
+      await screen.findByRole('checkbox', {
+        name: en['signWaivers.sign.consent'],
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('checkbox', {
+        name: en['signWaivers.checkForm.consent'],
+      })
+    ).not.toBeInTheDocument();
+  });
+
   it('sends no backgroundCheckId for an ordinary waiver', async () => {
     const { user, transport } = setup();
     await user.click(
@@ -163,7 +197,7 @@ describe('the background check form on the Waivers page', () => {
         name: 'Warehouse Waiver for Cy Lane',
       })
     );
-    await fillAndSign(user);
+    await fillAndSign(user, 'signWaivers.sign.consent');
     await screen.findByText('You signed Warehouse Waiver.');
     const sent = transport.calls.find(call => call.key === 'Waiver.signWaiver');
     expect(sent?.input).not.toHaveProperty('request.backgroundCheckId');
@@ -203,7 +237,7 @@ describe('the background check form on the Waivers page', () => {
     await waitFor(() => expect(heading).toHaveFocus());
     await screen.findByText(en['signWaivers.sign.readDone']);
     const consent = screen.getByRole('checkbox', {
-      name: en['signWaivers.sign.consent'],
+      name: en['signWaivers.checkForm.consent'],
     });
     while (document.activeElement !== consent) await user.tab();
     await user.keyboard(' ');

@@ -369,6 +369,12 @@ signWaivers.checkForm.note:
   es_review: true
   description: One line on the open background check form, under its name.
 
+signWaivers.checkForm.consent:
+  en: I agree to sign this background check form online.
+  es: Acepto firmar este formulario de verificación de antecedentes en línea.
+  es_review: true
+  description: Checkbox to agree to sign a background check form online (WVR-011), in place of signWaivers.sign.consent.
+
 signWaivers.checkForm.notFound:
   en: This check doesn't need your form anymore. Go back to your list to see what's left.
   es: Esta verificación ya no necesita tu formulario. Vuelve a tu lista para ver lo que falta.
