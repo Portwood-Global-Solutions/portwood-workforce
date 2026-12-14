@@ -300,7 +300,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Read an active form by its web address, for the public Apply page. A41: it also answers formStamp, the time it served the form with a keyed check only Portwood code can make, which the page sends back (INT-016). */
+  /** Read an active form by its web address, for the public Apply page. A41: it also answers formStamp, the time it served the form with a keyed check only Portwood code can make, which the page sends back (INT-016). A49: the first call in an org makes the form stamp key and saves it in PW_Intake_Setting__c in system mode, as the sign-in pepper is made (1 DML, once per org). Every later call makes none, so the budget stays at 0 DML; a budget test calls once to make the key, then measures the next call. */
   getPublicForm(input: InputOf<'Intake.getPublicForm'>): Promise<OutputOf<'Intake.getPublicForm'>> {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
@@ -480,7 +480,7 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014). */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. A46: when several Contacts share an email, the link is for the one made first (CreatedDate, then Id), whoever changed one last (IDN-014). A49: the first call in an org that has no sign-in pepper yet makes it and saves it in PW_Identity_Setting__c in system mode (1 more DML, once per org, for known and unknown emails alike). Every later call makes none, so the budget counts those; a budget test calls once to make the pepper, then measures the next call. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }

@@ -274,3 +274,10 @@ Feature: Platform: identity and sharing
     When an operation that lists those Payouts answers Casey through PW_ReadableRecords
     Then Ana's row has her name and Hidden Person's row has a blank name
     And both rows come back
+
+  @card:PLT-020 @api @negative
+  Scenario: The job catalog's tests pass whatever Portwood jobs the org already runs
+    Given "Portwood: PW_ChapterSharingJob" and "Portwood: PW_IdentityCleanupJob" are scheduled in the org
+    When PW_JobCatalogTest runs
+    Then every test in it passes
+    And both jobs are still scheduled, with the same CronTrigger Ids and next run times
