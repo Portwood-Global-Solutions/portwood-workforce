@@ -95,6 +95,7 @@ jobs:
           npm run test:model
           npm run test:sample-data
           npm run test:security-todo
+          npm run test:journeys-lib
 
       - name: Jest for Lightning web components, with the axe rules
         # The harness proof (a missing label fails a test), then every test under force-app/**/lwc/**/__tests__.
