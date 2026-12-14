@@ -948,6 +948,65 @@
         }
       ]
     },
+    "pay-stipends-and-expenses": {
+      "title": "Pay stipends and expenses",
+      "audience": "admin",
+      "module": "provider-slots",
+      "cards": [
+        "PRV-007"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_pay_stipends_and_expenses",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Stipends and expenses",
+          "instruction": "Click Setup, then Stipends and expenses.",
+          "image": "images/pay-stipends-and-expenses/step-01.png",
+          "alt": "Step 1: The Stipends and expenses page lists the claims to check.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
+        },
+        {
+          "number": 2,
+          "title": "Approve the claims",
+          "instruction": "Tick the claims and click Approve.",
+          "image": "images/pay-stipends-and-expenses/step-02.png",
+          "alt": "Step 2: Two claims are picked, and the bar shows Approve 2 and Reject 2.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
+        },
+        {
+          "number": 3,
+          "title": "Pick the dates",
+          "instruction": "Click Build a payout, pick the first and last day to pay, and click Next.",
+          "image": "images/pay-stipends-and-expenses/step-03.png",
+          "alt": "Step 3: The wizard asks which days the payout covers.",
+          "link": "/app/c__PW_Console#/stipends/payout",
+          "linkLabel": "Build a payout"
+        },
+        {
+          "number": 4,
+          "title": "Build the batch",
+          "instruction": "Read the dates and click Publish.",
+          "image": "images/pay-stipends-and-expenses/step-04.png",
+          "alt": "Step 4: The check step shows the days the payout covers.",
+          "link": "/app/c__PW_Console#/stipends/payout",
+          "linkLabel": "Build a payout"
+        },
+        {
+          "number": 5,
+          "title": "Download the CSV",
+          "instruction": "Open the batch and click Download CSV, then load the file into your payment tool.",
+          "image": "images/pay-stipends-and-expenses/step-05.png",
+          "alt": "Step 5: The payout batch page with the Download CSV button.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
+        }
+      ]
+    },
     "plan-a-recurring-schedule": {
       "title": "Plan a recurring schedule",
       "audience": "coordinator",
@@ -1659,6 +1718,30 @@
       },
       {
         "slug": "fill-a-shift",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/stipends": [
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 1
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 2
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/stipends/payout": [
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 3
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
         "step": 4
       }
     ],
