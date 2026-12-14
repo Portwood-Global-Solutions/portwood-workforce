@@ -1208,6 +1208,7 @@ cards:
       - Hours.sumHours
     consumes: []
     follows:
+      - PLT-017
       - HRS-002
     files:
       - force-app/core/hours/classes/PW_HoursEntryService.cls
@@ -1225,6 +1226,7 @@ cards:
       - force-app/core/main/default/classes/PW_HoursRules.cls
       - score/acceptance/hrs.feature
     depends_on:
+      - PLT-017
       - HRS-002
       - HRS-015
     acceptance:

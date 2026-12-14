@@ -24,7 +24,9 @@ public interface PW_IIntakeAutoApproveService {
      * once a day, because mail from the Automated Process user's own address may not arrive.
      * PW_ApplicationSubmittedHandler sets a savepoint per chunk; when the follow-up throws, it
      * rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs
-     * once in PW_ErrorLog, and goes on with the next chunk.
+     * once in PW_ErrorLog, and goes on with the next chunk. A41 (RT-30): an application with
+     * Possible Duplicate checked stays Submitted for a coordinator and sends nothing, as a Do Not
+     * Place person's does, so no welcome email goes to a Contact a duplicate rule chose.
      *
      * Callers: system. Budget: 7 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Int_Do_Not_Place, PW_Error_Int_Already_Decided, PW_Error_Int_Not_Auto_Approve,

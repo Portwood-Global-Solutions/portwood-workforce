@@ -784,3 +784,10 @@ Feature: Portal identity
     When the system calls PortalIdentity.issueWelcomeLinks for both, running as a user with no Portwood permission set
     Then the answer has one welcome link, for "Ana Ruiz", that signs her in once within Welcome Link Days
     And "Ben Ortiz" gets no link
+
+  @card:IDN-013 @api @guest @security
+  Scenario: Two visitors on different networks get different network keys
+    Given the portal site in a scratch org with the scratch-only network probe
+    When two visitors on different networks call the probe through the site
+    Then PW_SourceNetwork gives them different keys, each from their own address
+    And a visitor who adds an X-Forwarded-For header of their own keeps their own key
