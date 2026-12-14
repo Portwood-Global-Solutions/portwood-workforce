@@ -305,9 +305,13 @@ Every name that differs from the names used in planning, with the label it keeps
   - `Chapters.recalculateSharing` keeps both kinds of group in step, and the nightly
     `PW_ChapterSharingJob` repairs any drift.
   - A share gives Read/Edit on the record and what it controls; each persona's object access still
-    decides what they can do, so a shift lead stays read-only on Program and Role. Coordinators, shift
-    leads, event staff, and safety officers keep seeing everything through View All, which Chapter
-    Coordinators do not have; admins change everything through Modify All.
+    decides what they can do, so a shift lead stays read-only on Program and Role. A share never gives
+    more than that access: shift leads have no access to Placements and event staff none to Team Day
+    Requests (A42), so neither share shows them these rows, not even a Placement whose Staff
+    Supervisor they are (there is no own row). Every other staff persona that can read one of these
+    Private objects already has View All on it, which Chapter Coordinators do not have
+    (`tools/generators/model/staff-reach.test.ts` checks this, and `PW_StaffReachTest` proves it in an
+    org); admins change everything through Modify All.
   - Role Requirement's Requirement field uses read-only master sharing (`sharing: Read`), so anyone
     who can read a Public Read Only requirement and edit the role can link them; the requirement
     itself stays editable only by its owner and admins. Chapter Staff's Chapter field does the same,
