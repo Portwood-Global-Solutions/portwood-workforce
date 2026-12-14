@@ -16,6 +16,7 @@ function NewCourse() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'training',
+    help: 'build-a-training-course',
     element: <Courses />,
     menu: {
       section: 'people',
@@ -26,6 +27,7 @@ export const routes: ConsoleScreenRoute[] = [
   },
   {
     path: 'training/new',
+    help: 'build-a-training-course',
     element: <NewCourse />,
     menu: {
       section: 'people',

@@ -189,9 +189,24 @@ describe('the Calendar', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('says so when the week is empty', async () => {
+  it('says so when the week is empty, and offers the next step', async () => {
     setup({}, []);
     expect(await screen.findByText(t('calendar.empty'))).toBeVisible();
+    expect(screen.getByText(t('calendar.empty.next'))).toBeVisible();
+    expect(
+      screen.getByRole('link', { name: t('calendar.empty.schedule') })
+    ).toHaveAttribute('href', '/schedules/new');
+    const adds = screen.getAllByRole('button', {
+      name: t('calendar.action.add'),
+    });
+    expect(adds).toHaveLength(2);
+    expect(adds.filter(b => b.dataset.pwAction === 'go')).toHaveLength(1);
+  });
+
+  it('explains the page in three steps under the intro', async () => {
+    setup({}, []);
+    const how = screen.getByRole('region', { name: t('calendar.how.title') });
+    expect(within(how).getAllByRole('listitem')).toHaveLength(3);
   });
 
   it('shows the PW_Error_Validation message in plain words when the list fails', async () => {

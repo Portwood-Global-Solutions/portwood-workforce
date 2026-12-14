@@ -81,7 +81,8 @@ global without sharing class PW_GuestAssignmentResource {
      * The JSON body of Assignment.cancelMyAssignment: the signed-in person cancels one of their own
      * shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start);
      * later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot
-     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
+     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at
+     * most 50 shifts a call.
      *
      * Callers: guestToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel.
@@ -145,10 +146,12 @@ global without sharing class PW_GuestAssignmentResource {
 
     /**
      * The JSON body of Assignment.listLedRoster: the roster of a shift the signed-in lead leads
-     * today, first-timers flagged.
+     * today, first-timers flagged. A shift led by someone else answers PW_Error_Hrs_Not_Your_Shift;
+     * only a missing, expired, or non-lead session answers PW_Error_Not_Authorized, which the
+     * portal treats as signed out (A21).
      *
      * Callers: leadToken. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Not_Found.
+     * PW_Error_Not_Found, PW_Error_Hrs_Not_Your_Shift.
      */
     public class ListLedRosterCall implements PW_ContractSupport.Call {
         public String session;

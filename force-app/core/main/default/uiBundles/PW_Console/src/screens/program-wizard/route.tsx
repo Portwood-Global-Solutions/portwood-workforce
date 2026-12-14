@@ -16,6 +16,7 @@ function NewProgram() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'programs',
+    help: 'start-a-new-program',
     element: <Programs />,
     menu: {
       section: 'shifts',
@@ -26,6 +27,7 @@ export const routes: ConsoleScreenRoute[] = [
   },
   {
     path: 'programs/new',
+    help: 'start-a-new-program',
     element: <NewProgram />,
     menu: {
       section: 'shifts',

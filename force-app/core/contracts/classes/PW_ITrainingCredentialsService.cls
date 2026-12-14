@@ -20,9 +20,10 @@ public interface PW_ITrainingCredentialsService {
     /**
      * Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval
      * may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined
-     * with the note. Eligibility sees the new status at once.
+     * with the note, which needs a third query for the portal address it links to. Eligibility sees
+     * the new status at once.
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
@@ -34,7 +35,7 @@ public interface PW_ITrainingCredentialsService {
      * The signed-in volunteer uploads an outside certificate for staff to verify. It takes no
      * record Id: the Credential is always made for the signed-in Contact, Pending.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 8000 KB heap. Errors:
+     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Trn_File_Too_Big.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param upload Upload.

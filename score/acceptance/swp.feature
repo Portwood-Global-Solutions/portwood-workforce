@@ -156,7 +156,7 @@ Feature: Swaps
     And a volunteer "Ana Ruiz" who has no Invite for that shift
     And Ana is signed in to the portal
     When Ana claims Ben's offer by its Shift Swap Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And the Shift Swap still has Status "Offered"
 
   @card:SWP-001 @api @op:Swaps.withdrawMyOffer @guest

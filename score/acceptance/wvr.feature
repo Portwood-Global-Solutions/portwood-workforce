@@ -237,7 +237,7 @@ Feature: Waiver
       """
       { "session": "<Ana's session key>", "forContactId": "{Mia Cole}" }
       """
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And the answer holds nothing about Mia
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest
@@ -280,7 +280,7 @@ Feature: Waiver
     Given the kiosk "Front Desk" is registered at the Location "Main Warehouse"
     And Dev Shah has no Assignment today at "Main Warehouse" and has not checked in there today as a walk-in
     When the kiosk signs "Warehouse Waiver" for Dev
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Ksk_Not_Here" with status 400
     And Dev has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest
@@ -305,7 +305,7 @@ Feature: Waiver
     And Mia Cole, age 15, whose Guardian is Ben Cole
     And Ana Ruiz is signed in to the portal
     When Ana signs "Warehouse Waiver" for Mia
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And Mia has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest @negative @security
@@ -314,7 +314,7 @@ Feature: Waiver
     And Ana Ruiz and Dev Shah are adults with no Guardian link between them
     And Ana is signed in to the portal
     When Ana signs "Warehouse Waiver" for Dev
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And Dev has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest @negative

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AssignmentView, RosterActionType } from '@/api/generated';
 import { useI18n } from '@/i18n';
 import {
@@ -10,14 +10,21 @@ import {
   type TableColumn,
   type TableState,
 } from '@/ui';
-import { actionKey, actionsFor, ROSTER_PAGE_SIZE, STATUS } from './dayOfRoster';
+import {
+  actionKey,
+  actionsFor,
+  ROSTER_PAGE_SIZE,
+  shortActionKey,
+  STATUS,
+} from './dayOfRoster';
 
+// Row buttons are plain: the page's one blue button is Close out shift.
 const LOOK: Record<
   RosterActionType,
   { variant: ButtonVariant; icon: IconName }
 > = {
-  CheckIn: { variant: 'go', icon: 'check' },
-  CheckOut: { variant: 'go', icon: 'clock' },
+  CheckIn: { variant: 'plain', icon: 'check' },
+  CheckOut: { variant: 'plain', icon: 'clock' },
   NoShow: { variant: 'plain', icon: 'close' },
   Undo: { variant: 'plain', icon: 'back' },
 };
@@ -29,6 +36,8 @@ export interface RosterTableProps {
   busyId: string | null;
   onAction: (row: AssignmentView, action: RosterActionType) => void;
   onRetry: () => void;
+  /** What to do when nobody is on the shift, such as an Add walk-in button. */
+  emptyAction?: ReactNode;
 }
 
 /** The people on a shift, a page at a time, with a button for each next step. */
@@ -38,6 +47,7 @@ export function RosterTable({
   busyId,
   onAction,
   onRetry,
+  emptyAction,
 }: RosterTableProps) {
   const { t, formatNumber } = useI18n();
   const [page, setPage] = useState(0);
@@ -74,6 +84,7 @@ export function RosterTable({
     {
       id: 'actions',
       header: t('dayOfRoster.roster.actions'),
+      align: 'end',
       cell: row => (
         <div className="pw-roster__actions">
           {actionsFor(row.status).map(action => (
@@ -81,7 +92,8 @@ export function RosterTable({
               key={action}
               variant={LOOK[action].variant}
               icon={LOOK[action].icon}
-              label={t(actionKey(action), { name: row.contactName })}
+              label={t(shortActionKey(action))}
+              aria-label={t(actionKey(action), { name: row.contactName })}
               busy={busyId === row.assignmentId}
               disabled={busyId !== null && busyId !== row.assignmentId}
               onClick={() => onAction(row, action)}
@@ -101,6 +113,7 @@ export function RosterTable({
         rowKey={row => row.assignmentId}
         state={state}
         emptyMessage={t('dayOfRoster.roster.empty')}
+        emptyAction={emptyAction}
         errorMessage={t('dayOfRoster.roster.loadFailed')}
         onRetry={onRetry}
       />

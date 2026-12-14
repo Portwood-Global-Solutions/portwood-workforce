@@ -20,7 +20,7 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.claimShiftForMembers', input);
   }
 
-  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   cancelMyAssignment(input: InputOf<'Assignment.cancelMyAssignment'>): Promise<OutputOf<'Assignment.cancelMyAssignment'>> {
     return this.transport.invoke('Assignment.cancelMyAssignment', input);
   }
@@ -35,7 +35,7 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.listMyLedShifts', input);
   }
 
-  /** The roster of a shift the signed-in lead leads today, first-timers flagged. */
+  /** The roster of a shift the signed-in lead leads today, first-timers flagged. A shift led by someone else answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized, which the portal treats as signed out (A21). */
   listLedRoster(input: InputOf<'Assignment.listLedRoster'>): Promise<OutputOf<'Assignment.listLedRoster'>> {
     return this.transport.invoke('Assignment.listLedRoster', input);
   }
@@ -189,7 +189,7 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized. */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). */
   applyLedRosterActions(input: InputOf<'Hours.applyLedRosterActions'>): Promise<OutputOf<'Hours.applyLedRosterActions'>> {
     return this.transport.invoke('Hours.applyLedRosterActions', input);
   }
@@ -437,7 +437,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.getMyCalendarFeed', {});
   }
 
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21: a one-click Cancel of a shift goes through Assignment.cancelAssignments as the system, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. */
   applyOneClick(input: InputOf<'Messaging.applyOneClick'>): Promise<OutputOf<'Messaging.applyOneClick'>> {
     return this.transport.invoke('Messaging.applyOneClick', input);
   }
@@ -470,12 +470,12 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }
 
-  /** Trade the emailed link for a 30-day session on this device. */
+  /** Trade the emailed link for a 30-day session on this device. The core limits link trades to 30 per 15 minutes for one network. */
   exchangeLink(input: InputOf<'PortalIdentity.exchangeLink'>): Promise<OutputOf<'PortalIdentity.exchangeLink'>> {
     return this.transport.invoke('PortalIdentity.exchangeLink', input);
   }
@@ -703,7 +703,7 @@ export class WaitlistClient {
   }
 }
 
-/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
+/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
 export class WaiverClient {
   private readonly transport: PwTransport;
 

@@ -1,0 +1,44 @@
+/* In-app help: the list of articles and one article's steps. */
+.pw-help-list,
+.pw-help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-help-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pw-space-2) var(--pw-space-4);
+  padding: var(--pw-space-4) var(--pw-space-5);
+  background: var(--pw-color-surface-default);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-lg);
+}
+
+.pw-help-list__link,
+.pw-help-steps__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-help-steps__image {
+  display: block;
+  max-width: var(--pw-size-full);
+  margin-block: var(--pw-space-3);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-sm);
+}
+
+.pw-help-steps__more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-6);
+}

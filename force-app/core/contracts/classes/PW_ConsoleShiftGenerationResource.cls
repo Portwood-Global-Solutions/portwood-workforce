@@ -169,8 +169,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     /**
      * The JSON body of ShiftGeneration.updateShifts: change time, place, capacity, role, or
      * visibility for many shifts at once (also drag to reschedule). People booked on a shift whose
-     * time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext
-     * for that shift.
+     * time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to
+     * Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.

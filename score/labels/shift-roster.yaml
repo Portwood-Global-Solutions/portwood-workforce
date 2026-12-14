@@ -262,8 +262,16 @@ shiftRoster.rate.done:
   description: Message after ratings are saved.
 shiftRoster.rate.failed:
   plural:
-    one: { en: 1 rating was not saved. Only people who finished the shift can be rated., es: 1 calificación no se guardó. Solo se califica a quien terminó el turno. }
-    other: { en: '{count} ratings were not saved. Only people who finished the shift can be rated.', es: '{count} calificaciones no se guardaron. Solo se califica a quien terminó el turno.' }
+    one:
+      {
+        en: 1 rating was not saved. Only people who finished the shift can be rated.,
+        es: 1 calificación no se guardó. Solo se califica a quien terminó el turno.
+      }
+    other:
+      {
+        en: '{count} ratings were not saved. Only people who finished the shift can be rated.',
+        es: '{count} calificaciones no se guardaron. Solo se califica a quien terminó el turno.'
+      }
   es_review: true
   description: Message when some ratings were refused.
 shiftRoster.reason.capacityFull:

@@ -16,6 +16,7 @@ function NewEvent() {
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'events',
+    help: 'create-an-event',
     element: <Events />,
     menu: {
       section: 'events',
@@ -26,6 +27,7 @@ export const routes: ConsoleScreenRoute[] = [
   },
   {
     path: 'events/new',
+    help: 'create-an-event',
     element: <NewEvent />,
     menu: {
       section: 'events',
