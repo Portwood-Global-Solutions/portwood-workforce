@@ -101,7 +101,8 @@ Helpers in `lib/`:
 | `wizard.ts`   | `runBlueButton` and `runKeyboardOnly` drive any wizard on the shared engine, as the Vitest harnesses do on the mocks                                                                                                                |
 | `labels.ts`   | `label(key, params)`, `errorLabel('PW_Error_...')`, and `labelPattern(key)` read the words from `score/labels`, so scripts never copy user-facing text                                                                           |
 | `personas.ts` | `PERSONAS`, `ensurePersonas(alias, { names })` (the runner calls it), `persona(name)`, `personaAlias(alias, name)`. The `asPersona` fixture uses it                                                                                     |
-| `portalSession.ts` | `siteBase(api)`, `guestContext`, `portalSession(guest, contactId)` and `issueSignInLink(contactId)` (the sign-in Messaging double). The `guest` fixture uses it                                                                   |
+| `portalSession.ts` | `siteBase(api)`, `guestContext`, and `portalSession(guest, contactId)`, which signs in through the real sign-in email. The `guest` fixture uses it |
+| `mailbox.ts` | `mailboxOn(api)`, `mailboxOff(api)`, and `takeMail(api, address)` for the scratch mailbox (MSG-014); `mailboxSwitch(alias, on)` for the runner |
 
 Rules for every script:
 
@@ -112,10 +113,12 @@ Rules for every script:
 - Never print, log, or attach a session, a login address, a username, or an org Id. The fixtures keep
   the session inside the request context and open the frontdoor address from inside the page, so
   neither shows up in a report.
-- A scratch org sends at most 15 emails a day. A script or Apex test that sends more (a 200-person
-  wave, a broadcast) registers a Messaging double with `PW_ServiceRegistry.setOverride` and checks the
-  sends it was handed; it never counts on real email arriving. Scripts that need a sign-in code read it
-  from that double too (PLT-012).
+- A scratch org sends at most 15 emails a day. While the scripts run, the runner turns the scratch
+  mailbox on (below), so Portwood email is kept in the org, not sent, and a wave of any size uses none
+  of the day's email. A script reads a mail with `takeMail` and never counts on real email arriving.
+  An Apex test that sends registers a Messaging double with `PW_ServiceRegistry.setOverride`, or sets
+  `PW_EmailOutlet`'s test seams, and checks what it was handed.
+- Never print, log, or attach a mail body, a sign-in code, or a link.
 
 ## Acting as a staff persona (PLT-012)
 
@@ -159,9 +162,27 @@ test('A coordinator cannot pick an adapter @card:PRV-001', async ({ asPersona })
 - `guest` posts to the portal site's own address (found in the org's DomainSite table) with no
   session, so a call reaches a `PW_Guest*Resource` as the real site guest user:
   `await guest.post('provider-slots/getGiveLink')`.
-- `portalSession(guest, contactId)` signs a volunteer in (small org mode). The magic-link email is
-  replaced by a test double: the admin issues the sign-in challenge through the same core code
-  `requestSignIn` uses (`PW_LoginChallengeDomain.issue`), and the double hands the one-time link value
-  to the script instead of emailing it; the script trades it through the real public `exchangeLink`.
-  No email is sent. `session.post('portal-identity/whoAmI')` adds the session to the body; the session
+- `portalSession(guest, contactId)` signs a volunteer in (small org mode) through the whole real path
+  (MSG-014): the site guest calls the public `requestSignIn` with the volunteer's address, the sign-in
+  email job hands the email to `PW_EmailOutlet`, which keeps it in the scratch mailbox, `takeMail`
+  reads it as the admin and deletes it, and the guest trades its link through the public
+  `exchangeLink`. No email leaves the org. `session.post('portal-identity/whoAmI')` adds the session to the body; the session
   key is never returned or printed.
+
+## The scratch mailbox (MSG-014)
+
+Every Portwood email leaves through `PW_EmailOutlet`, the only class that calls `Messaging.sendEmail`.
+In a scratch org with `force-app/scratch-only` deployed, the outlet can hand the email to
+`PW_ScratchMailbox` instead, which saves each message as a Scratch Mail record (To, Subject, Body). It
+does so only when the org is a scratch org (its Organization row: IsSandbox and a TrialExpirationDate,
+which only Salesforce sets) and the Portwood Scratch Mailbox setting has On checked. The setting is off
+by default, so a maintainer testing by hand still gets real email; production orgs and sandboxes
+always send, and no packaged folder holds the mailbox.
+
+- The runner turns the mailbox on before the scripts and off after, even when a script fails.
+- `await mailboxOn(orgApi)` and `await mailboxOff(orgApi)` flip it from a script; a script that turns
+  it off turns it back on in a `finally`.
+- `await takeMail(orgApi, address)` waits up to 60 seconds for the newest mail to that address,
+  deletes it, and answers its body in memory. `signInLinkFrom(body)` reads a sign-in link from it.
+- The mailbox's REST resource (`/services/apexrest/portwood/scratch/mailbox`) answers only a user with
+  Modify All Data. No permission set grants Scratch Mail or the setting.

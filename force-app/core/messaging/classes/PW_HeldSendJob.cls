@@ -8,7 +8,7 @@
  *   and Bulk Sends whose hold has passed. The Broadcasts part can also queue it with a delay of up
  *   to ten minutes, so a bulk send goes out when its five-minute hold ends.
  *
- * `deliver` is the one place Portwood hands email to Salesforce: plain text, from the sender
+ * `deliver` is where Messages leave, through `PW_EmailOutlet` (MSG-014): plain text, from the sender
  * address in Portwood Settings, never through a callout. When a job runs as the portal guest user
  * (a confirmation after a portal sign-up), the Messages are read and saved through
  * `PW_MessagingSendsSystem`. The queued work is the inner `Run` class, since Salesforce does not
@@ -93,9 +93,9 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             emails.add(toEmail(message, senderId, settings?.PW_Org_Display_Name__c));
         }
         handedOver = emails;
-        List<Messaging.SendEmailResult> outcomes;
+        List<PW_EmailOutlet.Result> outcomes;
         try {
-            outcomes = Messaging.sendEmail(emails, false);
+            outcomes = PW_EmailOutlet.send(emails);
         } catch (System.EmailException refused) {
             PW_ErrorLog.log(SOURCE, refused);
             return 0;
@@ -122,12 +122,12 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
         }
     }
 
-    private static Integer saveOutcomes(List<PW_Message__c> messages, List<Messaging.SendEmailResult> outcomes) {
+    private static Integer saveOutcomes(List<PW_Message__c> messages, List<PW_EmailOutlet.Result> outcomes) {
         Datetime sentAt = Datetime.now();
         Integer sent = 0;
         List<PW_Message__c> updates = new List<PW_Message__c>();
         for (Integer i = 0; i < outcomes.size(); i++) {
-            Boolean ok = outcomes[i].isSuccess();
+            Boolean ok = outcomes[i].sent;
             sent += ok ? 1 : 0;
             messages[i].PW_Status__c = ok ? STATUS_SENT : STATUS_FAILED;
             updates.add(
@@ -135,7 +135,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
                     Id = messages[i].Id,
                     PW_Status__c = messages[i].PW_Status__c,
                     PW_Sent_At__c = ok ? sentAt : null,
-                    PW_Error_Detail__c = ok ? null : firstError(outcomes[i].getErrors())
+                    PW_Error_Detail__c = ok ? null : detailOf(outcomes[i].error)
                 )
             );
         }
@@ -161,15 +161,16 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
 
     @TestVisible
     private static String firstError(List<Messaging.SendEmailError> errors) {
-        String detail = errors == null || errors.isEmpty()
-            ? 'Salesforce did not send this email.'
-            : errors[0].getMessage();
-        return detail.abbreviate(DETAIL_MAX_LENGTH);
+        return detailOf(errors == null || errors.isEmpty() ? null : errors[0].getMessage());
+    }
+
+    private static String detailOf(String error) {
+        return (String.isBlank(error) ? 'Salesforce did not send this email.' : error).abbreviate(DETAIL_MAX_LENGTH);
     }
 
     private static Boolean reserve(Integer count) {
         try {
-            Messaging.reserveSingleEmailCapacity(count);
+            PW_EmailOutlet.reserve(count);
             return true;
         } catch (System.HandledException error) {
             PW_ErrorLog.log(

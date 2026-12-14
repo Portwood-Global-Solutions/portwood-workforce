@@ -248,7 +248,7 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
          */
         void reserve() {
             try {
-                Messaging.reserveSingleEmailCapacity(emailsToReserve);
+                PW_EmailOutlet.reserve(emailsToReserve);
             } catch (System.HandledException error) {
                 throw PW_Exception.validation('PW_Error_Msg_Daily_Limit', error.getMessage());
             }
@@ -271,13 +271,9 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
                     .replace('{message}', message.PW_Body__c)
                     .replace('{link}', base + PORTAL_MESSAGES_PATH)
             );
-            message.PW_Status__c = 'Sent';
-            try {
-                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
-            } catch (System.EmailException error) {
-                message.PW_Status__c = 'Failed';
-                message.PW_Error_Detail__c = error.getMessage().abbreviate(255);
-            }
+            String error = PW_EmailOutlet.sendOne(email);
+            message.PW_Status__c = error == null ? 'Sent' : 'Failed';
+            message.PW_Error_Detail__c = error?.abbreviate(255);
         }
 
         /**

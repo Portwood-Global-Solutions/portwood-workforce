@@ -13,7 +13,8 @@
  * Sending stops for the day once the org has sent Sign-In Emails per Day (Portwood Settings,
  * default 1000; `requestLink` stops issuing at the same cap), give or take the few that jobs
  * sending at the same moment can pass it by (`PW_SharedLimit`), or when the org's daily email
- * allowance would run out (red team RT-07); each skip is logged as a warning.
+ * allowance would run out (red team RT-07); each skip is logged as a warning. The email leaves through
+ * `PW_EmailOutlet`, the one way out for Portwood email (MSG-014).
  *
  * The subject and body come from custom labels `PW_Email_Magic_Link_Subject` and
  * `PW_Email_Magic_Link_Body` (body placeholders: {0} code, in two groups of 4 digits, {1} sign-in link,
@@ -147,7 +148,7 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
             return false;
         }
         try {
-            Messaging.reserveSingleEmailCapacity(count);
+            PW_EmailOutlet.reserve(count);
         } catch (System.HandledException error) {
             logProblem(
                 'The org daily email allowance is used up; ' + count + ' sign-in email(s) not sent',
@@ -161,8 +162,8 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
     @TestVisible
     private static void send(List<Messaging.SingleEmailMessage> messages) {
         Integer failed = 0;
-        for (Messaging.SendEmailResult result : Messaging.sendEmail(messages, false)) {
-            failed += result.isSuccess() ? 0 : 1;
+        for (PW_EmailOutlet.Result result : PW_EmailOutlet.send(messages)) {
+            failed += result.sent ? 0 : 1;
         }
         if (failed > 0) {
             logProblem(

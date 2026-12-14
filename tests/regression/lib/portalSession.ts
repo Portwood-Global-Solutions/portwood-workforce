@@ -1,27 +1,23 @@
-// Portal (guest) calls and portal sessions for the regression scripts (PLT-012).
+// Portal (guest) calls and portal sessions for the regression scripts (PLT-012, MSG-014).
 //
 // - siteBase(api) finds the portal's API root in the org (the Experience site's /sf/api proxy).
 // - guestContext(request, api) is a request context on that address with no session at all, so a
 //   call reaches a PW_Guest*Resource as the real site guest user, the way an outsider's would.
-// - portalSession(guest, contactId) signs a volunteer in, small org mode. The magic-link email is
-//   replaced by a test double: the admin issues the sign-in challenge through the same core code that
-//   requestSignIn uses (PW_LoginChallengeDomain.issue, saved through PW_IdentitySystem), and the
-//   double hands the one-time link value back to the script instead of emailing it. The script then
-//   trades it through the real public exchangeLink as the site guest. No email is sent, so a script
-//   never uses the scratch org's 15 emails a day, and never reads a real mailbox.
+// - portalSession(guest, contactId) signs a volunteer in, small org mode, through the whole real path:
+//   the site guest calls the public requestSignIn with the volunteer's address, the sign-in email job
+//   hands the email to PW_EmailOutlet, which keeps it in the scratch mailbox (lib/mailbox.ts; the runner
+//   turns the mailbox on), the script takes that mail as the admin, and trades its link through the
+//   public exchangeLink as the site guest. No email leaves the org, so a script never uses the scratch
+//   org's 15 emails a day.
 //
 // The session key stays inside the returned PortalSession: it is added to each call's body and never
-// returned, printed, or written down. The one-time link value lives only in memory until it is traded.
+// returned, printed, or written down. The mail and its one-time link live only in memory; the mail is
+// deleted from the org as it is read.
 
-import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
 import type { APIRequest, APIRequestContext, APIResponse } from '@playwright/test';
-import { orgAlias, type OrgApi } from '../../journeys/lib/org-auth.ts';
+import type { OrgApi } from '../../journeys/lib/org-auth.ts';
+import { signInLinkFrom, takeMail } from './mailbox.ts';
 
-const run = promisify(execFile);
 /** The portal site the scripts sign in to. */
 export const PORTAL_SITE = 'PW_Volunteer_Portal';
 const ID = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
@@ -75,6 +71,8 @@ export async function siteBase(api: OrgApi): Promise<string> {
 export interface Guest {
     /** The request context on the site's address. */
     readonly request: APIRequestContext;
+    /** The org admin's context the guest was made from, to read the volunteer and the mailbox. */
+    readonly admin: OrgApi;
     /** Posts a portal operation, such as "provider-slots/getGiveLink", as the site guest. */
     post(path: string, body?: object): Promise<APIResponse>;
     dispose(): Promise<void>;
@@ -88,6 +86,7 @@ export async function guestContext(request: APIRequest, api: OrgApi): Promise<Gu
     });
     return {
         request: context,
+        admin: api,
         post: (path, body = {}) => context.post(guestRest(path), { data: body }),
         dispose: () => context.dispose()
     };
@@ -102,54 +101,34 @@ export interface PortalSession {
     signOut(): Promise<void>;
 }
 
-/**
- * The Messaging double for sign-in: issues a challenge for the volunteer exactly as requestSignIn
- * stores it, and hands back the one-time link value instead of emailing it. Runs anonymous Apex as
- * the org admin; nothing is printed and the work folder is removed.
- */
-export async function issueSignInLink(contactId: string, alias: string = orgAlias()): Promise<string> {
+/** The volunteer's email address, read as the admin. */
+async function emailOf(api: OrgApi, contactId: string): Promise<string> {
     if (!ID.test(contactId)) {
         throw new Error('portalSession needs a Contact Id.');
     }
-    const code = [
-        `Id contactId = '${contactId}';`,
-        'Contact person = PW_IdentitySystem.contactsById(new Set<Id>{ contactId }).get(contactId);',
-        "if (person == null || String.isBlank(person.Email)) { throw new IllegalArgumentException('no email'); }",
-        'String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));',
-        'PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(contactId, emailDigest);',
-        'PW_IdentitySystem.saveChallenges(new List<PW_Login_Challenge__c>{ issued.challenge });',
-        "System.debug(LoggingLevel.ERROR, 'PWLINK ' + issued.linkValue);"
-    ].join('\n');
-    const folder = mkdtempSync(join(tmpdir(), 'pw-portal-'));
-    let output: string;
-    try {
-        const file = join(folder, 'issue.apex');
-        writeFileSync(file, code);
-        ({ stdout: output } = await run('sf', ['apex', 'run', '--file', file, '--target-org', alias, '--json'], {
-            maxBuffer: 16 * 1024 * 1024,
-            env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', SF_DISABLE_TELEMETRY: 'true' }
-        }).catch((error: { stdout?: string }) => ({ stdout: error.stdout ?? '' })));
-    } finally {
-        rmSync(folder, { recursive: true, force: true });
+    const response = await api.request.get(`/services/data/v${api.apiVersion}/sobjects/Contact/${contactId}`, {
+        params: { fields: 'Email' }
+    });
+    const email = response.status() === 200 ? ((await response.json()) as { Email?: string | null }).Email : null;
+    if (!email) {
+        throw new Error('portalSession needs a volunteer with an email address.');
     }
-    const link = /\|PWLINK ([A-Za-z0-9_-]{20,})/.exec(output)?.[1];
-    if (!link) {
-        const reason = /"(?:compileProblem|exceptionMessage)"\s*:\s*"([^"]+)"/.exec(output)?.[1];
-        throw new Error(
-            `Could not issue a sign-in link for the volunteer${reason ? `: ${reason.slice(0, 200)}` : '.'}`
-        );
-    }
-    return link;
+    return email.trim().toLowerCase();
 }
 
 /**
  * Signs a volunteer in to the portal (small org mode) and returns a session for portal calls. The
- * volunteer needs an email address. Uses the Messaging double above, then the real exchangeLink.
+ * volunteer needs an email address, and the org the scratch mailbox, switched on (lib/mailbox.ts).
  * @param guest the site guest context (the guest fixture)
  * @param contactId the volunteer's Contact Id
  */
 export async function portalSession(guest: Guest, contactId: string): Promise<PortalSession> {
-    const linkKey = await issueSignInLink(contactId);
+    const email = await emailOf(guest.admin, contactId);
+    const asked = await guest.post('portal-identity/requestSignIn', { request: { email } });
+    if (asked.status() !== 200) {
+        throw new Error(`requestSignIn answered HTTP ${asked.status()}.`);
+    }
+    const linkKey = signInLinkFrom(await takeMail(guest.admin, email));
     const response = await guest.post('portal-identity/exchangeLink', { linkKey, deviceLabel: 'Regression script' });
     const text = await response.text();
     let sessionKey: string | undefined;

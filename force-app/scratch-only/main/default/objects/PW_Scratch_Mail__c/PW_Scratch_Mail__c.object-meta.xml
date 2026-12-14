@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>
+        Scratch orgs only, never packaged (MSG-014). One email Portwood would have sent while the scratch mailbox was
+        on. Regression scripts read and delete it through PW_ScratchMailbox. No permission set grants it.
+    </description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>false</enableReports>
+    <enableSearch>false</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>false</enableStreamingApi>
+    <label>Scratch Mail</label>
+    <nameField>
+        <displayFormat>MAIL-{000000}</displayFormat>
+        <label>Mail Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Scratch Mail</pluralLabel>
+    <sharingModel>Private</sharingModel>
+    <externalSharingModel>Private</externalSharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

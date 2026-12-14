@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>
+        Scratch orgs only, never packaged (MSG-014). When On is checked, PW_ScratchMailbox keeps Portwood email as
+        Scratch Mail records instead of sending it. Off by default, so a maintainer testing by hand still gets real
+        email. Production orgs and sandboxes always send, whatever this says.
+    </description>
+    <enableFeeds>false</enableFeeds>
+    <label>Portwood Scratch Mailbox</label>
+    <visibility>Protected</visibility>
+</CustomObject>

@@ -39,6 +39,7 @@ import { SpecError, chooseSpecs } from './regression-specs.ts';
 import { devHubArgs } from '../pool/lib.ts';
 import { PACKAGE_DIRS, REPO_ROOT, sf } from '../lib/common.ts';
 import { DEFAULT_PERSONAS, describeResult, ensurePersonas } from '../../tests/regression/lib/personas.ts';
+import { mailboxSwitch } from '../../tests/regression/lib/mailbox.ts';
 
 const CONSOLE = 'force-app/core/main/default/uiBundles/PW_Console';
 const PORTAL = 'force-app/portal/main/default/uiBundles/PW_Portal';
@@ -625,7 +626,28 @@ function main(argv: string[]): number {
             phase('Load sample data (regression size)', () => seed(alias, !options.fresh));
             phase('Nightly hours rollup', () => rollup(alias));
         }
-        status = phase('Run the regression scripts', () => runPlaywright(alias, options, files));
+        // Portwood email stays in the scratch mailbox while the scripts run (MSG-014), and goes out
+        // again after, even when a script fails.
+        const mailbox = phase('Scratch mailbox on', () => {
+            const on = mailboxSwitch(alias, true);
+            process.stdout.write(
+                on
+                    ? 'Portwood email is kept in the scratch mailbox.\n'
+                    : 'This org has no scratch mailbox (deploy force-app/scratch-only); scripts that sign in will fail.\n'
+            );
+            return on;
+        });
+        try {
+            status = phase('Run the regression scripts', () => runPlaywright(alias, options, files));
+        } finally {
+            if (mailbox) {
+                phase('Scratch mailbox off', () => {
+                    if (!mailboxSwitch(alias, false)) {
+                        process.stdout.write('Could not turn the scratch mailbox off.\n');
+                    }
+                });
+            }
+        }
         process.stdout.write(`\n${summarize().join('\n')}\nHTML report: reports/regression/html/index.html\n`);
     } catch (error) {
         process.stderr.write(`\n${(error as Error).message}\n`);
