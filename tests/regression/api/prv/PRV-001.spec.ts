@@ -6,6 +6,7 @@
 
 import { apexRest, expect, test } from '../../lib/fixtures.ts';
 import {
+    aloneWithTheSlots,
     RUN,
     consoleCall,
     consoleOk,
@@ -205,21 +206,23 @@ test.describe('PRV-001 Provider slots service: slots', () => {
             // And the call returns a SlotStatus with ready true and lastTestAt now
             // And no Background Check record is created or changed by the test
             // (The published event itself is not read here: that needs a streaming client. The Apex tests check it.)
-            await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Demo' });
-            const checksBefore = await count(orgApi, 'PW_Background_Check__c', 'Id != null');
-            const sentFrom = Date.now();
-            const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
-            expect(status.slot).toBe('Background Check');
-            expect(status.ready).toBe(true);
-            expect(Math.abs(new Date(status.lastTestAt ?? 0).getTime() - sentFrom)).toBeLessThan(5 * 60_000);
-            expect(await count(orgApi, 'PW_Background_Check__c', 'Id != null')).toBe(checksBefore);
-            expect(
-                await count(
-                    orgApi,
-                    'PW_Background_Check__c',
-                    `LastModifiedDate >= ${new Date(sentFrom - 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')}`
-                )
-            ).toBe(0);
+            await aloneWithTheSlots(async () => {
+                await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Demo' });
+                const checksBefore = await count(orgApi, 'PW_Background_Check__c', 'Id != null');
+                const sentFrom = Date.now();
+                const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
+                expect(status.slot).toBe('Background Check');
+                expect(status.ready).toBe(true);
+                expect(Math.abs(new Date(status.lastTestAt ?? 0).getTime() - sentFrom)).toBeLessThan(5 * 60_000);
+                expect(await count(orgApi, 'PW_Background_Check__c', 'Id != null')).toBe(checksBefore);
+                expect(
+                    await count(
+                        orgApi,
+                        'PW_Background_Check__c',
+                        `LastModifiedDate >= ${new Date(sentFrom - 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')}`
+                    )
+                ).toBe(0);
+            });
         }
     );
 

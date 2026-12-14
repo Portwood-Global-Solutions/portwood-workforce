@@ -5,7 +5,7 @@
 // rewrites this file once it exists (tests/regression/README.md).
 
 import { expect, test } from '../../lib/fixtures.ts';
-import { SLOTS, consoleOk, query, slotStatuses, useAdapter, type SlotStatus } from './prvSupport.ts';
+import { SLOTS, aloneWithTheSlots, consoleOk, query, slotStatuses, useAdapter, type SlotStatus } from './prvSupport.ts';
 
 // Filled in by PRV-010: the API half of the Providers screen's scenarios. The screen half is in
 // ui/prv/PRV-005.spec.ts. The published Provider Request events are not read here (that needs a streaming
@@ -31,14 +31,16 @@ test.describe('PRV-005 Connect a background check or payment provider', () => {
             // Then the slot shows as ready, in words and with an icon, with the time of the last test
             // And a "Provider Request" event (PW_Provider_Request__e) with Slot "Background Check" and Action "Test" was published
             // And ProviderSlots.getSlotStatuses shows the Background Checks slot on the Demo adapter
-            await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Manual' });
-            await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Demo' });
-            const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
-            expect(status).toMatchObject({ slot: 'Background Check', adapterKind: 'Demo', ready: true });
-            expect(status.lastTestAt).toBeTruthy();
-            expect((await slotStatuses(orgApi)).get('Background Check')).toMatchObject({
-                adapterKind: 'Demo',
-                ready: true
+            await aloneWithTheSlots(async () => {
+                await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Manual' });
+                await useAdapter(orgApi, { slot: 'Background Check', adapterKind: 'Demo' });
+                const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
+                expect(status).toMatchObject({ slot: 'Background Check', adapterKind: 'Demo', ready: true });
+                expect(status.lastTestAt).toBeTruthy();
+                expect((await slotStatuses(orgApi)).get('Background Check')).toMatchObject({
+                    adapterKind: 'Demo',
+                    ready: true
+                });
             });
         }
     );
@@ -74,24 +76,26 @@ test.describe('PRV-005 Connect a background check or payment provider', () => {
         // Then each slot shows the test as answered
         // And no Apex callout, Named Credential, or Remote Site Setting was used
         // And the browser made no request to any host other than the org
-        for (const slot of SLOTS) {
-            await useAdapter(orgApi, { slot, adapterKind: 'Demo' });
-        }
-        for (const slot of SLOTS) {
-            const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot });
-            expect(status, slot).toMatchObject({ slot, ready: true });
-            expect(status.lastTestAt, slot).toBeTruthy();
-        }
-        // No Named Credential or Remote Site Setting is in the org.
-        expect(await query(orgApi, 'SELECT Id FROM NamedCredential')).toEqual([]);
-        const remote = await orgApi.request.get(`/services/data/v${orgApi.apiVersion}/tooling/query`, {
-            params: { q: 'SELECT Id FROM RemoteProxy' }
+        await aloneWithTheSlots(async () => {
+            for (const slot of SLOTS) {
+                await useAdapter(orgApi, { slot, adapterKind: 'Demo' });
+            }
+            for (const slot of SLOTS) {
+                const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot });
+                expect(status, slot).toMatchObject({ slot, ready: true });
+                expect(status.lastTestAt, slot).toBeTruthy();
+            }
+            // No Named Credential or Remote Site Setting is in the org.
+            expect(await query(orgApi, 'SELECT Id FROM NamedCredential')).toEqual([]);
+            const remote = await orgApi.request.get(`/services/data/v${orgApi.apiVersion}/tooling/query`, {
+                params: { q: 'SELECT Id FROM RemoteProxy' }
+            });
+            expect(remote.status()).toBe(200);
+            expect(((await remote.json()) as { size: number }).size).toBe(0);
+            // Put the slots back on Manual for the scripts that follow.
+            for (const slot of SLOTS) {
+                await useAdapter(orgApi, { slot, adapterKind: 'Manual' });
+            }
         });
-        expect(remote.status()).toBe(200);
-        expect(((await remote.json()) as { size: number }).size).toBe(0);
-        // Put the slots back on Manual for the scripts that follow.
-        for (const slot of SLOTS) {
-            await useAdapter(orgApi, { slot, adapterKind: 'Manual' });
-        }
     });
 });

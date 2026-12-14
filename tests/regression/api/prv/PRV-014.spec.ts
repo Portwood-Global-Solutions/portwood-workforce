@@ -6,6 +6,7 @@
 
 import type { APIResponse } from '@playwright/test';
 import { apexRest, expect, test } from '../../lib/fixtures.ts';
+import { aloneWithTheSlots } from './prvSupport.ts';
 import type { OrgApi } from '../../../journeys/lib/org-auth.ts';
 
 // The change event reaches the trigger about 16 seconds after the save; allow for a slow org.
@@ -187,20 +188,22 @@ test.describe('PRV-014 Provider slots service: test requests for admins only, an
                 'Only Portwood Admin holds PW_Manage_Setup'
             ).toEqual(['PW_Admin']);
 
-            await useDemo(orgApi, 'Background Check');
-            const sentFrom = soqlTime(Date.now() - 1000);
-            const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
-            expect(status.ready).toBe(true);
-            expect(status.lastTestAt).not.toBeNull();
-            const saved = await query<OutboxRow>(
-                orgApi,
-                `SELECT ${OUTBOX_FIELDS} FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Test' AND CreatedDate >= ${sentFrom}`
-            );
-            expect(saved, 'One Outgoing Provider Request').toHaveLength(1);
-            expect(saved[0].PW_Slot__c).toBe('Background Check');
-            expect(saved[0].PW_Adapter_Name__c).toBe('Demo');
-            expect(saved[0].PW_Record_Id__c).toBeNull();
-            await expectSentByTheTrigger(orgApi, saved[0].Id);
+            await aloneWithTheSlots(async () => {
+                await useDemo(orgApi, 'Background Check');
+                const sentFrom = soqlTime(Date.now() - 1000);
+                const status = await consoleOk<SlotStatus>(orgApi, 'sendTestRequest', { slot: 'Background Check' });
+                expect(status.ready).toBe(true);
+                expect(status.lastTestAt).not.toBeNull();
+                const saved = await query<OutboxRow>(
+                    orgApi,
+                    `SELECT ${OUTBOX_FIELDS} FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Test' AND CreatedDate >= ${sentFrom}`
+                );
+                expect(saved, 'One Outgoing Provider Request').toHaveLength(1);
+                expect(saved[0].PW_Slot__c).toBe('Background Check');
+                expect(saved[0].PW_Adapter_Name__c).toBe('Demo');
+                expect(saved[0].PW_Record_Id__c).toBeNull();
+                await expectSentByTheTrigger(orgApi, saved[0].Id);
+            });
         }
     );
 

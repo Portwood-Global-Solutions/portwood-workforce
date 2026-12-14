@@ -8,6 +8,9 @@
 //   (tests/regression/README.md, "Writing a script"); nothing is inserted any other way.
 // Nothing here prints a session, a username, or an org Id.
 
+import { mkdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { APIResponse } from '@playwright/test';
 import type { OrgApi } from '../../../journeys/lib/org-auth.ts';
 import { apexRest, expect } from '../../lib/fixtures.ts';
@@ -267,6 +270,41 @@ export async function claimant(api: OrgApi, skip: string[] = []): Promise<Person
 
 /** A small JPEG, by its first bytes, as a receipt photo. */
 export const RECEIPT_JPEG = Buffer.from('ffd8ffe000104a464946000101', 'hex').toString('base64');
+
+/**
+ * Runs a step that changes a provider slot or saves test provider requests while no other worker does.
+ * The regression workers share one org, so a script that counts the Outgoing Provider Requests it saved,
+ * or needs a slot to stay on its adapter, would otherwise see another script's. The lock is a folder in
+ * the machine's temp folder (making a folder either succeeds or fails, never both); one older than five
+ * minutes is left over from a stopped run and is cleared.
+ */
+export async function aloneWithTheSlots<T>(step: () => Promise<T>): Promise<T> {
+    const lock = join(tmpdir(), 'pw-regression-provider-slots.lock');
+    const deadline = Date.now() + 300_000;
+    for (;;) {
+        try {
+            await mkdir(lock);
+            break;
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'EEXIST') {
+                throw error;
+            }
+            const made = (await stat(lock).catch(() => null))?.mtimeMs ?? Date.now();
+            if (Date.now() - made > 300_000) {
+                await rm(lock, { recursive: true, force: true });
+            }
+            expect(Date.now(), 'waited 5 minutes for another script to finish with the provider slots').toBeLessThan(
+                deadline
+            );
+            await new Promise((resolve) => setTimeout(resolve, 500));
+        }
+    }
+    try {
+        return await step();
+    } finally {
+        await rm(lock, { recursive: true, force: true });
+    }
+}
 
 /** The record Ids a list of RecordResults names, checking every one succeeded. */
 export function savedIds(results: RecordResult[]): string[] {

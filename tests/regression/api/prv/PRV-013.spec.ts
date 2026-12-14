@@ -8,6 +8,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext } from '@playwright/test';
 import { test, expect } from '../../lib/fixtures.ts';
+import { aloneWithTheSlots } from './prvSupport.ts';
 import type { OrgApi } from '../../../journeys/lib/org-auth.ts';
 
 const CHANNEL_MEMBER = /\.platformEventChannelMember-meta\.xml$/;
@@ -50,6 +51,7 @@ interface OutboxRow {
     PW_Sent_On__c: string | null;
     PW_Slot__c: string;
     PW_Action__c: string;
+    PW_Payload_Json__c?: string | null;
     LastModifiedBy: { Name: string; UserType: string } | null;
 }
 
@@ -72,20 +74,26 @@ test.describe('PRV-013 Provider slots service: send every provider request from 
             // And the site guest has no Create on PW_Provider_Request__e
             // The portal booking that saves "P-1" comes with EVT-003 and PRV-014; here the request is
             // saved through the outbox helper every part calls, which is this card's own operation.
+            const marker = `PRV-013 ${Date.now().toString(36)}`;
             const savedAfter = new Date(Date.now() - 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
-            await runApex(
-                orgApi.request,
-                orgApi.apiVersion,
-                "PW_ProviderRequestOutbox.save(PW_ProviderRequestOutbox.request('Donation', 'Test', new Map<String, Object>{ 'test' => true }));"
+            await aloneWithTheSlots(() =>
+                runApex(
+                    orgApi.request,
+                    orgApi.apiVersion,
+                    `PW_ProviderRequestOutbox.save(PW_ProviderRequestOutbox.request('Donation', 'Test', new Map<String, Object>{ 'test' => '${marker}' }));`
+                )
             );
+            // Other scripts save test requests at the same time, so this one is found by its own marker.
             const soql =
-                'SELECT Id, PW_Sent_On__c, PW_Slot__c, PW_Action__c, LastModifiedBy.Name, LastModifiedBy.UserType ' +
-                `FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Test' AND CreatedDate >= ${savedAfter} ORDER BY CreatedDate DESC LIMIT 1`;
+                'SELECT Id, PW_Sent_On__c, PW_Slot__c, PW_Action__c, PW_Payload_Json__c, LastModifiedBy.Name, LastModifiedBy.UserType ' +
+                `FROM PW_Provider_Outbox__c WHERE PW_Action__c = 'Test' AND CreatedDate >= ${savedAfter} ORDER BY CreatedDate DESC LIMIT 50`;
             let row: OutboxRow | undefined;
             await expect
                 .poll(
                     async () => {
-                        row = (await query<OutboxRow>(orgApi, soql))[0];
+                        row = (await query<OutboxRow>(orgApi, soql)).find((saved) =>
+                            (saved.PW_Payload_Json__c ?? '').includes(marker)
+                        );
                         return row?.PW_Sent_On__c ?? null;
                     },
                     { timeout: SEND_WAIT_MS, intervals: [5_000] }
