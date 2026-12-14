@@ -1,7 +1,7 @@
 /**
  * The portal reads of the Pipeline part of the Screening service: the signed-in volunteer's own
  * screening steps (Screening.listMyScreeningSteps), and clearance for portal paths
- * (Screening.getClearanceAsSystem).
+ * (Screening.getClearanceAsSystem). Also the reads and saves of Screening.enrollApprovedVolunteers.
  *
  * Why without sharing and system mode: the portal calls these as the site guest user, who has no
  * object or field access by design, and who can read no Screening Progress.
@@ -12,6 +12,12 @@
  * - clearance: Eligibility calls it from its portal paths with Contact Ids it already resolved from
  *   the signed-in identity. It reads only those people's Screening Progress and course passes,
  *   and answers only whether each is cleared for each role and the names of the steps still to do.
+ * - enrollApproved: Intake calls it through PW_ScreeningApprovalService for people it has just
+ *   approved, a coordinator's approval or the system's auto-approval. The auto-approval runs as the
+ *   Automated Process user, who holds no Portwood permission set, and Intake already made the
+ *   decision, so no user's access applies. It reads only the one plan, those people's progress on
+ *   its steps, and their approved applications, adds only Not Started rows, and answers only a
+ *   result per person.
  */
 public without sharing class PW_ScreeningPipelineSystem {
     private static final Integer MAX_ROWS = 2000;
@@ -61,6 +67,17 @@ public without sharing class PW_ScreeningPipelineSystem {
      */
     public static List<PW_ClearanceViewDto> clearance(List<Id> contactIds, List<Id> roleIds) {
         return new PW_ScreeningPipelineClearance(new ClearanceReads()).views(contactIds, roleIds);
+    }
+
+    /**
+     * Puts people Intake approved on a plan, with enrollVolunteers' rules and answers, in system
+     * mode.
+     * @param planId the plan
+     * @param contactIds the people, at most 200
+     * @return one result per person, in the order given
+     */
+    public static List<PW_RecordResultDto> enrollApproved(Id planId, List<Id> contactIds) {
+        return new PW_ScreeningPipelineEnrollment(new ApprovalStore()).enroll(planId, contactIds);
     }
 
     /**
@@ -149,6 +166,78 @@ public without sharing class PW_ScreeningPipelineSystem {
                 WITH SYSTEM_MODE
                 LIMIT :MAX_ROWS
             ];
+        }
+    }
+
+    /** Enrollment's reads and saves for Intake's approvals, in system mode. */
+    private without sharing class ApprovalStore implements PW_ScreeningPipelineEnrollment.Store {
+        /**
+         * Intake already decided, so no permission of the running user is checked.
+         */
+        public void checkAccess() {
+            return;
+        }
+
+        /**
+         * Reads the plans by Id, with their steps in order.
+         * @param planIds the plans
+         * @return the plans
+         */
+        public List<PW_Screening_Plan__c> readPlans(Set<Id> planIds) {
+            return [
+                SELECT
+                    Id,
+                    PW_Active__c,
+                    PW_Program__c,
+                    PW_Role__r.PW_Program__c,
+                    (SELECT Id FROM PW_Steps__r ORDER BY PW_Order__c, Name)
+                FROM PW_Screening_Plan__c
+                WHERE Id IN :planIds
+                WITH SYSTEM_MODE
+                LIMIT :MAX_ROWS
+            ];
+        }
+
+        /**
+         * Reads the people's progress on the steps.
+         * @param contactIds the people
+         * @param stepIds the steps
+         * @return the progress
+         */
+        public List<PW_Volunteer_Screening__c> readProgress(Set<Id> contactIds, Set<Id> stepIds) {
+            return [
+                SELECT PW_Contact__c
+                FROM PW_Volunteer_Screening__c
+                WHERE PW_Screening_Step__c IN :stepIds AND PW_Contact__c IN :contactIds
+                WITH SYSTEM_MODE
+                LIMIT :MAX_ROWS
+            ];
+        }
+
+        /**
+         * Reads the people's approved applications to the programs, newest first.
+         * @param contactIds the people
+         * @param programIds the programs
+         * @return the applications
+         */
+        public List<PW_Application__c> readApplications(Set<Id> contactIds, Set<Id> programIds) {
+            return [
+                SELECT PW_Contact__c
+                FROM PW_Application__c
+                WHERE PW_Status__c = 'Approved' AND PW_Program__c IN :programIds AND PW_Contact__c IN :contactIds
+                WITH SYSTEM_MODE
+                ORDER BY PW_Reviewed_On__c DESC NULLS LAST, CreatedDate DESC, Id DESC
+                LIMIT :MAX_ROWS
+            ];
+        }
+
+        /**
+         * Saves the rows in system mode.
+         * @param rows the rows
+         * @return one result per row
+         */
+        public List<Database.SaveResult> saveProgress(List<PW_Volunteer_Screening__c> rows) {
+            return Database.insert(rows, false, AccessLevel.SYSTEM_MODE);
         }
     }
 }
