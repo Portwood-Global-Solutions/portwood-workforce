@@ -649,7 +649,7 @@ export class SwapsClient {
     return this.transport.invoke('Swaps.withdrawMyOffer', input);
   }
 
-  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. */
+  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   requestLedCoverage(input: InputOf<'Swaps.requestLedCoverage'>): Promise<OutputOf<'Swaps.requestLedCoverage'>> {
     return this.transport.invoke('Swaps.requestLedCoverage', input);
   }

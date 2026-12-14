@@ -68,8 +68,10 @@ public interface PW_IWaiverSigningService {
     /**
      * Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel
      * and provider. A row with an unknown Contact or a waiver that is not Active fails alone.
+     * Admins and coordinators, who may already create acceptances, get class access to the action
+     * so a Flow they run can call it (A31); publishing WaiverAccepted is the second DML statement.
      *
-     * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      * @param acceptances Acceptances. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail

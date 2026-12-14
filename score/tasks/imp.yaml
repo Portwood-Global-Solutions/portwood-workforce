@@ -545,6 +545,7 @@ cards:
     read_only:
       - score/acceptance/imp.feature
     depends_on:
+      - PLT-012
       - IMP-001
       - IMP-002
       - IMP-003

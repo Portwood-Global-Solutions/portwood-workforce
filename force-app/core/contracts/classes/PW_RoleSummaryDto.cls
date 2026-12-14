@@ -24,4 +24,10 @@ public inherited sharing class PW_RoleSummaryDto {
      */
     @AuraEnabled
     public String visibility;
+
+    /**
+     * Shift or Ongoing (A31), so Placements can list only Ongoing roles. One of: Shift, Ongoing.
+     */
+    @AuraEnabled
+    public String kind;
 }

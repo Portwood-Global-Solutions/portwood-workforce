@@ -15,6 +15,7 @@
 @RestResource(urlMapping='/portwood/v1/console/insights/*')
 global with sharing class PW_ConsoleInsightsResource {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{
+        'getFeatureSwitches' => GetFeatureSwitchesCall.class,
         'getHomeTodos' => GetHomeTodosCall.class,
         'getInsights' => GetInsightsCall.class,
         'exportInsightsCsv' => ExportInsightsCsvCall.class,
@@ -29,6 +30,23 @@ global with sharing class PW_ConsoleInsightsResource {
     @HttpPost
     global static void handle() {
         PW_RestSupport.serve(OPERATIONS);
+    }
+
+    /**
+     * The JSON body of Insights.getFeatureSwitches: a31: which parts of Portwood are on, read once
+     * when the Console opens so its menu hides the parts that are off. Any Console user may call
+     * it; it answers only the switches, never other settings (Setup.getSettings stays admin-only).
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     */
+    public class GetFeatureSwitchesCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Insights.getFeatureSwitches.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_InsightsServices.home().getFeatureSwitches();
+        }
     }
 
     /**

@@ -1434,6 +1434,7 @@ cards:
     read_only:
       - score/acceptance/prv.feature
     depends_on:
+      - PLT-012
       - PRV-001
       - PRV-002
       - PRV-003

@@ -14,6 +14,9 @@
 //   sets (A21). A card builds that class, so it is granted only once its .cls file is in the repository
 //   (A22): a grant for a class the org does not have makes the whole permission set fail to deploy.
 //   The card that adds the class runs the generator, and generate:check fails until it does.
+// - An invocable action is granted to the staff sets its operation names in `flowUsers`, so a Flow
+//   those users run can call it (A31); the same rule applies: only once its .cls file is in the
+//   repository. Name only accesses that may already make the records the action writes.
 
 import { auraOps, consoleResourceName, guestOps, guestResourceName, staffControllerName, staffOps } from './apex.ts';
 import type { Caller, ContractSet } from './model.ts';
@@ -55,6 +58,11 @@ export function emitPermissionFragment(set: ContractSet, classExists: (name: str
             grant('guest', guestResourceName(contract));
         }
         for (const op of contract.operations) {
+            if (op.invocable && op.flowUsers && classExists(op.invocable)) {
+                for (const access of op.flowUsers) {
+                    grant(alias(access), op.invocable);
+                }
+            }
             if (!op.rest || !classExists(op.rest)) {
                 continue;
             }

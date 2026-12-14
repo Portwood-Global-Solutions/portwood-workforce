@@ -176,6 +176,9 @@ function checkOperation(op: Operation, contract: Contract, set: ContractSet, add
     if (op.invocable && !/^PW_[A-Za-z0-9]+Action$/.test(op.invocable)) {
         add(`${where}: invocable class ${op.invocable} should be PW_<Name>Action`);
     }
+    if (op.flowUsers && (!op.invocable || op.flowUsers.some((access) => !contract.access.includes(access)))) {
+        add(`${where}: flowUsers needs an invocable class, and each must be one of the contract's access names`);
+    }
     if (op.rest && !op.exposure.includes('rest')) {
         add(`${where}: a rest class needs rest exposure`);
     }

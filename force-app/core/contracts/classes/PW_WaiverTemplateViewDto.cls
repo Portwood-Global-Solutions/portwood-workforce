@@ -66,4 +66,11 @@ public inherited sharing class PW_WaiverTemplateViewDto {
      */
     @AuraEnabled
     public List<Id> roleIds;
+
+    /**
+     * The programs picked for this version (A31), so New version can start from them. At most 200
+     * items.
+     */
+    @AuraEnabled
+    public List<Id> programIds;
 }

@@ -15,7 +15,7 @@ cards:
       and write through PW_MatchingRankingSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestMatchingResource already
       resolves the session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated
-      PW_*Services accessors. A23: PW_Shift_Invite's link carries the single-use invite key, so it is now the secret merge value inviteLink (was link)."
+      PW_*Services accessors. A23: PW_Shift_Invite's link carries the single-use invite key, so it is now the secret merge value inviteLink (was link). A31: the builder split the scoring into PW_MatchingRankingScorer and PW_MatchingRankingPoints (files above); the weights it chose are now recorded in scoreForShift's summary in score/contracts/matching.yaml, and MAT-008 adds the bulk scoreForShifts."
     score_slices:
       - score/contracts/matching.yaml#Ranking
       - score/model/people.yaml#Contact
@@ -40,11 +40,14 @@ cards:
       - force-app/core/matching/classes/PW_MatchingRankingService.cls
       - force-app/core/matching/classes/PW_MatchingRankingSelector.cls
       - force-app/core/matching/classes/PW_MatchingRankingSystem.cls
+      - force-app/core/matching/classes/PW_MatchingRankingScorer.cls
+      - force-app/core/matching/classes/PW_MatchingRankingPoints.cls
     test_files:
       - force-app/core/matching/classes/PW_MatchingRankingServiceTest.cls
       - force-app/core/matching/classes/PW_MatchingRankingSelectorTest.cls
       - force-app/core/matching/classes/PW_MatchingRankingSystemTest.cls
       - tests/regression/api/mat/MAT-001.spec.ts
+      - force-app/core/matching/classes/PW_MatchingRankingScorerTest.cls
     read_only:
       - score/contracts/matching.yaml
       - force-app/core/contracts/classes/
@@ -509,6 +512,60 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 120
+  - id: MAT-008
+    title: 'Matching service: score many shifts in one call'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A31 follow-up of MAT-001: scoreForShift scores one shift a call (4 queries in the built code, 7 in the contract), so the coverage wave and auto-fill jobs, 50 shifts a batch, could never meet their budgets. Add scoreForShifts to PW_MatchingRankingService: the same volunteers scored for up to 50 shifts with a fixed number of queries, whatever the number of shifts, in PW_MatchingRankingSelector (one read of the shifts with their roles' skills and locations, one of the people with their skills and availability, one of their bookings across the shifts' times, and one of their past service), scoring in memory through PW_MatchingRankingScorer with the weights recorded in score/contracts/matching.yaml. Make scoreForShift call the same code for one shift, so the two never disagree."
+    score_slices:
+      - score/contracts/matching.yaml#scoreForShifts
+      - score/contracts/matching.yaml#scoreForShift
+    implements:
+      - Matching.scoreForShifts
+    consumes: []
+    follows:
+      - MAT-001
+    files:
+      - force-app/core/matching/classes/PW_MatchingRankingService.cls
+      - force-app/core/matching/classes/PW_MatchingRankingSelector.cls
+      - force-app/core/matching/classes/PW_MatchingRankingScorer.cls
+      - force-app/core/matching/classes/PW_MatchingRankingPoints.cls
+    test_files:
+      - force-app/core/matching/classes/PW_MatchingRankingServiceTest.cls
+      - force-app/core/matching/classes/PW_MatchingRankingScorerTest.cls
+      - tests/regression/api/mat/MAT-008.spec.ts
+    read_only:
+      - score/contracts/matching.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/mat.feature
+    depends_on:
+      - MAT-001
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - 'Score 50 shifts for 400 volunteers with a fixed number of queries'
+        - 'Scores for many shifts match scoring each shift alone'
+    test_plan:
+      unit:
+        - 'scoreForShifts: 1 shift and 50 shifts use the same number of queries; budget 5 SOQL, 0 DML, 10000 ms CPU'
+        - 'each part of the score matches the weights in score/contracts/matching.yaml, including 8 for a blank reliability and 0 beyond 40 km'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'scoreForShifts with 50 shifts and 400 volunteers stays within its budget'
+      negative:
+        - 'more than 50 shifts or 400 volunteers is refused with PW_Error_Too_Many'
+        - 'an unknown or deleted shift gets an empty list, and the others are still scored'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/mat/MAT-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: MAT-006
     title: 'Catch up the MAT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -527,17 +584,20 @@ cards:
       - MAT-004
       - MAT-005
       - MAT-007
+      - MAT-008
     files: []
     test_files: []
     read_only:
       - score/acceptance/mat.feature
     depends_on:
+      - PLT-012
       - MAT-001
       - MAT-002
       - MAT-003
       - MAT-004
       - MAT-005
       - MAT-007
+      - MAT-008
     acceptance:
       feature: score/acceptance/mat.feature
       scenarios: []
@@ -549,6 +609,7 @@ cards:
         - 'MAT-004: tests written apart from the code (MySkillsScreen.test.tsx); regression scripts tests/regression/ui/mat/MAT-004.spec.ts and tests/regression/api/mat/MAT-004.spec.ts pass every scenario, with no fixme; the article tell-us-your-skills-and-when-you-are-free with a screenshot of every step; a red team pass over its guest and public paths'
         - 'MAT-005: tests written apart from the code (pwSkillsAvailability.test.js); regression scripts tests/regression/ui/mat/MAT-005.spec.ts and tests/regression/api/mat/MAT-005.spec.ts pass every scenario, with no fixme; the article see-skills-and-free-times-on-a-record with a screenshot of every step'
         - 'MAT-007: tests written apart from the code (PW_MatchingSkillsServiceTest.cls, PW_MatchingSkillsSystemTest.cls); regression scripts tests/regression/api/mat/MAT-007.spec.ts pass every scenario, with no fixme; a red team pass over the portal save'
+        - 'MAT-008: tests written apart from the code (PW_MatchingRankingServiceTest.cls, PW_MatchingRankingScorerTest.cls); regression scripts tests/regression/api/mat/MAT-008.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -557,4 +618,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2400
+      changed_lines: 2800

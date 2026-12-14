@@ -102,6 +102,8 @@ export interface Operation {
     callers: Caller[];
     exposure: Exposure[];
     invocable?: string;
+    /** Staff accesses whose permission sets get class access to the invocable action, for Flows they run (A31). */
+    flowUsers?: string[];
     rest?: string;
     cacheable: boolean;
     inputs: Field[];
@@ -354,6 +356,9 @@ function parseOperation(
     }
     if (typeof spec.invocable === 'string') {
         op.invocable = spec.invocable;
+    }
+    if (spec.flowUsers !== undefined) {
+        op.flowUsers = asStringList(spec.flowUsers);
     }
     if (typeof spec.rest === 'string') {
         op.rest = spec.rest;

@@ -186,3 +186,39 @@ Feature: Platform: identity and sharing
     When a coordinator saves another shift with Check-In Code "SORT7Q2XMN4K"
     Then the save fails with DUPLICATE_VALUE on the Check-In Code
     And no shift is saved and no other code is drawn
+
+  @card:PLT-011 @api @system @bulk
+  Scenario: A transaction that builds 200 portal links reads the portal address once
+    Given the Portal Address is "https://volunteer.example.org"
+    When one transaction calls PW_PortalAddress.baseUrl 200 times
+    Then every call answers "https://volunteer.example.org"
+    And the transaction uses at most 2 SOQL queries for it
+
+  @card:PLT-012 @api
+  Scenario: The regression runner makes a staff user for each persona
+    Given a fresh scratch org with Portwood deployed
+    When the regression runner prepares the org
+    Then there is one active Standard user for each persona, "Sam Safety", "Casey Coordinator", "Adrian Admin", "Erin Events", "Lee Lead", and "Chris Chapter"
+    And each has exactly its own Portwood permission set group
+    And a second run makes no new users
+
+  @card:PLT-012 @api
+  Scenario: A regression script acts as a named persona
+    Given the persona users exist
+    When a script asks for "Casey Coordinator"
+    Then its requests run as that user, and a call only an admin may make is refused with "PW_Error_Not_Authorized"
+    And no username, session, or code appears in the report or the console
+
+  @card:PLT-012 @api @guest
+  Scenario: A regression script gets a portal session from a magic link
+    Given a volunteer "Ava Reed" with an email address
+    When a script asks for a portal session for "Ava Reed"
+    Then it signs in through the magic link, reading the code from the test Messaging double, never from email
+    And portwood/v1 calls made with that session act for "Ava Reed" only
+
+  @card:PLT-013 @api @negative
+  Scenario: A local named like a class constant fails the scan
+    Given a class with the constant MAX_ROWS and a method with a local named max_rows
+    When the Code Analyzer scan runs with Portwood's custom rules
+    Then the scan fails, naming the class, the line, and the rule
+    And the same local in a class without that constant passes

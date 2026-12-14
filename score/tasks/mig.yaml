@@ -564,6 +564,7 @@ cards:
     read_only:
       - score/acceptance/mig.feature
     depends_on:
+      - PLT-012
       - MIG-001
       - MIG-002
       - MIG-003

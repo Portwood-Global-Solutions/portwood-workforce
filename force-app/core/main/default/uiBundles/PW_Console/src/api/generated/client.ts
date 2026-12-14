@@ -370,6 +370,11 @@ export class InsightsClient {
     this.transport = transport;
   }
 
+  /** A31: which parts of Portwood are on, read once when the Console opens so its menu hides the parts that are off. Any Console user may call it; it answers only the switches, never other settings (Setup.getSettings stays admin-only). */
+  getFeatureSwitches(): Promise<OutputOf<'Insights.getFeatureSwitches'>> {
+    return this.transport.invoke('Insights.getFeatureSwitches', {});
+  }
+
   /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
   getHomeTodos(): Promise<OutputOf<'Insights.getHomeTodos'>> {
     return this.transport.invoke('Insights.getHomeTodos', {});
@@ -538,6 +543,11 @@ export class PeopleClient {
 
   constructor(transport: PwTransport) {
     this.transport = transport;
+  }
+
+  /** A31: active Standard users (internal staff, never portal, guest, or integration users) whose name starts with or contains searchText, at most 20, sorted by name, for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers only Id and name, which every internal user can already see. */
+  findStaffUsers(input: InputOf<'People.findStaffUsers'>): Promise<OutputOf<'People.findStaffUsers'>> {
+    return this.transport.invoke('People.findStaffUsers', input);
   }
 
   /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
@@ -951,7 +961,7 @@ export class SwapsClient {
     return this.transport.invoke('Swaps.decideSwaps', input);
   }
 
-  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015). */
   requestCoverage(input: InputOf<'Swaps.requestCoverage'>): Promise<OutputOf<'Swaps.requestCoverage'>> {
     return this.transport.invoke('Swaps.requestCoverage', input);
   }
@@ -1068,7 +1078,7 @@ export class WaiverClient {
     return this.transport.invoke('Waiver.listWaiverRoster', input);
   }
 
-  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction). */
   sendWaiverRequests(input: InputOf<'Waiver.sendWaiverRequests'>): Promise<OutputOf<'Waiver.sendWaiverRequests'>> {
     return this.transport.invoke('Waiver.sendWaiverRequests', input);
   }

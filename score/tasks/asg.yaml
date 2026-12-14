@@ -827,6 +827,80 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: ASG-015
+    title: 'Open one shift from a link'
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - sign-up-for-shifts
+    goal: "A31: the coverage and open-shift emails (SWP-006) link to {portal}/#/shifts?shift=<shiftId>&on=<YYYY-MM-DD>. Make the Sign Up for Shifts page that ASG-004 built read those two values: it asks ShiftGeneration.listOpenShifts for that one day, opens that shift's details with its Sign up button in focus, and, when the shift is gone, full, or no longer public, says so in plain words and shows the other shifts that day. Bad or missing values show the page as usual. A follow-up of ASG-004: it changes that card's sign-up-for-shifts folder after it merges."
+    score_slices:
+      - score/contracts/shift-generation.yaml#listOpenShifts
+      - score/templates/swaps.yaml
+    implements: []
+    consumes:
+      - ShiftGeneration.listOpenShifts
+      - Assignment.claimShift
+    follows:
+      - ASG-004
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/
+      - score/labels/sign-up-for-shifts.yaml
+      - docs/how-to/open-a-shift-from-an-email.md
+      - docs/how-to/images/open-a-shift-from-an-email/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/OpenShiftFromLink.test.tsx
+      - tests/regression/ui/asg/ASG-015.spec.ts
+      - tests/journeys/docs/open-a-shift-from-an-email.docs.ts
+      - tests/regression/api/asg/ASG-015.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-004
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - 'A link to one shift opens its details on the sign-up page'
+        - 'A link to a shift that is no longer open says so'
+    test_plan:
+      unit:
+        - 'reads shift and on from the route and asks listOpenShifts for that one day'
+        - 'a missing, malformed, or past date shows the page as usual'
+        - 'every string comes from the message catalog; no hard-coded text'
+      bulk:
+        - 'a day with 200 open shifts still opens the linked one, in view'
+      negative:
+        - 'a shift that is full, cancelled, or no longer public shows the plain-words note and the other shifts that day'
+        - "keyboard-only: the opened shift's Sign up button has visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - 'the page runs for anyone, signed in or not; the link carries only a shift Id and a date, and opening it reveals nothing listOpenShifts would not'
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-015.spec.ts
+        api: tests/regression/api/asg/ASG-015.spec.ts
+    article:
+      slug: open-a-shift-from-an-email
+      title: Open a shift from an email
+      audience: volunteer
+      module: assignment
+      prerequisites:
+        - sign-up-for-a-shift
+      next: index
+      steps:
+        - do: 'Click the link in the email that asks you to cover or take a shift.'
+          screen: 'The email with its link outlined'
+          link: '{{site}}/#/shifts'
+        - do: 'Check the shift and click Sign up.'
+          screen: 'The shift opened on the sign-up page'
+          link: '{{site}}/#/shifts'
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: ASG-010
     title: 'Catch up the ASG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -852,11 +926,13 @@ cards:
       - ASG-012
       - ASG-013
       - ASG-014
+      - ASG-015
     files: []
     test_files: []
     read_only:
       - score/acceptance/asg.feature
     depends_on:
+      - PLT-012
       - ASG-001
       - ASG-002
       - ASG-003
@@ -870,6 +946,7 @@ cards:
       - ASG-012
       - ASG-013
       - ASG-014
+      - ASG-015
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios: []
@@ -888,6 +965,7 @@ cards:
         - 'ASG-012: tests written apart from the code (PW_AssignmentStaffServiceTest.cls); regression scripts tests/regression/api/asg/ASG-012.spec.ts pass every scenario, with no fixme'
         - 'ASG-013: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-013.spec.ts pass every scenario, with no fixme; a red team pass over its portal operations'
         - 'ASG-014: tests written apart from the code (PW_AssignmentPortalServiceTest.cls); regression scripts tests/regression/api/asg/ASG-014.spec.ts pass every scenario, with no fixme; a red team pass over the lead path'
+        - 'ASG-015: tests written apart from the code (OpenShiftFromLink.test.tsx); regression scripts tests/regression/ui/asg/ASG-015.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/open-a-shift-from-an-email.md with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -896,7 +974,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5200
+      changed_lines: 5600
   - id: ASG-011
     title: Sign up your group for a shift
     section: portal

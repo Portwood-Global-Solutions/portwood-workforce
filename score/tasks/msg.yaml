@@ -810,7 +810,7 @@ cards:
       says a change needs a maintainer's approval: this adds a rule and turns none off, and the conductor gets the
       yes before the merge. IDN-008 switches its address-change mail to sendUrgent and depends on this card. The
       MSG builder made it on the branch MSG-001-urgent-only-identity, which stacks on MSG-007. A follow-up of
-      MSG-001."
+      MSG-001. A31: PW_MessagingSendsService is at cognitive complexity 49 of 50; move the urgent path into PW_MessagingSendsUrgent before more logic lands there (MSG-012 and later)."
     score_slices:
       - score/contracts/messaging.yaml#sendTemplated
       - score/templates/portal-identity.yaml
@@ -828,6 +828,7 @@ cards:
       - tools/code-analyzer/fixtures/bad/PW_BadUrgentSender.cls
       - tools/code-analyzer/fixtures/good/PW_GoodMessagingCaller.cls
       - tools/code-analyzer/fixtures/good/core/identity/PW_GoodIdentityMail.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsUrgent.cls
     test_files:
       - force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingSendsHiddenLinksTest.cls
@@ -958,6 +959,7 @@ cards:
     read_only:
       - score/acceptance/msg.feature
     depends_on:
+      - PLT-012
       - MSG-001
       - MSG-002
       - MSG-003

@@ -37,6 +37,7 @@ objects:
 enums:
   ShiftStatus: [Open, Full, Cancelled, Completed]
   RoleVisibility: [Same as Program, Public, Volunteers Only, Invite Only]
+  RoleKind: [Shift, Ongoing]
   ShiftVisibility: [Same as Role, Public, Volunteers Only, Invite Only]
   HoursApprover: [Org Default, Automatic, Coordinator, Shift Lead]
   ProgramStatus: [Draft, Active, Paused, Closed]
@@ -44,6 +45,7 @@ enums:
 picklists:
   ShiftStatus: PW_Shift__c.PW_Status__c
   RoleVisibility: PW_Role__c.PW_Visibility__c
+  RoleKind: PW_Role__c.PW_Kind__c
   ShiftVisibility: PW_Shift__c.PW_Visibility__c
   HoursApprover: PW_Program__c.PW_Hours_Approval_Mode__c
   ProgramStatus: PW_Program__c.PW_Status__c
@@ -81,6 +83,7 @@ types:
       roleId: Id
       name: String
       visibility: RoleVisibility
+      kind: { type: RoleKind, description: 'Shift or Ongoing (A31), so Placements can list only Ongoing roles' }
   LocationSummary:
     description: One location, for the steps and boxes where staff pick a place.
     fields:
