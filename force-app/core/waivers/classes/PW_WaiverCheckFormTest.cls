@@ -82,7 +82,7 @@ private class PW_WaiverCheckFormTest {
         try {
             service().signWaiver(identity, request);
         } catch (PW_Exception error) {
-            return error.labelKey;
+            return error.getLabelKey();
         }
         return null;
     }
