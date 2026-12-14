@@ -222,6 +222,44 @@ private class PW_MessagingSendsHiddenLinksTest {
         }
     }
 
+    // Stands in for the Sends service, as another module's test would set it.
+    private class Recorder implements PW_IMessagingSendsService {
+        final List<PW_TemplatedSendDto> received = new List<PW_TemplatedSendDto>();
+
+        /**
+         * Records the sends.
+         * @param sends the sends
+         * @return one empty result
+         */
+        public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> sends) {
+            received.addAll(sends);
+            return new List<PW_RecordResultDto>{ new PW_RecordResultDto() };
+        }
+
+        /**
+         * Sends nothing.
+         * @param asOf ignored
+         * @return zero
+         */
+        public Integer releaseHeldSends(Datetime asOf) {
+            return 0;
+        }
+    }
+
+    @IsTest
+    static void aTestDoubleGetsUrgentMailToo() {
+        Recorder recorder = new Recorder();
+        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', recorder);
+        PW_TemplatedSendDto changed = new PW_TemplatedSendDto();
+        changed.emailAddress = 'ava@example.org';
+        changed.templateKey = 'PW_Address_Changed';
+        System.runAs(runner()) {
+            PW_MessagingSendsService.sendUrgent(new List<PW_TemplatedSendDto>{ changed });
+        }
+        Assert.areEqual(1, recorder.received.size(), 'The double records the urgent send');
+        Assert.areEqual(0, [SELECT COUNT() FROM PW_Message__c WITH SYSTEM_MODE], 'Messaging itself logged nothing');
+    }
+
     @IsTest
     static void mailToAPlainAddressUsesTheLanguageGiven() {
         PW_TemplatedSendDto spanish = new PW_TemplatedSendDto();

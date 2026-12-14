@@ -59,18 +59,25 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
      * Sends urgent mail (optOut urgent: sign-in and email-change mail) at once, past opt-outs and
      * quiet hours. Only PortalIdentity calls this; Code Analyzer (PW_UrgentMailOnlyFromIdentity)
      * fails a scan that finds a call outside force-app/core/identity. A send whose template is not
-     * urgent fails its row with PW_Error_Validation.
+     * urgent fails its row with PW_Error_Validation. When a test has put a double in place of the
+     * Sends service, the double gets the sends.
      * @param sends the sends, at most 200
      * @return one result per send, in order; recordId is the Message
      * @throws PW_Exception PW_Error_Too_Many for more than 200 sends
      */
     public static List<PW_RecordResultDto> sendUrgent(List<PW_TemplatedSendDto> sends) {
+        PW_IMessagingSendsService registered = PW_MessagingServices.sends();
+        if (!(registered instanceof PW_MessagingSendsService)) {
+            // Only a test sets another Sends service (PW_ServiceRegistry.setOverride is test-only),
+            // and its double records urgent mail the same way it records the rest.
+            return registered.sendTemplated(sends);
+        }
         return send(sends, Path.URGENT);
     }
 
     private static List<PW_RecordResultDto> send(List<PW_TemplatedSendDto> sends, Path path) {
         List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
-        if (sends == null || sends.isEmpty()) {
+        if (sends?.isEmpty() ?? true) {
             return results;
         }
         if (sends.size() > MAX_SENDS) {
