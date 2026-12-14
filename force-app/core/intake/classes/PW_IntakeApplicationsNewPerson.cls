@@ -1,8 +1,9 @@
 /**
  * Saves the new Contact an application brings past the org's duplicate rules (A41, RT-30). The
  * insert carries Database.DMLOptions with DuplicateRuleHeader.allowSave, so an Alert rule's near
- * match still saves, and the result says the rule matched so the application is flagged Possible
- * Duplicate. A Block rule still refuses: the result names the Contacts the rule matched, and the
+ * match still saves. A save let through that way reports no match, so the rules are asked first
+ * with Datacloud.FindDuplicates (no query and no DML), and a match flags the application Possible
+ * Duplicate. The rules see what the running user may see, unless a rule bypasses sharing. A Block rule still refuses: the result names the Contacts the rule matched, and the
  * caller links the application to the oldest of them and never changes it. Any other failure comes
  * back as its Salesforce status code only, never the record's values.
  */
@@ -11,6 +12,10 @@ public inherited sharing class PW_IntakeApplicationsNewPerson {
     // add a duplicate rule. A result that saved still saves the Contact for real.
     @TestVisible
     private static Result simulated;
+    // In tests only: false makes an Alert rule refuse the save as a Block rule does, so a test can
+    // see a real refusal from the org's own rules.
+    @TestVisible
+    private static Boolean allowAlerts = true;
 
     /**
      * Inserts the Contact in the given mode, past Alert duplicate rules.
@@ -22,12 +27,41 @@ public inherited sharing class PW_IntakeApplicationsNewPerson {
         if (simulated != null && simulated.saved != true) {
             return simulated;
         }
+        Boolean matched = rulesMatch(person);
         Database.DMLOptions options = new Database.DMLOptions();
-        options.DuplicateRuleHeader.allowSave = true;
+        options.DuplicateRuleHeader.allowSave = allowAlerts;
         options.OptAllOrNone = false;
         Result result = read(Database.insert(person, options, mode));
-        result.duplicate = result.duplicate || simulated?.duplicate == true;
+        result.duplicate = result.duplicate || matched || simulated?.duplicate == true;
         return result;
+    }
+
+    /**
+     * True when one of the org's active duplicate rules finds a Contact like this one.
+     * @param person the new Contact, not yet saved
+     * @return whether a rule matched; false when the org has no active rule on Contact
+     */
+    public static Boolean rulesMatch(Contact person) {
+        List<Datacloud.FindDuplicatesResult> found;
+        try {
+            found = Datacloud.FindDuplicates.findDuplicates(new List<SObject>{ person });
+        } catch (Exception noActiveRule) {
+            return false;
+        }
+        for (Datacloud.DuplicateResult rule : found[0].getDuplicateResults()) {
+            if (matchCount(rule) > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static Integer matchCount(Datacloud.DuplicateResult rule) {
+        Integer count = 0;
+        for (Datacloud.MatchResult match : rule.getMatchResults()) {
+            count += match.getSize();
+        }
+        return count;
     }
 
     /**
