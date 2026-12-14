@@ -30,7 +30,9 @@ public interface PW_IShiftGenerationProgramsService {
     PW_ProgramViewDto publishProgram(Id programId);
 
     /**
-     * Programs with their staffing at a glance (Programs list, wizards' first step).
+     * Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots
+     * counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see
+     * ProgramView).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU.
      * @param chapterId Chapter id. Optional.
