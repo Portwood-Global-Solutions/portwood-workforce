@@ -99,6 +99,59 @@ private class PW_HoursRulesTest {
         Assert.areEqual(1, found[0].PW_Time_Entries__r.size(), 'With the day\'s Time Entry');
     }
 
+    @IsTest
+    static void aCheckOutPastTheLimitIsCutAndLeftForACoordinator() {
+        Contact ana = PW_TestDataFactory.contact().put('LastName', 'Ruiz').insertOne();
+        Decimal dailyLimit = PW_HoursRules.dailyLimit();
+        entry(ana.Id, dailyLimit - 2, 'Approved');
+        shiftHours(ana.Id, 3, 'Pending');
+        PW_Assignment__c booking = [
+            SELECT Id, PW_Contact__c, PW_Hours__c, PW_Hours_Status__c, PW_Shift__r.PW_Start__c
+            FROM PW_Assignment__c
+            WHERE PW_Contact__c = :ana.Id
+            WITH SYSTEM_MODE
+        ];
+        User coordinator = staff();
+
+        System.runAs(coordinator) {
+            PW_HoursRules.HoursByDay byDay = PW_HoursRules.aroundBookings(
+                new List<PW_Assignment__c>{ booking },
+                AccessLevel.SYSTEM_MODE
+            );
+            byDay.recordCheckOut(booking, 5, 'Approved');
+            Assert.areEqual(
+                2,
+                booking.PW_Hours__c,
+                'Only the 2 hours left in the day; its own 3 are not counted twice'
+            );
+            Assert.areEqual('Pending', booking.PW_Hours_Status__c, 'Cut hours wait for a coordinator');
+
+            byDay.takeBack(booking);
+            byDay.recordCheckOut(booking, 1.5, 'Approved');
+            Assert.areEqual(1.5, booking.PW_Hours__c, 'An undone check-out frees its hours');
+            Assert.areEqual('Approved', booking.PW_Hours_Status__c, 'Hours that fit keep their status');
+        }
+    }
+
+    @IsTest
+    static void bookingsWithNoPersonReadNothingAndHoursAreNeverBelowZero() {
+        System.runAs(staff()) {
+            Datetime noon = Datetime.newInstance(SERVED_ON, Time.newInstance(12, 0, 0, 0));
+            PW_Assignment__c walkUp = new PW_Assignment__c(PW_Shift__r = new PW_Shift__c(PW_Start__c = noon));
+            Integer before = Limits.getQueries();
+
+            PW_HoursRules.HoursByDay byDay = PW_HoursRules.aroundBookings(
+                new List<PW_Assignment__c>{ walkUp },
+                AccessLevel.SYSTEM_MODE
+            );
+
+            Assert.areEqual(before, Limits.getQueries(), 'Nothing to read');
+            Assert.areEqual(3, byDay.hoursThatFit(null, SERVED_ON, 3), 'An empty day');
+            Assert.areEqual(1.5, PW_HoursRules.hoursBetween(noon, noon.addMinutes(90)), 'An hour and a half');
+            Assert.areEqual(0, PW_HoursRules.hoursBetween(noon, noon.addMinutes(-5)), 'Never below 0');
+        }
+    }
+
     private static PW_DateRangeDto servedOn() {
         PW_DateRangeDto days = new PW_DateRangeDto();
         days.startDate = SERVED_ON;
