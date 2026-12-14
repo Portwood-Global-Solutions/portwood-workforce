@@ -74,7 +74,8 @@ private class PW_EventWaitlistQueueTest {
                 'Registered',
                 new Map<String, Object>{ 'PW_Registrant__c' => ana.Id }
             );
-            PW_Registration__c caraBooking = waiting(run.Id, null, 0);
+            Contact cara = PW_EventOnlineTestKit.person('Cara', 'Diaz', 'cara.diaz@example.org');
+            PW_Registration__c caraBooking = waiting(run.Id, cara.Id, 0);
             Test.startTest();
             PW_EventWaitlistQueue.queueableLimit = Limits.getQueueableJobs();
             PW_RegistrationResultDto result = new PW_EventRegistrationOnlineService()
@@ -90,6 +91,25 @@ private class PW_EventWaitlistQueueTest {
                 recipients(sends).get('PW_Event_Ticket'),
                 'Nobody gets a ticket until a run fills the spot'
             );
+        }
+    }
+
+    @IsTest
+    static void aRunLeavesAnEventThatIsNotPublishedAlone() {
+        System.runAs(PW_EventOnlineTestKit.runner()) {
+            PW_EventOnlineTestKit.FakeSends sends = PW_EventOnlineTestKit.useFakes();
+            PW_Event__c draft = PW_EventOnlineTestKit.event(
+                'Fall Gala',
+                60,
+                new Map<String, Object>{ 'PW_Status__c' => 'Draft', 'PW_Capacity__c' => 5 }
+            );
+            Contact cara = PW_EventOnlineTestKit.person('Cara', 'Diaz', 'cara.diaz@example.org');
+            PW_Registration__c caraBooking = waiting(draft.Id, cara.Id, 0);
+            Test.startTest();
+            System.enqueueJob(new PW_EventWaitlistQueue(new Set<Id>{ draft.Id }));
+            Test.stopTest();
+            Assert.areEqual('Waitlisted', row(caraBooking.Id).PW_Status__c, 'A draft event\'s line does not move');
+            Assert.isTrue(sends.sent.isEmpty(), 'No email is queued');
         }
     }
 

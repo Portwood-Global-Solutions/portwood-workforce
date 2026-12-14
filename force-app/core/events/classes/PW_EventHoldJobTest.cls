@@ -30,10 +30,10 @@ private class PW_EventHoldJobTest {
             Integer moved = PW_EventHoldJob.run();
             Test.stopTest();
             Assert.areEqual(1, moved, 'Dev moved up');
-            PW_Registration__c caraNow = PW_EventOnlineTestKit.reload(caraBooking.Id);
+            PW_Registration__c caraNow = row(caraBooking.Id);
             Assert.areEqual('Cancelled', caraNow.PW_Status__c, 'Cara\'s hold is released');
             Assert.areEqual('Expired', caraNow.PW_Payment_Status__c, 'Cara\'s payment expired');
-            PW_Registration__c devNow = PW_EventOnlineTestKit.reload(devBooking.Id);
+            PW_Registration__c devNow = row(devBooking.Id);
             Assert.areEqual('Registered', devNow.PW_Status__c, 'Dev has the seat');
             Assert.areEqual('Pending', devNow.PW_Payment_Status__c, 'Dev\'s seat is held for payment');
             Assert.areEqual(new List<Id>{ devBooking.Id }, PW_EventOnlineTestKit.paymentsAsked, 'Dev is asked to pay');
@@ -170,6 +170,15 @@ private class PW_EventHoldJobTest {
                 'The refusal is logged'
             );
         }
+    }
+
+    private static PW_Registration__c row(Id registrationId) {
+        return [
+            SELECT PW_Status__c, PW_Payment_Status__c, PW_Hold_Expires__c, PW_Waitlist_Position__c
+            FROM PW_Registration__c
+            WHERE Id = :registrationId
+            WITH SYSTEM_MODE
+        ];
     }
 
     private static PW_Event__c event(String name, String status) {
