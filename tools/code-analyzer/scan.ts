@@ -13,7 +13,9 @@
 //   2. The no-connections rule on every path except force-app/email-connectors, the one
 //      package allowed to reach the network. Regex rules cannot be limited to a folder in the
 //      config, so this pass picks its targets.
-// A scan fails when either pass reports a violation; when Code Analyzer says it could not parse a
+//   3. The urgent-mail rule on every path except force-app/core/identity and Messaging's sends
+//      service and its tests (URGENT_SENDERS in lib.ts): only PortalIdentity sends urgent mail.
+// A scan fails when any pass reports a violation; when Code Analyzer says it could not parse a
 // file (it skips such a file and still reports zero, so a skipped file never passes); when an
 // engine did not run, warned, or failed (engine-checks.ts); when Graph Engine printed no summary or
 // found no entry point in Apex that has one; when a UI bundle has no build; or when a bundle ships
@@ -31,6 +33,8 @@ import {
     REPO_ROOT,
     REPORTS_DIR,
     REQUIRED_ENGINES,
+    URGENT_RULE,
+    URGENT_SENDERS,
     scanEntries,
     describe,
     runCodeAnalyzer,
@@ -157,7 +161,10 @@ export function main(argv: string[]): number {
         'main.csv',
         'connections.json',
         'connections.html',
-        'connections.csv'
+        'connections.csv',
+        'urgent.json',
+        'urgent.html',
+        'urgent.csv'
     ].map((name) => join(outFolder, `code-analyzer-${name}`));
     for (const output of outputs) {
         rmSync(output, { force: true });
@@ -165,6 +172,7 @@ export function main(argv: string[]): number {
 
     const workspace = scanEntries(REPO_ROOT, [FIXTURES_DIR]);
     const connectionTargets = scanEntries(REPO_ROOT, [FIXTURES_DIR, CONNECTORS_DIR]);
+    const urgentTargets = scanEntries(REPO_ROOT, [FIXTURES_DIR, ...URGENT_SENDERS]);
     process.stdout.write(`Code Analyzer, main pass: ${MAIN_SELECTORS.join(', ')}\n`);
     const mainPass = runCodeAnalyzer({
         workspace,
@@ -184,8 +192,21 @@ export function main(argv: string[]): number {
         extraOutputs: [outputs[4], outputs[5]]
     });
 
+    process.stdout.write(`Code Analyzer, ${URGENT_RULE} on everything except ${URGENT_SENDERS.join(', ')}\n`);
+    const urgentPass = runCodeAnalyzer({
+        workspace,
+        targets: urgentTargets,
+        selectors: [URGENT_RULE],
+        config: CONFIG_FILE,
+        jsonPath: outputs[6],
+        extraOutputs: [outputs[7], outputs[8]]
+    });
+
     const problems =
-        report('Main pass', mainPass) + checkEngines(mainPass) + report('Connections pass', connectionsPass);
+        report('Main pass', mainPass) +
+        checkEngines(mainPass) +
+        report('Connections pass', connectionsPass) +
+        report('Urgent mail pass', urgentPass);
     process.stdout.write(`Reports: ${outFolder}\n`);
     process.stdout.write(
         problems === 0
