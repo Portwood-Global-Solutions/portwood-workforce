@@ -99,7 +99,6 @@ private class PW_ScreeningPipelineServiceTest {
         // One Screening Progress per person and step, with a status and, after a colon, the days
         // since it was finished ('Passed:4').
         List<PW_Volunteer_Screening__c> progress(List<Id> contactIds, Id stepId, String statusAndDays) {
-            String status = statusAndDays.substringBefore(':');
             Integer daysAgo = statusAndDays.contains(':') ? Integer.valueOf(statusAndDays.substringAfter(':')) : null;
             List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
             for (Id contactId : contactIds) {
@@ -107,7 +106,7 @@ private class PW_ScreeningPipelineServiceTest {
                     new Map<SObjectField, Object>{
                         PW_Volunteer_Screening__c.PW_Contact__c => contactId,
                         PW_Volunteer_Screening__c.PW_Screening_Step__c => stepId,
-                        PW_Volunteer_Screening__c.PW_Status__c => status,
+                        PW_Volunteer_Screening__c.PW_Status__c => statusAndDays.substringBefore(':'),
                         PW_Volunteer_Screening__c.PW_Completed_On__c => daysAgo == null
                             ? null
                             : Date.today().addDays(-daysAgo)
@@ -122,12 +121,10 @@ private class PW_ScreeningPipelineServiceTest {
         }
 
         PW_ScreeningStepDraftDto stepDraft(Id stepId, String nameAndType, Integer sortOrder) {
-            String name = nameAndType.substringBefore(':');
-            String stepType = nameAndType.substringAfter(':');
             PW_ScreeningStepDraftDto step = new PW_ScreeningStepDraftDto();
             step.stepId = stepId;
-            step.name = name;
-            step.stepType = stepType;
+            step.name = nameAndType.substringBefore(':');
+            step.stepType = nameAndType.substringAfter(':');
             step.sortOrder = sortOrder;
             step.required = true;
             return step;
@@ -1019,10 +1016,16 @@ private class PW_ScreeningPipelineServiceTest {
                 .put('PW_Course__c', safety.Id)
                 .put('PW_Status__c', 'Passed')
                 .insertOne();
-            PW_TestDataFactoryProviderSlots.backgroundCheck()
-                .put('PW_Contact__c', crew[1].Id)
-                .put('PW_Status__c', 'Clear')
-                .insertOne();
+            // A cleared check is saved as Portwood code saves it: with PW_ProviderSlotsGuard on.
+            PW_ProviderSlotsGuard.turnOn();
+            try {
+                PW_TestDataFactoryProviderSlots.backgroundCheck()
+                    .put('PW_Contact__c', crew[1].Id)
+                    .put('PW_Status__c', 'Clear')
+                    .insertOne();
+            } finally {
+                PW_ProviderSlotsGuard.turnOff();
+            }
             Test.startTest();
             List<PW_ClearanceViewDto> views = service()
                 .getClearance(GIVEN.idsOf(crew), new List<Id>{ mentor.Id, sorter.Id });
