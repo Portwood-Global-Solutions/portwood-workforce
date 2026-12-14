@@ -8,7 +8,8 @@ subqueries, not the records its lookups point at. PRV-021's tests proved it for 
 The rule (SECURITY.md, User mode): an operation shows a parent's fields only for parents
 `PW_ReadableRecords.readable(Set<Id>)` (PLT-019) says the caller can read. Otherwise the field is
 blank, and the row itself still comes back. Master-detail parents, objects whose org-wide default is
-Read, and User lookups need no check.
+Read, and User lookups need no check. Never decide it with `UserRecordAccess`: PLC-006 found that
+`HasReadAccess` is true for a record a restriction rule hides (A52).
 
 Copy this test for each operation RT-45 lists against your card. Put it beside the service's other
 tests, name it for the service, and keep both methods:

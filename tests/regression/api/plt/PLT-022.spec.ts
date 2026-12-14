@@ -19,4 +19,16 @@ test.describe('PLT-022 Scan: no Schedulable class but the job runner', () => {
             // And with PW_NightlyThingJob implementing PW_ScheduledJob and PW_ScheduledWork naming only PW_ScheduledJob, the scan passes
         }
     );
+
+    test.fixme(
+        'A readability check through UserRecordAccess fails the scan @card:PLT-022',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PLT-022 @api @negative @security
+            // Given a selector that keeps the Ids whose UserRecordAccess.HasReadAccess is true
+            // When the Code Analyzer scan runs with Portwood's custom checks
+            // Then the scan fails, naming the class and SECURITY.md
+            // And a selector that checks the same Ids with a user-mode query of the records passes
+        }
+    );
 });
