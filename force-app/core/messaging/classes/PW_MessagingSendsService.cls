@@ -75,7 +75,7 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
         return send(sends, Path.URGENT);
     }
 
-    private static List<PW_RecordResultDto> send(List<PW_TemplatedSendDto> sends, Path path) {
+    private static List<PW_RecordResultDto> send(List<PW_TemplatedSendDto> sends, Path way) {
         List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
         if (sends?.isEmpty() ?? true) {
             return results;
@@ -90,7 +90,7 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
             result.success = false;
             results.add(result);
             try {
-                requirePath(send, path);
+                requirePath(send, way);
                 ledger.add(new Prepared(result, composer.compose(send)));
             } catch (PW_Exception refused) {
                 result.errorKey = refused.getLabelKey();
@@ -102,9 +102,9 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
     }
 
     // Urgent templates go only through sendUrgent, and sendUrgent takes only urgent templates.
-    private static void requirePath(PW_TemplatedSendDto send, Path path) {
+    private static void requirePath(PW_TemplatedSendDto send, Path way) {
         Boolean urgent = PW_MessagingSendsComposer.isUrgent(send?.templateKey);
-        if (urgent != (path == Path.URGENT)) {
+        if (urgent != (way == Path.URGENT)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, WRONG_PATH_DETAIL + send?.templateKey);
         }
     }
