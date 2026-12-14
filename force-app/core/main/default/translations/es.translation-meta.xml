@@ -1282,6 +1282,170 @@
         <name>PW_Evt_Scan_Wrong_Event</name>
     </customLabels>
     <customLabels>
+        <label>Agregar a la lista</label>
+        <name>PW_Group_Members_Add_To_List</name>
+    </customLabels>
+    <customLabels>
+        <label>Nombre</label>
+        <name>PW_Group_Members_Column_Name</name>
+    </customLabels>
+    <customLabels>
+        <label>Papel</label>
+        <name>PW_Group_Members_Column_Role</name>
+    </customLabels>
+    <customLabels>
+        <label>Sacar</label>
+        <name>PW_Group_Members_Column_Take_Out</name>
+    </customLabels>
+    <customLabels>
+        <label>Exención</label>
+        <name>PW_Group_Members_Column_Waiver</name>
+    </customLabels>
+    <customLabels>
+        <label>Su registro de persona se queda en Portwood. Puedes agregarle de nuevo después.</label>
+        <name>PW_Group_Members_Confirm_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Dejarle</label>
+        <name>PW_Group_Members_Confirm_No</name>
+    </customLabels>
+    <customLabels>
+        <label>¿Sacar a {0} del grupo?</label>
+        <name>PW_Group_Members_Confirm_Title</name>
+    </customLabels>
+    <customLabels>
+        <label>Sí, sacarle</label>
+        <name>PW_Group_Members_Confirm_Yes</name>
+    </customLabels>
+    <customLabels>
+        <label>Nadie agregado todavía. Elige a una persona arriba para empezar.</label>
+        <name>PW_Group_Members_Empty</name>
+    </customLabels>
+    <customLabels>
+        <label>Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar. Usa Sacar para quitar a alguien.</label>
+        <name>PW_Group_Members_Intro</name>
+    </customLabels>
+    <customLabels>
+        <label>Cargando…</label>
+        <name>PW_Group_Members_Loading</name>
+    </customLabels>
+    <customLabels>
+        <label>En el grupo ({0})</label>
+        <name>PW_Group_Members_Members</name>
+    </customLabels>
+    <customLabels>
+        <label>Siguiente</label>
+        <name>PW_Group_Members_Next</name>
+    </customLabels>
+    <customLabels>
+        <label>Abrir en la Consola</label>
+        <name>PW_Group_Members_Open_In_Console</name>
+    </customLabels>
+    <customLabels>
+        <label>Página {0} de {1}</label>
+        <name>PW_Group_Members_Page_Status</name>
+    </customLabels>
+    <customLabels>
+        <label>Monto a igualar</label>
+        <name>PW_Group_Members_Partner_Amount</name>
+    </customLabels>
+    <customLabels>
+        <label>Informe de socios</label>
+        <name>PW_Group_Members_Partner_Button</name>
+    </customLabels>
+    <customLabels>
+        <label>Horas</label>
+        <name>PW_Group_Members_Partner_Hours</name>
+    </customLabels>
+    <customLabels>
+        <label>Mira las horas de este año de la gente de esta empresa y el monto que igualan.</label>
+        <name>PW_Group_Members_Partner_Intro</name>
+    </customLabels>
+    <customLabels>
+        <label>No hay horas de socio de esta empresa este año. Revisa que Socio corporativo esté activo.</label>
+        <name>PW_Group_Members_Partner_None</name>
+    </customLabels>
+    <customLabels>
+        <label>Personas</label>
+        <name>PW_Group_Members_Partner_People</name>
+    </customLabels>
+    <customLabels>
+        <label>Igualación por hora</label>
+        <name>PW_Group_Members_Partner_Rate</name>
+    </customLabels>
+    <customLabels>
+        <label>Horas de socio</label>
+        <name>PW_Group_Members_Partner_Title</name>
+    </customLabels>
+    <customLabels>
+        <label>Listos para agregar ({0})</label>
+        <name>PW_Group_Members_Pending</name>
+    </customLabels>
+    <customLabels>
+        <label>Persona</label>
+        <name>PW_Group_Members_Person</name>
+    </customLabels>
+    <customLabels>
+        <label>Anterior</label>
+        <name>PW_Group_Members_Previous</name>
+    </customLabels>
+    <customLabels>
+        <label>Quitar</label>
+        <name>PW_Group_Members_Remove</name>
+    </customLabels>
+    <customLabels>
+        <label>Quitar a {0}</label>
+        <name>PW_Group_Members_Remove_For</name>
+    </customLabels>
+    <customLabels>
+        <label>Papel en el grupo</label>
+        <name>PW_Group_Members_Role</name>
+    </customLabels>
+    <customLabels>
+        <label>Líder</label>
+        <name>PW_Group_Members_Role_Leader</name>
+    </customLabels>
+    <customLabels>
+        <label>Miembro</label>
+        <name>PW_Group_Members_Role_Member</name>
+    </customLabels>
+    <customLabels>
+        <label>Menor (menos de 18)</label>
+        <name>PW_Group_Members_Role_Minor</name>
+    </customLabels>
+    <customLabels>
+        <label>Guardar {0}</label>
+        <name>PW_Group_Members_Save</name>
+    </customLabels>
+    <customLabels>
+        <label>Guardado. Las personas de abajo están en el grupo.</label>
+        <name>PW_Group_Members_Saved</name>
+    </customLabels>
+    <customLabels>
+        <label>Sacar</label>
+        <name>PW_Group_Members_Take_Out</name>
+    </customLabels>
+    <customLabels>
+        <label>Sacar a {0} del grupo</label>
+        <name>PW_Group_Members_Take_Out_For</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} ya no está en el grupo.</label>
+        <name>PW_Group_Members_Taken_Out</name>
+    </customLabels>
+    <customLabels>
+        <label>Miembros del grupo</label>
+        <name>PW_Group_Members_Title</name>
+    </customLabels>
+    <customLabels>
+        <label>Firmada</label>
+        <name>PW_Group_Members_Waiver_Current</name>
+    </customLabels>
+    <customLabels>
+        <label>Sin firmar</label>
+        <name>PW_Group_Members_Waiver_Missing</name>
+    </customLabels>
+    <customLabels>
         <label>Hogar {0}</label>
         <name>PW_Household_Name</name>
     </customLabels>
