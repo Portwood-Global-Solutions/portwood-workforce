@@ -12,7 +12,7 @@ import { PwApiError, type OutputOf } from '@/api/generated';
 import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import { useI18n } from '@/i18n';
 import { Button, Icon, Notice } from '@/ui';
-import { buildMenu, usePortalPages, type Viewer } from './navigation';
+import { buildMenu, routeTo, usePortalPages, type Viewer } from './navigation';
 import './PortalLayout.css';
 import { SIGN_IN_PATH, useSession } from './session';
 
@@ -175,6 +175,9 @@ export function PortalLayout({ children }: { children?: ReactNode }) {
   const org = branding?.organizationName ?? t('common.app.product');
   const logo = siteLogo(branding?.logoUrl);
   const menu = buildMenu(pages, toViewer(viewer));
+  // Sign in shows only when this build has a Sign in page (IDN-004), so the
+  // link never opens "We can't find that page".
+  const hasSignIn = pages.some(page => routeTo(page.path) === SIGN_IN_PATH);
   const refusalKey = refusal
     ? (keyByCustomLabel[refusal] ?? 'common.error.generic')
     : null;
@@ -232,21 +235,23 @@ export function PortalLayout({ children }: { children?: ReactNode }) {
                   </NavLink>
                 </li>
               ))}
-              <li>
-                {viewer.status === 'signedIn' ? (
+              {viewer.status === 'signedIn' ? (
+                <li>
                   <Button
                     variant="plain"
                     icon="back"
                     label={t('portal.shell.signOut')}
                     onClick={signOut}
                   />
-                ) : (
+                </li>
+              ) : hasSignIn ? (
+                <li>
                   <NavLink to={SIGN_IN_PATH}>
                     <Icon name="link" />
                     <span>{t('portal.shell.signIn')}</span>
                   </NavLink>
-                )}
-              </li>
+                </li>
+              ) : null}
             </ul>
           </nav>
         </header>

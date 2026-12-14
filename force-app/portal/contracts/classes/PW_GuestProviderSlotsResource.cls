@@ -53,7 +53,7 @@ global without sharing class PW_GuestProviderSlotsResource {
      * otherwise the newest active Per Mile rule.
      *
      * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
+     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found.
      */
     public class SubmitMyExpenseClaimCall implements PW_ContractSupport.Call {
         public String session;

@@ -14,10 +14,11 @@
  * people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a
  * view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift
  * at the kiosk's location, or walk-ins checked in there today; anyone else answers
- * PW_Error_Not_Authorized. An outside acceptance names its channel (Console or Paper for staff
- * entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one
- * bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests
- * send PW_Waiver_Request.
+ * PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets
+ * PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside
+ * acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link)
+ * and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult
+ * says why and the other rows still save. Waiver requests send PW_Waiver_Request.
  *
  * Each part is built by one task card as a class in force-app/core/waivers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

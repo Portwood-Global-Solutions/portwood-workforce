@@ -123,7 +123,7 @@ operations:
     inputs:
       entry: PlacementHoursInput
     output: TimeEntryView
-    errors: [PW_Error_Not_Authorized, PW_Error_Plc_Ended, PW_Error_Hrs_Hours_Too_High]
+    errors: [PW_Error_Not_Authorized, PW_Error_Plc_Ended, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found]
     reads: [Placement]
     writes: [TimeEntry]
     budget: { soql: 2, dml: 1, cpuMs: 300 }

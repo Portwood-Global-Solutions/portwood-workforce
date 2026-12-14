@@ -65,6 +65,37 @@ const ACTION_KEYS: Record<RosterActionType, MessageKey> = {
   Undo: 'dayOfRoster.action.undo',
 };
 
+const SHORT_ACTION_KEYS: Record<RosterActionType, MessageKey> = {
+  CheckIn: 'dayOfRoster.action.short.checkIn',
+  CheckOut: 'dayOfRoster.action.short.checkOut',
+  NoShow: 'dayOfRoster.action.short.noShow',
+  Undo: 'dayOfRoster.action.short.undo',
+};
+
+/** The few words a row button shows; actionKey is its full, read-aloud name. */
+export function shortActionKey(action: RosterActionType): MessageKey {
+  return SHORT_ACTION_KEYS[action];
+}
+
+/** How many people on the roster are expected, here, done, and missed. */
+export interface RosterCounts {
+  expected: number;
+  here: number;
+  done: number;
+  missed: number;
+}
+
+export function rosterCounts(rows: readonly AssignmentView[]): RosterCounts {
+  const counts: RosterCounts = { expected: 0, here: 0, done: 0, missed: 0 };
+  for (const row of rows) {
+    if (EXPECTED.has(row.status)) counts.expected += 1;
+    else if (row.status === 'Checked In') counts.here += 1;
+    else if (row.status === 'Completed') counts.done += 1;
+    else if (row.status === 'No Show') counts.missed += 1;
+  }
+  return counts;
+}
+
 export function actionKey(action: RosterActionType): MessageKey {
   return ACTION_KEYS[action];
 }

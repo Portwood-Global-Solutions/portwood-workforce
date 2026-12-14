@@ -95,6 +95,17 @@ private class PW_ConsoleSetupResourceTest {
     }
 
     @IsTest
+    static void getSettingsSaveStatusAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getSettingsSaveStatus', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getSettingsSaveStatus should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_SettingsSaveStatusDto()), response.responseBody.toString(), 'getSettingsSaveStatus should answer with the JSON of its result');
+            Assert.areEqual('getSettingsSaveStatus', RECORDER.operation, 'The resource should hand getSettingsSaveStatus to its part');
+        }
+    }
+
+    @IsTest
     static void setFeaturesAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -222,6 +233,7 @@ private class PW_ConsoleSetupResourceTest {
             'PW_Error_Set_Bad_Value' => 400,
             'PW_Error_Set_Draft_Gone' => 400,
             'PW_Error_Set_Not_Admin' => 400,
+            'PW_Error_Set_Save_Failed' => 400,
             'PW_Error_Set_Site_Missing' => 400,
             'PW_Error_Set_Unknown_Setting' => 400,
             'PW_Error_Too_Many' => 400,
@@ -313,6 +325,15 @@ private class PW_ConsoleSetupResourceTest {
         }
 
         /**
+         * Records Setup.getSettingsSaveStatus and answers with a sample.
+         * @param jobId The deploymentId saveSettings answered. At most 18 characters.
+         * @return how a settings save (one background deployment) is going.
+         */
+        public PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId) {
+            return (PW_SettingsSaveStatusDto) RECORDER.answer('getSettingsSaveStatus', new List<Object>{ jobId }, new PW_SettingsSaveStatusDto());
+        }
+
+        /**
          * Records Setup.setFeatures and answers with a sample.
          * @param toggles Toggles. At most 20 items.
          * @return settings are custom metadata, so saving is a short background deployment.
@@ -323,7 +344,7 @@ private class PW_ConsoleSetupResourceTest {
 
         /**
          * Records Setup.buildEmbedSnippet and answers with a sample.
-         * @param kind Kind. One of: Frame, Script.
+         * @param kind Kind. One of: Frame.
          * @return the string result
          */
         public String buildEmbedSnippet(String kind) {

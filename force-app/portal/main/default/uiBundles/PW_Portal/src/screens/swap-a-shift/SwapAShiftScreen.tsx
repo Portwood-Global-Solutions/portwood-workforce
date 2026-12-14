@@ -236,7 +236,7 @@ export function SwapAShift({
 
   if (signedOut) {
     return (
-      <main id="pw-main" className="pw-swap">
+      <div className="pw-swap">
         <Heading level={1}>{t('swaps.portal.title')}</Heading>
         {shownMessage}
         <Notice tone="info">{t('swaps.portal.signIn.needed')}</Notice>
@@ -246,12 +246,12 @@ export function SwapAShift({
           label={t('swaps.portal.signIn.go')}
           onClick={onSignIn}
         />
-      </main>
+      </div>
     );
   }
 
   return (
-    <main id="pw-main" className="pw-swap">
+    <div className="pw-swap">
       <Heading level={1}>{t('swaps.portal.title')}</Heading>
       <p className="pw-muted">{t('swaps.portal.intro')}</p>
       {shownMessage}
@@ -388,6 +388,6 @@ export function SwapAShift({
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }
