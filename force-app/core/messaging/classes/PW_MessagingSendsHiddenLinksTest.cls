@@ -1,6 +1,7 @@
 /**
- * Tests that sign-in, invite, approve, and verify links never stay in a stored Message, and that
- * email address changes are urgent (MSG-001, for IDN-008).
+ * Tests that sign-in, invite, approve, and verify links never stay in a stored Message, that
+ * email address changes are urgent (MSG-001, for IDN-008), and that urgent mail goes only through
+ * sendUrgent.
  */
 @IsTest(testFor='ApexClass:PW_MessagingSendsService, ApexClass:PW_MessagingHiddenLinks')
 private class PW_MessagingSendsHiddenLinksTest {
@@ -68,7 +69,7 @@ private class PW_MessagingSendsHiddenLinksTest {
             }
             PW_MessagingSendsService.capacityOverride = 5000;
             Test.startTest();
-            List<PW_RecordResultDto> results = new PW_MessagingSendsService().sendTemplated(sends);
+            List<PW_RecordResultDto> results = PW_MessagingSendsService.sendUrgent(sends);
             Test.stopTest();
 
             Assert.areEqual(200, results.size(), 'One result per send');
@@ -103,8 +104,9 @@ private class PW_MessagingSendsHiddenLinksTest {
             Contact ava = people(1)[0];
             PW_MessagingSendsService.capacityOverride = 0;
             Test.startTest();
-            List<PW_RecordResultDto> results = new PW_MessagingSendsService()
-                .sendTemplated(new List<PW_TemplatedSendDto>{ signInFor(ava.Id, 1) });
+            List<PW_RecordResultDto> results = PW_MessagingSendsService.sendUrgent(
+                new List<PW_TemplatedSendDto>{ signInFor(ava.Id, 1) }
+            );
             Test.stopTest();
             Assert.isFalse(results[0].success, 'The row fails, so the person can ask again');
             Assert.areEqual(PW_MessagingSendsService.LABEL_DAILY_LIMIT, results[0].errorKey, 'It names the limit');
@@ -181,6 +183,42 @@ private class PW_MessagingSendsHiddenLinksTest {
             Assert.isTrue(PW_MessagingHiddenLinks.hides('formLink'), 'Reference form links are hidden');
             Assert.isTrue(PW_MessagingHiddenLinks.hides('inviteLink'), 'Shift invite links are hidden');
             Assert.isFalse(PW_MessagingHiddenLinks.hides('findShiftsLink'), 'A plain portal link is not');
+        }
+    }
+
+    @IsTest
+    static void onlyTheUrgentPathSendsUrgentMail() {
+        System.runAs(runner()) {
+            Contact ava = people(1)[0];
+            PW_TemplatedSendDto changed = mail(
+                ava.Id,
+                'PW_Address_Changed',
+                new Map<String, String>{ 'newEmail' => 'ava.new@example.org' }
+            );
+            PW_TemplatedSendDto confirmation = mail(
+                ava.Id,
+                'PW_Shift_Confirmation',
+                new Map<String, String>{ 'shiftName' => 'Saturday Sort' }
+            );
+            PW_MessagingSendsService.capacityOverride = 5000;
+            Test.startTest();
+            List<PW_RecordResultDto> asked = new PW_MessagingSendsService()
+                .sendTemplated(new List<PW_TemplatedSendDto>{ changed, signInFor(ava.Id, 1) });
+            Integer writtenByOthers = [SELECT COUNT() FROM PW_Message__c WITH SYSTEM_MODE];
+            List<PW_RecordResultDto> wrongWay = PW_MessagingSendsService.sendUrgent(
+                new List<PW_TemplatedSendDto>{ confirmation }
+            );
+            Test.stopTest();
+
+            for (PW_RecordResultDto result : asked) {
+                Assert.isFalse(result.success, 'Another service cannot send urgent mail');
+                Assert.areEqual(PW_Exception.LABEL_VALIDATION, result.errorKey, 'Its row fails as invalid');
+                Assert.isNull(result.recordId, 'Nothing is saved for it');
+            }
+            Assert.areEqual(0, writtenByOthers, 'No Message is written for a refused urgent send');
+            Assert.isFalse(wrongWay[0].success, 'The urgent path takes only urgent templates');
+            Assert.areEqual(PW_Exception.LABEL_VALIDATION, wrongWay[0].errorKey, 'Also refused as invalid');
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Message__c WITH SYSTEM_MODE], 'Still no Message');
         }
     }
 

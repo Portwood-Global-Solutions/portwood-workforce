@@ -248,7 +248,8 @@ private class PW_MessagingSendsServiceTest {
             PW_TemplatedSendDto signIn = toContact(ava.Id, 'PW_Login_Link');
             Test.startTest();
             List<PW_RecordResultDto> results = service()
-                .sendTemplated(new List<PW_TemplatedSendDto>{ toContact(ava.Id, CONFIRMATION), signIn });
+                .sendTemplated(new List<PW_TemplatedSendDto>{ toContact(ava.Id, CONFIRMATION) });
+            results.addAll(PW_MessagingSendsService.sendUrgent(new List<PW_TemplatedSendDto>{ signIn }));
             Test.stopTest();
             Boolean allowance = orgHasAllowance();
             Assert.isTrue(results[0].success, 'A held send still succeeds');
