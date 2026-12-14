@@ -81,7 +81,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Answer volunteer replies](answer-volunteer-replies.md) | coordinator | messaging | 3 |
 | [Approve swaps and find cover](approve-swaps-and-find-cover.md) | coordinator | swaps | 3 |
 | [Build a training course](build-a-training-course.md) | coordinator | training | 4 |
-| [Change Portwood settings](change-portwood-settings.md) | admin | setup | 4 |
+| [Change Portwood settings](change-portwood-settings.md) | admin | setup | 3 |
 | [Check people in at an event](check-people-in-at-an-event.md) | coordinator | events | 3 |
 | [Check people in on the day](check-people-in-on-the-day.md) | coordinator | hours | 7 |
 | [Check uploaded credentials](check-uploaded-credentials.md) | coordinator | training | 2 |

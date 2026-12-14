@@ -176,7 +176,9 @@ A wizard step, top to bottom, inside one card 640px wide:
 - Field widths: short answers 192px (`--pw-size-field-short`), dates 256px
   (`--pw-size-field-date`), names and text the full 640px.
 - "(optional)" appears once, after the label, in the muted caption style. Never put
-  "(optional)" in the label words too. *Don't:* "Note for the email (optional) (optional)".
+  "(optional)" in the label words too: the kit's `Field` adds it to every field that is not
+  required. *Don't:* "Note for the email (optional) (optional)". `src/designRules.test.tsx`
+  fails if any label but `common.field.optional` says "(optional)" or "(opcional)".
   Search boxes (`TextField type="search"`) never say "(optional)".
 - If a step's list is empty, the step says why and what to do, with a link: "No programs are
   ready. Publish a program first." + **Go to Programs**. *Don't:* New event step 1, which shows
@@ -308,6 +310,7 @@ checks against the screenshots.
 **Words**
 
 - [ ] Every string is a label in `score/labels`; grade 6 or lower
+- [ ] **(auto)** No label says "(optional)"; the kit adds it: `src/designRules.test.tsx`
 - [ ] Menu words = tab or subnav words = page title = Home link words
 - [ ] Every empty state says what to do next and has a button that does it
 

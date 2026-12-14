@@ -7,6 +7,7 @@ import { expectNoAxeViolations } from '@/test/axe';
 import { discoverScreenRoutes } from '@/console/navigation';
 import { CONSOLE_HELP } from '@/console/ConsoleLayout';
 import { helpIndex } from '@/console/generated/helpIndex';
+import { en, es } from '@/i18n/generated/catalog';
 import { demoScreenRoute, routes } from './routes';
 
 /**
@@ -113,5 +114,29 @@ describe('help on every Console route', () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+});
+
+describe('labels leave "(optional)" to the kit', () => {
+  // Field adds common.field.optional after the label of every field that is
+  // not required, so a label that says it too reads "(optional) (optional)".
+  const OWN_KEY = 'common.field.optional';
+  const words = [en[OWN_KEY], es[OWN_KEY]].filter((word): word is string =>
+    Boolean(word)
+  );
+
+  it.each([
+    ['en', en],
+    ['es', es],
+  ] as const)("no %s label but the kit's own says it", (_, catalog) => {
+    const saying = Object.entries(catalog)
+      .filter(([key]) => key !== OWN_KEY)
+      .filter(([, text]) =>
+        words.some(word =>
+          (text ?? '').toLowerCase().includes(word.toLowerCase())
+        )
+      )
+      .map(([key]) => key);
+    expect(saying).toEqual([]);
   });
 });

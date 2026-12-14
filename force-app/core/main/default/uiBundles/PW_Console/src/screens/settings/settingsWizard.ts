@@ -133,7 +133,7 @@ export function createSettingsWizard({
         questionKey: 'settingsScreen.features.question',
         hintKey: 'settingsScreen.features.hint',
         ...help,
-        helpStep: 2,
+        helpStep: 1,
         fields: FEATURES.map(key => ({
           kind: 'checkbox' as const,
           name: featureName(key),
@@ -150,7 +150,7 @@ export function createSettingsWizard({
         questionKey: 'settingsScreen.hours.question',
         hintKey: 'settingsScreen.hours.hint',
         ...help,
-        helpStep: 3,
+        helpStep: 2,
         fields: [
           {
             kind: 'radioCards',
@@ -229,7 +229,7 @@ export function createSettingsWizard({
     ],
     review: {
       ...help,
-      helpStep: 4,
+      helpStep: 3,
       sentences: (a, i18n): ReviewSentence[] => [
         ...FEATURES.map(key => ({
           key: 'settingsScreen.review.feature' as const,

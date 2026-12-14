@@ -152,37 +152,28 @@ const index = {
       "steps": [
         {
           "number": 1,
-          "title": "Open Settings",
-          "instruction": "Click Setup, then Settings.",
+          "title": "Open Settings and turn on features",
+          "instruction": "Click Setup, tick the features you use, and click Next.",
           "image": "images/change-portwood-settings/step-01.png",
-          "alt": "Step 1: The Settings steps open at the first question.",
+          "alt": "Step 1: Settings opens on the features you can turn on.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         },
         {
           "number": 2,
-          "title": "Turn on features",
-          "instruction": "Turn on the features you use and click Next.",
+          "title": "Choose how they work",
+          "instruction": "Answer each question about how a feature works and click Next.",
           "image": "images/change-portwood-settings/step-02.png",
-          "alt": "Step 2: The Settings steps list the features you can turn on.",
+          "alt": "Step 2: The Settings steps ask how a feature should work.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         },
         {
           "number": 3,
-          "title": "Choose how they work",
-          "instruction": "Answer each question about how a feature works and click Next.",
-          "image": "images/change-portwood-settings/step-03.png",
-          "alt": "Step 3: The Settings steps ask how a feature should work.",
-          "link": "/app/c__PW_Console#/settings",
-          "linkLabel": "Settings"
-        },
-        {
-          "number": 4,
           "title": "Check and save",
           "instruction": "Check your answers and click Save.",
-          "image": "images/change-portwood-settings/step-04.png",
-          "alt": "Step 4: The last step lists your answers with the Save button.",
+          "image": "images/change-portwood-settings/step-03.png",
+          "alt": "Step 3: The last step lists your answers with the Save button.",
           "link": "/app/c__PW_Console#/settings",
           "linkLabel": "Settings"
         }
@@ -282,9 +273,9 @@ const index = {
         {
           "number": 5,
           "title": "Start to close out",
-          "instruction": "When everyone has left, click Close out shift and say if anyone else came.",
+          "instruction": "When everyone has left, click Close out shift and tick anyone who came but was not checked in.",
           "image": "images/check-people-in-on-the-day/step-05.png",
-          "alt": "Step 5: The close out steps ask if anyone else came to the shift.",
+          "alt": "Step 5: The close out steps list the people who were not checked in, to tick if they came.",
           "link": "/app/c__PW_Console#/today",
           "linkLabel": "Today"
         },
@@ -300,9 +291,9 @@ const index = {
         {
           "number": 7,
           "title": "Check and close out",
-          "instruction": "Check the hours on the last step and click the blue button to close out.",
+          "instruction": "Check who came and who did not on the last step, then click the blue button to close out.",
           "image": "images/check-people-in-on-the-day/step-07.png",
-          "alt": "Step 7: The last close out step shows the hours for each person.",
+          "alt": "Step 7: The last close out step says who came and who did not, with the close out button.",
           "link": "/app/c__PW_Console#/today",
           "linkLabel": "Today"
         }
@@ -1701,10 +1692,6 @@ const index = {
       {
         "slug": "change-portwood-settings",
         "step": 3
-      },
-      {
-        "slug": "change-portwood-settings",
-        "step": 4
       }
     ],
     "/app/c__PW_Console#/shifts/roster": [

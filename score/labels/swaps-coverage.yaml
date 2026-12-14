@@ -91,8 +91,8 @@ swaps.coverage.pickPage:
   es_review: true
   description: Checkbox that picks the rows on the page shown.
 swaps.coverage.note:
-  en: Note for the email (optional)
-  es: Nota para el correo (opcional)
+  en: Note for the email
+  es: Nota para el correo
   es_review: true
   description: Optional note that goes in the email to both people.
 swaps.coverage.noteHint:
@@ -181,8 +181,8 @@ swaps.coverage.spotsHint:
   es_review: true
   description: Hint under the number field.
 swaps.coverage.reason:
-  en: Why (optional)
-  es: Por qué (opcional)
+  en: Why
+  es: Por qué
   es_review: true
   description: Optional reason in the cover box.
 swaps.coverage.send:

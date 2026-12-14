@@ -16,6 +16,7 @@ import {
 } from '@/ui';
 import {
   expiryProblem,
+  credentialWords,
   isImage,
   NOTE_MAX,
   summarize,
@@ -36,7 +37,7 @@ function FilePreview({ credential }: { credential: CredentialView }) {
   if (!file) {
     return <Notice tone="warning">{t('credentials.review.noFile')}</Notice>;
   }
-  const words = { name: credential.name, person: credential.contactName };
+  const words = credentialWords(credential, t);
   return (
     <figure className="pw-credential-review__file">
       {isImage(file.fileName) && (
@@ -121,7 +122,7 @@ export function ReviewDialog({
   };
 
   const words = credential
-    ? { name: credential.name, person: credential.contactName }
+    ? credentialWords(credential, t)
     : { name: '', person: '' };
 
   return (

@@ -131,6 +131,11 @@ personSchedule.totals.label:
   es: Totales
   es_review: true
   note: Name of the totals area.
+personSchedule.totals.note:
+  en: These count approved hours and are added up each night.
+  es: Cuentan las horas aprobadas y se suman cada noche.
+  es_review: true
+  note: Line under the totals, so new hours that are not in them yet do not look like a mistake.
 personSchedule.totals.thisYear:
   en: Hours this year
   es: Horas este año
