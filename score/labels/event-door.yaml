@@ -1,0 +1,261 @@
+# Strings of the Door screen (card EVT-005, screen event-door).
+# Format: score/labels/README.md.
+
+eventDoor.menu:
+  en: Check people in
+  es: Registrar llegadas
+  es_review: true
+  description: Menu item and Home task that open the Door screen.
+
+eventDoor.title:
+  en: Door
+  es: Entrada
+  es_review: true
+  description: Heading of the Door screen.
+
+eventDoor.intro:
+  en: Pick today's event, then scan tickets as people arrive.
+  es: Elige el evento de hoy y luego escanea los boletos cuando llegue la gente.
+  es_review: true
+  description: Line under the Door heading.
+
+eventDoor.events.caption:
+  en: Events today
+  es: Eventos de hoy
+  es_review: true
+  description: Caption of the table of today's events.
+
+eventDoor.events.empty:
+  en: You have no events today.
+  es: No tienes eventos hoy.
+  es_review: true
+  description: No event happens today.
+
+eventDoor.events.name:
+  en: Event
+  es: Evento
+  es_review: true
+  description: Column header for the event name.
+
+eventDoor.events.when:
+  en: Time
+  es: Hora
+  es_review: true
+  description: Column header for the event's start and end time.
+
+eventDoor.events.open:
+  en: Open door
+  es: Abrir entrada
+  es_review: true
+  description: Button in an event's row that opens its Door.
+
+eventDoor.events.openNamed:
+  en: Open door for {name}
+  es: Abrir la entrada de {name}
+  es_review: true
+  description: What a screen reader says for the Open door button of one event.
+
+eventDoor.events.soonest:
+  en: Soonest first
+  es: Primero los más próximos
+  es_review: true
+  description: Button that sorts the events by start time, soonest first.
+
+eventDoor.events.latest:
+  en: Latest first
+  es: Primero los más tardíos
+  es_review: true
+  description: Button that sorts the events by start time, latest first.
+
+eventDoor.events.pages:
+  en: Pages of events
+  es: Páginas de eventos
+  es_review: true
+  description: Name of the pager under the events table.
+
+eventDoor.events.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  description: Button that shows the previous page of events.
+
+eventDoor.events.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button that shows the next page of events.
+
+eventDoor.events.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Which page of events is showing.
+
+eventDoor.change:
+  en: Pick another event
+  es: Elegir otro evento
+  es_review: true
+  description: Link back to the list of today's events.
+
+eventDoor.notFound:
+  en: That event is not on today's list. Pick an event below.
+  es: Ese evento no está en la lista de hoy. Elige un evento abajo.
+  es_review: true
+  description: The link named an event that does not happen today.
+
+eventDoor.count.checkedIn:
+  en: Checked in
+  es: Registrados al llegar
+  es_review: true
+  description: Label of the count of people checked in.
+
+eventDoor.count.registered:
+  en: Signed up
+  es: Inscritos
+  es_review: true
+  description: Label of the count of people signed up.
+
+eventDoor.scan.label:
+  en: Ticket code
+  es: Código del boleto
+  es_review: true
+  description: Label of the box where staff scan or type a ticket code.
+
+eventDoor.scan.hint:
+  en: Scan the ticket, or type the 8 letters and numbers under the code.
+  es: Escanea el boleto o escribe las 8 letras y números debajo del código.
+  es_review: true
+  description: Hint under the ticket code box.
+
+eventDoor.scan.go:
+  en: Check in
+  es: Registrar llegada
+  es_review: true
+  description: Blue button that checks in the ticket in the box.
+
+eventDoor.scan.busy:
+  en: Checking the ticket
+  es: Revisando el boleto
+  es_review: true
+  description: The Check in button while the ticket is checked.
+
+eventDoor.scan.admitted:
+  plural:
+    one: { en: '{name} is checked in.', es: '{name} ya está registrado.' }
+    other: { en: '{name} is checked in, a party of {count}.', es: '{name} ya está registrado, un grupo de {count}.' }
+  es_review: true
+  description: A scanned ticket checked its party in. name is the person on the ticket.
+
+eventDoor.scan.alreadyAdmitted:
+  en: This ticket was already used. {name} is already checked in.
+  es: Este boleto ya se usó. {name} ya está registrado.
+  es_review: true
+  description: The ticket was scanned before.
+
+eventDoor.scan.alreadyAdmittedNoName:
+  en: This ticket was already used.
+  es: Este boleto ya se usó.
+  es_review: true
+  description: The ticket was scanned before and the answer has no name.
+
+eventDoor.scan.wrongEvent:
+  en: This ticket is for a different event.
+  es: Este boleto es para otro evento.
+  es_review: true
+  description: The ticket belongs to another event.
+
+eventDoor.scan.cancelled:
+  en: This ticket was cancelled.
+  es: Este boleto fue cancelado.
+  es_review: true
+  description: The registration on the ticket was cancelled.
+
+eventDoor.scan.notFound:
+  en: We could not find this ticket. Check the code and try again.
+  es: No encontramos este boleto. Revisa el código e inténtalo de nuevo.
+  es_review: true
+  description: No registration has this ticket code.
+
+eventDoor.walkUp.open:
+  en: Add walk-up
+  es: Agregar persona sin boleto
+  es_review: true
+  description: Button that opens the box to sign up someone at the door.
+
+eventDoor.walkUp.title:
+  en: Add walk-up
+  es: Agregar persona sin boleto
+  es_review: true
+  description: Title of the box that signs up someone at the door.
+
+eventDoor.walkUp.description:
+  en: Sign up someone who came without a ticket.
+  es: Inscribe a alguien que llegó sin boleto.
+  es_review: true
+  description: Line under the Add walk-up title.
+
+eventDoor.walkUp.firstName:
+  en: First name
+  es: Nombre
+  es_review: true
+  description: Label of the walk-up's first name.
+
+eventDoor.walkUp.lastName:
+  en: Last name
+  es: Apellido
+  es_review: true
+  description: Label of the walk-up's last name.
+
+eventDoor.walkUp.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Label of the walk-up's email address.
+
+eventDoor.walkUp.emailHint:
+  en: We send the ticket here. Leave it blank if they have none.
+  es: Enviamos el boleto aquí. Déjalo en blanco si no tiene.
+  es_review: true
+  description: Hint under the walk-up's email.
+
+eventDoor.walkUp.ticket:
+  en: Ticket
+  es: Boleto
+  es_review: true
+  description: Label of the walk-up's ticket choice.
+
+eventDoor.walkUp.noTickets:
+  en: This event's tickets could not be loaded, so walk-ups can't be added here yet.
+  es: No se pudieron cargar los boletos de este evento, así que aún no se pueden agregar personas aquí.
+  es_review: true
+  description: The screen has no ticket list for the event.
+
+eventDoor.walkUp.go:
+  en: Sign them up
+  es: Inscribirlo
+  es_review: true
+  description: Blue button that signs up the walk-up.
+
+eventDoor.walkUp.busy:
+  en: Signing them up
+  es: Inscribiendo
+  es_review: true
+  description: The Sign them up button while it works.
+
+eventDoor.walkUp.required:
+  en: Fill this in.
+  es: Completa este campo.
+  es_review: true
+  description: A required walk-up answer is blank.
+
+eventDoor.walkUp.registered:
+  en: '{name} is signed up.'
+  es: '{name} ya está inscrito.'
+  es_review: true
+  description: The walk-up was signed up.
+
+eventDoor.walkUp.waitlisted:
+  en: '{name} is on the waitlist.'
+  es: '{name} está en la lista de espera.'
+  es_review: true
+  description: The walk-up joined the waitlist.

@@ -30,10 +30,12 @@ public interface PW_IWaitlistCoreService {
 
     /**
      * Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible.
-     * Does nothing while Fill From Waitlist Automatically is off.
+     * Does nothing while Fill From Waitlist Automatically is off. At most 50 shifts a call, the
+     * most Eligibility.checkEligibility takes at once, so one eligibility call covers them; a
+     * caller with more splits them into calls of 50, one Queueable each (A21).
      *
      * Callers: system. Budget: 14 SOQL, 3 DML, 5000 ms CPU. Errors: PW_Error_Too_Many.
-     * @param shiftIds Shift ids. At most 200 items.
+     * @param shiftIds Shift ids. At most 50 items.
      * @return one entry per item: what a promotion pass did on one shift.
      */
     List<PW_PromotionResultDto> promoteNext(List<Id> shiftIds);

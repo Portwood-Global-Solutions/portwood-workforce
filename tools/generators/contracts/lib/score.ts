@@ -78,6 +78,11 @@ export interface Template {
     /** The operations that send it (Service.operation). */
     sentBy: string[];
     optOut: string;
+    /**
+     * A conversation template (A21): one person writing to another, such as a staff reply. Its logged
+     * Message body is the `message` merge value only, it is never held, and it fails at the daily limit.
+     */
+    conversation: boolean;
 }
 
 export const TEMPLATE_AUDIENCES = ['volunteer', 'guardian', 'staff', 'referee', 'supervisor', 'contact', 'requester'];
@@ -99,7 +104,9 @@ export const SECRET_MERGE_NAMES = [
     'verifyLink',
     'myDataLink',
     'manageLink',
-    'actionKey'
+    'actionKey',
+    'confirmLink',
+    'cancelLink'
 ];
 
 /** A merge value named like a key or code is always secret. */
@@ -201,7 +208,8 @@ export function loadTemplates(root: string): { templates: Template[]; problems: 
                 merge,
                 secret,
                 sentBy: Array.isArray(body.sentBy) ? body.sentBy.map((item: unknown) => String(item)) : [],
-                optOut: String(body.optOut ?? '')
+                optOut: String(body.optOut ?? ''),
+                conversation: body.conversation === true
             });
         }
     }
@@ -414,6 +422,15 @@ export function checkScore(
         }
         if (!TEMPLATE_OPT_OUT.includes(template.optOut)) {
             problems.push({ file: template.file, message: `${where}.optOut: one of ${TEMPLATE_OPT_OUT.join(', ')}` });
+        }
+        if (template.conversation && (!template.merge.includes('message') || template.secret.length > 0)) {
+            problems.push({
+                file: template.file,
+                message: `${where}.conversation: a conversation template lists message under merge and has no secret value`
+            });
+        }
+        if (template.conversation && template.optOut !== 'transactional') {
+            problems.push({ file: template.file, message: `${where}.conversation: optOut must be transactional` });
         }
         if (template.when.trim() === '') {
             problems.push({ file: template.file, message: `${where}.when: say when it is sent` });

@@ -1,0 +1,435 @@
+# Strings of the Events list and the New event wizard (card EVT-004, screen event-wizard).
+# Format: score/labels/README.md.
+
+events.list.title:
+  en: Events
+  es: Eventos
+  es_review: true
+  description: Heading of the Events list.
+
+events.list.intro:
+  en: Events in the next 90 days, with how many people signed up.
+  es: Eventos de los próximos 90 días, con cuántas personas se inscribieron.
+  es_review: true
+  description: Line under the Events heading.
+
+events.list.new:
+  en: New event
+  es: Nuevo evento
+  es_review: true
+  description: Blue button that starts the New event wizard.
+
+events.list.caption:
+  en: Your events
+  es: Tus eventos
+  es_review: true
+  description: Caption of the Events table.
+
+events.list.empty:
+  en: You have no events in the next 90 days.
+  es: No tienes eventos en los próximos 90 días.
+  es_review: true
+  description: The Events list has no rows.
+
+events.list.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Column header for the event name.
+
+events.list.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Column header for the event date.
+
+events.list.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: Column header for the event status.
+
+events.list.registered:
+  en: Signed up
+  es: Inscritos
+  es_review: true
+  description: Column header for how many people registered.
+
+events.list.soonest:
+  en: Soonest first
+  es: Primero los más cercanos
+  es_review: true
+  description: Button that sorts the list with the soonest event first.
+
+events.list.latest:
+  en: Latest first
+  es: Primero los más lejanos
+  es_review: true
+  description: Button that sorts the list with the latest event first.
+
+events.list.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where the reader is in the list pages.
+
+events.list.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the page before.
+
+events.list.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the page after.
+
+events.list.pages:
+  en: Event pages
+  es: Páginas de eventos
+  es_review: true
+  description: Name of the list page buttons, read aloud.
+
+events.status.draft:
+  en: Draft
+  es: Borrador
+  es_review: true
+  description: Event status Draft.
+
+events.status.published:
+  en: Published
+  es: Publicado
+  es_review: true
+  description: Event status Published.
+
+events.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  description: Event status Cancelled.
+
+events.status.completed:
+  en: Done
+  es: Terminado
+  es_review: true
+  description: Event status Completed.
+
+events.menu.new:
+  en: Create an event
+  es: Crear un evento
+  es_review: true
+  description: Menu and Home task that opens the New event wizard.
+
+events.wizard.title:
+  en: New event
+  es: Nuevo evento
+  es_review: true
+  description: Heading of the New event wizard.
+
+events.wizard.stopped:
+  en: Your event is saved as a draft.
+  es: Tu evento se guardó como borrador.
+  es_review: true
+  description: Shown after Stop saves the wizard.
+
+events.wizard.program.name:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.program.question:
+  en: Which program runs this event?
+  es: ¿Qué programa organiza este evento?
+  es_review: true
+  description: Question of the program step.
+
+events.wizard.program.hint:
+  en: Only programs that are ready are on the list.
+  es: Solo aparecen los programas que están listos.
+  es_review: true
+  description: Hint of the program step.
+
+events.wizard.program.field:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Label of the program list.
+
+events.wizard.program.none:
+  en: Start a program first. Then come back to make the event.
+  es: Primero crea un programa. Luego vuelve para crear el evento.
+  es_review: true
+  description: Shown when no program is ready.
+
+events.wizard.about.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.about.question:
+  en: What is the event called?
+  es: ¿Cómo se llama el evento?
+  es_review: true
+  description: Question of the name step.
+
+events.wizard.about.hint:
+  en: People see this name on the sign-up page.
+  es: La gente ve este nombre en la página de inscripción.
+  es_review: true
+  description: Hint of the name step.
+
+events.wizard.about.field:
+  en: Event name
+  es: Nombre del evento
+  es_review: true
+  description: Label of the event name box.
+
+events.wizard.when.name:
+  en: Date and time
+  es: Fecha y hora
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.when.question:
+  en: When is it?
+  es: ¿Cuándo es?
+  es_review: true
+  description: Question of the date and time step.
+
+events.wizard.when.hint:
+  en: Pick the day, then when it starts and ends.
+  es: Elige el día y luego la hora de inicio y de fin.
+  es_review: true
+  description: Hint of the date and time step.
+
+events.wizard.when.date:
+  en: Date
+  es: Fecha
+  es_review: true
+  description: Label of the event date.
+
+events.wizard.when.start:
+  en: Starts at
+  es: Empieza a las
+  es_review: true
+  description: Label of the start time.
+
+events.wizard.when.end:
+  en: Ends at
+  es: Termina a las
+  es_review: true
+  description: Label of the end time.
+
+events.wizard.who.name:
+  en: Who comes
+  es: Quién viene
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.who.question:
+  en: Who is this event for?
+  es: ¿Para quién es este evento?
+  es_review: true
+  description: Question of the event type step.
+
+events.wizard.who.hint:
+  en: Pick both if you need helpers and guests.
+  es: Elige ambos si necesitas ayudantes e invitados.
+  es_review: true
+  description: Hint of the event type step.
+
+events.wizard.who.field:
+  en: Event type
+  es: Tipo de evento
+  es_review: true
+  description: Label of the event type choices.
+
+events.wizard.who.volunteer:
+  en: Volunteers
+  es: Voluntarios
+  es_review: true
+  description: Event type Volunteer.
+
+events.wizard.who.volunteerHint:
+  en: People who help run it.
+  es: Personas que ayudan a organizarlo.
+  es_review: true
+  description: Hint under the Volunteer choice.
+
+events.wizard.who.attendee:
+  en: Guests
+  es: Invitados
+  es_review: true
+  description: Event type Attendee.
+
+events.wizard.who.attendeeHint:
+  en: People who sign up to come.
+  es: Personas que se inscriben para venir.
+  es_review: true
+  description: Hint under the Attendee choice.
+
+events.wizard.who.both:
+  en: Both
+  es: Ambos
+  es_review: true
+  description: Event type Both.
+
+events.wizard.who.bothHint:
+  en: Helpers and guests.
+  es: Ayudantes e invitados.
+  es_review: true
+  description: Hint under the Both choice.
+
+events.wizard.sessions.name:
+  en: Parts
+  es: Partes
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.sessions.question:
+  en: Does the event have parts people can pick?
+  es: ¿El evento tiene partes que la gente puede elegir?
+  es_review: true
+  description: Question of the sessions step.
+
+events.wizard.sessions.hint:
+  en: Type one part on each line, or leave it empty.
+  es: Escribe una parte en cada línea, o déjalo vacío.
+  es_review: true
+  description: Hint of the sessions step.
+
+events.wizard.sessions.field:
+  en: Parts of the event
+  es: Partes del evento
+  es_review: true
+  description: Label of the sessions box.
+
+events.wizard.sessions.tooLong:
+  en: Keep each part to 80 letters or fewer.
+  es: Cada parte debe tener 80 letras o menos.
+  es_review: true
+  description: A session name is too long.
+
+events.wizard.tickets.name:
+  en: Tickets
+  es: Entradas
+  es_review: true
+  description: Step name in the progress list.
+
+events.wizard.tickets.question:
+  en: What ticket do people get?
+  es: ¿Qué entrada recibe la gente?
+  es_review: true
+  description: Question of the ticket step.
+
+events.wizard.tickets.hint:
+  en: A price of 0 is free. Leave spots empty for no limit.
+  es: Un precio de 0 es gratis. Deja los lugares vacíos si no hay límite.
+  es_review: true
+  description: Hint of the ticket step.
+
+events.wizard.tickets.ticketName:
+  en: Ticket name
+  es: Nombre de la entrada
+  es_review: true
+  description: Label of the ticket name box.
+
+events.wizard.tickets.defaultName:
+  en: General
+  es: General
+  es_review: true
+  description: The ticket name the wizard fills in first.
+
+events.wizard.tickets.price:
+  en: Price
+  es: Precio
+  es_review: true
+  description: Label of the ticket price.
+
+events.wizard.tickets.spots:
+  en: Spots
+  es: Lugares
+  es_review: true
+  description: Label of how many tickets there are.
+
+events.wizard.review.program:
+  en: '{program} runs it.'
+  es: '{program} lo organiza.'
+  es_review: true
+  description: Review sentence for the program.
+
+events.wizard.review.name:
+  en: The event is called {name}.
+  es: El evento se llama {name}.
+  es_review: true
+  description: Review sentence for the name.
+
+events.wizard.review.when:
+  en: It is on {date}, {time}.
+  es: Es el {date}, {time}.
+  es_review: true
+  description: Review sentence for the date and time.
+
+events.wizard.review.who:
+  en: 'It is for: {who}.'
+  es: 'Es para: {who}.'
+  es_review: true
+  description: Review sentence for the event type.
+
+events.wizard.review.sessions:
+  plural:
+    one: { en: 'It has 1 part: {sessions}.', es: 'Tiene 1 parte: {sessions}.' }
+    other: { en: 'It has {count} parts: {sessions}.', es: 'Tiene {count} partes: {sessions}.' }
+  es_review: true
+  description: Review sentence for the sessions.
+
+events.wizard.review.noSessions:
+  en: It has no parts to pick.
+  es: No tiene partes para elegir.
+  es_review: true
+  description: Review sentence when there are no sessions.
+
+events.wizard.review.ticketFree:
+  en: 'The ticket is {ticket}. It is free.'
+  es: 'La entrada es {ticket}. Es gratis.'
+  es_review: true
+  description: Review sentence for a free ticket.
+
+events.wizard.review.ticketPaid:
+  en: 'The ticket is {ticket}. It costs {price}.'
+  es: 'La entrada es {ticket}. Cuesta {price}.'
+  es_review: true
+  description: Review sentence for a paid ticket.
+
+events.wizard.review.spots:
+  en: There are {spots} spots.
+  es: Hay {spots} lugares.
+  es_review: true
+  description: Review sentence for the ticket limit.
+
+events.wizard.review.noLimit:
+  en: There is no limit on spots.
+  es: No hay límite de lugares.
+  es_review: true
+  description: Review sentence when the ticket has no limit.
+
+events.wizard.done:
+  en: '{name} is published. People can sign up now.'
+  es: '{name} está publicado. La gente ya se puede inscribir.'
+  es_review: true
+  description: Shown after Publish works.
+
+events.wizard.next.list:
+  en: See your events
+  es: Ver tus eventos
+  es_review: true
+  description: What's next link to the Events list.
+
+events.wizard.next.page:
+  en: Open the sign-up page
+  es: Abrir la página de inscripción
+  es_review: true
+  description: What's next link to the event's public page.

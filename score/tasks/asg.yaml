@@ -199,11 +199,10 @@ cards:
       guest:
         - 'claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'claimShiftForMembers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-002.spec.ts
@@ -1120,14 +1119,13 @@ cards:
       guest:
         - 'cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listMySchedule: takes no record Id; it answers only the signed-in person's own records"
         - 'listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-013.spec.ts

@@ -12,7 +12,7 @@ test.describe('SET-005 Change Portwood settings', () => {
         // Given Portwood Settings has Events On false
         // And an admin has the Console open on Settings
         //   """
-        //   {{org}}/lightning/n/PW_Console#/settings
+        //   {{org}}/app/c__PW_Console#/settings
         //   """
         // And the Console menu has no Events item
         // When the admin turns on Events on the Features step and saves on the review step

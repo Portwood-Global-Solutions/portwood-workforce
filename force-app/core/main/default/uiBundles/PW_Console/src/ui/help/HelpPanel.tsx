@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useI18n } from '@/i18n';
 import { Button, LinkButton } from '../Button';
 import { cx } from '../cx';
@@ -105,14 +106,20 @@ export function HelpPanel() {
         {state.status === 'ready' && !article && (
           <div className="pw-help-panel__status">
             <p>{t('common.help.missing')}</p>
-            <HelpAnchor
-              link={{
-                href: adapter.resourceUrl(HELP_INDEX_RESOURCE, 'index.html'),
-                newTab: true,
-              }}
-            >
-              {t('common.help.allArticles')}
-            </HelpAnchor>
+            {adapter.indexPath ? (
+              <Link to={adapter.indexPath()} onClick={close}>
+                {t('common.help.allArticles')}
+              </Link>
+            ) : (
+              <HelpAnchor
+                link={{
+                  href: adapter.resourceUrl(HELP_INDEX_RESOURCE, 'index.html'),
+                  newTab: true,
+                }}
+              >
+                {t('common.help.allArticles')}
+              </HelpAnchor>
+            )}
           </div>
         )}
         {article && (
@@ -129,15 +136,22 @@ export function HelpPanel() {
               ))}
             </ol>
             <p className="pw-help-article__links">
-              <HelpAnchor
-                link={{
-                  href: adapter.resourceUrl(article.resource, article.page),
-                  newTab: true,
-                }}
-              >
-                <Icon name="article" size="sm" />
-                {t('common.help.openArticle')}
-              </HelpAnchor>
+              {adapter.articlePath ? (
+                <Link to={adapter.articlePath(article.slug)} onClick={close}>
+                  <Icon name="article" size="sm" />
+                  {t('common.help.openArticle')}
+                </Link>
+              ) : (
+                <HelpAnchor
+                  link={{
+                    href: adapter.resourceUrl(article.resource, article.page),
+                    newTab: true,
+                  }}
+                >
+                  <Icon name="article" size="sm" />
+                  {t('common.help.openArticle')}
+                </HelpAnchor>
+              )}
             </p>
             {nextArticle && (
               <LinkButton

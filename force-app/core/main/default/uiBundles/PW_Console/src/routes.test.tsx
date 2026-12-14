@@ -64,9 +64,7 @@ describe('Console routes', () => {
     const user = userEvent.setup();
     const { router } = renderRoutes(createConsoleRoutes([sampleScreen]));
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
-    const link = within(menu).getByRole('link', {
-      name: 'New shift schedule',
-    });
+    const link = within(menu).getByRole('link', { name: 'Shifts' });
     expect(link).toHaveAttribute('href', '/sample');
     await user.click(link);
     expect(router.state.location.pathname).toBe('/sample');
@@ -87,8 +85,8 @@ describe('Console routes', () => {
     renderRoutes(createConsoleRoutes([otherScreen, sameClientScreen]), {
       route: '/other',
     });
-    const menu = screen.getByRole('navigation', { name: 'Main menu' });
-    await user.click(within(menu).getByRole('link', { name: 'Help' }));
+    const pages = screen.getByRole('navigation', { name: 'Events pages' });
+    await user.click(within(pages).getByRole('link', { name: 'Help' }));
     await waitFor(() => expect(clients.length).toBeGreaterThanOrEqual(2));
     expect(new Set(clients).size).toBe(1);
   });
@@ -106,9 +104,7 @@ describe('Console routes', () => {
       '/'
     );
     const menu = screen.getByRole('navigation', { name: 'Main menu' });
-    await user.click(
-      within(menu).getByRole('link', { name: 'New shift schedule' })
-    );
+    await user.click(within(menu).getByRole('link', { name: 'Shifts' }));
     expect(router.state.location.pathname).toBe('/sample');
   });
 

@@ -11,7 +11,7 @@ test.describe('SCR-004 Move people through screening', () => {
         // Tags: @card:SCR-004 @api @ui @op:Screening.getBoard @op:Screening.decideSteps
         // Given a coordinator has the Console open on Screening
         //   """
-        //   {{org}}/lightning/n/PW_Console#/screening
+        //   {{org}}/app/c__PW_Console#/screening
         //   """
         // And a plan "Mentor Screening" with steps "Interview" and "Two references"
         // And a volunteer "Ana Ruiz" in the "Interview" column

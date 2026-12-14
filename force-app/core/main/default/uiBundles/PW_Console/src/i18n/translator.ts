@@ -38,6 +38,11 @@ export interface Translator {
   formatDate(value: string | Date, style?: 'long' | 'full'): string;
   /** `HH:MM` (24-hour), as the locale writes times, such as "9:00 AM". */
   formatTime(value: string): string;
+  /**
+   * A moment from the org (ISO 8601, such as 2027-03-06T15:00:00.000Z) in the
+   * reader's time zone, such as "Mar 6, 2027, 9:00 AM". Never shows the raw value.
+   */
+  formatDateTime(value: string | Date): string;
   /** Two `HH:MM` times as a range, such as "9:00 AM – 12:00 PM". */
   formatTimeRange(start: string, end: string): string;
   /** 0 is Sunday, 6 is Saturday. */
@@ -69,6 +74,17 @@ export function parseLocalDate(value: string): Date | null {
   return date;
 }
 
+/** Reads an ISO 8601 moment (or a Date); null when it is not one. */
+export function parseMoment(value: string | Date): Date | null {
+  const date =
+    value instanceof Date
+      ? value
+      : /^\d{4}-\d{2}-\d{2}T/.test(value)
+        ? new Date(value)
+        : parseLocalDate(value);
+  return date && !Number.isNaN(date.getTime()) ? date : null;
+}
+
 /** Reads `HH:MM` (24-hour) as a time on a fixed day, for formatting. */
 function parseTime(value: string): Date | null {
   const match = /^(\d{2}):(\d{2})$/.exec(value);
@@ -92,6 +108,10 @@ export function createTranslator(
   const pluralRules = new Intl.PluralRules(locale);
   const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long' });
   const fullDateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
+  const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   const timeFormat = new Intl.DateTimeFormat(locale, {
     hour: 'numeric',
     minute: '2-digit',
@@ -152,13 +172,17 @@ export function createTranslator(
     },
     formatNumber: value => numberFormat.format(value),
     formatDate(value, style = 'long') {
-      const date = typeof value === 'string' ? parseLocalDate(value) : value;
+      const date = parseMoment(value);
       if (!date) return String(value);
       return (style === 'full' ? fullDateFormat : dateFormat).format(date);
     },
     formatTime(value) {
       const time = parseTime(value);
       return time ? timeFormat.format(time) : value;
+    },
+    formatDateTime(value) {
+      const date = parseMoment(value);
+      return date ? dateTimeFormat.format(date) : String(value);
     },
     formatTimeRange(start, end) {
       const from = parseTime(start);

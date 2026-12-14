@@ -81,7 +81,7 @@ global without sharing class PW_GuestSwapsResource {
      *
      * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
-     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
+     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      */
     public class ClaimSwapCall implements PW_ContractSupport.Call {
         public String session;
