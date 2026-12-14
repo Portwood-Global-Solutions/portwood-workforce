@@ -340,6 +340,133 @@ const index = {
         }
       ]
     },
+    "choose-what-impact-to-count": {
+      "title": "Choose what impact to count",
+      "audience": "admin",
+      "module": "impact",
+      "cards": [
+        "IMP-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_choose_what_impact_to_count",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Impact metrics",
+          "instruction": "Click Reports, then Impact metrics.",
+          "image": "images/choose-what-impact-to-count/step-01.png",
+          "alt": "Step 1: The Impact metrics page lists what you count, with New metric and Log impact.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 2,
+          "title": "Name a new metric",
+          "instruction": "Click New metric and type its name and unit.",
+          "image": "images/choose-what-impact-to-count/step-02.png",
+          "alt": "Step 2: The New metric box asks for the name and the unit.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 3,
+          "title": "Pick its program",
+          "instruction": "Pick the program that uses it, or leave it blank for every program, and click Save metric.",
+          "image": "images/choose-what-impact-to-count/step-03.png",
+          "alt": "Step 3: The New metric box with the Program field and the Save metric button.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        },
+        {
+          "number": 4,
+          "title": "Log impact from a shift",
+          "instruction": "Click Log impact, pick the metric and the shift, type how many, and click Save.",
+          "image": "images/choose-what-impact-to-count/step-04.png",
+          "alt": "Step 4: The Log impact box asks for the metric, the shift, and how many.",
+          "link": "/app/c__PW_Console#/impact/metrics",
+          "linkLabel": "Impact metrics"
+        }
+      ]
+    },
+    "connect-a-background-check-or-payment-provider": {
+      "title": "Connect a background check or payment provider",
+      "audience": "admin",
+      "module": "provider-slots",
+      "cards": [
+        "PRV-005"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_connect_a_background_check_or_payment_provider",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Providers",
+          "instruction": "Click Setup, then Providers.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-01.png",
+          "alt": "Step 1: The Providers page lists each slot, who does its work, and if it is ready.",
+          "link": "/app/c__PW_Console#/provider-slots",
+          "linkLabel": "Providers"
+        },
+        {
+          "number": 2,
+          "title": "Pick the slot",
+          "instruction": "Click Set up on a slot, or pick the slot in the wizard and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-02.png",
+          "alt": "Step 2: The wizard asks which slot you are setting up.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 3,
+          "title": "Pick who does the work",
+          "instruction": "Pick Manual, Demo, Flow, Apex class, or Event only, and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-03.png",
+          "alt": "Step 3: The wizard asks who does the work, with a hint under each choice.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 4,
+          "title": "Type the Flow or class name",
+          "instruction": "For a Flow or an Apex class, type its name and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-04.png",
+          "alt": "Step 4: The wizard asks what the Flow or Apex class is called.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 5,
+          "title": "Add the Give link",
+          "instruction": "For donations, type the web address where people give, or leave it blank, and click Next.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-05.png",
+          "alt": "Step 5: The wizard asks where people give.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 6,
+          "title": "Check and save",
+          "instruction": "Read your answers and click Publish.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-06.png",
+          "alt": "Step 6: The check step lists the slot and who does the work.",
+          "link": "/app/c__PW_Console#/provider-slots/setup",
+          "linkLabel": "Add a provider"
+        },
+        {
+          "number": 7,
+          "title": "Send a test",
+          "instruction": "Click Send a test on the slot to see that the provider answers.",
+          "image": "images/connect-a-background-check-or-payment-provider/step-07.png",
+          "alt": "Step 7: The Providers page says the test request went to the slot.",
+          "link": "/app/c__PW_Console#/provider-slots",
+          "linkLabel": "Providers"
+        }
+      ]
+    },
     "create-an-event": {
       "title": "Create an event",
       "audience": "coordinator",
@@ -510,6 +637,115 @@ const index = {
         }
       ]
     },
+    "import-volunteers-from-a-spreadsheet": {
+      "title": "Import volunteers from a spreadsheet",
+      "audience": "admin",
+      "module": "import",
+      "cards": [
+        "MIG-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_import_volunteers_from_a_spreadsheet",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Pick what the rows are",
+          "instruction": "Click Setup, then Import from a spreadsheet, pick what each row is, and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-01.png",
+          "alt": "Step 1: The import steps ask what each row in the file is.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 2,
+          "title": "Pick your file",
+          "instruction": "Pick your CSV file and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-02.png",
+          "alt": "Step 2: The import steps ask for the CSV file.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 3,
+          "title": "Match the columns",
+          "instruction": "Match each column to a field and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-03.png",
+          "alt": "Step 3: Each column of the file is shown with the field it fills.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 4,
+          "title": "Say what to do with matches",
+          "instruction": "Pick what happens when a row matches a person you have, then click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-04.png",
+          "alt": "Step 4: The step asks what to do when a row matches a person you already have.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 5,
+          "title": "Check the 10 trial rows",
+          "instruction": "Check how the 10 trial rows went and click Next.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-05.png",
+          "alt": "Step 5: The trial step shows how many rows were added, changed, or skipped.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        },
+        {
+          "number": 6,
+          "title": "Import the rest",
+          "instruction": "Check the summary and click Publish.",
+          "image": "images/import-volunteers-from-a-spreadsheet/step-06.png",
+          "alt": "Step 6: The last step sums up the import, with the Publish button.",
+          "link": "/app/c__PW_Console#/import",
+          "linkLabel": "Import from a spreadsheet"
+        }
+      ]
+    },
+    "make-an-impact-report-for-funders": {
+      "title": "Make an impact report for funders",
+      "audience": "coordinator",
+      "module": "impact",
+      "cards": [
+        "IMP-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_make_an_impact_report_for_funders",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the Impact report",
+          "instruction": "Click Reports, then Impact report.",
+          "image": "images/make-an-impact-report-for-funders/step-01.png",
+          "alt": "Step 1: The Impact report page with the date and program choices.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        },
+        {
+          "number": 2,
+          "title": "Pick the dates and programs",
+          "instruction": "Pick the dates and a program, then click Show report.",
+          "image": "images/make-an-impact-report-for-funders/step-02.png",
+          "alt": "Step 2: The report shows the hours, the people, the value of their time, and the outcomes.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        },
+        {
+          "number": 3,
+          "title": "Take it with you",
+          "instruction": "Click Download CSV, Print as PDF, or Print as Word.",
+          "image": "images/make-an-impact-report-for-funders/step-03.png",
+          "alt": "Step 3: The file is ready, with a link to open it.",
+          "link": "/app/c__PW_Console#/impact/report",
+          "linkLabel": "Impact report"
+        }
+      ]
+    },
     "manage-shifts-on-the-calendar": {
       "title": "Manage shifts on the Calendar",
       "audience": "coordinator",
@@ -565,9 +801,50 @@ const index = {
           "title": "Copy or cancel shifts",
           "instruction": "Tick the shifts you want, then click Copy or Cancel shifts.",
           "image": "images/manage-shifts-on-the-calendar/step-05.png",
-          "alt": "Step 5: A shift is ticked, so the Copy and Cancel shifts buttons show.",
+          "alt": "Step 5: Two shifts are ticked, so the Copy and Cancel shifts buttons show.",
           "link": "/app/c__PW_Console#/calendar",
           "linkLabel": "Calendar"
+        }
+      ]
+    },
+    "move-from-volunteers-for-salesforce": {
+      "title": "Move from Volunteers for Salesforce",
+      "audience": "admin",
+      "module": "import",
+      "cards": [
+        "MIG-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_move_from_volunteers_for_salesforce",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Check what will move",
+          "instruction": "Click Setup, then Move from Volunteers for Salesforce, and check the counts.",
+          "image": "images/move-from-volunteers-for-salesforce/step-01.png",
+          "alt": "Step 1: The move page shows how many jobs, shifts, hours records, and volunteers it found.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
+        },
+        {
+          "number": 2,
+          "title": "Pause changes in V4S",
+          "instruction": "Ask people to stop changing V4S records, tick the box, and click Next.",
+          "image": "images/move-from-volunteers-for-salesforce/step-02.png",
+          "alt": "Step 2: The step asks you to confirm that nobody is changing V4S records.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
+        },
+        {
+          "number": 3,
+          "title": "Check and start the move",
+          "instruction": "Read what will move and click Publish.",
+          "image": "images/move-from-volunteers-for-salesforce/step-03.png",
+          "alt": "Step 3: The last step says what will move, with the Publish button.",
+          "link": "/app/c__PW_Console#/v4s-migration",
+          "linkLabel": "Move from Volunteers for Salesforce"
         }
       ]
     },
@@ -672,6 +949,65 @@ const index = {
           "alt": "Step 10: The last practice step lists your answers with the Publish button.",
           "link": "/app/c__PW_Console#/demo/new-shift-schedule",
           "linkLabel": "Practice run"
+        }
+      ]
+    },
+    "pay-stipends-and-expenses": {
+      "title": "Pay stipends and expenses",
+      "audience": "admin",
+      "module": "provider-slots",
+      "cards": [
+        "PRV-007"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_pay_stipends_and_expenses",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Stipends and expenses",
+          "instruction": "Click Setup, then Stipends and expenses.",
+          "image": "images/pay-stipends-and-expenses/step-01.png",
+          "alt": "Step 1: The Stipends and expenses page lists the claims to check.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
+        },
+        {
+          "number": 2,
+          "title": "Approve the claims",
+          "instruction": "Tick the claims and click Approve.",
+          "image": "images/pay-stipends-and-expenses/step-02.png",
+          "alt": "Step 2: Two claims are picked, and the bar shows Approve 2 and Reject 2.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
+        },
+        {
+          "number": 3,
+          "title": "Pick the dates",
+          "instruction": "Click Build a payout, pick the first and last day to pay, and click Next.",
+          "image": "images/pay-stipends-and-expenses/step-03.png",
+          "alt": "Step 3: The wizard asks which days the payout covers.",
+          "link": "/app/c__PW_Console#/stipends/payout",
+          "linkLabel": "Build a payout"
+        },
+        {
+          "number": 4,
+          "title": "Build the batch",
+          "instruction": "Read the dates and click Publish.",
+          "image": "images/pay-stipends-and-expenses/step-04.png",
+          "alt": "Step 4: The check step shows the days the payout covers.",
+          "link": "/app/c__PW_Console#/stipends/payout",
+          "linkLabel": "Build a payout"
+        },
+        {
+          "number": 5,
+          "title": "Download the CSV",
+          "instruction": "Open the batch and click Download CSV, then load the file into your payment tool.",
+          "image": "images/pay-stipends-and-expenses/step-05.png",
+          "alt": "Step 5: The payout batch page with the Download CSV button.",
+          "link": "/app/c__PW_Console#/stipends",
+          "linkLabel": "Stipends and expenses"
         }
       ]
     },
@@ -849,6 +1185,85 @@ const index = {
           "alt": "Step 9: The Deployment Status page, with one deploy in the Succeeded list and none in the Failed list.",
           "link": "/lightning/setup/DeployStatus/home",
           "linkLabel": "Deployment Status"
+        }
+      ]
+    },
+    "set-up-chapters": {
+      "title": "Set up chapters",
+      "audience": "admin",
+      "module": "chapters",
+      "cards": [
+        "CHP-002"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_set_up_chapters",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Chapters",
+          "instruction": "Click People, then Chapters, then New chapter.",
+          "image": "images/set-up-chapters/step-01.png",
+          "alt": "Step 1: The Chapters page lists each chapter with its lead, people, and hours this year.",
+          "link": "/app/c__PW_Console#/chapters",
+          "linkLabel": "Chapters"
+        },
+        {
+          "number": 2,
+          "title": "Name the chapter",
+          "instruction": "Type the name people know, like River City Chapter, and click Next.",
+          "image": "images/set-up-chapters/step-02.png",
+          "alt": "Step 2: The new chapter steps ask what the chapter is called.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 3,
+          "title": "Say where it is",
+          "instruction": "Type the city or part of town it covers, or skip it, and click Next.",
+          "image": "images/set-up-chapters/step-03.png",
+          "alt": "Step 3: The new chapter steps ask where the chapter is.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 4,
+          "title": "Pick the chapter lead",
+          "instruction": "Pick the person who leads the chapter and click Next.",
+          "image": "images/set-up-chapters/step-04.png",
+          "alt": "Step 4: The new chapter steps ask who leads the chapter.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 5,
+          "title": "Pick its programs",
+          "instruction": "Check each program that is part of the chapter and click Next.",
+          "image": "images/set-up-chapters/step-05.png",
+          "alt": "Step 5: The new chapter steps list the programs you can add to the chapter.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 6,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/set-up-chapters/step-06.png",
+          "alt": "Step 6: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/chapters/new",
+          "linkLabel": "New chapter"
+        },
+        {
+          "number": 7,
+          "title": "Move programs and people in",
+          "instruction": "On Chapters, click Move into on the chapter's row, pick programs and people, and click Move them.",
+          "image": "images/set-up-chapters/step-07.png",
+          "alt": "Step 7: The Move into box lists programs and finds people to move into the chapter.",
+          "link": "/app/c__PW_Console#/chapters",
+          "linkLabel": "Chapters"
         }
       ]
     },
@@ -1054,6 +1469,38 @@ const index = {
         "step": 5
       }
     ],
+    "/app/c__PW_Console#/chapters": [
+      {
+        "slug": "set-up-chapters",
+        "step": 1
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/chapters/new": [
+      {
+        "slug": "set-up-chapters",
+        "step": 2
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 3
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 4
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 5
+      },
+      {
+        "slug": "set-up-chapters",
+        "step": 6
+      }
+    ],
     "/app/c__PW_Console#/demo/new-shift-schedule": [
       {
         "slug": "new-shift-schedule",
@@ -1140,6 +1587,64 @@ const index = {
         "step": 7
       }
     ],
+    "/app/c__PW_Console#/impact/metrics": [
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 1
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 2
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 3
+      },
+      {
+        "slug": "choose-what-impact-to-count",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/impact/report": [
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 1
+      },
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 2
+      },
+      {
+        "slug": "make-an-impact-report-for-funders",
+        "step": 3
+      }
+    ],
+    "/app/c__PW_Console#/import": [
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 1
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 2
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 3
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 4
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 5
+      },
+      {
+        "slug": "import-volunteers-from-a-spreadsheet",
+        "step": 6
+      }
+    ],
     "/app/c__PW_Console#/inbox": [
       {
         "slug": "answer-volunteer-replies",
@@ -1182,6 +1687,38 @@ const index = {
       {
         "slug": "start-a-new-program",
         "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/provider-slots": [
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 1
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 7
+      }
+    ],
+    "/app/c__PW_Console#/provider-slots/setup": [
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 2
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 3
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 4
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 5
+      },
+      {
+        "slug": "connect-a-background-check-or-payment-provider",
+        "step": 6
       }
     ],
     "/app/c__PW_Console#/schedules/new": [
@@ -1235,6 +1772,30 @@ const index = {
       },
       {
         "slug": "fill-a-shift",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/stipends": [
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 1
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 2
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 5
+      }
+    ],
+    "/app/c__PW_Console#/stipends/payout": [
+      {
+        "slug": "pay-stipends-and-expenses",
+        "step": 3
+      },
+      {
+        "slug": "pay-stipends-and-expenses",
         "step": 4
       }
     ],
@@ -1314,6 +1875,20 @@ const index = {
       {
         "slug": "build-a-training-course",
         "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/v4s-migration": [
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 1
+      },
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 2
+      },
+      {
+        "slug": "move-from-volunteers-for-salesforce",
+        "step": 3
       }
     ],
     "/lightning/page/home": [

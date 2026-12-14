@@ -1,0 +1,27 @@
+# Screen: Move from Volunteers for Salesforce, a wizard (card MIG-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/v4s-migration/
+key: v4s-migration
+card: MIG-004
+labels: score/labels/v4s-migration.yaml
+article: move-from-volunteers-for-salesforce
+routes:
+  - path: /v4s-migration
+    title: v4sMigration.menu.title
+    kind: wizard
+    wizard: mig-v4s-migration
+    menu: { section: setup, label: v4sMigration.menu.title, icon: upload }
+    calls: [Import.detectV4s, Import.stageV4sMigration]
+    before: Import.detectV4s. Without V4S the screen says there is nothing to move and shows no wizard, so no Start.
+    steps:
+      - { id: found, content: Jobs, shifts, hours records, and volunteers found }
+      - { id: pause, field: paused, required: true, note: Confirms nobody is changing V4S records. }
+      - {
+          id: review,
+          publish: [stageV4sMigration],
+          note: The engine names the blue button Publish; it starts the move.
+        }
+    stop: Saves the wizard draft; reopening resumes on the step where it stopped.
+    errors:
+      PW_Error_Mig_No_V4s: found
+      PW_Error_Too_Many: review
+    done: Staged rows, ready to check and import.

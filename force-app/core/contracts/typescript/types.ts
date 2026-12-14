@@ -667,7 +667,7 @@ export interface ChapterView {
   programs: number;
   /** hours this year */
   hoursThisYear: number;
-  /** Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range */
+  /** Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range, from 0 to 1 (0.80 is 80 percent) */
   fillRate: number;
 }
 

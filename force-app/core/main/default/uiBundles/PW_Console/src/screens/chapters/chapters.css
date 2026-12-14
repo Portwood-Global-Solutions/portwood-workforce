@@ -1,0 +1,32 @@
+.pw-chapters-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-4);
+  align-items: end;
+}
+
+.pw-chapters-toolbar > * {
+  inline-size: min(100%, 20rem);
+}
+
+.pw-chapters-pager,
+.pw-chapters-move__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-3);
+  align-items: center;
+}
+
+.pw-chapters-move {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-chapters-move__group {
+  display: grid;
+  gap: var(--pw-space-2);
+  margin: 0;
+  padding: var(--pw-space-3);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+}

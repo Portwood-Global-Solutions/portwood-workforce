@@ -248,7 +248,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "CheckReview": {
       "checkId": "a0PPW0002025855264",
@@ -1994,7 +1994,7 @@
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
-      "fillRate": 12.5
+      "fillRate": 0.8
     },
     "Chapters.listChapters": [
       {
@@ -2005,7 +2005,7 @@
         "volunteers": 3,
         "programs": 3,
         "hoursThisYear": 12.5,
-        "fillRate": 12.5
+        "fillRate": 0.8
       }
     ],
     "Chapters.assignToChapter": [
