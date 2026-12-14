@@ -21,8 +21,8 @@ import {
     sendExpectingRefusal,
     sendExpectingThanks,
     submissionFor,
-    waitLikeAPerson
-    expectNoLostApplications,
+    waitLikeAPerson,
+    expectNoLostApplications
 } from './intake.guest.ts';
 
 const RESUME = 'Your resume';

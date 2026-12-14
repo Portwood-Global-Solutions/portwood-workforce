@@ -21,8 +21,8 @@ import {
     runId,
     sendExpectingThanks,
     setting,
-    submissionFor
-    expectNoLostApplications,
+    submissionFor,
+    expectNoLostApplications
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';

@@ -22,8 +22,8 @@ import {
     sendExpectingThanks,
     setting,
     submissionFor,
-    waitLikeAPerson
-    expectNoLostApplications,
+    waitLikeAPerson,
+    expectNoLostApplications
 } from './intake.guest.ts';
 
 const WHY = 'Why do you want to help?';
