@@ -2,9 +2,9 @@
 private class PW_GroupsRollupServiceTest {
     private static final PW_IGroupsRollupService SERVICE = PW_GroupsServices.rollup();
 
-    // The roll-up runs as whoever scheduled the job: an admin.
+    // The roll-up runs as whoever scheduled the job: a Portwood admin.
     private static User admin() {
-        return PW_TestDataFactory.createUser('System Administrator', new List<String>());
+        return PW_TestDataFactory.createUser('System Administrator', new List<String>{ 'PW_Admin' });
     }
 
     private static List<Contact> peopleWithHours(List<Decimal> hours) {
@@ -40,10 +40,12 @@ private class PW_GroupsRollupServiceTest {
 
     private static Map<Id, Decimal> hoursOf(List<PW_Volunteer_Group__c> groups) {
         Map<Id, Decimal> hours = new Map<Id, Decimal>();
+        Set<Id> groupIds = new Map<Id, PW_Volunteer_Group__c>(groups).keySet();
         for (PW_Volunteer_Group__c each : [
             SELECT Id, PW_Hours_This_Year__c
             FROM PW_Volunteer_Group__c
-            WHERE Id IN :new Map<Id, PW_Volunteer_Group__c>(groups).keySet()
+            WHERE Id IN :groupIds
+            WITH SYSTEM_MODE
         ]) {
             hours.put(each.Id, each.PW_Hours_This_Year__c);
         }
@@ -98,6 +100,7 @@ private class PW_GroupsRollupServiceTest {
                 SELECT Id
                 FROM PW_Group_Member__c
                 WHERE PW_Volunteer_Group__c = :team.Id AND PW_Contact__r.PW_Hours_This_Year__c = 4
+                WITH SYSTEM_MODE
             ];
             Database.delete(leaving);
             Integer changed = SERVICE.recalculateGroupHours(new List<Id>{ team.Id });

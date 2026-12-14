@@ -2,9 +2,9 @@
 private class PW_GroupHoursRollupJobTest {
     private static final String JOB_CLASS = 'PW_GroupHoursRollupJob';
 
-    // The roll-up runs as whoever scheduled the job: an admin.
+    // The roll-up runs as whoever scheduled the job: a Portwood admin.
     private static User admin() {
-        return PW_TestDataFactory.createUser('System Administrator', new List<String>());
+        return PW_TestDataFactory.createUser('System Administrator', new List<String>{ 'PW_Admin' });
     }
 
     // Active groups and one inactive group, each with one member who has 7 hours this year.
@@ -46,7 +46,12 @@ private class PW_GroupHoursRollupJobTest {
             PW_JobCatalog.Entry scheduled = PW_JobCatalog.schedule(JOB_CLASS);
             Test.stopTest();
 
-            CronTrigger scheduledRun = [SELECT NextFireTime FROM CronTrigger WHERE Id = :scheduled.cronTriggerId];
+            CronTrigger scheduledRun = [
+                SELECT NextFireTime
+                FROM CronTrigger
+                WHERE Id = :scheduled.cronTriggerId
+                WITH SYSTEM_MODE
+            ];
             Assert.areEqual(2, scheduledRun.NextFireTime.hour(), 'The next run should be at 02:00');
         }
     }
@@ -62,7 +67,12 @@ private class PW_GroupHoursRollupJobTest {
 
             Assert.areEqual(
                 200,
-                [SELECT COUNT() FROM PW_Volunteer_Group__c WHERE PW_Active__c = TRUE AND PW_Hours_This_Year__c = 7],
+                [
+                    SELECT COUNT()
+                    FROM PW_Volunteer_Group__c
+                    WHERE PW_Active__c = TRUE AND PW_Hours_This_Year__c = 7
+                    WITH SYSTEM_MODE
+                ],
                 'Every active group should add up its member'
             );
             Assert.areEqual(
@@ -71,6 +81,7 @@ private class PW_GroupHoursRollupJobTest {
                     SELECT COUNT()
                     FROM PW_Volunteer_Group__c
                     WHERE PW_Active__c = FALSE AND PW_Hours_This_Year__c != NULL
+                    WITH SYSTEM_MODE
                 ],
                 'An inactive group is left alone'
             );
