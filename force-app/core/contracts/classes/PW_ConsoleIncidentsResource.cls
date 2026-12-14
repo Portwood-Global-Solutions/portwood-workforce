@@ -34,9 +34,10 @@ global with sharing class PW_ConsoleIncidentsResource {
      * safety contacts. The service checks the caller may create Incidents, then saves through
      * PW_IncidentsSafetySystem, because reporters write the private details but cannot read them
      * back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's
-     * locationId. Its budget counts notifySafetyContacts, which it calls.
+     * locationId. Its budget counts notifySafetyContacts, which it calls. A55: the budget counts
+     * the RT-45 readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff. Budget: 10 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 13 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      */
     public class ReportIncidentCall implements PW_ContractSupport.Call {
@@ -53,9 +54,10 @@ global with sharing class PW_ConsoleIncidentsResource {
 
     /**
      * The JSON body of Incidents.listIncidents: incidents for staff and the safety officer; others
-     * see the ones they reported, without private details.
+     * see the ones they reported, without private details. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class ListIncidentsCall implements PW_ContractSupport.Call {
         public PW_IncidentFilterDto filter;
@@ -74,9 +76,10 @@ global with sharing class PW_ConsoleIncidentsResource {
      * incident toward closed. A23: it first checks the caller may edit Incidents (a describe check:
      * safety officers and admins), then reads and saves the incident through
      * PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no
-     * Modify All and no sharing.
+     * Modify All and no sharing. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (PW_Event__c, PW_Shift__c, Contact).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 5 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome.
      */
     public class UpdateIncidentCall implements PW_ContractSupport.Call {
@@ -95,9 +98,10 @@ global with sharing class PW_ConsoleIncidentsResource {
      * The JSON body of Incidents.getSatisfaction: average ratings per program or lead, small groups
      * hidden. A23: a staff user who cannot read Survey Responses (object access) gets
      * PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations
-     * keep Not_Authorized for missing access.
+     * keep Not_Authorized for missing access. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact, PW_Program__c).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      */
     public class GetSatisfactionCall implements PW_ContractSupport.Call {

@@ -41,7 +41,8 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
 
     /**
      * Not built yet: checks for the Safety Officer, the ones needing review first. Safety officers
-     * and admins only.
+     * and admins only. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      * @param statuses Statuses. Each one of: Consent Needed, Requested, In Progress, Clear, Needs
      *     Review, Not Eligible, Cancelled, Expired. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -57,7 +58,7 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
      * final notice (PW_Check_Adverse_Action). A32: Status changes only here and through results
      * (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is
      * waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails
-     * again.
+     * again. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param review Review.
      * @return never returns; throws PW_Error_Not_Implemented
      */

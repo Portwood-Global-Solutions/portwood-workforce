@@ -520,6 +520,7 @@ Feature: Assignment
     Given a volunteer "Ana Ruiz" with two Confirmed Assignments and no calendar link, signed in to the portal
     When Ana opens My Schedule and presses Add to my calendar
     Then the page shows her private calendar link once, to copy or open, and says it is shown only once
+    And the link is the site's address, then its API path, then the feedPath newMyCalendarFeed answered, and a calendar app that asks the real site for it gets text/calendar with her two shifts
     And Ana's Contact now has a Calendar Feed Digest and Calendar Feed Made On today
       """
       Calendar Feed Digest = Contact.PW_Calendar_Feed_Digest__c (SHA-256 hex, never the link key itself)

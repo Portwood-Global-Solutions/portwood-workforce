@@ -37,7 +37,7 @@ objects:
         required: true
         history: true
         help: Clear counts for eligibility. Needs Review waits for the safety officer.
-        sample: { kind: pick, weights: [5, 10, 10, 60, 5, 2, 3, 5] }
+        sample: { kind: pick, weights: [10, 10, 10, 55, 5, 2, 3, 5] }
       PW_Provider__c:
         type: Text(40)
         label: Provider

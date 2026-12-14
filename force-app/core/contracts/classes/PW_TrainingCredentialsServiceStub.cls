@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_TrainingCredentialsServiceStub implements PW_ITrainingCredentialsService {
     /**
-     * Not built yet: uploaded credentials waiting for staff.
+     * Not built yet: uploaded credentials waiting for staff. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_CredentialViewDto> listCredentialsToVerify() {

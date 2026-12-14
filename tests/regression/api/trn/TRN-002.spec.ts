@@ -256,4 +256,16 @@ test.describe('TRN-002 Training service: credentials', () => {
             // And the call stays within 2 SOQL queries, 3 DML statements, 1500 ms of CPU, and 6000 KB of heap
         }
     );
+    test.fixme(
+        "A credential file sent through the real portal site shows in the volunteer's list @card:TRN-002",
+        { tag: '@api' },
+        async () => {
+            // Given a volunteer "Ava Reed" with a portal session
+            // When Ava uploads a CPR card "scan-0042.pdf" named "Adult CPR" through the real portal site (the site's address and its API path)
+            // Then the answer is HTTP 200, and the file's title is "Adult CPR", not the uploaded name
+            // When Ava asks for her credentials the same way
+            // Then "Adult CPR" is listed with its file
+            // And the file link the answer gives opens for Ava through the real site, or the answer gives no link
+        }
+    );
 });

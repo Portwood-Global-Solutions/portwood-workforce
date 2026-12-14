@@ -32,7 +32,8 @@ public inherited sharing class PW_DataRequestsRequestsServiceStub implements PW_
     }
 
     /**
-     * Not built yet: data requests for an admin.
+     * Not built yet: data requests for an admin. A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (Contact).
      * @param statuses Statuses. Each one of: Received, Verifying, In Progress, Completed, Declined.
      *     At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented

@@ -445,4 +445,16 @@ test.describe('WVR-002 Waiver service: signing', () => {
             // And the batch stays within the budget of Waiver.expireAcceptances: 3 SOQL queries, 2 DML statements, and 8000 ms of CPU
         }
     );
+    test.fixme(
+        "A waiver signed through the real portal site shows in the volunteer's list @card:WVR-002",
+        { tag: '@api' },
+        async () => {
+            // Given a volunteer "Ava Reed" with a portal session and an Active waiver "General Volunteer Waiver"
+            // When Ava signs "General Volunteer Waiver" through the real portal site (the site's address and its API path)
+            // Then the answer is HTTP 200 with the signature, not HTTP 500
+            // When Ava asks for her signed waivers the same way
+            // Then "General Volunteer Waiver" is listed with today's date
+            // And the PDF link the answer gives opens for Ava through the real site, or the answer gives no link
+        }
+    );
 });

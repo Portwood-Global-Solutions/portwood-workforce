@@ -458,6 +458,15 @@ Feature: Training
     Then the answer has 3 CredentialViews for Ana: "Safe Lifting" Valid, "First Aid Card" Pending with a file link, and "CPR" Expired
     And "Food Handler" is not in the answer
 
+  @card:TRN-002 @api @op:Training.uploadCredential @op:Training.listMyCredentials @guest @security
+  Scenario: A credential file sent through the real portal site shows in the volunteer's list
+    Given a volunteer "Ava Reed" with a portal session
+    When Ava uploads a CPR card "scan-0042.pdf" named "Adult CPR" through the real portal site (the site's address and its API path)
+    Then the answer is HTTP 200, and the file's title is "Adult CPR", not the uploaded name
+    When Ava asks for her credentials the same way
+    Then "Adult CPR" is listed with its file
+    And the file link the answer gives opens for Ava through the real site, or the answer gives no link
+
   @card:TRN-002 @api @op:Training.uploadCredential @op:Training.listMyCredentials @guest @negative @security
   Scenario: Training credentials refuses a missing, expired, or forged session
     Given a volunteer "Ana Ruiz" with a Valid "Safe Lifting" credential

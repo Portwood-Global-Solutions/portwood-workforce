@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiverSigningService {
     /**
-     * Not built yet: list signed waivers for volunteers (Volunteer 360 Waivers tab).
+     * Not built yet: list signed waivers for volunteers (Volunteer 360 Waivers tab). A55: the
+     * budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,7 +20,8 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
     /**
      * Not built yet: who must sign which waiver, from their roles' Requirements and their Confirmed
      * Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000
-     * rows, sorted by next shift.
+     * rows, sorted by next shift. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -62,8 +62,8 @@ cards:
         - Groups groups refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
-        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 8 SOQL, 4 DML, 1500
+        - 'saveGroup: Save a group or household; budget 4 SOQL, 2 DML, 500 ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 9 SOQL, 4 DML, 1500
           ms CPU, the household step for new people included (A36)'
         - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
           DML, 500 ms CPU'
@@ -180,7 +180,7 @@ cards:
           500 ms CPU'
         - 'convertTeamDay: Turn a team day request into an event with a reserved block of spots and one shift;
           budget 8 SOQL, 6 DML, 1500 ms CPU'
-        - 'getPartnerReport: Hours by company and the matching amount each owes; budget 3 SOQL, 0 DML, 3000 ms
+        - 'getPartnerReport: Hours by company and the matching amount each owes; budget 4 SOQL, 0 DML, 3000 ms
           CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
@@ -221,7 +221,7 @@ cards:
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
       resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
       from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
-      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it."
+      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter. A29: the builder split the work (17:55) into PW_GroupsRequirementsRules, PW_GroupsRequirementsViews, and PW_GroupsRequirementsLetters; all are this card's. The letter provider is a System.Callable stand-in until PW_DocumentProvider (PLT-009) is built; GRP-010 swaps it. A58 (on this card's branch, though it has merged): a file the site guest saves belongs to the site's default owner at once, so the guest cannot read it, even in system mode. requestVerificationLetter reads the letter it made before (ContentVersion with VersionData) to answer a second request, and that answers no rows, so the letter already made is never found. Never read the file as the guest: answer a later request by making the letter again from the same requirement, and save no second file. A regression step through the real portal site asks twice."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact
@@ -268,11 +268,12 @@ cards:
         - 'Request verification letter is refused: The letter is ready only after the hours are met and
           approved'
         - Groups requirements refuses a missing, expired, or forged session
+        - A letter asked for twice through the real portal site is saved once
     test_plan:
       unit:
-        - 'saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 3 SOQL,
+        - 'saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 4 SOQL,
           1 DML, 500 ms CPU'
-        - 'listServiceRequirements: Service requirements for volunteers, with progress; budget 3 SOQL, 0 DML,
+        - 'listServiceRequirements: Service requirements for volunteers, with progress; budget 4 SOQL, 0 DML,
           1000 ms CPU'
         - "listMyServiceRequirements: The signed-in volunteer's service requirements and progress; budget 3
           SOQL, 0 DML, 500 ms CPU"
@@ -283,6 +284,7 @@ cards:
         - pace is On Track at exactly the share of time used, Behind just under it, blank unless Active
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'A58: no ContentVersion query or update in requestVerificationLetter; a second request makes the letter again and saves no second file'
       bulk:
         - listServiceRequirements with 200 items in one call stays within its budget
       negative:
@@ -632,6 +634,7 @@ cards:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - "shows the PW_Error_Grp_Email_Taken message next to the new person's email when addMyGroupMembers fails with it, from the generated catalog, never the sign-in email message (A53)"
+        - 'if the page puts an error on the email field by its key, as MyProfileScreen does with EMAIL_TAKEN = PW_Error_Idn_Email_Taken, the key it matches for addMyGroupMembers is PW_Error_Grp_Email_Taken (A53)'
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
@@ -878,7 +881,7 @@ cards:
       unit:
         - 'listGroups: sorted by Name, Newest, or Largest, at most 2000, continuing after afterGroupId; budget 2
           SOQL, 0 DML, 1500 ms CPU'
-        - 'getGroup: the group and its members with waiver status; budget 3 SOQL, 0 DML, 800 ms CPU'
+        - 'getGroup: the group and its members with waiver status; budget 4 SOQL, 0 DML, 800 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -898,7 +901,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A35: listGroups (GRP-011) added up hoursThisYear from a member subquery, and its 2001-row budget does not count those member rows; 2000 groups of 25 would pass 50,000. So a group keeps its own total. Build PW_GroupsRollupService, implementing PW_IGroupsRollupService from score/contracts/groups.yaml: recalculateGroupHours sets each group's Hours This Year (PW_Volunteer_Group__c.PW_Hours_This_Year__c) to the sum of its current members' Hours This Year with one aggregate query in PW_GroupsRollupSelector, saves only the groups whose total changed, and refuses more than 200 Ids with PW_Error_Too_Many. Build the nightly 02:00 job PW_GroupHoursRollupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which runs after PW_HoursRollupJob (HRS-002, 01:00) over active groups in batches of 200, in system mode with a header comment saying why (a system-managed field). Then change GRP-011's PW_GroupsDirectoryService and PW_GroupsDirectorySelector so listGroups and getGroup read the field and query no member hours; listGroups keeps 2 SOQL and 2001 rows. getMyGroup and saveGroup (GRP-001) may keep adding up the members they already load for one group."
+    goal: "A35: listGroups (GRP-011) added up hoursThisYear from a member subquery, and its 2001-row budget does not count those member rows; 2000 groups of 25 would pass 50,000. So a group keeps its own total. Build PW_GroupsRollupService, implementing PW_IGroupsRollupService from score/contracts/groups.yaml: recalculateGroupHours sets each group's Hours This Year (PW_Volunteer_Group__c.PW_Hours_This_Year__c) to the sum of its current members' Hours This Year with one aggregate query in PW_GroupsRollupSelector, saves only the groups whose total changed, and refuses more than 200 Ids with PW_Error_Too_Many. Build the nightly 02:00 job PW_GroupHoursRollupJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which runs after PW_HoursRollupJob (HRS-002, 01:00) over active groups in batches of 200, in system mode with a header comment saying why (a system-managed field). Then change GRP-011's PW_GroupsDirectoryService and PW_GroupsDirectorySelector so listGroups and getGroup read the field and query no member hours; listGroups keeps 2 SOQL and 2001 rows (A55: 3 SOQL and 4001 rows with the readability check). getMyGroup and saveGroup (GRP-001) may keep adding up the members they already load for one group."
     score_slices:
       - score/contracts/groups.yaml#recalculateGroupHours
       - score/contracts/groups.yaml#listGroups
@@ -989,7 +992,7 @@ cards:
         - 'Save a group without a leader'
     test_plan:
       unit:
-        - 'saveGroup with no leaderContactId saves the group with no Group Member, leaderName blank, memberCount 0; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'saveGroup with no leaderContactId saves the group with no Group Member, leaderName blank, memberCount 0; budget 4 SOQL, 2 DML, 500 ms CPU'
         - 'a later saveGroup that names a leader adds them as a Leader member'
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
       bulk:
@@ -1285,7 +1288,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A46 decisions from the GRP-010 red team (docs/security/m0-red-team.md RT-42 to RT-44) and one functional finding, in GRP-001's files after GRP-017. (1) RT-43: in the portal every new person needs a birthdate; addMyGroupMembers refuses one without with PW_Error_Grp_Birthdate_Needed, so the under-13 and guardian rules always apply. An existing person with no Birthdate whose Guardian is set counts as a minor. Staff addMembers is unchanged: staff may add an adult with no birthdate. (2) RT-44: portal leaders add people as Member or Minor only; role Leader answers PW_Error_Validation. Only staff name a group's leader, through saveGroup. (3) RT-42: each addMyGroupMembers call that makes new Contacts counts through PW_RateLimiter per leader Contact, 10 a day (at most 200 new people), then PW_Error_Rate_Limited, counted only after every other check passes. getMyGroup, removeMyGroupMember, and addMyGroupMembers never read a whole group: the answer holds at most 200 members, the leader first, then by name, with details.memberCount counting them all, and addMyGroupMembers reads existing members only for the Contacts it names. (4) Functional: saveGroup naming a leader who is already a member leaves their Member Type Member (PW_GroupsGroupsRules.leaderMember skips existing Contacts). Give that member Member Type Leader, and make the member who led before a Member, in the same save (still 3 SOQL and 2 DML). The GRP-007 page offers Member and Minor only. A52, from this card's builder: (1) addMyGroupMembers answers PW_Error_Grp_Email_Taken, a label of its own ('Someone already uses that email. Leave a child's email blank, or use a different email.'), instead of PW_Error_Idn_Email_Taken: one constant in PW_GroupsGroupsPortalRules, plus the GRP-017 tests and regression script that expect the old key. (2) getMyGroup's details.hoursThisYear is the group's Hours This Year field (PW_Volunteer_Group__c.PW_Hours_This_Year__c, filled nightly by PW_GroupHoursRollupJob), as listGroups and getGroup answer it, not a sum of the 200 members answered; read it with the group in PW_GroupsGroupsSystem."
+    goal: "A46 decisions from the GRP-010 red team (docs/security/m0-red-team.md RT-42 to RT-44) and one functional finding, in GRP-001's files after GRP-017. (1) RT-43: in the portal every new person needs a birthdate; addMyGroupMembers refuses one without with PW_Error_Grp_Birthdate_Needed, so the under-13 and guardian rules always apply. An existing person with no Birthdate whose Guardian is set counts as a minor. Staff addMembers is unchanged: staff may add an adult with no birthdate. (2) RT-44: portal leaders add people as Member or Minor only; role Leader answers PW_Error_Validation. Only staff name a group's leader, through saveGroup. (3) RT-42: each addMyGroupMembers call that makes new Contacts counts through PW_RateLimiter per leader Contact, 10 a day (at most 200 new people), then PW_Error_Rate_Limited, counted only after every other check passes. getMyGroup, removeMyGroupMember, and addMyGroupMembers never read a whole group: the answer holds at most 200 members, the leader first, then by name, with details.memberCount counting them all, and addMyGroupMembers reads existing members only for the Contacts it names. (4) Functional: saveGroup naming a leader who is already a member leaves their Member Type Member (PW_GroupsGroupsRules.leaderMember skips existing Contacts). Give that member Member Type Leader, and make the member who led before a Member, in the same save (still 2 DML, and 4 SOQL with the A55 readability check). The GRP-007 page offers Member and Minor only. A52, from this card's builder: (1) addMyGroupMembers answers PW_Error_Grp_Email_Taken, a label of its own ('Someone already uses that email. Leave a child's email blank, or use a different email.'), instead of PW_Error_Idn_Email_Taken: one constant in PW_GroupsGroupsPortalRules, plus the GRP-017 tests and regression script that expect the old key. (2) getMyGroup's details.hoursThisYear is the group's Hours This Year field (PW_Volunteer_Group__c.PW_Hours_This_Year__c, filled nightly by PW_GroupHoursRollupJob), as listGroups and getGroup answer it, not a sum of the 200 members answered; read it with the group in PW_GroupsGroupsSystem."
     score_slices:
       - score/contracts/groups.yaml#addMyGroupMembers
       - score/contracts/groups.yaml#getMyGroup
@@ -1337,7 +1340,7 @@ cards:
         - 'an existing person with no Birthdate whose Guardian is the leader is added as a Minor'
         - 'staff addMembers still adds an adult with no birthdate'
         - 'a call refused for any other reason, or one that adds only existing people, does not count toward the 10'
-        - "saveGroup naming an existing Member as leader: their Member Type becomes Leader and the former leader's becomes Member; 3 SOQL, 2 DML"
+        - "saveGroup naming an existing Member as leader: their Member Type becomes Leader and the former leader's becomes Member; 4 SOQL with the readability check (A55), 2 DML"
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
         - 'a new person whose email another Contact uses is refused with PW_Error_Grp_Email_Taken (not PW_Error_Idn_Email_Taken), and the rate limit after 5 such answers is unchanged'
         - "getMyGroup for a group of 250 answers details.hoursThisYear equal to the group's Hours This Year field, not the sum of the 200 members answered, within 4 SOQL"
@@ -1561,7 +1564,7 @@ cards:
         - 'GRP-018: tests written apart from the code (PW_GroupsGroupsPortalRulesTest.cls, PW_GroupsGroupsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-018.spec.ts pass every scenario, with no fixme'
         - 'GRP-019: tests written apart from the code (PW_GroupsRequirementsViewsTest.cls, PW_GroupsRequirementsServiceTest.cls); regression scripts tests/regression/api/grp/GRP-019.spec.ts pass every scenario, with no fixme'
         - 'GRP-020: regression scripts tests/regression/ui/grp/GRP-020.spec.ts and tests/regression/api/grp/GRP-020.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/put-group-members-on-record-pages.md with a screenshot of every step'
-        - "RT-45 (A46): GroupView.leaderName and GroupMemberView.name (Groups.listGroups, getGroup, saveGroup, addMembers; PW_GroupsDirectorySelector, PW_GroupsGroupsSelector), ServiceRequirementView.contactName (listServiceRequirements, saveServiceRequirement; PW_GroupsRequirementsSelector), and PartnerReportRow.companyName (getPartnerReport, the company Account) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): GroupView.leaderName and GroupMemberView.name (Groups.listGroups, getGroup, saveGroup, addMembers; PW_GroupsDirectorySelector, PW_GroupsGroupsSelector), ServiceRequirementView.contactName (listServiceRequirements, saveServiceRequirement; PW_GroupsRequirementsSelector), and PartnerReportRow.companyName (getPartnerReport, the company Account) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - 'A50: move PW_GroupHoursRollupJob to the job runner (docs/build/job-catalog.md, Moving the jobs over): it implements PW_ScheduledJob and no longer Schedulable or PW_JobCatalog.ScheduledJob, its execute(SchedulableContext) becomes start(), and its tests schedule it through PW_JobCatalog or PW_ScheduledWork, never as a Schedulable; after this, no class of the area implements Schedulable'
       bulk: []
       negative:

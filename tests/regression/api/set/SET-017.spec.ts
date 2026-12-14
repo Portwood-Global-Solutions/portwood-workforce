@@ -32,4 +32,15 @@ test.describe('SET-017 Seed: save guarded records past the guard, from scratch-o
             // And no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords
         }
     );
+    test.fixme(
+        'A fresh seed has background checks with and without consent @card:SET-017',
+        { tag: '@api' },
+        async () => {
+            // Given a fresh scratch org with Portwood
+            // When the maintainer runs npm run seed --reset
+            // Then every Background Check past Consent Needed has an Authorization Form on the Background Check Form and an Authorized On 1 to 20 days ago
+            // And at least one Consent Needed check has consent and at least one does not
+            // And a safety officer can start checks for the Consent Needed checks with consent, and the others get the consent form first
+        }
+    );
 });

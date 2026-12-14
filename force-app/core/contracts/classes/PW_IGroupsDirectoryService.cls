@@ -15,9 +15,10 @@ public interface PW_IGroupsDirectoryService {
      * afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only
      * groups the user can see are listed (user mode). A35: hoursThisYear is the group's Hours This
      * Year field, which PW_GroupHoursRollupJob fills each night; the list reads no Group Member
-     * rows, so 2000 groups fit the 2001-row budget.
+     * rows, so 2000 groups fit the 2001-row budget. A55: the budget counts the RT-45 readability
+     * check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 2001 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 4001 rows. Errors: PW_Error_Validation.
      * @param sortBy Sort by. One of: Name, Newest, Largest.
      * @param afterGroupId The last groupId of an earlier answer; the list continues after it.
      *     Optional.
@@ -30,9 +31,10 @@ public interface PW_IGroupsDirectoryService {
      * does not exist or that the user cannot see answers PW_Error_Not_Found. A35:
      * details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and
      * the group agree. A36: the group members card (GRP-009) reads it to list everyone in the
-     * group, before and after a save.
+     * group, before and after a save. A55: the budget counts the RT-45 readability check, 1 SOQL
+     * per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param groupId Group id.
      * @return one group with its members, for staff (A22).
      */

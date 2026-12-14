@@ -92,9 +92,10 @@ global with sharing class PW_ConsoleEventRegistrationResource {
     /**
      * The JSON body of EventRegistration.scanTicket: staff scan a QR ticket at the door (Event
      * Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each
-     * Attendee's check-in time.
+     * Attendee's check-in time. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class ScanTicketCall implements PW_ContractSupport.Call {
         public Id eventId;

@@ -60,8 +60,8 @@ cards:
         - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 2 DML
           (the staff save in user mode, then the system-managed pairing fields stamped in system mode), 500 ms
           CPU'
-        - 'listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU'
-        - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU'
+        - 'listDevices: Registered kiosks; budget 2 SOQL, 0 DML, 300 ms CPU'
+        - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 3 SOQL, 2 DML, 500 ms CPU'
         - 'unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
           SOQL, 3 DML, 800 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -666,7 +666,7 @@ cards:
         - 'KSK-005: tests written apart from the code (KioskCheckInScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-005.spec.ts and tests/regression/api/ksk/KSK-005.spec.ts pass every scenario, with no fixme; the article check-in-at-the-kiosk with a screenshot of every step; a red team pass over its guest and public paths'
         - 'KSK-006: tests written apart from the code (KioskOfflineScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-006.spec.ts and tests/regression/api/ksk/KSK-006.spec.ts pass every scenario, with no fixme; the article keep-checking-in-when-the-internet-drops with a screenshot of every step; a red team pass over its guest and public paths'
         - 'KSK-008: tests written apart from the code (PW_KioskOfflineHoursTest.cls); regression scripts tests/regression/api/ksk/KSK-008.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): KioskDeviceView.eventName (Kiosk.listDevices, retireDevice; PW_KioskDevicesSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): KioskDeviceView.eventName (Kiosk.listDevices, retireDevice; PW_KioskDevicesSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

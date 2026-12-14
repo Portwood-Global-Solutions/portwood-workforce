@@ -91,9 +91,10 @@ global with sharing class PW_ConsoleWaiverResource {
 
     /**
      * The JSON body of Waiver.listSignedWaivers: list signed waivers for volunteers (Volunteer 360
-     * Waivers tab).
+     * Waivers tab). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
      */
     public class ListSignedWaiversCall implements PW_ContractSupport.Call {
         public List<Id> contactIds;
@@ -110,9 +111,10 @@ global with sharing class PW_ConsoleWaiverResource {
     /**
      * The JSON body of Waiver.listWaiverRoster: who must sign which waiver, from their roles'
      * Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's
-     * Not signed filter). At most 2000 rows, sorted by next shift.
+     * Not signed filter). At most 2000 rows, sorted by next shift. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
      */
     public class ListWaiverRosterCall implements PW_ContractSupport.Call {

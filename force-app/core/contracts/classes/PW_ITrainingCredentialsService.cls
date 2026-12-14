@@ -10,9 +10,10 @@
  */
 public interface PW_ITrainingCredentialsService {
     /**
-     * Uploaded credentials waiting for staff.
+     * Uploaded credentials waiting for staff. A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 800 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU.
      * @return one entry per item: one credential.
      */
     List<PW_CredentialViewDto> listCredentialsToVerify();

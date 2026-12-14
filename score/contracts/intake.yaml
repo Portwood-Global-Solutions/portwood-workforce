@@ -17,6 +17,7 @@ parts:
   Forms: Build, publish, and list intake forms, and serve the public form.
   Applications: Applications in, the review queue, and decisions.
   AutoApprove: Applications on Auto-Approve forms, approved by the system (A36).
+  Lost: Public applications that could not be saved, counted for staff (A58, INT-017 and INT-018).
 
 objects:
   Contact: Contact
@@ -31,6 +32,7 @@ objects:
   ApplicationSubmitted: PW_Application_Submitted__e
   ProviderOutbox: PW_Provider_Outbox__c
   Settings: PW_Settings__mdt
+  ErrorLog: PW_Error_Log__c
 
 enums:
   QuestionType: [Text, Long Text, Picklist, Multi-Select, Date, Checkbox, Number, Email, Phone, File]
@@ -143,6 +145,15 @@ types:
           maxLength: 255,
           description: 'A41: the formStamp getPublicForm answered, sent back unchanged; Fastest Human Form is timed from it (INT-016)'
         }
+  LostApplications:
+    description: >-
+      Public applications from the last 7 days that could not be saved. Counts, times, and form names only:
+      never a log message, stack, or Id.
+    fields:
+      days: { type: Integer, description: 'The days counted: always 7' }
+      count: { type: Integer, description: How many could not be saved in those days }
+      lastAt: { type: Datetime, optional: true, description: When the newest one came in; blank when count is 0 }
+      formNames: { type: List<String>, description: The names of the forms they were sent on that the caller can read }
   ReviewQueueFilter:
     description: Which applications the review queue shows.
     fields:
@@ -307,7 +318,7 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 500 }
   listReviewQueue:
     part: Applications
-    summary: List applications waiting for a decision.
+    summary: 'List applications waiting for a decision. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact). The rows budget counts its rows too.'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -317,10 +328,27 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Application, Contact, IntakeForm]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000, rows: 2000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1000, rows: 4000 }
+  getLostApplications:
+    part: Lost
+    summary: >-
+      A58 (INT-013): how many public applications could not be saved in the last 7 days. The applicant got
+      the usual thank-you (RT-30), so without this no one would know. Counts Portwood Error Log entries with
+      Source PW_IntakeApplicationsService.submitApplication and Severity ERROR whose Occurred At is in the last
+      7 days, in system mode, because the log is admin-only. Answers the count, the newest Occurred At, and
+      the names of the forms in their Context IDs that the caller can read (user mode). A caller who cannot
+      read applications gets PW_Error_Not_Authorized. Staff only: no guest or portal route.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: LostApplications
+    errors: [PW_Error_Not_Authorized]
+    reads: [ErrorLog, IntakeForm]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
   getApplicationDetail:
     part: Applications
-    summary: Read one application with its answers and possible duplicate Contacts.
+    summary: 'Read one application with its answers and possible duplicate Contacts. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -330,7 +358,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [Application, ApplicationAnswer, FormQuestion, Contact, ContentVersion]
     writes: []
-    budget: { soql: 5, dml: 0, cpuMs: 800 }
+    budget: { soql: 6, dml: 0, cpuMs: 800 }
   decideApplications:
     part: Applications
     summary: >-

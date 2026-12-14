@@ -10,9 +10,10 @@
  */
 public with sharing class PW_IntakeController {
     /**
-     * Read one application with its answers and possible duplicate Contacts.
+     * Read one application with its answers and possible duplicate Contacts. A55: the budget counts
+     * the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff, lwc. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 6 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param applicationId Application id.
      * @return everything a reviewer sees on the right side of Application Review.
      */

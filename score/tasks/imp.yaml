@@ -60,8 +60,8 @@ cards:
         - Impact outcomes refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'saveMetric: Save an outcome the org counts; budget 3 SOQL, 1 DML, 300 ms CPU'
-        - "listMetrics: The org's outcomes with totals this year; budget 2 SOQL, 0 DML, 500 ms CPU"
+        - 'saveMetric: Save an outcome the org counts; budget 4 SOQL, 1 DML, 300 ms CPU'
+        - "listMetrics: The org's outcomes with totals this year; budget 3 SOQL, 0 DML, 500 ms CPU"
         - 'logImpact: Staff log outcomes; budget 4 SOQL, 1 DML, 800 ms CPU'
         - logImpact fills Program from the input, else the metric, the shift, or the event, in that order
         - in one call with a good and a bad entry, the good one is saved and the bad one has its errorKey
@@ -145,7 +145,7 @@ cards:
         - Print the impact report through the document provider (PDF natively, branded with DocGen)
     test_plan:
       unit:
-        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 7 SOQL, 0 DML,
+        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 9 SOQL, 0 DML,
           6000 ms CPU'
         - 'exportHoursCsv: The grant hours export - volunteer, date, program, hours, value - as CSV; budget 4
           SOQL, 1 DML, 8000 ms CPU'
@@ -566,7 +566,7 @@ cards:
         - 'IMP-005: tests written apart from the code; regression scripts tests/regression/ui/imp/IMP-005.spec.ts and tests/regression/api/imp/IMP-005.spec.ts pass every scenario, with no fixme; the article report-on-outcomes with a screenshot of every step'
         - 'IMP-007: regression scripts tests/regression/api/imp/IMP-007.spec.ts pass every scenario, with no fixme'
         - 'IMP-008: tests written apart from the code (PW_ImpactReportHoursTest.cls); regression scripts tests/regression/api/imp/IMP-008.spec.ts pass every scenario, with no fixme'
-        - "RT-45 (A46): ImpactMetricView.programName (Impact.listMetrics, saveMetric; PW_ImpactOutcomesSelector) and ImpactRow.programName and the people named in Impact.getImpactReport (PW_ImpactReportSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
+        - "RT-45 (A46): ImpactMetricView.programName (Impact.listMetrics, saveMetric; PW_ImpactOutcomesSelector) and ImpactRow.programName and the people named in Impact.getImpactReport (PW_ImpactReportSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object type, and the contract budgets count it (A55, score/contracts/README.md step 4); ask the planner only where an operation still has no room"
         - "Scan (A46): CPD pairs PW_Impact_Dashboard with PW_Hours_Dashboard (header lines 1 to 16 and two component blocks). Work it out with HRS-013's builder (see HRS-013's scan line): remove what is copied by choice, and report any block that is only the shape dashboard metadata requires to the conductor"
       bulk: []
       negative:

@@ -158,7 +158,7 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 300 }
   listSwapsForApproval:
     part: Swaps
-    summary: Claimed swaps waiting for a coordinator.
+    summary: 'Claimed swaps waiting for a coordinator. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact, PW_Shift__c).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -167,7 +167,7 @@ operations:
     errors: []
     reads: [ShiftSwap, Assignment, Shift, Contact]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
   decideSwaps:
     part: Swaps
     summary: >-

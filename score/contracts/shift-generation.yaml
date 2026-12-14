@@ -339,7 +339,7 @@ operations:
   createShift:
     part: Calendar
     summary: >-
-      Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted.
+      Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -348,12 +348,12 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
     reads: [Role, Location, Event]
     writes: [Shift]
-    budget: { soql: 3, dml: 1, cpuMs: 500 }
+    budget: { soql: 4, dml: 1, cpuMs: 500 }
   listCalendar:
     part: Calendar
     summary: >-
       Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days
-      and may not end before it starts (PW_Error_Validation).
+      and may not end before it starts (PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -363,14 +363,14 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Shift, Role, Program, Location]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 5000 }
+    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
   updateShifts:
     part: Calendar
     summary: >-
       Change time, place, capacity, role, or visibility for many shifts at once (also drag to
       reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising
       People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at
-      most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled).
+      most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -379,10 +379,10 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled]
     reads: [Shift, Assignment]
     writes: [Shift, Message]
-    budget: { soql: 4, dml: 2, cpuMs: 2500 }
+    budget: { soql: 5, dml: 2, cpuMs: 2500 }
   copyShifts:
     part: Calendar
-    summary: Copy shifts to new dates.
+    summary: 'Copy shifts to new dates. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -391,7 +391,7 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Shf_Too_Many_Shifts]
     reads: [Shift, ClosedDate, Settings]
     writes: [Shift]
-    budget: { soql: 3, dml: 1, cpuMs: 2500 }
+    budget: { soql: 4, dml: 1, cpuMs: 2500 }
   cancelShifts:
     part: Calendar
     summary: >-

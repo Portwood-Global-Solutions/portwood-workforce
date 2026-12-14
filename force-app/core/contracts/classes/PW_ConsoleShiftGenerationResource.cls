@@ -134,9 +134,10 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     /**
      * The JSON body of ShiftGeneration.createShift: make one shift by hand. A23: with openEnded the
      * shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever
-     * waitlisted.
+     * waitlisted. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type
+     * (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Ends_Before_Start.
      */
     public class CreateShiftCall implements PW_ContractSupport.Call {
@@ -154,9 +155,10 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     /**
      * The JSON body of ShiftGeneration.listCalendar: shifts for the calendar, colored by fill rate
      * on the screen. The range may span at most 92 days and may not end before it starts
-     * (PW_Error_Validation).
+     * (PW_Error_Validation). A55: the budget counts the RT-45 readability check, 1 SOQL per parent
+     * type (Contact).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */
     public class ListCalendarCall implements PW_ContractSupport.Call {
         public PW_CalendarQueryDto query;
@@ -177,9 +179,10 @@ global with sharing class PW_ConsoleShiftGenerationResource {
      * Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23:
      * openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext
      * like raising People Needed; false gives them a limit again and needs capacity at least Filled
-     * (PW_Error_Shf_Capacity_Below_Filled).
+     * (PW_Error_Shf_Capacity_Below_Filled). A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 5 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.
      */
     public class UpdateShiftsCall implements PW_ContractSupport.Call {
@@ -195,9 +198,10 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     }
 
     /**
-     * The JSON body of ShiftGeneration.copyShifts: copy shifts to new dates.
+     * The JSON body of ShiftGeneration.copyShifts: copy shifts to new dates. A55: the budget counts
+     * the RT-45 readability check, 1 SOQL per parent type (Contact).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Too_Many_Shifts.
      */
     public class CopyShiftsCall implements PW_ContractSupport.Call {

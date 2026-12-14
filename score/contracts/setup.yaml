@@ -20,6 +20,7 @@ parts:
   Wizard: The Set up Portwood wizard, with status, organization, checks, permissions, and sample data.
   Settings: Portwood Settings, feature switches, the embed snippet, and portal branding.
   Drafts: Wizard drafts that Stop saves.
+  Jobs: Portwood's scheduled jobs from the job catalog (docs/build/job-catalog.md), listed, scheduled, and stopped by an admin (A56).
 
 objects:
   User: User
@@ -43,6 +44,8 @@ objects:
   WaiverTemplate: PW_Waiver_Template__c
   ProviderAdapter: PW_Provider_Adapter__mdt
   ProviderOutbox: PW_Provider_Outbox__c
+  ApexClass: ApexClass
+  CronTrigger: CronTrigger
 
 enums:
   IdentityMode: [Small, Large, Both]
@@ -162,6 +165,13 @@ types:
       name: String
       email: String
       groups: List<PortwoodGroup>
+  ScheduledJobView:
+    description: One job in the job catalog, and whether it is scheduled (A56).
+    fields:
+      className: String
+      cronExpression: String
+      scheduled: Boolean
+      nextRunAt: Datetime?
   PermissionAssignment:
     description: Give a user a Portwood permission set group.
     fields:
@@ -407,3 +417,41 @@ operations:
     reads: [Settings, ContentVersion, ProviderAdapter]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 200 }
+  listScheduledJobs:
+    part: Jobs
+    summary: >-
+      A56: every job in the job catalog (PW_JobCatalog.entries()), sorted by class name, with its cron expression, whether it is scheduled, and its next run. Only a Portwood admin may call it.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<ScheduledJobView>
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [ApexClass, CronTrigger]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1000 }
+  scheduleJob:
+    part: Jobs
+    summary: >-
+      A56: schedule one catalog job through PW_JobCatalog.schedule, one job a call because System.schedule counts against limits. A job that is already scheduled is left as it is. A class that is not a catalog job answers PW_Error_Not_Found.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      className:
+        { type: String, maxLength: 40, description: "The job's Apex class name, as listScheduledJobs answered it" }
+    output: ScheduledJobView
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Not_Found]
+    reads: [ApexClass, CronTrigger]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1000 }
+  stopAllJobs:
+    part: Jobs
+    summary: >-
+      A56: stop every Portwood scheduled job (PW_JobCatalog.unscheduleAll()), before a package upgrade or an uninstall, and answer the jobs that were scheduled, now stopped, so the screen can schedule the same ones again afterwards. Jobs that tests scheduled under their own prefix are left alone.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<ScheduledJobView>
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [ApexClass, CronTrigger]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }

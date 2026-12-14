@@ -29,7 +29,8 @@ public inherited sharing class PW_TrainingCoursesServiceStub implements PW_ITrai
      * Not built yet: everyone enrolled in one course, with status, score, quiz attempts, and the
      * day they passed, sorted by name, at most 2,000, for the course page where staff enroll
      * people, record in-person results, and give more quiz tries. A course that does not exist (or
-     * was removed) answers PW_Error_Not_Found.
+     * was removed) answers PW_Error_Not_Found. A55: the budget counts the RT-45 readability check,
+     * 1 SOQL per parent type (Contact).
      * @param courseId Course id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

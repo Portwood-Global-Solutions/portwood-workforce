@@ -188,7 +188,7 @@ operations:
     summary: >-
       Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by
       name, at most 2,000, for the course page where staff enroll people, record in-person results, and give
-      more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found.
+      more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -197,7 +197,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [Course, CourseEnrollment, Contact]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 1500 }
+    budget: { soql: 3, dml: 0, cpuMs: 1500 }
   enrollInCourse:
     part: Courses
     summary: Enroll volunteers in a course and email them the link.
@@ -225,7 +225,7 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 1500 }
   listCredentialsToVerify:
     part: Credentials
-    summary: Uploaded credentials waiting for staff.
+    summary: 'Uploaded credentials waiting for staff. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -234,7 +234,7 @@ operations:
     errors: []
     reads: [Credential, Contact, ContentVersion]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 800 }
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
   decideCredentials:
     part: Credentials
     summary: >-

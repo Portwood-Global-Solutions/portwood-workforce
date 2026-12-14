@@ -39,9 +39,10 @@ public interface PW_IDataRequestsRequestsService {
     PW_MyDataFileDto downloadMyData(PW_Identity identity);
 
     /**
-     * Data requests for an admin.
+     * Data requests for an admin. A55: the budget counts the RT-45 readability check, 1 SOQL per
+     * parent type (Contact).
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      * @param statuses Statuses. Each one of: Received, Verifying, In Progress, Completed, Declined.
      *     At most 200 items.
      * @return one entry per item: a volunteer's request about their data.

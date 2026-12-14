@@ -9,7 +9,8 @@
 public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements PW_IShiftGenerationCalendarService {
     /**
      * Not built yet: make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended
-     * is checked, People Needed is saved as 0, and nobody is ever waitlisted.
+     * is checked, People Needed is saved as 0, and nobody is ever waitlisted. A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,7 +20,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
 
     /**
      * Not built yet: shifts for the calendar, colored by fill rate on the screen. The range may
-     * span at most 92 days and may not end before it starts (PW_Error_Validation).
+     * span at most 92 days and may not end before it starts (PW_Error_Validation). A55: the budget
+     * counts the RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -34,7 +36,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
      * Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the
      * shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed;
      * false gives them a limit again and needs capacity at least Filled
-     * (PW_Error_Shf_Capacity_Below_Filled).
+     * (PW_Error_Shf_Capacity_Below_Filled). A55: the budget counts the RT-45 readability check, 1
+     * SOQL per parent type (Contact).
      * @param change Change.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -43,7 +46,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     }
 
     /**
-     * Not built yet: copy shifts to new dates.
+     * Not built yet: copy shifts to new dates. A55: the budget counts the RT-45 readability check,
+     * 1 SOQL per parent type (Contact).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -673,10 +673,10 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a volunteer "Ava Reed" with a blank Calendar Feed Digest
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
-    Then the answer is HTTP 200 with feedOn true, createdOn today, and a feedUrl whose key is 43 base64url characters
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and a feedPath "/services/apexrest/portwood/v1/calendar/<key>.ics" whose key is 43 base64url characters
     And Contact "Ava Reed" has a Calendar Feed Digest that is the SHA-256 of that key, not the key itself, and Calendar Feed Made On today
     When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed
-    Then the answer is HTTP 200 with feedOn true, createdOn today, and feedUrl null
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and feedPath null
     And that call saved nothing
 
   @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
@@ -685,7 +685,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed twice
-    Then the two feedUrls have different keys
+    Then the two feedPaths have different keys
     And a calendar app that asks PW_GuestCalendarFeedResource for the first link gets HTTP 404 with label key "PW_Error_Not_Found"
     And the second link answers ICS text with her shift
 
@@ -698,6 +698,15 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the answer is HTTP 200 with feedOn false
     And Contact "Ava Reed" has a blank Calendar Feed Digest and a blank Calendar Feed Made On
     And a calendar app that asks for her link gets HTTP 404 with label key "PW_Error_Not_Found"
+
+  @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
+  Scenario: The calendar link answers only through the site's API path
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
+    Then a calendar app that asks the real portal site for the site's address, its API path, and that feedPath gets HTTP 200 text/calendar with her shift
+    And asking the site for the same feedPath without the API path never answers feed data: no text/calendar and no shift
 
   @card:MSG-003 @api @op:Messaging.applyOneClick @public
   Scenario: Confirm, cancel, or unsubscribe from a single-use link in an email

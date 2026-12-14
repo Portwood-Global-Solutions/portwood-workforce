@@ -1481,6 +1481,14 @@ Feature: Application forms, applications, and review
     When the site guest answers that question with a file and no text
     Then the answer is "PW_Error_Validation", and nothing is saved
 
+  @card:INT-013 @api @op:Intake.submitApplication @public @security
+  Scenario: A file sent through the real portal site is saved with its application
+    Given the form "Volunteer With Us" has File questions "Your resume" and "A photo ID"
+    When the site guest applies with a real PDF for "Your resume" and a real JPEG for "A photo ID" through the real portal site (the site's address and its API path)
+    Then the answer is the usual thank-you
+    And one application is saved, and each File answer names the ContentDocument linked to it, titled with its question and the application number
+    And no Portwood Error Log entry with Source "PW_IntakeApplicationsService.submitApplication" was written
+
   @card:INT-014 @api @guest @security
   Scenario: Known and unknown emails cost the public form the same work
     Given Make Households is on
@@ -1526,3 +1534,40 @@ Feature: Application forms, applications, and review
     Given a visitor opens the Apply page for "Volunteer With Us"
     When they answer every question and press Send after 30 seconds
     Then the application is saved, timed from the stamp getPublicForm gave the page
+
+  @card:INT-017 @api @op:Intake.getLostApplications
+  Scenario: Staff count public applications that could not be saved
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And an active intake form "Volunteer With Us"
+    And 2 Portwood Error Log entries with Source "PW_IntakeApplicationsService.submitApplication", Severity "ERROR", and the Id of "Volunteer With Us" as Context ID, the newest an hour ago
+    And 1 such entry from 8 days ago, and 1 entry with Severity "WARNING"
+    When "Casey Coordinator" calls Intake.getLostApplications
+    Then the answer is days 7, count 2, lastAt an hour ago, and formNames ["Volunteer With Us"]
+    And the answer holds no log message, stack, or Id
+
+  @card:INT-018 @api @ui @op:Intake.getLostApplications
+  Scenario: Coordinators see that public applications could not be saved
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And an active intake form "Volunteer With Us"
+    And 2 Portwood Error Log entries with Source "PW_IntakeApplicationsService.submitApplication", Severity "ERROR", and the Id of "Volunteer With Us" as Context ID, the newest an hour ago
+    And 1 such entry from 8 days ago, and 1 entry with Severity "WARNING"
+    When "Casey Coordinator" opens Applications in the Console
+    Then a warning says 2 applications sent from the Apply page in the last 7 days could not be saved, the last an hour ago, on "Volunteer With Us"
+    And it says the people who sent them saw the usual thank-you, and to ask a Portwood admin to look at Portwood Error Logs
+    And it shows no log message, stack, or Id
+
+  @card:INT-018 @api @ui @op:Intake.getLostApplications
+  Scenario: No banner shows when nothing was lost
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And no Portwood Error Log entry with Source "PW_IntakeApplicationsService.submitApplication" in the last 7 days
+    When "Casey Coordinator" opens Applications in the Console
+    Then getLostApplications answers count 0 and no warning shows
+
+  @card:INT-017 @api @op:Intake.getLostApplications @op:Intake.submitApplication @public @negative @security
+  Scenario: A lost application is never shown to the person who applied, or to staff without access
+    Given an active intake form "Volunteer With Us"
+    And a public application on it that could not be saved, logged by submitApplication
+    Then the site guest's answer was the usual thank-you, the same as for an application that was saved
+    And no portal resource answers getLostApplications
+    When a staff user with no Read on Applications calls Intake.getLostApplications
+    Then the answer is "PW_Error_Not_Authorized" with no count

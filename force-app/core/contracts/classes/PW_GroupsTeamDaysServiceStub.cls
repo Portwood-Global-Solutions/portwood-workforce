@@ -41,7 +41,8 @@ public inherited sharing class PW_GroupsTeamDaysServiceStub implements PW_IGroup
     }
 
     /**
-     * Not built yet: hours by company and the matching amount each owes.
+     * Not built yet: hours by company and the matching amount each owes. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Account).
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */

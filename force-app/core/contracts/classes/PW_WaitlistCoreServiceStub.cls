@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_WaitlistCoreServiceStub implements PW_IWaitlistCoreService {
     /**
-     * Not built yet: list the line for a shift in order.
+     * Not built yet: list the line for a shift in order. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Contact).
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -43,7 +44,8 @@ public inherited sharing class PW_WaitlistCoreServiceStub implements PW_IWaitlis
     }
 
     /**
-     * Not built yet: staff put the line for one shift in a new order.
+     * Not built yet: staff put the line for one shift in a new order. A55: the budget counts the
+     * RT-45 readability check, 1 SOQL per parent type (Contact).
      * @param shiftId Shift id.
      * @param orderedAssignmentIds Ordered assignment ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented

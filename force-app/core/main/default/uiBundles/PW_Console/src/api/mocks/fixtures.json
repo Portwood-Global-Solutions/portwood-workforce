@@ -968,6 +968,12 @@
         }
       ]
     },
+    "LostApplications": {
+      "days": 3,
+      "count": 3,
+      "lastAt": "2027-03-06T15:00:00.000Z",
+      "formNames": ["Sample form names"]
+    },
     "MappingInput": {
       "batchId": "a0PPW0000847391924",
       "columns": [
@@ -1430,6 +1436,12 @@
       "partyName": "Sample party name",
       "partySize": 3,
       "messageKey": "sample.key"
+    },
+    "ScheduledJobView": {
+      "className": "Sample class name",
+      "cronExpression": "Sample cron expression",
+      "scheduled": true,
+      "nextRunAt": "2027-03-06T15:00:00.000Z"
     },
     "ScreeningBoardColumn": {
       "stepId": "a0PPW0001907747300",
@@ -2894,6 +2906,12 @@
         "contactHidden": true
       }
     ],
+    "Intake.getLostApplications": {
+      "days": 3,
+      "count": 3,
+      "lastAt": "2027-03-06T15:00:00.000Z",
+      "formNames": ["Sample form names"]
+    },
     "Intake.getApplicationDetail": {
       "summary": {
         "applicationId": "a0PPW0002464562514",
@@ -3598,6 +3616,28 @@
     ],
     "Setup.loadSampleData": 3,
     "Setup.buildEmbedSnippet": "Sample build embed snippet",
+    "Setup.listScheduledJobs": [
+      {
+        "className": "Sample class name",
+        "cronExpression": "Sample cron expression",
+        "scheduled": true,
+        "nextRunAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "Setup.scheduleJob": {
+      "className": "Sample class name",
+      "cronExpression": "Sample cron expression",
+      "scheduled": true,
+      "nextRunAt": "2027-03-06T15:00:00.000Z"
+    },
+    "Setup.stopAllJobs": [
+      {
+        "className": "Sample class name",
+        "cronExpression": "Sample cron expression",
+        "scheduled": true,
+        "nextRunAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
     "ShiftGeneration.saveProgramDraft": {
       "programId": "a0PPW0000355763777",
       "name": "Sample name",

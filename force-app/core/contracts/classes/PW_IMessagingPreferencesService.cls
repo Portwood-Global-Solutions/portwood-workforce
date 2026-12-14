@@ -36,13 +36,18 @@ public interface PW_IMessagingPreferencesService {
 
     /**
      * Whether the signed-in volunteer's private calendar link is on, and the day it was made. A47:
-     * it only reads: feedOn, createdOn from Calendar Feed Made On, and feedUrl null, because the
+     * it only reads: feedOn, createdOn from Calendar Feed Made On, and feedPath null, because the
      * key is never stored and so cannot be shown again.
      *
      * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
-     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+     * @return the volunteer's private calendar link. A47: the link is filled only in the answer of
+     *     newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer
+     *     carries feedPath, a path, not an address: the site serves Apex REST only under its API path
+     *     (SFDC_ENV.apiPath, such as /sf/api), which Apex cannot read, and <site>/services/apexrest/...
+     *     answers the site's HTML page. The portal page builds the link as location.origin +
+     *     siteApiPath() + feedPath. feedUrl is never filled; the planner removes it once MSG-003 and
+     *     ASG-005 have merged, so live code that names it still compiles until then.
      */
     PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity);
 
@@ -50,15 +55,21 @@ public interface PW_IMessagingPreferencesService {
      * Make the signed-in volunteer a new private calendar link, and show it this once. A47: the key
      * is 32 random bytes from Crypto.generateAesKey(256), written base64url with no padding (43
      * characters). Portwood stores only its SHA-256 (Calendar Feed Digest) and today's date
-     * (Calendar Feed Made On), and answers feedOn true, createdOn, and the feedUrl. The old link
-     * stops at once (renderCalendarFeed answers 404 for it). A53: feedUrl starts with
-     * PW_PortalAddress.baseUrl (2 SOQL, read once a transaction), so the budget is 1 SOQL plus
-     * those 2, as Screening counts it.
+     * (Calendar Feed Made On), and answers feedOn true, createdOn, and feedPath. The old link stops
+     * at once (renderCalendarFeed answers 404 for it). A57: feedPath is
+     * /services/apexrest/portwood/v1/calendar/<key>.ics, and the portal page puts the site's
+     * address and API path in front of it, so this operation reads no PW_PortalAddress.baseUrl and
+     * its budget is 1 SOQL again (A53's 2 more are gone).
      *
-     * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
-     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+     * @return the volunteer's private calendar link. A47: the link is filled only in the answer of
+     *     newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer
+     *     carries feedPath, a path, not an address: the site serves Apex REST only under its API path
+     *     (SFDC_ENV.apiPath, such as /sf/api), which Apex cannot read, and <site>/services/apexrest/...
+     *     answers the site's HTML page. The portal page builds the link as location.origin +
+     *     siteApiPath() + feedPath. feedUrl is never filled; the planner removes it once MSG-003 and
+     *     ASG-005 have merged, so live code that names it still compiles until then.
      */
     PW_CalendarFeedLinkDto newMyCalendarFeed(PW_Identity identity);
 
@@ -69,8 +80,13 @@ public interface PW_IMessagingPreferencesService {
      *
      * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return the volunteer's private calendar link. A47: feedUrl is filled only in the answer of
-     *     newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256.
+     * @return the volunteer's private calendar link. A47: the link is filled only in the answer of
+     *     newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer
+     *     carries feedPath, a path, not an address: the site serves Apex REST only under its API path
+     *     (SFDC_ENV.apiPath, such as /sf/api), which Apex cannot read, and <site>/services/apexrest/...
+     *     answers the site's HTML page. The portal page builds the link as location.origin +
+     *     siteApiPath() + feedPath. feedUrl is never filled; the planner removes it once MSG-003 and
+     *     ASG-005 have merged, so live code that names it still compiles until then.
      */
     PW_CalendarFeedLinkDto turnOffMyCalendarFeed(PW_Identity identity);
 

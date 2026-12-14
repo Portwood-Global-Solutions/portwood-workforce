@@ -357,7 +357,7 @@ operations:
     budget: { soql: 2, dml: 2, cpuMs: 1500 }
   listBackgroundChecks:
     part: Checks
-    summary: Checks for the Safety Officer, the ones needing review first. Safety officers and admins only.
+    summary: 'Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -367,7 +367,7 @@ operations:
     errors: []
     reads: [BackgroundCheck, Contact]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 500 }
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   reviewBackgroundCheck:
     part: Checks
     summary: >-
@@ -376,7 +376,7 @@ operations:
       Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32:
       Status changes only here and through results (PW_BackgroundCheckGuard refuses any other change); a
       second Pre-Adverse Notice while one is waiting is refused with PW_Error_Prv_Bad_Status_Change and never
-      restarts the wait or emails again.
+      restarts the wait or emails again. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -392,7 +392,7 @@ operations:
       ]
     reads: [BackgroundCheck, Settings]
     writes: [BackgroundCheck, Message]
-    budget: { soql: 2, dml: 2, cpuMs: 800 }
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
   requestCheckout:
     part: Payments
     summary: >-
@@ -520,7 +520,10 @@ operations:
       amount and a receipt. A receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and
       is saved with the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per
       person a day and 30 per network address an hour (PW_RateLimiter); past either, PW_Error_Rate_Limited.
-      The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims.
+      The claim is saved through PW_ProviderSlotsStipendsSystem, so the portal needs only Read on claims. A58: the
+      receipt belongs to the site's default owner once it is saved, so the guest cannot read it back or rename
+      it. The claim number is read first, the receipt is inserted with its final title, and its ContentDocumentId
+      comes from ContentDocumentLink on the claim: 5 SOQL.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -537,10 +540,10 @@ operations:
       ]
     reads: [StipendRule, Assignment, RateLimitBucket]
     writes: [ExpenseClaim, ContentVersion, RateLimitBucket]
-    budget: { soql: 4, dml: 4, cpuMs: 1500, heapKb: 6000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1500, heapKb: 6000 }
   listExpenseClaims:
     part: Stipends
-    summary: Claims waiting for approval.
+    summary: 'Claims waiting for approval. A55: the budget counts the RT-45 readability check, 1 SOQL per parent type (Contact).'
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -550,7 +553,7 @@ operations:
     errors: []
     reads: [ExpenseClaim, Contact]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 300 }
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
   decideExpenseClaims:
     part: Stipends
     summary: >-

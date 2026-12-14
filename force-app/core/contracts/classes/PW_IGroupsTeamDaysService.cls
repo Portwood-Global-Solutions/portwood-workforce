@@ -45,9 +45,10 @@ public interface PW_IGroupsTeamDaysService {
     PW_TeamDayViewDto convertTeamDay(PW_ConvertTeamDayDto request);
 
     /**
-     * Hours by company and the matching amount each owes.
+     * Hours by company and the matching amount each owes. A55: the budget counts the RT-45
+     * readability check, 1 SOQL per parent type (Account).
      *
-     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
      * PW_Error_Validation.
      * @param range Range.
      * @return one entry per item: hours by company and the matching grant each company owes.
