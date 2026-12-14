@@ -7,7 +7,14 @@
 //      sessions, login challenges, and rate limit buckets have no sample key; every sample digest starts
 //      with the mark). The digests are not required in metadata, so they stay Apex-only;
 //   3. a required lookup to an object with a sample key: `WHERE <lookup>.PW_Seed_Ref__c != null`;
-//   4. otherwise only the manifest knows the object's records.
+//   4. an object with none of those (payout batches) is found through a child that rule 3 finds:
+//      `WHERE Id IN (SELECT <child lookup> FROM <child> WHERE <child's required lookup>.PW_Seed_Ref__c != null)`;
+//   5. otherwise only the manifest knows the object's records.
+//
+// An object with a sample key also takes the records whose required lookup points at a sample record
+// (rule 3 as a second query). Scripts and people make such records on sample people (a regression
+// script pays a sample volunteer, orders their background check): a required lookup does not let its
+// parent be deleted while they exist, so the reset could never remove the sample people otherwise.
 //
 // Queries go 25 to a request through the REST composite batch resource (`sf api request rest`), and
 // every page of every answer is read.
@@ -62,6 +69,22 @@ export function sampleDigestField(object: PlanObject): PlanField | undefined {
     return always.find((field) => field.required) ?? always.find((field) => field.unique) ?? always[0];
 }
 
+/** The first required lookup of an object to another object with a sample key, as a SOQL filter. */
+function sampleParentFilter(object: PlanObject, plan: Plan): string | undefined {
+    for (const field of object.fields) {
+        if (field.referenceTo === object.apiName) {
+            continue;
+        }
+        const parent = plan.objects.find((candidate) => candidate.apiName === field.referenceTo);
+        const parentKey = parent === undefined ? undefined : sampleKeyField(parent);
+        const path = relationshipPath(field.apiName);
+        if (field.required && isReference(field) && parentKey !== undefined && path !== undefined) {
+            return `${path}.${parentKey} != null`;
+        }
+    }
+    return undefined;
+}
+
 /**
  * The query that finds one object's sample records, or undefined when only the manifest can.
  * @param object the plan object
@@ -80,19 +103,58 @@ export function findQuery(object: PlanObject, plan: Plan): FindQuery | undefined
             soql: `SELECT Id FROM ${object.apiName} WHERE ${digest.apiName} LIKE '${SAMPLE_DIGEST_MARK}%'`
         };
     }
-    for (const field of object.fields) {
-        const parent = plan.objects.find((candidate) => candidate.apiName === field.referenceTo);
-        const parentKey = parent === undefined ? undefined : sampleKeyField(parent);
-        const path = relationshipPath(field.apiName);
-        if (field.required && isReference(field) && parentKey !== undefined && path !== undefined) {
+    const parentFilter = sampleParentFilter(object, plan);
+    if (parentFilter !== undefined) {
+        return {
+            type: object.apiName,
+            by: parentFilter.replace(' != null', ''),
+            soql: `SELECT Id FROM ${object.apiName} WHERE ${parentFilter}`
+        };
+    }
+    for (const child of plan.objects) {
+        const childFilter = child === object ? undefined : sampleParentFilter(child, plan);
+        if (
+            childFilter === undefined ||
+            sampleKeyField(child) !== undefined ||
+            sampleDigestField(child) !== undefined
+        ) {
+            continue;
+        }
+        const lookup = child.fields.find((field) => isReference(field) && field.referenceTo === object.apiName);
+        if (lookup !== undefined) {
             return {
                 type: object.apiName,
-                by: `${path}.${parentKey}`,
-                soql: `SELECT Id FROM ${object.apiName} WHERE ${path}.${parentKey} != null`
+                by: `${child.apiName}.${lookup.apiName}`,
+                soql: `SELECT Id FROM ${object.apiName} WHERE Id IN (SELECT ${lookup.apiName} FROM ${child.apiName} WHERE ${childFilter})`
             };
         }
     }
     return undefined;
+}
+
+/**
+ * Every query that finds records a reset must remove from one object: its sample records, and, for
+ * an object with a sample key, the records whose required lookup points at a sample record.
+ * @param object the plan object
+ * @param plan the plan
+ */
+export function findQueries(object: PlanObject, plan: Plan): FindQuery[] {
+    const first = findQuery(object, plan);
+    if (first === undefined) {
+        return [];
+    }
+    const parentFilter = sampleKeyField(object) === undefined ? undefined : sampleParentFilter(object, plan);
+    if (parentFilter === undefined) {
+        return [first];
+    }
+    return [
+        first,
+        {
+            type: object.apiName,
+            by: `${parentFilter.replace(' != null', '')} (made on a sample record)`,
+            soql: `SELECT Id FROM ${object.apiName} WHERE ${parentFilter}`
+        }
+    ];
 }
 
 interface BatchResult {
@@ -116,15 +178,17 @@ export async function findSampleRecords(org: OrgInfo, plan: Plan, workDir: strin
     const ids = new Map<string, string[]>();
     const problems: string[] = [];
     const manifestOnly: string[] = [];
+    const seen = new Map<string, Set<string>>();
     // Each item is an object and the URL of the next page to read.
     let pending: { type: string; url: string }[] = [];
     for (const object of plan.objects) {
-        const found = findQuery(object, plan);
-        if (found === undefined) {
+        const queries = findQueries(object, plan);
+        if (queries.length === 0) {
             manifestOnly.push(object.apiName);
-            continue;
         }
-        pending.push({ type: object.apiName, url: `${API_VERSION}/query?q=${encodeURIComponent(found.soql)}` });
+        for (const found of queries) {
+            pending.push({ type: object.apiName, url: `${API_VERSION}/query?q=${encodeURIComponent(found.soql)}` });
+        }
     }
     let requests = 0;
     while (pending.length > 0) {
@@ -162,8 +226,12 @@ export async function findSampleRecords(org: OrgInfo, plan: Plan, workDir: strin
                 }
                 const page = entry.result as QueryPage;
                 const list = ids.get(item.type) ?? [];
+                const listed = seen.get(item.type) ?? new Set<string>();
+                seen.set(item.type, listed);
                 for (const row of page.records ?? []) {
-                    if (typeof row.Id === 'string') {
+                    // Two queries can find the same record (a sample record on a sample parent).
+                    if (typeof row.Id === 'string' && !listed.has(row.Id)) {
+                        listed.add(row.Id);
                         list.push(row.Id);
                     }
                 }
