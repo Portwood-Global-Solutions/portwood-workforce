@@ -13,6 +13,7 @@ public class PW_HoursSpecData {
     public static final Decimal LONGITUDE = -87.6298;
 
     private static TimeZone zone;
+    private static Integer shiftsMade = 0;
 
     /**
      * The org's Default Time Zone, which the day-of checks use.
@@ -68,6 +69,8 @@ public class PW_HoursSpecData {
      * @return the user
      */
     public static User coordinator() {
+        // Staff cannot read Organization, so learn the zone first, as the test runner.
+        orgZone();
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
     }
 
@@ -100,7 +103,8 @@ public class PW_HoursSpecData {
     }
 
     /**
-     * A three-hour shift with the check-in code.
+     * A three-hour shift. The first one made in a test has the check-in code; check-in codes are unique,
+     * so later ones get their own.
      * @param starts the start
      * @param leadContactId the Lead Volunteer, or null
      * @param locationId the location, or null
@@ -114,7 +118,7 @@ public class PW_HoursSpecData {
             .withStatus('Open')
             .put('PW_Lead_Contact__c', leadContactId)
             .put('PW_Location__c', locationId)
-            .put('PW_Check_In_Ref__c', CODE)
+            .put('PW_Check_In_Ref__c', shiftsMade++ == 0 ? CODE : CODE + '-' + shiftsMade)
             .insertOne();
     }
 
