@@ -45,7 +45,7 @@ public inherited sharing class PW_HoursSelfCheckIn {
         countTry();
         PW_Shift__c shift = selector.selectShiftByCode(code);
         if (shift == null) {
-            throw new PW_Exception('No shift has that code').withLabelKey(LABEL_BAD_CODE);
+            throw PW_Exception.validation(LABEL_BAD_CODE, 'No shift has that code');
         }
         if (PW_HoursRosterRules.daysFromToday(shift) != 0) {
             throw PW_Exception.validation(PW_HoursRosterRules.LABEL_NOT_TODAY, 'Check in on the day');
@@ -122,6 +122,6 @@ public inherited sharing class PW_HoursSelfCheckIn {
                 return booking.Id;
             }
         }
-        throw PW_Exception.notAuthorized('No booking on this shift');
+        throw PW_Exception.validation(LABEL_BAD_CODE, 'No booking on this shift');
     }
 }

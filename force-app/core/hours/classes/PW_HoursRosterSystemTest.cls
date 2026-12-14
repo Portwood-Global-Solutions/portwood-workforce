@@ -300,11 +300,11 @@ private class PW_HoursRosterSystemTest {
                 'PW_Error_Validation',
                 'PW_Error_Validation',
                 'PW_Error_Hrs_Shift_Not_Today',
-                'PW_Error_Not_Authorized',
+                'PW_Error_Hrs_Bad_Code',
                 'PW_Error_Not_Authorized'
             },
             keys,
-            'Each refusal names its reason'
+            'Each refusal names its reason; a code for a shift the person is not on is a bad code'
         );
         Assert.areEqual('Confirmed', statusOf(booked), 'Still not checked in');
     }
