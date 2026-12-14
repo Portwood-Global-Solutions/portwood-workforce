@@ -138,7 +138,7 @@ types:
       contactId: Id
       contactName: String
       credentialType: CredentialType
-      name: String
+      name: { type: String, optional: true, description: 'Blank when the credential has no name (A31)' }
       status: CredentialStatus
       issuedOn: Date?
       expiresOn: Date?
@@ -147,7 +147,7 @@ types:
     description: Staff verify or fail uploaded credentials.
     fields:
       credentialIds: { type: List<Id>, maxItems: 200 }
-      status: { type: CredentialStatus, description: Valid to approve, Failed to decline }
+      status: { type: CredentialStatus, description: 'Valid to approve, Failed to decline' }
       expiresOn: { type: Date, optional: true, description: Sets or corrects Expires On when approving }
       note: { type: String, optional: true, maxLength: 1000, description: Required to decline; goes in the email }
 

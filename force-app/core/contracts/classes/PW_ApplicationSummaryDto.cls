@@ -50,8 +50,21 @@ public inherited sharing class PW_ApplicationSummaryDto {
     public Integer possibleDuplicates;
 
     /**
+     * A22: Matched an Existing Person; true when the email matched a Contact already in the org.
+     */
+    @AuraEnabled
+    public Boolean matchedExisting;
+
+    /**
      * Reviewer name. Optional.
      */
     @AuraEnabled
     public String reviewerName;
+
+    /**
+     * A36: true when the applicant is a Contact the user cannot open; contactName is blank then.
+     * Optional.
+     */
+    @AuraEnabled
+    public Boolean contactHidden;
 }

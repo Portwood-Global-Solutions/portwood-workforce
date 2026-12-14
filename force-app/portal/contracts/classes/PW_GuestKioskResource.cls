@@ -104,7 +104,8 @@ global without sharing class PW_GuestKioskResource {
 
     /**
      * The JSON body of Kiosk.kioskCheckOut: check someone out at the kiosk; hours come from the
-     * times.
+     * times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at
+     * what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015).
      *
      * Callers: kioskToken. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In.
@@ -227,9 +228,14 @@ global without sharing class PW_GuestKioskResource {
      * The JSON body of Kiosk.syncOfflineActions: replay check-ins made without signal, once each,
      * in the order they happened. A lead replays for shifts they lead; a kiosk for its place and
      * day. An action whose clientRef is already in the Assignment's Offline Actions Applied is
-     * skipped and reported as done.
+     * skipped and reported as done. A22: an offline check-out sets hours from its times with the
+     * same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes
+     * it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift
+     * lead, online or offline: a row that would take the person past dailyHoursLimit on that day is
+     * still applied, with Hours capped at what fits and Hours Status Pending for approval. The
+     * rules come from PW_HoursRules (HRS-015).
      *
-     * Callers: leadToken, kioskToken. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors:
+     * Callers: leadToken, kioskToken. Budget: 5 SOQL, 2 DML, 3000 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.
      */
     public class SyncOfflineActionsCall implements PW_ContractSupport.Call {

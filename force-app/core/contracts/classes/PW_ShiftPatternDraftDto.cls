@@ -75,6 +75,13 @@ public inherited sharing class PW_ShiftPatternDraftDto {
     public List<Date> skipDates;
 
     /**
+     * A23: saved on the pattern and copied to every shift it makes: drop-in shifts with no limit on
+     * people; capacity is then ignored (send 0). Blank means false. Optional.
+     */
+    @AuraEnabled
+    public Boolean openEnded;
+
+    /**
      * Saved on the pattern and copied to every shift it makes. One of: Same as Role, Public,
      * Volunteers Only, Invite Only.
      */

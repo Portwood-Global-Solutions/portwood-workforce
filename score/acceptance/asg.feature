@@ -326,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security
@@ -797,3 +797,19 @@ Feature: Assignment
     Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
     And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
 
+  @card:ASG-015 @ui
+  Scenario: A link to one shift opens its details on the sign-up page
+    Given an open public Shift "Monday Sort" on 2027-03-01 with 3 spots left
+    And 20 other open public Shifts that day
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then the details of "Monday Sort" are open and in view, and its Sign up button has focus
+    When a volunteer who is not signed in opens the same link
+    Then the portal asks them to sign in first, and after Sign in the details of "Monday Sort" are open, as above
+
+  @card:ASG-015 @ui @negative
+  Scenario: A link to a shift that is no longer open says so
+    Given a Shift "Monday Sort" on 2027-03-01 that is full
+    And 2 other open public Shifts that day
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then a note says in plain words that this shift is no longer open
+    And the 2 other shifts that day are listed

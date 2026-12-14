@@ -61,6 +61,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Payment__c.PW_Paid_Amount__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Payment__c.PW_Paid_On__c</field>
         <readable>true</readable>
     </fieldPermissions>

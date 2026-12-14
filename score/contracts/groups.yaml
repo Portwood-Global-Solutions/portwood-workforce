@@ -15,6 +15,9 @@ access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
   Groups: Groups and households, and their members.
+  Directory: Staff list groups and open one with its members (A22).
+  Rollup: The nightly group hours roll-up (A35).
+  Roster: Staff take members out of a group from its record (A36).
   TeamDays: Corporate team day requests and partner reports.
   Requirements: Court, school, and scholarship hours and verification letters.
 
@@ -38,6 +41,7 @@ objects:
 enums:
   GroupKind: [Family, Company Team, School, Faith Group, Community Group, Other]
   GroupRole: [Leader, Member, Minor]
+  GroupSort: [Name, Newest, Largest]
   TeamDayStatus: [New, In Review, Scheduled, Declined, Completed]
   ServiceRequirementKind: [Court Ordered, School, Scholarship, Employer, Other]
   ServiceRequirementStatus: [Active, Met, Overdue, Closed]
@@ -46,6 +50,7 @@ enums:
 picklists:
   GroupKind: PW_Volunteer_Group__c.PW_Group_Type__c
   GroupRole: PW_Group_Member__c.PW_Member_Type__c
+  GroupSort: none
   TeamDayStatus: PW_Team_Day_Request__c.PW_Status__c
   ServiceRequirementKind: PW_Service_Requirement__c.PW_Requirement_Type__c
   ServiceRequirementStatus: PW_Service_Requirement__c.PW_Status__c
@@ -58,7 +63,8 @@ types:
       groupId: Id?
       name: { type: String, maxLength: 80 }
       kind: GroupKind
-      leaderContactId: Id
+      leaderContactId:
+        { type: Id, optional: true, description: 'A22: optional; a group can be saved before it has a leader' }
       accountId: Id?
   GroupView:
     description: A group at a glance.
@@ -88,6 +94,11 @@ types:
       role: GroupRole
       minor: Boolean
       waiverCurrent: Boolean
+  GroupDetail:
+    description: One group with its members, for staff (A22).
+    fields:
+      details: GroupView
+      members: List<GroupMemberView>
   MyGroup:
     description: The group or household the signed-in volunteer leads.
     fields:
@@ -103,7 +114,7 @@ types:
       contactEmail: { type: String, maxLength: 80, format: email, description: Saved as Requester Email }
       headcount: { type: Integer, description: 1 to 500 }
       earliestDate: { type: Date, description: Tomorrow or later }
-      latestDate: { type: Date, description: On or after earliestDate, at most 365 days out }
+      latestDate: { type: Date, description: 'On or after earliestDate, at most 365 days out' }
       interests: { type: String, optional: true, maxLength: 2000 }
   ClosedDayFlag:
     description: A closed date (for every location, or the request's program) inside a request's dates.
@@ -193,7 +204,9 @@ errors:
 operations:
   saveGroup:
     part: Groups
-    summary: Save a group or household.
+    summary: >-
+      Save a group or household. A22, A35: the leader is optional. With a leader, the leader is added as a
+      Leader member; with none, the group is saved with no members and a blank leader name.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -205,7 +218,10 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 500 }
   addMembers:
     part: Groups
-    summary: Staff add people to a group (the Add to Group quick action).
+    summary: >-
+      Staff add people to a group (the Add to Group quick action). With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML (the household Account insert from PW_ContactTrigger
+      and the Contact update that moves them into it), counted here as in addMyGroupMembers (A21, A36).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -214,8 +230,77 @@ operations:
     output: List<GroupMemberView>
     errors: [PW_Error_Validation, PW_Error_Grp_Minor_Needs_Guardian]
     reads: [VolunteerGroup, GroupMember, Contact]
-    writes: [Contact, GroupMember]
-    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+    writes: [Contact, GroupMember, Account]
+    budget: { soql: 8, dml: 4, cpuMs: 1500 }
+  listGroups:
+    part: Directory
+    summary: >-
+      Staff list active groups and households with their member counts (the Member Count roll-up), sorted
+      by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId
+      of the last group of an earlier answer, continues after it. Only groups the user can see are listed
+      (user mode). A35: hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob
+      fills each night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      sortBy: GroupSort
+      afterGroupId:
+        { type: Id, optional: true, description: The last groupId of an earlier answer; the list continues after it }
+    output: List<GroupView>
+    errors: [PW_Error_Validation]
+    reads: [VolunteerGroup, Contact]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 2001 }
+  getGroup:
+    part: Directory
+    summary: >-
+      One group with its members and whether each one's waiver is current, for staff. A group that does
+      not exist or that the user cannot see answers PW_Error_Not_Found. A35: details.hoursThisYear is the
+      group's Hours This Year field, as in listGroups, so the list and the group agree. A36: the
+      group members card (GRP-009) reads it to list everyone in the group, before and after a save.
+    callers: [staff, lwc]
+    exposure: [aura]
+    inputs:
+      groupId: Id
+    output: GroupDetail
+    errors: [PW_Error_Not_Found]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
+
+  recalculateGroupHours:
+    part: Rollup
+    summary: >-
+      A35: nightly at 02:00, after the Contact hours roll-up at 01:00, set each group's Hours This Year to the
+      sum of its current members' Hours This Year (blank counts as 0) with one aggregate query, and save only
+      the groups whose total changed. At most 200 groups in one call. Answers how many groups changed.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      groupIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [VolunteerGroup]
+    budget: { soql: 2, dml: 1, cpuMs: 2000, rows: 10000 }
+
+  removeMembers:
+    part: Roster
+    summary: >-
+      A36: staff take people out of a group from its record (the group members card). Their Contacts stay.
+      Taking out the group's Leader also clears the group's Leader. Taking out the last adult of a group
+      that still has a Minor is refused for that member with PW_Error_Grp_Minor_Needs_Guardian, and a
+      member that is gone or hidden answers PW_Error_Not_Found; the rest go on, one result per member.
+    callers: [staff, lwc]
+    exposure: [aura]
+    inputs:
+      memberIds: { type: List<Id>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Grp_Minor_Needs_Guardian]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [GroupMember, VolunteerGroup]
+    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+
   getMyGroup:
     part: Groups
     summary: The group or household the signed-in volunteer leads, with members.
@@ -366,3 +451,6 @@ operations:
     reads: [ServiceRequirement, Assignment, TimeEntry, Contact, ContentVersion, Settings]
     writes: [ContentVersion, ServiceRequirement]
     budget: { soql: 5, dml: 2, cpuMs: 6000, heapKb: 6000 }
+
+jobs:
+  PW_GroupHoursRollupJob: { schedule: 'nightly 02:00', calls: recalculateGroupHours, batchSize: 200 }

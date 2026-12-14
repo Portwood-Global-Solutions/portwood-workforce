@@ -87,7 +87,7 @@ cards:
       read) that writes writeRequiresMasterRead, and set it on Role Requirement''s Requirement field; (5) update
       the sharing notes in score/model/README.md. Org-wide defaults, View All, and Chapter Coordinator access stay
       as they are; admins keep Modify All. Chapters.recalculateSharing and shareChapterRecords keep the groups and
-      shares in step (CHP-007). PW_StaffSharingTest sets group membership itself, so it does not wait for CHP-007.'
+      shares in step (CHP-007). PW_StaffSharingTest sets group membership itself, so it does not wait for CHP-007. A29: the Background Check and Expense Claim reasons in (2) were not added; the planner added them to score/model/provider-slots.yaml, and CHP-010 shares those records.'
     score_slices:
       - score/model/README.md
       - score/model/programs.yaml#PW_Chapter__c
@@ -301,7 +301,7 @@ cards:
       PW_ShiftTriggerHandler and PW_ShiftDomain: a shift with no code gets 8 characters from an alphabet with no
       look-alikes (no 0, O, 1, I, or L), from Crypto, checked against existing codes in one query and drawn again
       on a clash; a code someone set is kept. One place covers every way a shift is made. Bypassable through
-      PW_Trigger_Setting__c like every Portwood trigger.'
+      PW_Trigger_Setting__c like every Portwood trigger. A29: PLT-010 replaces the clash check: codes are 12 characters, the trigger reads nothing (rule D16), and the Unique field refuses a clash.'
     score_slices:
       - score/model/scheduling.yaml#PW_Shift__c
     implements: []
@@ -327,13 +327,13 @@ cards:
         - Every new shift gets a check-in code
     test_plan:
       unit:
-        - a shift inserted with no code gets 8 characters from the alphabet; a code someone set is kept
+        - a shift inserted with no code gets 12 characters from the alphabet (PLT-010); a code someone set is kept
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - inserting 200 shifts gives 200 different codes with one query
+        - inserting 200 shifts gives 200 different codes with no query (PLT-010)
       negative:
-        - a drawn code that already exists is drawn again, so the insert never fails on the unique field
+        - a code that already exists is not drawn again; the Unique field refuses it with DUPLICATE_VALUE (PLT-010)
       guest: []
       blue_button: []
       regression:
@@ -403,6 +403,242 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 120
+  - id: PLT-009
+    title: A built-in PDF document provider
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A22: certificates, verification letters, and funder documents need a PW_DocumentProvider, and none
+      shipped, so they were refused out of the box. Build PW_PdfDocumentProvider, which implements the
+      generated PW_DocumentProvider: renderPdf opens the Visualforce page PW_Document (renderAs pdf, no
+      callout) with the template key, the record Id, and the values as page parameters, and answers
+      getContentAsPDF(). The page controller PW_DocumentPageController lays out the org logo and name, a title
+      and body per template key from custom labels (PW_Milestone_Certificate, PW_Verification_Letter,
+      PW_Funder_Document; add their en and es text to score/labels/platform.yaml through the conductor), and the
+      values as text. The Default settings record already names PW_PdfDocumentProvider. In a scratch org,
+      check three things and put them in the pull request: the render works from a staff call, from a Queueable,
+      and from a portal call as the site guest (Groups.requestVerificationLetter); if the guest render is
+      refused, tell the conductor so the letter can be made in a Queueable instead. A render after DML in the
+      same transaction fails, so callers render first.'
+    score_slices:
+      - score/contracts/recognition.yaml
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_PdfDocumentProvider.cls
+      - force-app/core/main/default/classes/PW_DocumentPageController.cls
+      - force-app/core/main/default/pages/PW_Document.page
+    test_files:
+      - force-app/core/main/default/classes/PW_PdfDocumentProviderTest.cls
+      - force-app/core/main/default/classes/PW_DocumentPageControllerTest.cls
+      - tests/regression/api/plt/PLT-009.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/labels/platform.yaml
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - Out of the box, a milestone certificate is a PDF
+        - With Document Provider blank, certificates are refused
+    test_plan:
+      unit:
+        - renderPdf answers a PDF for each of the three template keys, with the values on the page
+        - the page shows only the values it was given and escapes them
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk: []
+      negative:
+        - an unknown template key renders a plain page with the values, not an error
+      guest:
+        - the scratch-org render as the site guest, recorded in the pull request
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PLT-010
+    title: 'Shift check-in codes: no query on insert'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A29: PLT-007's PW_ShiftDomain read the existing codes in one query on every Shift insert, which put
+      copyShifts over its budget. Rule D16: a before-insert trigger on a high-volume object costs 0 SOQL. Make
+      PW_ShiftDomain do no uniqueness read: a shift with no code gets a random code of 12 characters (at least 10)
+      from Crypto, from the alphabet with no look-alikes (no 0, O, 1, I, or L), all different within the save. The
+      Unique field PW_Shift__c.PW_Check_In_Ref__c refuses the practically impossible clash (31 to the 12th power
+      codes) with DUPLICATE_VALUE, and the trigger never draws again. A code someone set is kept. The KSK follow-up
+      builder made it as 50f7ef08 on the PLT-007 branch. A follow-up of PLT-007, in its files."
+    score_slices:
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements: []
+    consumes: []
+    follows:
+      - PLT-007
+    files:
+      - force-app/core/main/default/classes/PW_ShiftDomain.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ShiftDomainTest.cls
+      - force-app/core/main/default/classes/PW_ShiftTriggerHandlerTest.cls
+      - tests/regression/api/plt/PLT-010.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_ShiftTriggerHandler.cls
+      - force-app/core/main/default/classes/PW_TriggerHandler.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-007
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - A new shift's check-in code costs no query
+        - A check-in code already in use fails the save, with no retry
+    test_plan:
+      unit:
+        - a shift saved with no code gets 12 characters from the alphabet; a code someone set is kept
+        - the Shift trigger runs no SOQL query
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - inserting 200 shifts gives 200 different 12-character codes with no query in the trigger
+      negative:
+        - a shift saved with a code another shift has fails with DUPLICATE_VALUE and is not given another code
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PLT-011
+    title: 'Read the portal address once a transaction'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A31: PW_PortalAddress (built in Movement 0's security fixes, outside any card) costs 2 queries a call, and every email that carries a portal link called it once a recipient. MSG-011's branch (commit cfbe435d) made PW_PortalAddress.baseUrl() read the address once a transaction and answer it from a static after that. This card records that change and its test here, so a card owns the class; it merges with MSG-011. Every caller (Swaps, Screening, Waivers, Messaging, Assignment notices) pays the 2 queries at most once a transaction."
+    score_slices:
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_PortalAddress.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_PortalAddressTest.cls
+      - tests/regression/api/plt/PLT-011.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A transaction that builds 200 portal links reads the portal address once'
+    test_plan:
+      unit:
+        - 'baseUrl answers the same address on every call, and the second call runs no query'
+      bulk:
+        - '200 calls to baseUrl in one transaction use 2 SOQL queries in all'
+      negative:
+        - 'with no Portal Address set and no site, baseUrl still answers the documented fallback'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 100
+  - id: PLT-012
+    title: 'Regression helpers: staff personas, sign-in as a named user, and portal sessions'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A31: every catch-up card writes scenarios that start with a named staff user (Sam Safety, Casey Coordinator, Adrian Admin, Erin Events, Lee Lead, Chris Chapter) or a signed-in volunteer, and the regression runner signs in only as the admin. Add to the runner and tests/regression/lib: (1) the runner creates one active Standard user per persona in the scratch org (a fixed username pattern on the org''s own domain, never a real address), each with its Portwood permission set group, before the scripts run, and reuses them on later runs; (2) asPersona(name) answers an API request context and a signed-in browser page for that user, through the CLI''s frontdoor for that user, so a script never handles a password; (3) portalSession(contact) answers a portal session for a volunteer by asking for a magic link and reading its code through the test-only Messaging double (never the org''s email), and the same for large org mode logins; (4) Givens that need history (for example "was paid 590.00 this year") are seeded through card operations as the right persona, never by inserting records that skip Portwood code; (5) after the seed, run the nightly hours rollup once so Contact totals are filled. Check a guest-token cancel that queues PW_EventWaitlistQueue as the real site guest (EVT-011). Every catch-up card depends on this card; PRV-010 is the first that needs it. Nothing here goes in the package; no credential, org Id, or username is written to a file or log. A34: the runner also deploys force-app/scratch-only (the Change Data Capture channel member for Outgoing Provider Request, which the package leaves out) after force-app/core and force-app/portal.'
+    score_slices:
+      - score/acceptance/plt.feature
+    implements: []
+    consumes: []
+    files:
+      - scripts/ci/regression.ts
+      - tests/regression/lib/personas.ts
+      - tests/regression/lib/portalSession.ts
+      - tests/regression/lib/fixtures.ts
+      - tests/regression/README.md
+    test_files:
+      - tests/regression/lib/personas.test.ts
+      - tests/regression/api/plt/PLT-012.spec.ts
+    read_only:
+      - tests/regression/playwright.config.ts
+      - docs/build/org-checks.md
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'The regression runner makes a staff user for each persona'
+        - 'A regression script acts as a named persona'
+        - 'A regression script gets a portal session from a magic link'
+    test_plan:
+      unit:
+        - 'personas are created once per org and reused; each has exactly its own Portwood permission set group'
+        - 'no username, session, or code is written to the report, a trace, or the console'
+      bulk:
+        - '200 regression scripts sharing the six personas create each user once'
+      negative:
+        - 'an unknown persona name fails the script with a plain message, before any request'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PLT-013
+    title: 'Code Analyzer: catch a local named like a class constant'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A31: three builders (PLC-001, and DRQ-001 twice) wrote a local variable or parameter whose name differs from a class constant only by case, which Apex treats as the same name, so the constant was silently hidden. Add a custom Code Analyzer rule to tools/code-analyzer that fails a scan when a local or parameter has the name of a constant (a static final field) in the same class, ignoring case, with a bad and a good fixture. code-analyzer.yml's header says a change to it needs the maintainer's approval: get it in the pull request before merge. A follow-up of MSG-013, which owns those files."
+    score_slices:
+      - code-analyzer.yml
+    implements: []
+    consumes: []
+    follows:
+      - MSG-013
+    files:
+      - code-analyzer.yml
+      - tools/code-analyzer/lib.ts
+      - tools/code-analyzer/README.md
+      - tools/code-analyzer/fixtures/bad/PW_BadConstantShadow.cls
+      - tools/code-analyzer/fixtures/good/PW_GoodConstantName.cls
+    test_files:
+      - tools/code-analyzer/test-custom-rules.ts
+      - tests/regression/api/plt/PLT-013.spec.ts
+    read_only:
+      - score/acceptance/plt.feature
+    depends_on:
+      - MSG-013
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A local named like a class constant fails the scan'
+    test_plan:
+      unit:
+        - 'the bad fixture fails with the rule named; the good fixture passes; a different class with a same-named constant does not count'
+      bulk:
+        - 'a scan of the whole repository with the new rule takes no more than 10% longer'
+      negative:
+        - 'the rule is on in code-analyzer.yml only after the maintainer approves it in the pull request'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -426,6 +662,11 @@ cards:
       - PLT-006
       - PLT-007
       - PLT-008
+      - PLT-009
+      - PLT-010
+      - PLT-011
+      - PLT-012
+      - PLT-013
     files: []
     test_files: []
     read_only:
@@ -438,6 +679,11 @@ cards:
       - PLT-006
       - PLT-007
       - PLT-008
+      - PLT-009
+      - PLT-010
+      - PLT-011
+      - PLT-012
+      - PLT-013
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -452,6 +698,11 @@ cards:
         - 'PLT-006: tests written apart from the code (QrCode.test.tsx); regression scripts tests/regression/api/plt/PLT-006.spec.ts pass every scenario, with no fixme'
         - 'PLT-007: tests written apart from the code (PW_ShiftTriggerHandlerTest.cls, PW_ShiftDomainTest.cls); regression scripts tests/regression/api/plt/PLT-007.spec.ts pass every scenario, with no fixme'
         - 'PLT-008: regression scripts tests/regression/api/plt/PLT-008.spec.ts pass every scenario, with no fixme'
+        - 'PLT-009: tests written apart from the code (PW_PdfDocumentProviderTest.cls, PW_DocumentPageControllerTest.cls); regression scripts tests/regression/api/plt/PLT-009.spec.ts pass every scenario, with no fixme'
+        - 'PLT-010: tests written apart from the code (PW_ShiftDomainTest.cls, PW_ShiftTriggerHandlerTest.cls); regression scripts tests/regression/api/plt/PLT-010.spec.ts pass every scenario, with no fixme'
+        - 'PLT-011: tests written apart from the code (PW_PortalAddressTest.cls); regression scripts tests/regression/api/plt/PLT-011.spec.ts pass every scenario, with no fixme'
+        - 'PLT-012: regression scripts tests/regression/api/plt/PLT-012.spec.ts pass every scenario, with no fixme'
+        - 'PLT-013: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-013.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -460,4 +711,42 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 4800
+  - id: PLT-014
+    title: "Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows"
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: "A36: Aura fills a custom Apex parameter only through property setters, and the contracts generator wrote every DTO with plain fields, so each DTO an LWC or Flow screen sends reached Apex empty (the GRP-009 builder found it). The generator now writes { get; set; } on those DTOs and the types nested in them, and writes PW_AuraInputDtosTest, which sets and reads every property; tools/generators/contracts/contracts.test.ts fails if one of them lacks setters. Ten DTOs changed: PW_AssignRequestDto, PW_CancelRequestDto, PW_ChapterAssignmentDto, PW_CheckReviewDto, PW_DateRangeDto, PW_IncidentUpdateDto, PW_MemberInputDto, PW_ReviewDecisionDto, PW_StaffNoteInputDto, and PW_TagRequestDto. Deploy them and the test to the preview org, then check each screen that sends one. PW_DateRangeDto feeds Groups.getPartnerReport on the Account card, which is broken in the org until this lands. All the files are generator output, so this card changes none; a fault goes back to the generator. A39: the factory's Chapter Staff builder saved every record under one shared Chapter with the running user as Staff Member, so a second record repeated the pair and the Chapter Staff rule refused it (This person is already on this chapter's staff), failing PW_TestDataFactoryTest.programsBuildersSaveRecords and every deploy that names it. The model generator now gives a join object whose unique pair is a parent and a shared value its own parent per record (byOwnParent; tools/generators/model/factory.test.ts). Deploy the regenerated PW_TestDataFactoryEngine and PW_TestDataFactoryPrograms with force-app/core and run PW_TestDataFactoryTest."
+    score_slices:
+      - score/contracts/groups.yaml#getPartnerReport
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes: []
+    covers: []
+    files: []
+    test_files: []
+    read_only:
+      - force-app/core/contracts/classes/
+      - tools/generators/contracts/
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'the ten DTOs and PW_AuraInputDtosTest deploy with force-app/core; PW_AuraInputDtosTest passes, and each DTO shows 100% coverage'
+        - 'npm run test:contracts passes: every Aura input DTO declares { get; set; } on every field'
+        - 'the Account card partner report (Groups.getPartnerReport) answers for the dates picked, and the group members card (GRP-009) saves its picks'
+        - 'the other screens that send these DTOs reach Apex with their values: run the regression scripts that exist for ASG-006, ASG-008, CHP-004, INC-006, INT-006, PRV-009, and RET-004'
+        - 'PW_TestDataFactoryEngine and PW_TestDataFactoryPrograms deploy, and PW_TestDataFactoryTest passes in the preview org, programsBuildersSaveRecords included (A39)'
+      bulk: []
+      negative:
+        - 'a DTO an LWC sends that lost its setters fails npm run test:contracts before it reaches an org'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 40

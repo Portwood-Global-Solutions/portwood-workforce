@@ -777,3 +777,10 @@ Feature: Portal identity
     When anyone asks to sign in as Ana
     Then PW_MagicLinkEmailJob sends one email whose subject is PW_Email_Magic_Link_Subject and whose body is PW_Email_Magic_Link_Body with her code and link
     And the org has no custom label PW_Email_Login_Link_Subject or PW_Email_Login_Link_Body, and no template PW_Login_Link
+
+  @card:IDN-012 @api @op:PortalIdentity.issueWelcomeLinks @system
+  Scenario: Welcome links work when the system approves an application
+    Given Contacts "Ana Ruiz" (Active, with an email) and "Ben Ortiz" (Active, with no email)
+    When the system calls PortalIdentity.issueWelcomeLinks for both, running as a user with no Portwood permission set
+    Then the answer has one welcome link, for "Ana Ruiz", that signs her in once within Welcome Link Days
+    And "Ben Ortiz" gets no link

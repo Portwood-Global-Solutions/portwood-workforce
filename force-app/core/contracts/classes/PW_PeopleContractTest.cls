@@ -29,6 +29,19 @@ private class PW_PeopleContractTest {
     }
 
     @IsTest
+    static void findStaffUsersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PeopleServices.directory().findStaffUsers(null);
+                Assert.fail('findStaffUsers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('People.findStaffUsers', PW_ContractSupport.lastNotImplemented, 'The Directory part should answer findStaffUsers');
+            }
+        }
+    }
+
+    @IsTest
     static void listPeopleReachesItsPart() {
         useStub();
         System.runAs(runner()) {

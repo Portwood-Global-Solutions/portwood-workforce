@@ -92,6 +92,7 @@ jobs:
           npm run test:tokens
           npm run test:regression-tools
           npm run test:ci-scripts
+          npm run test:contracts
           npm run test:model
           npm run test:sample-data
           npm run test:security-todo

@@ -12,7 +12,7 @@ cards:
     goal: 'Build PW_WaiverTemplatesService, implementing PW_IWaiverTemplatesService from
       score/contracts/waiver.yaml: waiver templates and sending waiver requests. Queries go in
       PW_WaiverTemplatesSelector with bind variables and WITH USER_MODE. Calls Messaging.sendTemplated through
-      the generated PW_*Services accessors.'
+      the generated PW_*Services accessors. A31: PW_WaiverTemplatesSystem (without sharing) stamps the system-managed Body Digest and Activated On after the user-mode checks; sendWaiverRequests is budgeted 7 SOQL (Messaging.sendTemplated, the template, and the portal address); WaiverTemplateView now carries programIds from Picked Programs and Roles, so New version starts from them.'
     score_slices:
       - score/contracts/waiver.yaml#Templates
       - score/model/people.yaml#Contact
@@ -29,6 +29,8 @@ cards:
     files:
       - force-app/core/waivers/classes/PW_WaiverTemplatesService.cls
       - force-app/core/waivers/classes/PW_WaiverTemplatesSelector.cls
+      - force-app/core/waivers/classes/PW_WaiverTemplatesPublish.cls
+      - force-app/core/waivers/classes/PW_WaiverTemplatesSystem.cls
     test_files:
       - force-app/core/waivers/classes/PW_WaiverTemplatesServiceTest.cls
       - force-app/core/waivers/classes/PW_WaiverTemplatesSelectorTest.cls
@@ -61,7 +63,7 @@ cards:
           SOQL, 0 DML, 500 ms CPU'
         - saveTemplateDraft saves the picked programIds and roleIds as JSON in PW_Scope_Json__c
         - 'sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
-          action); budget 4 SOQL, 1 DML, 1500 ms CPU'
+          action); budget 7 SOQL, 1 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -94,7 +96,7 @@ cards:
       bind variables and WITH USER_MODE. Portal and public operations read and write through
       PW_WaiverSigningSystem (without sharing, with a header comment), filtered to the resolved identity's
       Contact or what it may act for; the generated PW_GuestWaiverResource already resolves the session. Also
-      build the Flow action PW_RecordSignatureAction, the nightly 02:00 job PW_WaiverExpiryJob."
+      build the Flow action PW_RecordSignatureAction, the nightly 02:00 job PW_WaiverExpiryJob. A31: recordExternalAcceptances is 2 DML (publishing WaiverAccepted counts), and admins and coordinators get class access to PW_RecordSignatureAction through flowUsers, once the class is in the repository."
     score_slices:
       - score/contracts/waiver.yaml#Signing
       - score/model/people.yaml#Contact
@@ -119,6 +121,11 @@ cards:
       - force-app/core/waivers/classes/PW_WaiverSigningSystem.cls
       - force-app/core/waivers/classes/PW_RecordSignatureAction.cls
       - force-app/core/waivers/classes/PW_WaiverExpiryJob.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningPortal.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningRoster.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningEvidence.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningNeeds.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningViews.cls
     test_files:
       - force-app/core/waivers/classes/PW_WaiverSigningServiceTest.cls
       - force-app/core/waivers/classes/PW_WaiverSigningSelectorTest.cls
@@ -126,6 +133,7 @@ cards:
       - force-app/core/waivers/classes/PW_RecordSignatureActionTest.cls
       - force-app/core/waivers/classes/PW_WaiverExpiryJobTest.cls
       - tests/regression/api/wvr/WVR-002.spec.ts
+      - force-app/core/waivers/classes/PW_WaiverSigningRosterTest.cls
     read_only:
       - score/contracts/waiver.yaml
       - force-app/core/contracts/classes/
@@ -159,13 +167,13 @@ cards:
         - 'listSignedWaivers: List signed waivers for volunteers (Volunteer 360 Waivers tab); budget 3 SOQL, 0
           DML, 800 ms CPU'
         - 'listWaiversToSign: The waivers the signed-in volunteer (or the minors they sign for) must sign now;
-          budget 5 SOQL, 0 DML, 800 ms CPU'
+          budget 7 SOQL, 0 DML, 800 ms CPU'
         - 'signWaiver: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the
           volunteer at the counter; budget 5 SOQL, 4 DML, 3000 ms CPU'
         - "listMySignedWaivers: The signed-in volunteer's signed waivers, with PDF links; budget 3 SOQL, 0
           DML, 500 ms CPU"
         - 'recordExternalAcceptances: Record acceptances signed outside the portal (DocGen, paper), from Flow;
-          budget 3 SOQL, 1 DML, 1500 ms CPU'
+          budget 3 SOQL, 2 DML, 1500 ms CPU'
         - 'expireAcceptances: Nightly, mark acceptances past their validity as expired and email re-sign links
           30 days ahead; budget 3 SOQL, 2 DML, 8000 ms CPU'
         - 'listWaiverRoster: Who must sign which waiver, from role Requirements and Confirmed Assignments;
@@ -220,7 +228,7 @@ cards:
     user_facing: true
     screens:
       - waiver-templates
-    goal: A wizard to write a waiver template, pick who must sign it and how often, preview it, and activate it.
+    goal: 'A wizard to write a waiver template, pick who must sign it and how often, preview it, and activate it. A31: New version fills the picked programs from WaiverTemplateView.programIds.'
     score_slices:
       - score/contracts/waiver.yaml#saveTemplateDraft
       - score/contracts/waiver.yaml#activateTemplate
@@ -600,6 +608,194 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 60
+  - id: WVR-009
+    title: "Staff can open a signed waiver's PDF"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A31: coordinators can read Waiver Acceptances but not the signed PDF's ContentVersion in user mode, and listSignedWaivers reads the file name in system mode, so the Open PDF link may fail for them. When WVR-002 saves the signed PDF, link it to the Waiver Acceptance with a ContentDocumentLink whose visibility follows the record (ShareType Inferred, Visibility AllUsers), so anyone who can read the acceptance can open its PDF and no one else can; then read the file name in user mode. Prove it in a scratch org as a Portwood Coordinator and as a Safety Officer, and put the result in the pull request. A follow-up of WVR-002."
+    score_slices:
+      - score/contracts/waiver.yaml#listSignedWaivers
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+    implements: []
+    consumes: []
+    follows:
+      - WVR-002
+    files:
+      - force-app/core/waivers/classes/PW_WaiverSigningService.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSystem.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSelector.cls
+    test_files:
+      - force-app/core/waivers/classes/PW_WaiverSigningServiceTest.cls
+      - tests/regression/api/wvr/WVR-009.spec.ts
+    read_only:
+      - score/contracts/waiver.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-002
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - "A coordinator opens a signed waiver's PDF"
+        - 'Someone who cannot read the acceptance cannot open its PDF'
+    test_plan:
+      unit:
+        - 'the signed PDF is linked to its Waiver Acceptance with ShareType Inferred and Visibility AllUsers'
+        - 'listSignedWaivers reads the file name in user mode'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 signed waivers listed for a coordinator each carry a PDF link that opens'
+      negative:
+        - 'a staff user without read access to the acceptance gets no file'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/wvr/WVR-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: WVR-010
+    title: 'Waiver service: sign the background check form for one check'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A38, from the PRV-015 builder: a volunteer had no way to sign the Authorization Form a background check waits for. (1) listWaiversToSign also answers, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c, default background-check-authorization), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed. (2) signWaiver with backgroundCheckId: the template must be that Active form and the check must be the signer's or their minor's and at Consent Needed (otherwise PW_Error_Not_Found, and nothing is saved). After saving the signature as usual, it calls ProviderSlots.recordCheckConsent (PRV-020) in the same transaction, so the check gets its Authorization Form and Authorized On. Without backgroundCheckId, signing works as before. Checks are read through PW_WaiverSigningSystem, filtered to the signer and their minors. A follow-up of WVR-002 and WVR-009."
+    score_slices:
+      - score/contracts/waiver.yaml#listWaiversToSign
+      - score/contracts/waiver.yaml#signWaiver
+      - score/contracts/provider-slots.yaml#recordCheckConsent
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes:
+      - ProviderSlots.recordCheckConsent
+    follows:
+      - WVR-002
+      - WVR-009
+    files:
+      - force-app/core/waivers/classes/PW_WaiverSigningService.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSystem.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningPortal.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningNeeds.cls
+    test_files:
+      - force-app/core/waivers/classes/PW_WaiverCheckFormTest.cls
+      - tests/regression/api/wvr/WVR-010.spec.ts
+    read_only:
+      - score/contracts/waiver.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-002
+      - WVR-009
+      - PRV-020
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - 'A volunteer signs the background check form for one check'
+        - "Signing the form for someone else's check is refused"
+    test_plan:
+      unit:
+        - 'listWaiversToSign adds one Background Check Form entry per check at Consent Needed with no Authorization Form, for the volunteer and their minors; budget 7 SOQL, 0 DML'
+        - 'signWaiver with backgroundCheckId saves the signature and records it on that check through recordCheckConsent; budget 8 SOQL, 5 DML'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'listWaiversToSign for a guardian with 20 minors, each with a check waiting, stays within its budget'
+      negative:
+        - "a backgroundCheckId of another person's check, a check past Consent Needed, or a template that is not the Active form answers PW_Error_Not_Found and saves nothing"
+        - 'a kiosk never lists or signs a Background Check Form'
+      guest:
+        - 'the check Id is checked on the server against the signed-in volunteer and their minors; the answer carries only the check Id and its package'
+      blue_button: []
+      regression:
+        api: tests/regression/api/wvr/WVR-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+
+  - id: WVR-011
+    title: 'Sign the background check form on the portal'
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - sign-waivers
+    goal: "A38: show the Background Check Form on the portal's Waivers page. An entry from listWaiversToSign with backgroundCheckId shows as the background check form with its package (for example Background check form: Driving Record), and signing it sends that backgroundCheckId in SignWaiverRequest; everything else about signing stays as WVR-005 built it. The consent email (PW_Check_Consent_Request) links to {{site}}/#/waivers, which goes through Sign in when there is no session. A follow-up of WVR-005: it changes that card's sign-waivers folder and labels after it merges."
+    score_slices:
+      - score/contracts/waiver.yaml#listWaiversToSign
+      - score/contracts/waiver.yaml#signWaiver
+      - score/labels/sign-waivers.yaml
+    implements: []
+    consumes:
+      - Waiver.listWaiversToSign
+      - Waiver.signWaiver
+    follows:
+      - WVR-005
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/
+      - score/labels/sign-waivers.yaml
+      - docs/how-to/sign-a-background-check-form.md
+      - docs/how-to/images/sign-a-background-check-form/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/SignCheckForm.test.tsx
+      - tests/regression/ui/wvr/WVR-011.spec.ts
+      - tests/regression/api/wvr/WVR-011.spec.ts
+      - tests/journeys/docs/sign-a-background-check-form.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-005
+      - WVR-010
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - 'A volunteer signs the background check form from the consent email'
+    test_plan:
+      unit:
+        - 'an entry with backgroundCheckId shows the form with its package, and signing it sends that backgroundCheckId'
+        - 'every string comes from the message catalog; no hard-coded text'
+      bulk:
+        - 'a list of 200 entries, some of them check forms, stays paged, sorted, and reachable by keyboard'
+      negative:
+        - 'shows the PW_Error_Not_Found message in plain words on the step when signing fails with it'
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - 'with no session the page sends the person to Sign in and calls no signed-in operation'
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wvr/WVR-011.spec.ts
+        api: tests/regression/api/wvr/WVR-011.spec.ts
+    article:
+      slug: sign-a-background-check-form
+      title: Sign a background check form
+      audience: volunteer
+      module: waiver
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: sign-a-waiver
+      steps:
+        - do: 'Click the link in the email that asks you to sign the background check form.'
+          screen: 'The email with its link outlined'
+          link: '{{site}}/#/waivers'
+        - do: 'Open the background check form.'
+          screen: 'The Waivers to sign list with the background check form'
+          link: '{{site}}/#/waivers'
+        - do: 'Read the form, type your full name, and tap Sign.'
+          screen: 'The signing page'
+          link: '{{site}}/#/waivers'
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+
   - id: WVR-007
     title: 'Catch up the WVR cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -619,11 +815,15 @@ cards:
       - WVR-005
       - WVR-006
       - WVR-008
+      - WVR-009
+      - WVR-010
+      - WVR-011
     files: []
     test_files: []
     read_only:
       - score/acceptance/wvr.feature
     depends_on:
+      - PLT-012
       - WVR-001
       - WVR-002
       - WVR-003
@@ -631,6 +831,9 @@ cards:
       - WVR-005
       - WVR-006
       - WVR-008
+      - WVR-009
+      - WVR-010
+      - WVR-011
     acceptance:
       feature: score/acceptance/wvr.feature
       scenarios: []
@@ -643,6 +846,10 @@ cards:
         - 'WVR-005: tests written apart from the code (SignWaiversScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-005.spec.ts and tests/regression/api/wvr/WVR-005.spec.ts pass every scenario, with no fixme; the article sign-a-waiver with a screenshot of every step; a red team pass over its guest and public paths'
         - 'WVR-006: tests written apart from the code; regression scripts tests/regression/ui/wvr/WVR-006.spec.ts and tests/regression/api/wvr/WVR-006.spec.ts pass every scenario, with no fixme; the article report-on-waivers-training-and-checks with a screenshot of every step'
         - 'WVR-008: regression scripts tests/regression/api/wvr/WVR-008.spec.ts pass every scenario, with no fixme'
+        - "A31 red team: the portal saves the signed PDF as a ContentVersion as the site guest (system mode); check that a guest can never read another person's file, and whether the /sfc/servlet.shepherd download link works for a guest at all"
+        - 'WVR-009: tests written apart from the code (PW_WaiverSigningServiceTest.cls); regression scripts tests/regression/api/wvr/WVR-009.spec.ts pass every scenario, with no fixme'
+        - 'WVR-010: tests written apart from the code (PW_WaiverCheckFormTest.cls); regression scripts tests/regression/api/wvr/WVR-010.spec.ts pass every scenario, with no fixme'
+        - 'WVR-011: tests written apart from the code (SignCheckForm.test.tsx); regression scripts tests/regression/ui/wvr/WVR-011.spec.ts pass every scenario, with no fixme; how-to article docs/how-to/sign-a-background-check-form.md with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -651,4 +858,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 4000

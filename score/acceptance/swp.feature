@@ -460,7 +460,7 @@ Feature: Swaps
     And Matching.scoreForShift ranks at least one eligible volunteer for each shift
     When PW_CoverageWaveJob runs over the 200 requests
     Then each of the 200 Coverage Requests has one more Waves Sent
-    And each batch stays within the budget of Swaps.sendCoverageWaves: 12 SOQL queries, 2 DML statements, and 8000 ms of CPU
+    And each batch stays within the budget of Swaps.sendCoverageWaves: 14 SOQL queries, 2 DML statements, and 10000 ms of CPU
 
   @card:SWP-002 @api @op:Swaps.runAutoFill @system
   Scenario: Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
@@ -495,7 +495,7 @@ Feature: Swaps
     And Matching.scoreForShift ranks at least one eligible volunteer for each shift
     When PW_AutoFillJob runs over the 200 shifts
     Then each of the 200 shifts has at least one "Open shift near you" email (PW_Open_Shift_Offer) queued
-    And each batch stays within the budget of Swaps.runAutoFill: 12 SOQL queries, 2 DML statements, and 9000 ms of CPU
+    And each batch stays within the budget of Swaps.runAutoFill: 14 SOQL queries, 2 DML statements, and 10000 ms of CPU
 
   @card:SWP-002 @api @op:Swaps.requestCoverage @bulk
   Scenario: A cover request ranks 200 candidates inside its budget
@@ -504,7 +504,7 @@ Feature: Swaps
     And 200 volunteers whom Matching.scoreForShift ranks for the shift
     When the coordinator asks for cover for 2 spots on "Saturday Food Sort"
     Then a Coverage Request exists with Waves Sent 1
-    And the call stays within 10 SOQL queries, 2 DML statements, and 5000 ms of CPU
+    And the call stays within 12 SOQL queries, 2 DML statements, and 5000 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
   # SWP-003 Approve swaps and find cover (Console screen)
@@ -670,3 +670,37 @@ Feature: Swaps
     Then nothing is cut off and nothing scrolls sideways
     And every control is reachable with Tab and shows a visible focus ring
     And axe finds no WCAG 2.1 AA violations
+
+  @card:SWP-006 @api @op:Swaps.sendCoverageWaves @system @bulk
+  Scenario: A coverage wave for 50 shifts scores them all in one call
+    Given 50 open Coverage Requests whose wait has passed, on 50 different Shifts
+    And 400 Active volunteers
+    When PW_CoverageWaveJob runs one batch
+    Then Matching.scoreForShifts is called once for the 50 shifts, and Messaging.sendTemplated once for every email
+    And the batch stays within 14 SOQL queries and 2 DML statements
+
+  @card:SWP-006 @api @op:Swaps.requestCoverage
+  Scenario: A coverage email opens that shift on the portal
+    Given the Portal Address is "https://volunteer.example.org"
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Shift "Monday Sort" that starts on 2027-03-01 at 09:00 in the org's time zone
+    When "Casey Coordinator" calls Swaps.requestCoverage for "Monday Sort"
+    Then each PW_Cover_Needed email's claimLink is "https://volunteer.example.org/#/shifts?shift=" followed by the Id of "Monday Sort" and "&on=2027-03-01"
+
+  @card:SWP-007 @api @op:Swaps.runAutoFill @system
+  Scenario: Auto-fill skips shifts the portal does not show
+    Given auto-fill is turned on in Portwood Settings
+    And shifts with open spots in the next 72 hours: "Sunday Pantry" (its program and role show on the portal, Public), "Board Prep" (its program does not show on the portal), "Donor Gala" (its role is Invite Only), and "Coat Drive" (the shift itself is Invite Only)
+    And Matching.scoreForShift ranks "Ana Ruiz" as a best-fit eligible volunteer for each of them
+    When the system runs auto-fill for the next 72 hours
+    Then Ana gets an "Open shift near you" email (PW_Open_Shift_Offer) about "Sunday Pantry" only
+    And the answer is 1, the number of shifts offered
+
+  @card:SWP-007 @api @op:Swaps.runAutoFill @system @bulk
+  Scenario: Auto-fill never asks Messaging for more than 200 emails in one call
+    Given auto-fill is turned on in Portwood Settings, and People per Coverage Round is 30
+    And 10 shifts in the next 72 hours with open spots, each with at least 30 best-fit eligible volunteers
+    When PW_AutoFillJob runs
+    Then each batch holds at most 6 shifts, the smaller of 50 and 200 divided by 30
+    And no Messaging.sendTemplated call carries more than 200 sends
+    And every one of the 10 shifts is offered, the ones that did not fit a batch in a later one

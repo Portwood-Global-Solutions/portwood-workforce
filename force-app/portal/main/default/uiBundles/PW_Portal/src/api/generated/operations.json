@@ -884,7 +884,9 @@
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
       "PW_Error_Feature_Off",
-      "PW_Error_Not_Found"
+      "PW_Error_Not_Found",
+      "PW_Error_Rate_Limited",
+      "PW_Error_Prv_No_Mileage_Rule"
     ]
   },
   "Recognition.getMyRecognition": {

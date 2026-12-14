@@ -131,7 +131,7 @@ Feature: Platform: identity and sharing
       """
       Shift = PW_Shift__c (PW_Check_In_Ref__c)
       """
-    Then each of the 12 generated shifts has an 8-character Check-In Code, all different, with no 0, O, 1, I, or L
+    Then each of the 12 generated shifts has a 12-character Check-In Code, all different, with no 0, O, 1, I, or L
     And the coordinator's shift keeps "SORT-7Q2X"
 
   # ---------------------------------------------------------------------------------------------
@@ -144,3 +144,81 @@ Feature: Platform: identity and sharing
     When each looks for the Hours, Event, Engagement, and Retention report and dashboard folders
     Then "Kim Diaz" can open all eight folders and run the reports, but not change the folders
     And "Una Unlisted" sees none of them
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-009 A built-in PDF document provider (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates
+  Scenario: Out of the box, a milestone certificate is a PDF
+    Given the default Portwood Settings, whose Document Provider is PW_PdfDocumentProvider
+    And "Ana Ruiz" earned the milestone "100 Hours"
+    When a coordinator issues Ana's certificate
+    Then a PDF file is saved for Ana's milestone and its link comes back
+      """
+      PW_Settings__mdt.Default.PW_Document_Provider__c = PW_PdfDocumentProvider
+      """
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates @negative
+  Scenario: With Document Provider blank, certificates are refused
+    Given Portwood Settings has Document Provider blank
+    When a coordinator issues Ana's certificate
+    Then the call is refused with "PW_Error_Rec_No_Document_Provider"
+    And no file is saved
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-010 Shift check-in codes: no query on insert (A29)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-010 @api
+  Scenario: A new shift's check-in code costs no query
+    Given a Program "Food Bank" with a Role "Sorter"
+    When a coordinator saves 200 shifts at once with no Check-In Code
+      """
+      Shift = PW_Shift__c (PW_Check_In_Ref__c)
+      """
+    Then each shift has a 12-character Check-In Code, all different, with no 0, O, 1, I, or L
+    And the Shift trigger ran no SOQL query
+
+  @card:PLT-010 @api @negative
+  Scenario: A check-in code already in use fails the save, with no retry
+    Given a Shift with Check-In Code "SORT7Q2XMN4K"
+    When a coordinator saves another shift with Check-In Code "SORT7Q2XMN4K"
+    Then the save fails with DUPLICATE_VALUE on the Check-In Code
+    And no shift is saved and no other code is drawn
+
+  @card:PLT-011 @api @system @bulk
+  Scenario: A transaction that builds 200 portal links reads the portal address once
+    Given the Portal Address is "https://volunteer.example.org"
+    When one transaction calls PW_PortalAddress.baseUrl 200 times
+    Then every call answers "https://volunteer.example.org"
+    And the transaction uses at most 2 SOQL queries for it
+
+  @card:PLT-012 @api
+  Scenario: The regression runner makes a staff user for each persona
+    Given a fresh scratch org with Portwood deployed
+    When the regression runner prepares the org
+    Then there is one active Standard user for each persona, "Sam Safety", "Casey Coordinator", "Adrian Admin", "Erin Events", "Lee Lead", and "Chris Chapter"
+    And each has exactly its own Portwood permission set group
+    And a second run makes no new users
+
+  @card:PLT-012 @api
+  Scenario: A regression script acts as a named persona
+    Given the persona users exist
+    When a script asks for "Casey Coordinator"
+    Then its requests run as that user, and a call only an admin may make is refused with "PW_Error_Not_Authorized"
+    And no username, session, or code appears in the report or the console
+
+  @card:PLT-012 @api @guest
+  Scenario: A regression script gets a portal session from a magic link
+    Given a volunteer "Ava Reed" with an email address
+    When a script asks for a portal session for "Ava Reed"
+    Then it signs in through the magic link, reading the code from the test Messaging double, never from email
+    And portwood/v1 calls made with that session act for "Ava Reed" only
+
+  @card:PLT-013 @api @negative
+  Scenario: A local named like a class constant fails the scan
+    Given a class with the constant MAX_ROWS and a method with a local named max_rows
+    When the Code Analyzer scan runs with Portwood's custom rules
+    Then the scan fails, naming the class, the line, and the rule
+    And the same local in a class without that constant passes

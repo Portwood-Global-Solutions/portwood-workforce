@@ -24,6 +24,7 @@ global with sharing class PW_ConsoleProviderSlotsResource {
         'listExpenseClaims' => ListExpenseClaimsCall.class,
         'decideExpenseClaims' => DecideExpenseClaimsCall.class,
         'buildPayoutBatch' => BuildPayoutBatchCall.class,
+        'approvePayoutBatch' => ApprovePayoutBatchCall.class,
         'exportPayoutCsv' => ExportPayoutCsvCall.class
     };
 
@@ -72,9 +73,13 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.sendTestRequest: send a test request through a slot and report
-     * whether a result came back.
+     * whether a result came back. A32 (RT-29): admins only (the caller must hold PW_Manage_Setup,
+     * checked first, with no query); anyone else gets PW_Error_Not_Authorized. It saves one
+     * Outgoing Provider Request with Action Test (1 DML) and publishes nothing itself;
+     * publishProviderRequests sends it.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready.
+     * Callers: staff. Budget: 2 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready,
+     * PW_Error_Not_Authorized.
      */
     public class SendTestRequestCall implements PW_ContractSupport.Call {
         public String slot;
@@ -92,7 +97,15 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * The JSON body of ProviderSlots.requestBackgroundChecks: start checks; volunteers without
      * consent get the consent form first (template PW_Check_Consent_Request) and a check with
      * Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as
-     * the system for onboarding steps.
+     * the system for onboarding steps. A32 (RT-21, RT-27): it saves the check and one Outgoing
+     * Provider Request (Action Order) through PW_ProviderSlotsChecksSystem and publishes nothing;
+     * publishProviderRequests sends it and sets Requested On. Consent counts only when this check's
+     * own Authorization Form was signed for this check's package within the last 30 days; consent
+     * from another check or package, or older, sends the consent form again. The answer's published
+     * is false. A38: the consent email's link is the portal's Waivers page ({{site}}/#/waivers),
+     * where the Background Check Form for this check waits (Waiver.listWaiversToSign); signing it
+     * records Authorization Form and Authorized On through recordCheckConsent, and the check is
+     * ordered when staff or Screening request it again.
      *
      * Callers: staff, system. Budget: 4 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
@@ -131,10 +144,14 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * The JSON body of ProviderSlots.reviewBackgroundCheck: the Safety Officer clears a check or
      * starts the adverse-action steps: Pre-Adverse Notice emails the person (template
      * PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After
-     * Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action).
+     * Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). A32:
+     * Status changes only here and through results (PW_BackgroundCheckGuard refuses any other
+     * change); a second Pre-Adverse Notice while one is waiting is refused with
+     * PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails again.
      *
      * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized.
+     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      */
     public class ReviewBackgroundCheckCall implements PW_ContractSupport.Call {
         public PW_CheckReviewDto review;
@@ -169,9 +186,13 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * The JSON body of ProviderSlots.decideExpenseClaims: approve or reject claims, saving the note
      * as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in
      * Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person
-     * gets PW_Claim_Approved or PW_Claim_Rejected.
+     * gets PW_Claim_Approved or PW_Claim_Rejected. A32 (RT-23): the total checked against the limit
+     * is, for the calendar year of each claim's Date, the person's Sent and Paid payouts, plus
+     * every Approved claim not yet in a payout, plus the claims approved in this call. Only an
+     * approval can need a note; a rejection never does. Status and Approved By are set only by
+     * Portwood code (PW_ExpenseClaimGuard refuses any other change).
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Needs_Note.
      */
     public class DecideExpenseClaimsCall implements PW_ContractSupport.Call {
@@ -191,10 +212,18 @@ global with sharing class PW_ConsoleProviderSlotsResource {
     /**
      * The JSON body of ProviderSlots.buildPayoutBatch: gather approved stipends and claims for a
      * period into payouts, checking each person's year-to-date total against the Yearly Stipend
-     * Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over.
+     * Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. A32
+     * (RT-20, RT-24): only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized), and
+     * everything is saved through PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the
+     * range's first and last day; it is unique, so a second build of the same period, even at the
+     * same moment, is refused with PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE,
+     * Approved claims dated up to the period's end with no payout and attended Assignments up to
+     * the period's end with no Stipend Paid In, so anything left out of an earlier batch is picked
+     * up and nothing is paid twice; each claim and Assignment points at its Payout. The batch stays
+     * Draft and nothing is sent until approvePayoutBatch.
      *
-     * Callers: staff. Budget: 5 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Prv_Slot_Not_Ready.
+     * Callers: staff. Budget: 6 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized, PW_Error_Prv_Period_Taken.
      */
     public class BuildPayoutBatchCall implements PW_ContractSupport.Call {
         public PW_DateRangeDto range;
@@ -209,8 +238,37 @@ global with sharing class PW_ConsoleProviderSlotsResource {
     }
 
     /**
+     * The JSON body of ProviderSlots.approvePayoutBatch: approve a Draft payout batch and send it
+     * (A32, RT-24). Only callers holding PW_Manage_Payouts (else PW_Error_Not_Authorized). Sets
+     * Status Approved, Approved By, and Approved On through PW_ProviderSlotsStipendsSystem and
+     * saves one Outgoing Provider Request (Action Send) per Pending payout, which
+     * publishProviderRequests sends. Payouts with Over Yearly Limit checked are held (they stay
+     * Pending and are not sent) unless overLimit is Send, which needs a note
+     * (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with
+     * PW_Error_Prv_Bad_Status_Change.
+     *
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Not_Authorized, PW_Error_Prv_Bad_Status_Change, PW_Error_Prv_Needs_Note,
+     * PW_Error_Prv_Slot_Not_Ready.
+     */
+    public class ApprovePayoutBatchCall implements PW_ContractSupport.Call {
+        public Id batchId;
+        public String overLimit;
+        public String note;
+
+        /**
+         * Calls ProviderSlots.approvePayoutBatch.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ProviderSlotsServices.stipends().approvePayoutBatch(batchId, overLimit, note);
+        }
+    }
+
+    /**
      * The JSON body of ProviderSlots.exportPayoutCsv: a CSV of a payout batch for the org's
-     * accounts payable tool.
+     * accounts payable tool. A32 (RT-29): the CSV holds no Correlation IDs (Request IDs), only the
+     * person, amount, hours, and status of each payout.
      *
      * Callers: staff. Budget: 2 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Not_Found.
      */

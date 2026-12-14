@@ -8,7 +8,13 @@
  */
 public inherited sharing class PW_SetupWizardServiceStub implements PW_ISetupWizardService {
     /**
-     * Not built yet: where Set up Portwood stands.
+     * Not built yet: where Set up Portwood stands. A34: the ProviderRequests step (setupUrl
+     * /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active
+     * adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts
+     * 1 or more, Sent On blank), which means Change Data Capture is not on for that object;
+     * otherwise it is done. A39: applications use the outbox too, so any Outgoing Provider Request
+     * still unsent after its first retry counts, whatever its Kind and whether or not a slot is
+     * active. It makes no callout and reads one row at most.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SetupStatusDto getSetupStatus() {
@@ -26,9 +32,16 @@ public inherited sharing class PW_SetupWizardServiceStub implements PW_ISetupWiz
 
     /**
      * Not built yet: check that a Salesforce click (for example turning on Digital Experiences)
-     * worked.
+     * worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home)
+     * is not done when any provider slot has an active adapter and an Outgoing Provider Request is
+     * still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means
+     * Change Data Capture is not on for that object; otherwise it is done. A39: applications use
+     * the outbox too, so any Outgoing Provider Request still unsent after its first retry counts,
+     * whatever its Kind and whether or not a slot is active. It makes no callout and reads one row
+     * at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup,
+     * Change Data Capture, freeing a slot if all are in use.
      * @param stepKey Step key. One of: Organization, SignIn, Features, Sender, FirstProgram,
-     *     FirstWaiver, Portal, Permissions, SampleData, Documents.
+     *     FirstWaiver, Portal, Permissions, SampleData, Documents, ProviderRequests.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SetupCheckResultDto verifySetupStep(String stepKey) {

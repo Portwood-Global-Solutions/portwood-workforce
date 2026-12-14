@@ -53,7 +53,12 @@ global without sharing class PW_GuestIntakeResource {
      * Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and
      * unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With
      * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
-     * here (A21).
+     * here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in
+     * the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on
+     * PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider
+     * Request per application with Kind Application Submitted (Record ID the application; details
+     * the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes
+     * the event as the Automated Process user.
      *
      * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,

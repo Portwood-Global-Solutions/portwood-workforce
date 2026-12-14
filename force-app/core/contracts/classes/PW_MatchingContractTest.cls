@@ -66,6 +66,19 @@ private class PW_MatchingContractTest {
     }
 
     @IsTest
+    static void scoreForShiftsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_MatchingServices.ranking().scoreForShifts(null, null);
+                Assert.fail('scoreForShifts should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Matching.scoreForShifts', PW_ContractSupport.lastNotImplemented, 'The Ranking part should answer scoreForShifts');
+            }
+        }
+    }
+
+    @IsTest
     static void inviteCandidatesReachesItsPart() {
         useStub();
         System.runAs(runner()) {

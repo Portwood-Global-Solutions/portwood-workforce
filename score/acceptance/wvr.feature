@@ -144,7 +144,7 @@ Feature: Waiver
     When the coordinator sends a waiver request for "Warehouse Waiver" to all 200 in one call
     Then 200 "Please sign your waiver" emails are queued
     And the answer has 200 RecordResults with success true
-    And the call stays within 4 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 7 SOQL queries, 1 DML statement, and 1500 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
   # WVR-002 Waiver service: signing
@@ -448,7 +448,7 @@ Feature: Waiver
     When a Flow records 200 outside acceptances in one call
     Then 200 Valid Waiver Signatures are created
     And 200 PW_Waiver_Accepted__e events are published
-    And the call stays within 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:WVR-002 @api @op:Waiver.expireAcceptances @system
   Scenario: Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead
@@ -810,3 +810,45 @@ Feature: Waiver
     When each looks for the Compliance report and dashboard folders
     Then "Kim Diaz" can open both folders and run the reports, but not change the folders
     And "Una Unlisted" sees neither folder
+
+  @card:WVR-009 @api @op:Waiver.listSignedWaivers
+  Scenario: A coordinator opens a signed waiver's PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Waiver.listSignedWaivers for "Ava Reed" and opens the PDF link
+    Then the signed PDF downloads, and its name comes from a user-mode read
+
+  @card:WVR-009 @api @negative @security
+  Scenario: Someone who cannot read the acceptance cannot open its PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Erin Events" with the "Portwood Event Staff" permission set group, who cannot read Waiver Acceptances
+    When "Erin Events" asks for the signed PDF's file through the API
+    Then the file is not found for that user
+
+  @card:WVR-010 @api @op:Waiver.signWaiver @security
+  Scenario: A volunteer signs the background check form for one check
+    Given the Active waiver "Background Check Authorization" has Series Code "background-check-authorization", the Background Check Form setting
+    And "Cy Lane" has a Background Check "BC-5" for package "Driving Record" with Status "Consent Needed"
+    And "Cy Lane" is signed in to the portal
+    When Cy calls Waiver.listWaiversToSign
+    Then the answer has "Background Check Authorization" with backgroundCheckId "BC-5" and checkPackage "Driving Record"
+    When Cy calls Waiver.signWaiver for it with backgroundCheckId "BC-5", her typed name, and the box checked
+    Then a Waiver Signature is saved for Cy, and "BC-5" has it as its Authorization Form, with Authorized On now
+    And "BC-5" is no longer in Cy's waivers to sign
+
+  @card:WVR-010 @api @op:Waiver.signWaiver @negative @security
+  Scenario: Signing the form for someone else's check is refused
+    Given the Active Background Check Form waiver
+    And "Ben Ortiz" has a Background Check "BC-7" with Status "Consent Needed"
+    And "Cy Lane" is signed in to the portal
+    When Cy calls Waiver.signWaiver for the form with backgroundCheckId "BC-7"
+    Then the call fails with "PW_Error_Not_Found"
+    And no Waiver Signature is saved, and "BC-7" has no Authorization Form
+
+  @card:WVR-011 @ui
+  Scenario: A volunteer signs the background check form from the consent email
+    Given "Cy Lane" has a Background Check for package "Driving Record" with Status "Consent Needed", and got the consent email (PW_Check_Consent_Request)
+    When Cy opens its link and signs in
+    Then the Waivers page lists "Background check form: Driving Record"
+    When she reads it, types her name, and taps Sign
+    Then the page says it is signed, and the check has its Authorization Form

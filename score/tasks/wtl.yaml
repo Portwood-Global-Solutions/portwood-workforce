@@ -18,7 +18,7 @@ cards:
       write through PW_WaitlistCoreSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestWaitlistResource already resolves the
       session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated PW_*Services
-      accessors."
+      accessors. A23: promoteNext on an Open-Ended shift promotes everyone eligible on its waitlist. A23: promoteNext reads and writes through PW_WaitlistSystem in system mode for every caller, because portal paths queue it as the site guest, whose user mode sees nothing; callers check who may act before they queue it."
     score_slices:
       - score/contracts/waitlist.yaml#Core
       - score/model/people.yaml#Contact
@@ -298,6 +298,7 @@ cards:
     read_only:
       - score/acceptance/wtl.feature
     depends_on:
+      - PLT-012
       - WTL-001
       - WTL-002
       - WTL-003

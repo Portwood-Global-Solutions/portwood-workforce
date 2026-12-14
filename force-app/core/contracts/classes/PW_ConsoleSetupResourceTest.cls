@@ -270,7 +270,7 @@ private class PW_ConsoleSetupResourceTest {
         /**
          * Records Setup.verifySetupStep and answers with a sample.
          * @param stepKey Step key. One of: Organization, SignIn, Features, Sender, FirstProgram,
-         *     FirstWaiver, Portal, Permissions, SampleData, Documents.
+         *     FirstWaiver, Portal, Permissions, SampleData, Documents, ProviderRequests.
          * @return whether a Salesforce click the admin made worked.
          */
         public PW_SetupCheckResultDto verifySetupStep(String stepKey) {

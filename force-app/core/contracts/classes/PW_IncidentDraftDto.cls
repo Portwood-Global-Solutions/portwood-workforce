@@ -20,6 +20,13 @@ public inherited sharing class PW_IncidentDraftDto {
     public Id eventId;
 
     /**
+     * A23: where it happened, for an incident at no shift or event; otherwise the Location is the
+     * Shift's or Event's. Optional.
+     */
+    @AuraEnabled
+    public Id locationId;
+
+    /**
      * Occurred at.
      */
     @AuraEnabled
@@ -50,7 +57,7 @@ public inherited sharing class PW_IncidentDraftDto {
     public String description;
 
     /**
-     * The one person hurt or involved. Optional.
+     * The one person hurt or involved, if any (Person Involved). Optional.
      */
     @AuraEnabled
     public Id involvedContactId;

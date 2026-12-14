@@ -171,7 +171,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
             // Given "Jordan Lee" had a requirement that was deleted
             // And Jordan is signed in to the portal
             // When Jordan asks for the verification letter for that requirement
-            // Then the call is refused with "PW_Error_Not_Found" and status 400
+            // Then the call is refused with "PW_Error_Not_Found" and status 404
         }
     );
 
