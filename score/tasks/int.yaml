@@ -93,7 +93,7 @@ cards:
       and write through PW_IntakeApplicationsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestIntakeResource already
       resolves the session. Calls Screening.enrollVolunteers, Messaging.sendTemplated through the generated
-      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way. A31 (security): Maps To Contact Field is now a restricted picklist of ContactField, so a save of any other value is refused by the platform. The apply path still never trusts the stored value: before an answer fills a Contact field, check the field is in ContactField and skip (and log) any other."
+      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way. A31 (security): Maps To Contact Field is now a restricted picklist of ContactField, so a save of any other value is refused by the platform. The apply path still never trusts the stored value: before an answer fills a Contact field, check the field is in ContactField and skip (and log) any other. A39: the submit paths must not publish PW_Application_Submitted__e: the site guest and coordinators have only Read, so the publish was refused and its result ignored, and the event never fired. INT-011 saves an outbox row instead and fixes the welcome link's merge name (loginLink, secret)."
     score_slices:
       - score/contracts/intake.yaml#Applications
       - score/model/people.yaml#Contact
@@ -609,7 +609,7 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A36: the form setting Auto-Approve (PW_Intake_Form__c.PW_Auto_Approve__c) was saved but never used. Build PW_IntakeAutoApproveService, implementing PW_IIntakeAutoApproveService from score/contracts/intake.yaml: autoApproveApplications approves each application on an Auto-Approve form as decideApplications does, by calling INT-002's PW_IntakeApplicationsFollowUp (Volunteer Status Active, the program's screening plan through Screening.enrollVolunteers, and the welcome email with a sign-in link from PortalIdentity.issueWelcomeLinks), with no reviewer; a Do Not Place person's application stays Submitted and sends nothing (INT-008's rule); one already decided is left alone; other forms are skipped. Build the trigger PW_ApplicationSubmittedTrigger (after insert on PW_Application_Submitted__e) and PW_ApplicationSubmittedHandler, which collects the application Ids and calls the service in chunks of 200 with a resume checkpoint. It runs as the Automated Process user, so the work goes through PW_IntakeAutoApproveSystem (without sharing, with a header comment saying why). The Apply page's answer stays the same for every form."
+    goal: "A36: the form setting Auto-Approve (PW_Intake_Form__c.PW_Auto_Approve__c) was saved but never used. Build PW_IntakeAutoApproveService, implementing PW_IIntakeAutoApproveService from score/contracts/intake.yaml: autoApproveApplications approves each application on an Auto-Approve form as decideApplications does, by calling INT-002's PW_IntakeApplicationsFollowUp (Volunteer Status Active, the program's screening plan through Screening.enrollVolunteers, and the welcome email with a sign-in link from PortalIdentity.issueWelcomeLinks), with no reviewer; a Do Not Place person's application stays Submitted and sends nothing (INT-008's rule); one already decided is left alone; other forms are skipped. Build the trigger PW_ApplicationSubmittedTrigger (after insert on PW_Application_Submitted__e) and PW_ApplicationSubmittedHandler, which collects the application Ids and calls the service in chunks of 200 with a resume checkpoint. It runs as the Automated Process user, so the work goes through PW_IntakeAutoApproveSystem (without sharing, with a header comment saying why). The Apply page's answer stays the same for every form. A39: the event never fired, because no person may publish it; it now comes from the outbox (PRV-019 publishes it as the Automated Process user, INT-011 saves the row). INT-011 also adds the savepoint per chunk, PW_Error_Int_Not_Auto_Approve for other forms, and PW_Error_Int_No_Sender while Sender Address is blank."
     score_slices:
       - score/contracts/intake.yaml#autoApproveApplications
       - score/model/intake.yaml#PW_Intake_Form__c
@@ -661,6 +661,80 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 280
+  - id: INT-011
+    title: 'Intake: applications reach auto-approve through the outbox, and a failed approval is undone'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A39, from the INT-009 builder (as RT-21): PW_Application_Submitted__e grants only Read, so the publish in PW_IntakeApplicationsSubmission from the Apply page (the guest) and from paper applications (a coordinator) was refused and its result ignored; the event never fired and auto-approve never ran. (1) submitApplication and submitPaperApplication save one outbox row per application through PW_OutboxEvents.queue (PRV-019): Kind Application Submitted, Record ID the application, details the Person ID and Form ID. Nothing publishes in the person's transaction, and no one gets Create on the event; the change-event trigger publishes it as the Automated Process user, and PW_ApplicationSubmittedTrigger runs as before. (2) In PW_IntakeApplicationsFollowUp, enroll through Screening.enrollApprovedVolunteers (SCR-008) for a coordinator's approval and for auto-approve, and pass the welcome link as the secret merge value loginLink: it was link, so the sign-in link was stored in the Message body and the email could wait for quiet hours (RT-18). (3) autoApproveApplications: while Sender Address (PW_Sender_Email__c) is blank it approves nothing and answers PW_Error_Int_No_Sender for each application, logged once a day, because mail from the Automated Process user's own address may not arrive; an application on a form without Auto-Approve answers PW_Error_Int_Not_Auto_Approve. (4) PW_ApplicationSubmittedHandler sets a savepoint per chunk: when the follow-up throws, it rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs once in PW_ErrorLog, and goes on. Probe it in a scratch org as the real Automated Process user, from a guest's post to the Apply page: approved, enrolled, a working sign-in link, and the email sent from Sender Address; put the result in the pull request. A follow-up of INT-002, INT-008, and INT-009."
+    score_slices:
+      - score/contracts/intake.yaml#submitApplication
+      - score/contracts/intake.yaml#submitPaperApplication
+      - score/contracts/intake.yaml#autoApproveApplications
+      - score/contracts/intake.yaml#decideApplications
+      - score/contracts/provider-slots.yaml#publishOutboxEvents
+      - score/templates/intake.yaml
+      - score/model/platform.yaml#PW_Application_Submitted__e
+    implements: []
+    consumes:
+      - Screening.enrollApprovedVolunteers
+      - PortalIdentity.issueWelcomeLinks
+      - Messaging.sendTemplated
+    follows:
+      - INT-008
+      - INT-009
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsFollowUp.cls
+      - force-app/core/intake/classes/PW_IntakeAutoApproveService.cls
+      - force-app/core/intake/classes/PW_IntakeAutoApproveSystem.cls
+      - force-app/core/intake/classes/PW_ApplicationSubmittedHandler.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeOutboxHandOffTest.cls
+      - force-app/core/intake/classes/PW_ApplicationSubmittedHandlerTest.cls
+      - tests/regression/api/int/INT-011.spec.ts
+    read_only:
+      - score/contracts/intake.yaml
+      - score/templates/intake.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_OutboxEvents.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-002
+      - INT-008
+      - INT-009
+      - PRV-019
+      - SCR-008
+      - IDN-012
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - 'An application from the Apply page is auto-approved through the outbox'
+        - 'Auto-approve waits for a Sender Address'
+        - 'An approval that fails part way is undone and left for a coordinator'
+        - 'The welcome link is never stored or held'
+    test_plan:
+      unit:
+        - 'submitApplication and submitPaperApplication save one Application Submitted outbox row per application and call no EventBus.publish; their budgets are unchanged'
+        - 'autoApproveApplications answers PW_Error_Int_Not_Auto_Approve for other forms, and PW_Error_Int_No_Sender for every row while Sender Address is blank'
+        - 'the follow-up passes loginLink as a secret merge value and enrolls through enrollApprovedVolunteers'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 applications from one change event are approved within the budget of autoApproveApplications'
+      negative:
+        - 'a follow-up that throws leaves its chunk Submitted, sends nothing, and logs once'
+        - 'the site guest and the Portwood Coordinator permission set group have no Create on PW_Application_Submitted__e'
+      guest:
+        - 'the Apply page answers the same thank-you whatever happens after'
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+
   - id: INT-007
     title: 'Catch up the INT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -680,6 +754,7 @@ cards:
       - INT-006
       - INT-008
       - INT-009
+      - INT-011
     files: []
     test_files: []
     read_only:
@@ -693,6 +768,7 @@ cards:
       - INT-006
       - INT-008
       - INT-009
+      - INT-011
     acceptance:
       feature: score/acceptance/int.feature
       scenarios: []
@@ -705,6 +781,7 @@ cards:
         - 'INT-006: tests written apart from the code (pwApplicationReview.test.js); regression scripts tests/regression/ui/int/INT-006.spec.ts and tests/regression/api/int/INT-006.spec.ts pass every scenario, with no fixme; the article decide-an-application-from-its-record with a screenshot of every step'
         - 'INT-008: tests written apart from the code (PW_IntakeApplicationsServiceTest.cls, PW_IntakeApplicationsDecisionsTest.cls); regression scripts tests/regression/api/int/INT-008.spec.ts pass every scenario, with no fixme'
         - 'INT-009: tests written apart from the code (PW_IntakeAutoApproveServiceTest.cls, PW_ApplicationSubmittedHandlerTest.cls); regression scripts tests/regression/api/int/INT-009.spec.ts pass every scenario, with no fixme'
+        - 'INT-011: tests written apart from the code (PW_IntakeOutboxHandOffTest.cls, PW_ApplicationSubmittedHandlerTest.cls); regression scripts tests/regression/api/int/INT-011.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -713,7 +790,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3200
   - id: INT-010
     title: 'Catch up INT-002 now: tests, regression script, red team'
     section: catchup
