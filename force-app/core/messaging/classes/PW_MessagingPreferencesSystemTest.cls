@@ -8,8 +8,14 @@
     testFor='ApexClass:PW_MessagingPreferencesSystem, ApexClass:PW_MessagingPreferencesService, ApexClass:PW_MessagingPreferencesFeed'
 )
 private class PW_MessagingPreferencesSystemTest {
+    private static User adminUser;
+
+    // A54: a factory user who holds PW_Admin, never the org's own user.
     private static User runner() {
-        return new User(Id = UserInfo.getUserId());
+        if (adminUser == null) {
+            adminUser = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        }
+        return adminUser;
     }
 
     private static User guestLike() {
@@ -209,7 +215,7 @@ private class PW_MessagingPreferencesSystemTest {
     @IsTest
     static void calendarFeedListsOnlyTheVolunteersUpcomingShifts() {
         Contact ava;
-        String feedUrl;
+        String feedPath;
         System.runAs(runner()) {
             List<Contact> people = PW_TestDataFactory.createContacts(2);
             ava = people[0];
@@ -224,11 +230,11 @@ private class PW_MessagingPreferencesSystemTest {
         }
         String ics;
         System.runAs(guestLike()) {
-            feedUrl = new PW_MessagingPreferencesService()
+            feedPath = new PW_MessagingPreferencesService()
                 .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
-                .feedUrl;
+                .feedPath;
             Test.startTest();
-            ics = new PW_MessagingPreferencesService().renderCalendarFeed(feedUrl.substringAfterLast('/'));
+            ics = new PW_MessagingPreferencesService().renderCalendarFeed(feedPath.substringAfterLast('/'));
             Assert.isTrue(Limits.getQueries() <= 4, 'renderCalendarFeed uses at most 4 queries');
             Test.stopTest();
         }
@@ -274,11 +280,11 @@ private class PW_MessagingPreferencesSystemTest {
             }
             PW_TestDataFactory.createContacts(oldScheme);
         }
-        String newLinkUrl;
+        String newLinkPath;
         System.runAs(guestLike()) {
-            newLinkUrl = new PW_MessagingPreferencesService()
+            newLinkPath = new PW_MessagingPreferencesService()
                 .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
-                .feedUrl;
+                .feedPath;
         }
         Integer first;
         Integer second;
@@ -299,7 +305,7 @@ private class PW_MessagingPreferencesSystemTest {
         Assert.areEqual(0, PW_MessagingPreferencesSystem.countOldCalendarFeeds(), 'No old-scheme digest remains');
         String kept = PW_MessagingPreferencesSystem.preferencesOf(ava.Id).PW_Calendar_Feed_Digest__c;
         Assert.areEqual(
-            PW_Digest.sha256Hex(newLinkUrl.substringAfterLast('/').removeEnd('.ics')),
+            PW_Digest.sha256Hex(newLinkPath.substringAfterLast('/').removeEnd('.ics')),
             kept,
             'A link made under A47 is kept'
         );

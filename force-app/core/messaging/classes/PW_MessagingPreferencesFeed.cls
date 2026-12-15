@@ -15,7 +15,7 @@ public with sharing class PW_MessagingPreferencesFeed {
     /**
      * Whether a volunteer's link is on and the day it was made. The link itself is never shown.
      * @param person the volunteer's Contact with its feed fields
-     * @return feedOn and createdOn, with feedUrl null
+     * @return feedOn and createdOn, with feedPath null
      */
     public static PW_CalendarFeedLinkDto status(Contact person) {
         PW_CalendarFeedLinkDto link = new PW_CalendarFeedLinkDto();
@@ -25,7 +25,9 @@ public with sharing class PW_MessagingPreferencesFeed {
     }
 
     /**
-     * Makes a new random key, saves only its digest and today's date, and answers the link once.
+     * Makes a new random key, saves only its digest and today's date, and answers the link once, as
+     * feedPath (A57): the site serves Apex REST only under its API path, which only the portal page
+     * knows (SFDC_ENV.apiPath), so the page puts the site's address and API path in front of it.
      * @param contactId the signed-in volunteer
      * @return the new link
      */
@@ -42,11 +44,7 @@ public with sharing class PW_MessagingPreferencesFeed {
         PW_CalendarFeedLinkDto link = new PW_CalendarFeedLinkDto();
         link.feedOn = true;
         link.createdOn = today;
-        link.feedUrl =
-            (PW_PortalAddress.baseUrl() ?? '') +
-            PW_MessagingPreferencesService.FEED_PATH +
-            feedKey +
-            FEED_EXTENSION;
+        link.feedPath = PW_MessagingPreferencesService.FEED_PATH + feedKey + FEED_EXTENSION;
         return link;
     }
 

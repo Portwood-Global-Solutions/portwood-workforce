@@ -15,7 +15,7 @@
 public with sharing class PW_MessagingPreferencesService implements PW_IMessagingPreferencesService {
     /** The portal page that opens a one-click link; the key follows it after the #, so no server logs it. */
     public static final String ONE_CLICK_PATH = '/#/one-click/';
-    /** The path of the calendar feed under the portal's address. */
+    /** The calendar feed's path under the site's API path; newMyCalendarFeed answers it with the key. */
     public static final String FEED_PATH = '/services/apexrest/portwood/v1/calendar/';
     /** One-click tries one network may make in one window. */
     public static final Integer ONE_CLICK_PER_NETWORK = 30;
@@ -78,7 +78,7 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
      * Whether the signed-in volunteer's private calendar link is on, and the day it was made. Only
      * the key's digest is stored, so the link itself is never shown again here.
      * @param identity the resolved portal identity
-     * @return feedOn and createdOn, with feedUrl null
+     * @return feedOn and createdOn, with feedPath null
      */
     public PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity) {
         return PW_MessagingPreferencesFeed.status(requireContact(requireSelf(identity)));

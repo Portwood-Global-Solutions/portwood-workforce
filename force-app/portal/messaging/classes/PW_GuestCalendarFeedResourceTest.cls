@@ -4,6 +4,8 @@
  */
 @IsTest(testFor='ApexClass:PW_GuestCalendarFeedResource')
 private class PW_GuestCalendarFeedResourceTest {
+    private static User cachedAdmin;
+
     private static RestResponse get(String feedKey) {
         RestRequest request = new RestRequest();
         request.httpMethod = 'GET';
@@ -14,18 +16,26 @@ private class PW_GuestCalendarFeedResourceTest {
         return RestContext.response;
     }
 
+    // A54: a factory user who holds PW_Admin, never the org's own user.
+    private static User adminUser() {
+        if (cachedAdmin == null) {
+            cachedAdmin = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        }
+        return cachedAdmin;
+    }
+
     @IsTest
     static void servesTheFeedForAKnownKey() {
         Contact ava;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(adminUser()) {
             ava = PW_TestDataFactory.createContacts(1)[0];
         }
         User guest = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(guest) {
-            String feedUrl = PW_MessagingServices.preferences()
+            String feedPath = PW_MessagingServices.preferences()
                 .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
-                .feedUrl;
-            RestResponse response = get(feedUrl.substringAfterLast('/'));
+                .feedPath;
+            RestResponse response = get(feedPath.substringAfterLast('/'));
             Assert.areEqual(200, response.statusCode, 'A known key gets the feed');
             Assert.isTrue(response.responseBody.toString().startsWith('BEGIN:VCALENDAR'), 'The feed is ICS text');
             Assert.areEqual(
@@ -50,7 +60,7 @@ private class PW_GuestCalendarFeedResourceTest {
     static void answersLabeledErrors() {
         PW_ServiceRegistry.setOverride('PW_MessagingPreferencesService', new PW_MessagingPreferencesServiceStub());
         RestResponse response;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(adminUser()) {
             response = get('anything');
         }
         Assert.areEqual(501, response.statusCode, 'A part not built yet answers 501');

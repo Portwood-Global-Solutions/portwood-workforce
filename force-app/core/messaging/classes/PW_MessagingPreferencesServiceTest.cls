@@ -6,8 +6,14 @@
  */
 @IsTest(testFor='ApexClass:PW_MessagingPreferencesService, ApexClass:PW_MessagingPreferencesFeed')
 private class PW_MessagingPreferencesServiceTest {
+    private static User adminUser;
+
+    // A54: a factory user who holds PW_Admin, never the org's own user.
     private static User runner() {
-        return new User(Id = UserInfo.getUserId());
+        if (adminUser == null) {
+            adminUser = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        }
+        return adminUser;
     }
 
     private static User guestLike() {
@@ -180,16 +186,14 @@ private class PW_MessagingPreferencesServiceTest {
             today = Date.today();
             Test.startTest();
             first = service.newMyCalendarFeed(identityOf(ava.Id));
-            // The contract's 1 SOQL plus PW_PortalAddress.baseUrl's 2 for the link's address
-            // (the budget change is with the architect).
-            Assert.isTrue(Limits.getQueries() <= 3, 'newMyCalendarFeed: its read plus the portal address');
+            Assert.isTrue(Limits.getQueries() <= 1, 'newMyCalendarFeed: 1 SOQL (A57: no portal address read)');
             Assert.isTrue(Limits.getDmlStatements() <= 1, 'newMyCalendarFeed: 1 DML');
             second = service.newMyCalendarFeed(identityOf(ava.Id));
             status = service.getMyCalendarFeed(identityOf(ava.Id));
             Test.stopTest();
         }
-        String firstKey = first.feedUrl.substringAfterLast('/').removeEnd('.ics');
-        String secondKey = second.feedUrl.substringAfterLast('/').removeEnd('.ics');
+        String firstKey = first.feedPath.substringAfterLast('/').removeEnd('.ics');
+        String secondKey = second.feedPath.substringAfterLast('/').removeEnd('.ics');
         Assert.isTrue(
             PW_Digest.isUrlValue(firstKey) && PW_Digest.isUrlValue(secondKey),
             'Keys are 43 base64url characters'
@@ -205,8 +209,29 @@ private class PW_MessagingPreferencesServiceTest {
         );
         Assert.areEqual(today, saved.PW_Calendar_Feed_Made_On__c, 'The day is stored');
         Assert.isTrue(status.feedOn, 'Reading the status says the link is on');
-        Assert.isNull(status.feedUrl, 'The link is never shown again');
+        Assert.isNull(status.feedPath, 'The link is never shown again');
+        Assert.isNull(status.feedUrl, 'feedUrl is never filled (A57)');
         Assert.areEqual(today, status.createdOn, 'The status carries the stored day');
+    }
+
+    @IsTest
+    static void newMyCalendarFeedAnswersAPathUnderTheSiteApiPathNotAnAddress() {
+        Contact ava;
+        System.runAs(runner()) {
+            ava = volunteer(true, 'en_US');
+        }
+        PW_CalendarFeedLinkDto link;
+        System.runAs(guestLike()) {
+            link = new PW_MessagingPreferencesService().newMyCalendarFeed(identityOf(ava.Id));
+        }
+        // A57: the portal page puts location.origin + SFDC_ENV.apiPath in front of this path; the
+        // site answers its HTML page for <site>/services/apexrest/..., so no whole address is made here.
+        Assert.isTrue(
+            Pattern.matches('/services/apexrest/portwood/v1/calendar/[A-Za-z0-9_-]{43}\\.ics', link.feedPath),
+            'feedPath is the calendar path, a 43-character base64url key, and .ics'
+        );
+        Assert.isTrue(link.feedPath.length() <= 120, 'feedPath fits its 120 characters');
+        Assert.isNull(link.feedUrl, 'feedUrl is never filled (A57)');
     }
 
     @IsTest
@@ -223,7 +248,8 @@ private class PW_MessagingPreferencesServiceTest {
             Test.stopTest();
         }
         Assert.isFalse(status.feedOn, 'A volunteer with no link has the feed off');
-        Assert.isNull(status.feedUrl, 'No link is shown');
+        Assert.isNull(status.feedPath, 'No link is shown');
+        Assert.isNull(status.feedUrl, 'feedUrl is never filled (A57)');
         Assert.isNull(status.createdOn, 'An off link has no date');
         Assert.isNull(reread(ava.Id).PW_Calendar_Feed_Digest__c, 'Reading never makes a link');
     }
@@ -247,7 +273,7 @@ private class PW_MessagingPreferencesServiceTest {
             Test.stopTest();
         }
         Assert.isFalse(off.feedOn, 'The answer says the link is off');
-        Assert.isNull(off.feedUrl, 'No link is shown');
+        Assert.isNull(off.feedPath, 'No link is shown');
         Contact saved = reread(ava.Id);
         Assert.isNull(saved.PW_Calendar_Feed_Digest__c, 'The digest is cleared');
         Assert.isNull(saved.PW_Calendar_Feed_Made_On__c, 'The day is cleared');

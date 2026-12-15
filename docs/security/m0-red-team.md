@@ -795,6 +795,8 @@ first in pwv-preview (`scripts/migrations/a47-clear-old-calendar-feeds.apex`, MS
 | `rt46hTheResourceReachesNoOtherObject` | Shift and Assignment Ids, `Contact/<Id>`, a SOQL query string, `../messaging/...`, `../../sobjects/...` | Every one 404 with no record data; the user has no Contact access of its own |
 | `rt46iTwoHundredShiftsStayWithinHeapCpuAndQueryLimits` | A feed with 200 upcoming shifts | 200 events, under 1500 ms CPU, under 1 MB heap, at most 4 SOQL and 1 DML |
 
+*A57 (MSG-003):* on a React Experience site, `<site>/services/apexrest/...` answers the site's HTML page (200 `text/html`) for any key, so it never reaches the feed; only `<site>/sf/api/services/apexrest/...` does. `newMyCalendarFeed` now answers `feedPath`, and the portal page builds the link from `SFDC_ENV.apiPath`. Checked through the real site in a scratch org: the link answers `text/calendar`, and 404 after Turn off.
+
 **Functional findings, not security (GRP-010).** Picking an existing member as a group's leader left
 their member type Member (GRP-018). A finished requirement showed its saved status, not Met: the status
 is now worked out (Closed, Met, Overdue, Active; GRP-019). The team days menu is under Events, as the

@@ -27,8 +27,14 @@ private class PW_RedTeamCalendarFeedTest {
         'LOCATION'
     };
 
+    private static User adminUser;
+
+    // A54: a factory user who holds PW_Admin, never the org's own user.
     private static User admin() {
-        return new User(Id = UserInfo.getUserId());
+        if (adminUser == null) {
+            adminUser = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        }
+        return adminUser;
     }
 
     // A user with no object access, standing in for the site guest user.
@@ -71,7 +77,7 @@ private class PW_RedTeamCalendarFeedTest {
     private static String newLink(Id contactId) {
         return PW_MessagingServices.preferences()
             .newMyCalendarFeed(new PW_Identity(contactId, PW_Identity.MODE_MAGIC_LINK, null))
-            .feedUrl.substringAfter(PW_MessagingPreferencesService.FEED_PATH);
+            .feedPath.substringAfter(PW_MessagingPreferencesService.FEED_PATH);
     }
 
     private static void turnOff(Id contactId) {
